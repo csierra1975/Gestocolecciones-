@@ -99,7 +99,7 @@ La configuración del backend se valida con Zod al arrancar: si falta una variab
 - Límite de tamaño del cuerpo y validación estricta de entrada con Zod.
 - Errores en formato Problem Details (RFC 9457); los errores inesperados devuelven un 500 genérico sin trazas.
 - Logs estructurados con Pino, id de correlación (`x-request-id`) y redacción de cabeceras sensibles.
-- CI con gitleaks, `npm audit`, CodeQL y Dependabot.
+- CI con gitleaks, `npm audit`, Semgrep (SAST) y Dependabot.
 
 ## Integración continua
 
