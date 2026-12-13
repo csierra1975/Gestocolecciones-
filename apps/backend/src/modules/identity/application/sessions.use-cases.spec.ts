@@ -9,7 +9,7 @@ import { LogIn } from './log-in.use-case.js';
 import { LogOut } from './log-out.use-case.js';
 import { RefreshUserSession } from './refresh-session.use-case.js';
 
-const PASSWORD = 'caballo correcto pila grapa';
+const CORRECT_HORSE = 'caballo correcto pila grapa';
 const client = { userAgent: 'Firefox', ip: '203.0.113.7' };
 
 describe('sesiones', () => {
@@ -27,14 +27,18 @@ describe('sesiones', () => {
       aUser()
         .withId('u1')
         .withEmail('ada@example.com')
-        .withPasswordHash(`hashed:${PASSWORD}`)
+        .withPasswordHash(`hashed:${CORRECT_HORSE}`)
         .verified()
         .build(),
     );
   });
 
   const login = async () => {
-    const result = await logIn.execute({ email: 'ada@example.com', password: PASSWORD, client });
+    const result = await logIn.execute({
+      email: 'ada@example.com',
+      password: CORRECT_HORSE,
+      client,
+    });
     if (!result.ok) throw new Error(result.error.code);
     return result.value;
   };
@@ -65,8 +69,8 @@ describe('sesiones', () => {
 
     it.each([
       ['contraseña incorrecta', 'ada@example.com', 'otra contraseña larga'],
-      ['email inexistente', 'nadie@example.com', PASSWORD],
-      ['email mal formado', 'no-es-email', PASSWORD],
+      ['email inexistente', 'nadie@example.com', CORRECT_HORSE],
+      ['email mal formado', 'no-es-email', CORRECT_HORSE],
     ])('responde invalid_credentials con %s', async (_, email, password) => {
       const result = await logIn.execute({ email, password, client });
       expect(!result.ok && result.error.code).toBe('invalid_credentials');
@@ -75,8 +79,8 @@ describe('sesiones', () => {
 
     it('verifica contra un hash señuelo si el email no existe, para igualar tiempos', async () => {
       const verify = vi.spyOn(f.hasher, 'verify');
-      await logIn.execute({ email: 'nadie@example.com', password: PASSWORD, client });
-      await logIn.execute({ email: 'otro@example.com', password: PASSWORD, client });
+      await logIn.execute({ email: 'nadie@example.com', password: CORRECT_HORSE, client });
+      await logIn.execute({ email: 'otro@example.com', password: CORRECT_HORSE, client });
       expect(verify).toHaveBeenCalledTimes(2);
     });
 
@@ -85,12 +89,16 @@ describe('sesiones', () => {
         aUser()
           .withId('u2')
           .withEmail('off@example.com')
-          .withPasswordHash(`hashed:${PASSWORD}`)
+          .withPasswordHash(`hashed:${CORRECT_HORSE}`)
           .withStatus('disabled')
           .verified()
           .build(),
       );
-      const result = await logIn.execute({ email: 'off@example.com', password: PASSWORD, client });
+      const result = await logIn.execute({
+        email: 'off@example.com',
+        password: CORRECT_HORSE,
+        client,
+      });
       expect(!result.ok && result.error.code).toBe('invalid_credentials');
     });
 
@@ -99,10 +107,14 @@ describe('sesiones', () => {
         aUser()
           .withId('u3')
           .withEmail('new@example.com')
-          .withPasswordHash(`hashed:${PASSWORD}`)
+          .withPasswordHash(`hashed:${CORRECT_HORSE}`)
           .build(),
       );
-      const result = await logIn.execute({ email: 'new@example.com', password: PASSWORD, client });
+      const result = await logIn.execute({
+        email: 'new@example.com',
+        password: CORRECT_HORSE,
+        client,
+      });
       expect(!result.ok && result.error).toMatchObject({
         kind: 'forbidden',
         code: 'email_not_verified',

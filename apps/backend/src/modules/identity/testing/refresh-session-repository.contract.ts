@@ -3,14 +3,14 @@ import type { UserRepository } from '../application/ports/user-repository.js';
 import { RefreshSession } from '../domain/refresh-session.js';
 import { aUser } from './user.builder.js';
 
-const USER_A = '00000000-0000-7000-8000-0000000000a1';
-const USER_B = '00000000-0000-7000-8000-0000000000b1';
+const ACCOUNT_A = '00000000-0000-7000-8000-0000000000a1';
+const ACCOUNT_B = '00000000-0000-7000-8000-0000000000b1';
 const now = new Date('2026-05-01T10:00:00.000Z');
 const later = new Date('2026-05-01T11:00:00.000Z');
 const client = { userAgent: 'Firefox', ip: '203.0.113.7' };
 
 const sessionId = (n: number) => `00000000-0000-7000-8000-${String(n).padStart(12, '0')}`;
-const start = (n: number, userId = USER_A) =>
+const start = (n: number, userId = ACCOUNT_A) =>
   RefreshSession.start({
     id: sessionId(n),
     userId,
@@ -31,8 +31,8 @@ export function refreshSessionRepositoryContract(
     beforeEach(async () => {
       const repositories = await make();
       sessions = repositories.sessions;
-      await repositories.users.save(aUser().withId(USER_A).withEmail('a@example.com').build());
-      await repositories.users.save(aUser().withId(USER_B).withEmail('b@example.com').build());
+      await repositories.users.save(aUser().withId(ACCOUNT_A).withEmail('a@example.com').build());
+      await repositories.users.save(aUser().withId(ACCOUNT_B).withEmail('b@example.com').build());
     });
 
     it('guarda una sesión y la encuentra por el hash del token', async () => {
@@ -77,9 +77,9 @@ export function refreshSessionRepositoryContract(
     it('revoca todas las sesiones de un usuario y solo las suyas', async () => {
       await sessions.save(start(1));
       await sessions.save(start(2));
-      await sessions.save(start(3, USER_B));
+      await sessions.save(start(3, ACCOUNT_B));
 
-      await sessions.revokeAllForUser(USER_A, later, 'password_changed');
+      await sessions.revokeAllForUser(ACCOUNT_A, later, 'password_changed');
 
       expect((await sessions.findByHash('hash-1'))?.revokedReason).toBe('password_changed');
       expect((await sessions.findByHash('hash-2'))?.revokedReason).toBe('password_changed');

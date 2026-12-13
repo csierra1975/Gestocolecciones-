@@ -3,7 +3,7 @@ import type { LightMyRequestResponse } from 'fastify';
 import { aUser } from '../src/modules/identity/testing/user.builder.js';
 import { createTestApp, type TestApp } from './support/test-app.js';
 
-const PASSWORD = 'caballo correcto pila grapa';
+const CORRECT_HORSE = 'caballo correcto pila grapa';
 
 interface Cookie {
   name: string;
@@ -27,7 +27,7 @@ describe('Login, refresh y logout (e2e)', () => {
       aUser()
         .withId('00000000-0000-7000-8000-000000000001')
         .withEmail('ada@example.com')
-        .withPasswordHash(`hashed:${PASSWORD}`)
+        .withPasswordHash(`hashed:${CORRECT_HORSE}`)
         .verified()
         .build(),
     );
@@ -37,7 +37,7 @@ describe('Login, refresh y logout (e2e)', () => {
     await t.close();
   });
 
-  const login = (password = PASSWORD) =>
+  const login = (password = CORRECT_HORSE) =>
     t.app.inject({
       method: 'POST',
       url: '/api/v1/auth/login',
@@ -101,7 +101,7 @@ describe('Login, refresh y logout (e2e)', () => {
     const unknown = await t.app.inject({
       method: 'POST',
       url: '/api/v1/auth/login',
-      payload: { email: 'nadie@example.com', password: PASSWORD },
+      payload: { email: 'nadie@example.com', password: CORRECT_HORSE },
     });
 
     expect(wrong.statusCode).toBe(401);
@@ -163,13 +163,13 @@ describe('Login, refresh y logout (e2e)', () => {
       aUser()
         .withId('00000000-0000-7000-8000-000000000002')
         .withEmail('new@example.com')
-        .withPasswordHash(`hashed:${PASSWORD}`)
+        .withPasswordHash(`hashed:${CORRECT_HORSE}`)
         .build(),
     );
     const res = await t.app.inject({
       method: 'POST',
       url: '/api/v1/auth/login',
-      payload: { email: 'new@example.com', password: PASSWORD },
+      payload: { email: 'new@example.com', password: CORRECT_HORSE },
     });
     expect(res.statusCode).toBe(403);
     expect(res.json()).toMatchObject({ code: 'email_not_verified' });
