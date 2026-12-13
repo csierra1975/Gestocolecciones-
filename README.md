@@ -108,3 +108,17 @@ Cada pull request ejecuta formato, lint, tipos, tests con cobertura, build y esc
 ## Flujo de trabajo
 
 Cada tarea o feature se desarrolla en su propia rama y entra en `main` mediante pull request.
+
+Automatizaciones en GitHub:
+
+| Workflow | Qué hace |
+| --- | --- |
+| CI | Formato, lint, tipos, tests con cobertura, build, gitleaks y `npm audit` en cada PR |
+| CodeQL | Análisis estático de seguridad en cada PR y cada lunes |
+| Automatización de PRs | Etiqueta el PR por área (backend, frontend, docs…) y tamaño, y exige que enlace un issue (`Closes #N`) |
+| Auto-merge de Dependabot | Fusiona solo las actualizaciones patch y minor cuando la CI pasa |
+| Dependabot | PRs semanales de dependencias npm, Actions e imágenes de Docker |
+
+Los issues se crean con plantillas (funcionalidad o error) y los PRs con una plantilla que recuerda enlazar el issue y pasar los checks.
+
+Ajustes recomendados en GitHub (Settings): proteger `main` exigiendo los checks de CI, activar "Allow auto-merge" y "Automatically delete head branches".

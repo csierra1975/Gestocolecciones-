@@ -1,0 +1,22 @@
+# Etiquetas automáticas de PR según los ficheros cambiados (actions/labeler).
+backend:
+  - changed-files:
+      - any-glob-to-any-file: apps/backend/**
+frontend:
+  - changed-files:
+      - any-glob-to-any-file: apps/frontend/**
+contracts:
+  - changed-files:
+      - any-glob-to-any-file: packages/contracts/**
+infra:
+  - changed-files:
+      - any-glob-to-any-file: ['docker-compose.yml', 'infra/**']
+docs:
+  - changed-files:
+      - any-glob-to-any-file: ['docs/**', '**/*.md']
+ci:
+  - changed-files:
+      - any-glob-to-any-file: .github/**
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file: ['package-lock.json', '**/package.json']

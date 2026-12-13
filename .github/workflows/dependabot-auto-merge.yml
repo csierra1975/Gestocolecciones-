@@ -1,0 +1,24 @@
+name: Auto-merge de Dependabot
+
+on: pull_request_target
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    name: Activar auto-merge en parches y menores
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@v2
+      # Solo actualizaciones patch y minor; las major se revisan a mano.
+      # El merge ocurre cuando la CI obligatoria pasa (requiere protección de main
+      # y "Allow auto-merge" activado en Settings → General).
+      - if: steps.meta.outputs.update-type != 'version-update:semver-major'
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
