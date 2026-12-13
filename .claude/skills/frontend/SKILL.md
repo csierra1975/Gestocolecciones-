@@ -19,6 +19,7 @@ Fuente de verdad: el [documento de diseño](https://claude.ai/artifact/6DsUTr6A7
 ## Reglas que no se negocian
 
 **Angular moderno**
+
 - Solo componentes standalone, `ChangeDetectionStrategy.OnPush`, y nada que dependa de `zone.js`.
 - Signals para el estado: `signal`, `computed`, `linkedSignal`, `resource`/`httpResource` cuando encaje. RxJS solo para flujos de eventos (debounce del buscador, SSE); conviértelo con `toSignal`.
 - API de componentes con `input()`, `output()`, `model()`; inyección con `inject()`.
@@ -26,6 +27,7 @@ Fuente de verdad: el [documento de diseño](https://claude.ai/artifact/6DsUTr6A7
 - Formularios reactivos tipados. Sin `any`; TypeScript `strict`.
 
 **Capas**
+
 - Contenedores (smart) orquestan: leen del store y lanzan acciones.
 - Presentación (dumb): solo `input()` / `output()`, sin servicios inyectados.
 - Un store por feature con NgRx Signal Store. El store **no** llama a `HttpClient`: llama a un servicio de `data-access`.
@@ -33,6 +35,7 @@ Fuente de verdad: el [documento de diseño](https://claude.ai/artifact/6DsUTr6A7
 - Una feature solo importa de `shared`, `core` y `data-access`; nunca de otra feature (lo vigila el lint de fronteras).
 
 **UI y diseño** (detalle en [references/ui-guidelines.md](references/ui-guidelines.md))
+
 - Componentes de PrimeNG con el preset del proyecto; ningún color, radio, sombra ni fuente literal fuera de los tokens.
 - Material Design 3 como gramática: roles de color, escala tipográfica, escala de forma, capas de estado, navegación adaptativa por tamaño de ventana.
 - Suelo de calidad inspirado en Hallmark: foco visible, `prefers-reduced-motion`, nada de datos inventados, nada de rasgos «hechos por IA» (eyebrows, mayúsculas espaciadas, degradados morados, tarjeta dentro de tarjeta, emojis como iconos).
@@ -40,6 +43,7 @@ Fuente de verdad: el [documento de diseño](https://claude.ai/artifact/6DsUTr6A7
 - Responsive desde 360 px, sin scroll horizontal.
 
 **Accesibilidad**
+
 - HTML semántico primero; ARIA solo cuando no hay elemento nativo.
 - Todo control usable con teclado, con foco visible y orden lógico. Objetivos táctiles de al menos 44×44 px.
 - Contraste AA (4,5:1 texto, 3:1 componentes y texto grande) en claro y oscuro.
@@ -47,11 +51,13 @@ Fuente de verdad: el [documento de diseño](https://claude.ai/artifact/6DsUTr6A7
 - Cambios dinámicos anunciados (`LiveAnnouncer` del CDK o `aria-live`).
 
 **i18n**
+
 - Ningún texto visible en plantillas ni en TypeScript: todo por claves de Transloco (español e inglés al menos).
 - Fechas, números y dinero con `Intl` según el idioma activo. El dinero llega como entero en unidades mínimas + moneda ISO 4217.
 - Los errores del backend llegan como Problem Details con códigos: se traducen en el frontend.
 
 **Seguridad**
+
 - Token de acceso solo en memoria (nunca `localStorage` / `sessionStorage`). El refresh va en cookie HttpOnly que gestiona el navegador.
 - Nunca `innerHTML` con datos de usuarios o proveedores; nunca `bypassSecurityTrust*`.
 - Ninguna clave de API en el frontend; las llamadas a proveedores pasan por el backend.

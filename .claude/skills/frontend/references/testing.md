@@ -1,14 +1,14 @@
 # Testing del frontend
 
-| Nivel | Qué cubre | Herramientas |
-| --- | --- | --- |
-| Unitario | Componentes de presentación, pipes, utilidades | Vitest + Angular Testing Library |
-| Store | Estado, `computed`, métodos con el servicio de data-access sustituido | Vitest |
-| Integración de pantalla | Contenedor + store + componentes con HTTP simulado | Angular Testing Library + `provideHttpClientTesting` o MSW |
-| Formularios dinámicos | `DynamicFormBuilder` y el registro de campos con esquemas reales | Vitest |
-| Interceptores | Renovación única ante 401 con peticiones en cola; traducción de Problem Details | Vitest + `HttpTestingController` |
-| End-to-end | Flujos críticos: registro, crear colección, alta asistida, alta manual, campos personalizados | Playwright, backend con proveedores simulados |
-| Accesibilidad | Reglas automáticas en pantallas clave | `@axe-core/playwright` |
+| Nivel                   | Qué cubre                                                                                     | Herramientas                                               |
+| ----------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Unitario                | Componentes de presentación, pipes, utilidades                                                | Vitest + Angular Testing Library                           |
+| Store                   | Estado, `computed`, métodos con el servicio de data-access sustituido                         | Vitest                                                     |
+| Integración de pantalla | Contenedor + store + componentes con HTTP simulado                                            | Angular Testing Library + `provideHttpClientTesting` o MSW |
+| Formularios dinámicos   | `DynamicFormBuilder` y el registro de campos con esquemas reales                              | Vitest                                                     |
+| Interceptores           | Renovación única ante 401 con peticiones en cola; traducción de Problem Details               | Vitest + `HttpTestingController`                           |
+| End-to-end              | Flujos críticos: registro, crear colección, alta asistida, alta manual, campos personalizados | Playwright, backend con proveedores simulados              |
+| Accesibilidad           | Reglas automáticas en pantallas clave                                                         | `@axe-core/playwright`                                     |
 
 ## Reglas
 
