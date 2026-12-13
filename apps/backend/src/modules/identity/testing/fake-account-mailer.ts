@@ -1,0 +1,32 @@
+import type { AccountEmailRecipient, AccountMailer } from '../application/ports/account-mailer.js';
+
+export interface SentAccountEmail {
+  readonly kind: 'email_verification' | 'already_registered' | 'password_reset';
+  readonly to: string;
+  readonly locale: string;
+  readonly token?: string;
+}
+
+/** Fake que guarda los emails «enviados» para poder leer el token en los tests. */
+export class FakeAccountMailer implements AccountMailer {
+  readonly sent: SentAccountEmail[] = [];
+
+  sendEmailVerification(to: AccountEmailRecipient, token: string): Promise<void> {
+    this.sent.push({ kind: 'email_verification', to: to.email.value, locale: to.locale, token });
+    return Promise.resolve();
+  }
+
+  sendAlreadyRegistered(to: AccountEmailRecipient): Promise<void> {
+    this.sent.push({ kind: 'already_registered', to: to.email.value, locale: to.locale });
+    return Promise.resolve();
+  }
+
+  /** Último token enviado a ese email para ese propósito. */
+  lastToken(email: string, kind: SentAccountEmail['kind']): string | undefined {
+    return this.sent.filter((mail) => mail.to === email && mail.kind === kind).at(-1)?.token;
+  }
+
+  clear(): void {
+    this.sent.length = 0;
+  }
+}

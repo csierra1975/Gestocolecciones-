@@ -12,7 +12,7 @@ describe('API /api/v1 (e2e)', () => {
   const redis = new FakeHealthIndicator('redis');
 
   beforeAll(async () => {
-    app = await createTestApp([new FakeHealthIndicator('database'), redis]);
+    ({ app } = await createTestApp({ indicators: [new FakeHealthIndicator('database'), redis] }));
   });
 
   afterAll(async () => {

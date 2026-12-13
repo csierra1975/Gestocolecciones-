@@ -32,6 +32,14 @@ services:
       timeout: 3s
       retries: 10
 
+  # Servidor SMTP de pruebas: captura los emails y los muestra en http://localhost:8025.
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:1025:1025'
+      - '127.0.0.1:8025:8025'
+
   # Almacenamiento compatible con S3 para las fotos de los ítems (fase 2 en adelante).
   minio:
     image: minio/minio:latest

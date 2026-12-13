@@ -1,7 +1,9 @@
 // API pública del módulo identity: lo único que otros módulos pueden importar.
 export { IdentityModule } from './identity.module.js';
-export {
-  BREACHED_PASSWORD_CHECKER,
-  type BreachedPasswordChecker,
-} from './application/ports/breached-password-checker.js';
 export { USER_ROLES, type UserRole } from './domain/user.js';
+// Puertos que los tests de la aplicación completa sustituyen por fakes.
+export { ACCOUNT_MAILER } from './application/ports/account-mailer.js';
+export { ACCOUNT_TOKEN_REPOSITORY } from './application/ports/account-token-repository.js';
+export { BREACHED_PASSWORD_CHECKER } from './application/ports/breached-password-checker.js';
+export { PASSWORD_HASHER } from './application/ports/password-hasher.js';
+export { USER_REPOSITORY } from './application/ports/user-repository.js';

@@ -15,6 +15,13 @@
       "when": 1797205067780,
       "tag": "0001_identity_users",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797205541617,
+      "tag": "0002_identity_account_tokens",
+      "breakpoints": true
     }
   ]
 }
