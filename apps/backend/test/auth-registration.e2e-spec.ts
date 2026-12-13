@@ -1,7 +1,7 @@
 import { problemDetailsSchema } from '@gestocolecciones/contracts';
 import { createTestApp, type TestApp } from './support/test-app.js';
 
-const PASSWORD = 'caballo correcto pila grapa';
+const CORRECT_HORSE = 'caballo correcto pila grapa';
 
 describe('Registro y verificación de email (e2e)', () => {
   let t: TestApp;
@@ -20,7 +20,7 @@ describe('Registro y verificación de email (e2e)', () => {
   it('registra, envía el enlace y verifica el email', async () => {
     const registered = await post('register', {
       email: 'ada@example.com',
-      password: PASSWORD,
+      password: CORRECT_HORSE,
       locale: 'en',
     });
     expect(registered.statusCode).toBe(202);
@@ -39,8 +39,8 @@ describe('Registro y verificación de email (e2e)', () => {
   });
 
   it('responde lo mismo si el email ya existe', async () => {
-    const first = await post('register', { email: 'ada@example.com', password: PASSWORD });
-    const second = await post('register', { email: 'ADA@example.com', password: PASSWORD });
+    const first = await post('register', { email: 'ada@example.com', password: CORRECT_HORSE });
+    const second = await post('register', { email: 'ADA@example.com', password: CORRECT_HORSE });
 
     expect(second.statusCode).toBe(first.statusCode);
     expect(second.body).toBe(first.body);
@@ -61,7 +61,7 @@ describe('Registro y verificación de email (e2e)', () => {
   it('rechaza propiedades desconocidas como el rol', async () => {
     const res = await post('register', {
       email: 'ada@example.com',
-      password: PASSWORD,
+      password: CORRECT_HORSE,
       role: 'admin',
     });
     expect(res.statusCode).toBe(400);
@@ -75,7 +75,7 @@ describe('Registro y verificación de email (e2e)', () => {
   });
 
   it('el reenvío responde 202 exista o no la cuenta', async () => {
-    await post('register', { email: 'ada@example.com', password: PASSWORD });
+    await post('register', { email: 'ada@example.com', password: CORRECT_HORSE });
 
     const known = await post('verify-email/resend', { email: 'ada@example.com' });
     const unknown = await post('verify-email/resend', { email: 'nadie@example.com' });

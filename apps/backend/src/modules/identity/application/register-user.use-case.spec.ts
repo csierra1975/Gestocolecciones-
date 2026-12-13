@@ -2,7 +2,7 @@ import { identityFixture, type IdentityFixture } from '../testing/identity-fixtu
 import { aUser } from '../testing/user.builder.js';
 import { RegisterUser } from './register-user.use-case.js';
 
-const PASSWORD = 'caballo correcto pila grapa';
+const CORRECT_HORSE = 'caballo correcto pila grapa';
 
 describe('RegisterUser', () => {
   let f: IdentityFixture;
@@ -24,14 +24,14 @@ describe('RegisterUser', () => {
   it('crea la cuenta sin verificar, con el hash de la contraseña, y envía la verificación', async () => {
     const result = await register.execute({
       email: 'Ada@Example.com',
-      password: PASSWORD,
+      password: CORRECT_HORSE,
       locale: 'en',
     });
 
     expect(result.ok).toBe(true);
     const [user] = f.users.all();
     expect(user?.email.value).toBe('ada@example.com');
-    expect(user?.passwordHash).toBe(`hashed:${PASSWORD}`);
+    expect(user?.passwordHash).toBe(`hashed:${CORRECT_HORSE}`);
     expect(user?.isEmailVerified).toBe(false);
     expect(user?.locale).toBe('en');
     expect(f.mailer.sent).toEqual([
@@ -49,7 +49,7 @@ describe('RegisterUser', () => {
 
     const result = await register.execute({
       email: 'ada@example.com',
-      password: PASSWORD,
+      password: CORRECT_HORSE,
       locale: 'en',
     });
 
@@ -64,7 +64,7 @@ describe('RegisterUser', () => {
     await f.users.save(aUser().withEmail('ada@example.com').build());
     const hash = vi.spyOn(f.hasher, 'hash');
 
-    await register.execute({ email: 'ada@example.com', password: PASSWORD, locale: 'es' });
+    await register.execute({ email: 'ada@example.com', password: CORRECT_HORSE, locale: 'es' });
 
     expect(hash).toHaveBeenCalledOnce();
   });
@@ -74,7 +74,7 @@ describe('RegisterUser', () => {
 
     const result = await register.execute({
       email: 'ada@example.com',
-      password: PASSWORD,
+      password: CORRECT_HORSE,
       locale: 'es',
     });
 
@@ -84,7 +84,7 @@ describe('RegisterUser', () => {
   });
 
   it('rechaza un email no válido', async () => {
-    const result = await register.execute({ email: 'no', password: PASSWORD, locale: 'es' });
+    const result = await register.execute({ email: 'no', password: CORRECT_HORSE, locale: 'es' });
     expect(!result.ok && result.error.issues[0]?.code).toBe('invalid_email');
   });
 

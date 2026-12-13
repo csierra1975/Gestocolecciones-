@@ -3,11 +3,11 @@ import type { UserRepository } from '../application/ports/user-repository.js';
 import { AccountToken } from '../domain/account-token.js';
 import { aUser } from './user.builder.js';
 
-const USER_ID = '00000000-0000-7000-8000-0000000000aa';
+const OWNER_ID = '00000000-0000-7000-8000-0000000000aa';
 const now = new Date('2026-05-01T10:00:00.000Z');
 
 const token = (id: string, hash: string, purpose: 'email_verification' | 'password_reset') =>
-  AccountToken.issue({ id, userId: USER_ID, purpose, tokenHash: hash, now });
+  AccountToken.issue({ id, userId: OWNER_ID, purpose, tokenHash: hash, now });
 
 /** Contrato del puerto AccountTokenRepository (fake y Drizzle). */
 export function accountTokenRepositoryContract(
@@ -20,7 +20,7 @@ export function accountTokenRepositoryContract(
     beforeEach(async () => {
       const repositories = await make();
       tokens = repositories.tokens;
-      await repositories.users.save(aUser().withId(USER_ID).build());
+      await repositories.users.save(aUser().withId(OWNER_ID).build());
     });
 
     it('guarda un token y lo encuentra por propósito y hash', async () => {
@@ -49,7 +49,7 @@ export function accountTokenRepositoryContract(
       await tokens.save(token('00000000-0000-7000-8000-000000000104', 'b', 'password_reset'));
       const later = new Date(now.getTime() + 1_000);
 
-      await tokens.invalidateAll(USER_ID, 'email_verification', later);
+      await tokens.invalidateAll(OWNER_ID, 'email_verification', later);
 
       expect((await tokens.findByHash('email_verification', 'a'))?.usedAt).toEqual(later);
       expect((await tokens.findByHash('password_reset', 'b'))?.usedAt).toBeNull();
