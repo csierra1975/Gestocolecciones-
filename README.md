@@ -114,7 +114,7 @@ Automatizaciones en GitHub:
 | Workflow                 | Qué hace                                                                                               |
 | ------------------------ | ------------------------------------------------------------------------------------------------------ |
 | CI                       | Formato, lint, tipos, tests con cobertura, build, gitleaks y `npm audit` en cada PR                    |
-| CodeQL                   | Análisis estático de seguridad en cada PR y cada lunes                                                 |
+| SAST                     | Análisis estático de seguridad con Semgrep en cada PR y cada lunes                                     |
 | Automatización de PRs    | Etiqueta el PR por área (backend, frontend, docs…) y tamaño, y exige que enlace un issue (`Closes #N`) |
 | Auto-merge de Dependabot | Fusiona solo las actualizaciones patch y minor cuando la CI pasa                                       |
 | Dependabot               | PRs semanales de dependencias npm, Actions e imágenes de Docker                                        |
