@@ -1,0 +1,123 @@
+import type { Email } from './email.js';
+
+export const USER_ROLES = ['user', 'admin'] as const;
+export type UserRole = (typeof USER_ROLES)[number];
+
+export const USER_STATUSES = ['active', 'disabled'] as const;
+export type UserStatus = (typeof USER_STATUSES)[number];
+
+export const LOCALES = ['es', 'en'] as const;
+export type Locale = (typeof LOCALES)[number];
+export const DEFAULT_LOCALE: Locale = 'es';
+
+export interface UserProps {
+  readonly id: string;
+  readonly email: Email;
+  readonly passwordHash: string;
+  readonly role: UserRole;
+  readonly status: UserStatus;
+  readonly emailVerifiedAt: Date | null;
+  readonly locale: Locale;
+  readonly createdAt: Date;
+  readonly updatedAt: Date;
+}
+
+export interface RegisterUserProps {
+  readonly id: string;
+  readonly email: Email;
+  readonly passwordHash: string;
+  readonly locale: Locale;
+  readonly now: Date;
+}
+
+/**
+ * Cuenta de usuario (agregado del módulo identity). Solo guarda el hash de la contraseña,
+ * nunca la contraseña. Toda cuenta nace con rol `user` y el email sin verificar.
+ */
+export class User {
+  private constructor(private props: UserProps) {}
+
+  static register({ id, email, passwordHash, locale, now }: RegisterUserProps): User {
+    return new User({
+      id,
+      email,
+      passwordHash,
+      role: 'user',
+      status: 'active',
+      emailVerifiedAt: null,
+      locale,
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+
+  /** Reconstruye un usuario desde persistencia, sin aplicar reglas de alta. */
+  static restore(props: UserProps): User {
+    return new User({ ...props });
+  }
+
+  get id(): string {
+    return this.props.id;
+  }
+
+  get email(): Email {
+    return this.props.email;
+  }
+
+  get passwordHash(): string {
+    return this.props.passwordHash;
+  }
+
+  get role(): UserRole {
+    return this.props.role;
+  }
+
+  get status(): UserStatus {
+    return this.props.status;
+  }
+
+  get emailVerifiedAt(): Date | null {
+    return this.props.emailVerifiedAt;
+  }
+
+  get locale(): Locale {
+    return this.props.locale;
+  }
+
+  get createdAt(): Date {
+    return this.props.createdAt;
+  }
+
+  get updatedAt(): Date {
+    return this.props.updatedAt;
+  }
+
+  get isEmailVerified(): boolean {
+    return this.props.emailVerifiedAt !== null;
+  }
+
+  get isActive(): boolean {
+    return this.props.status === 'active';
+  }
+
+  hasRole(role: UserRole): boolean {
+    return this.props.role === role;
+  }
+
+  /** Marca el email como verificado. Es idempotente: conserva la primera fecha. */
+  verifyEmail(now: Date): void {
+    if (this.props.emailVerifiedAt !== null) {
+      return;
+    }
+    this.props = { ...this.props, emailVerifiedAt: now, updatedAt: now };
+  }
+
+  changePassword(passwordHash: string, now: Date): void {
+    this.props = { ...this.props, passwordHash, updatedAt: now };
+  }
+
+  /** Copia de las propiedades para los mappers de persistencia. */
+  toSnapshot(): UserProps {
+    return { ...this.props };
+  }
+}

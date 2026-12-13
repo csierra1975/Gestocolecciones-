@@ -1,12 +1,13 @@
 import { Global, Inject, Module, type OnApplicationShutdown } from '@nestjs/common';
-import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
 import { APP_CONFIG, type AppConfig } from '../../config/env.schema.js';
+import type { Database } from './database.types.js';
 import * as schema from './schema/index.js';
 
 export const PG_POOL = Symbol('PgPool');
 export const DRIZZLE = Symbol('Drizzle');
-export type Database = NodePgDatabase<typeof schema>;
+export type { Database };
 
 @Global()
 @Module({

@@ -63,7 +63,7 @@ module.exports = {
       name: 'no-test-code-in-production',
       severity: 'error',
       comment: 'Los fakes y builders de /testing/ solo se usan desde tests.',
-      from: { path: '^src/', pathNot: ['\\.spec\\.ts$', '/testing/'] },
+      from: { path: '^src/', pathNot: ['\\.(int-)?spec\\.ts$', '/testing/'] },
       to: { path: '/testing/' },
     },
   ],

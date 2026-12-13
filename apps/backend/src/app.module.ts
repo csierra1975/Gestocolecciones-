@@ -5,6 +5,7 @@ import type { AppConfig } from './config/env.schema.js';
 import { DatabaseModule } from './infrastructure/database/database.module.js';
 import { RedisModule } from './infrastructure/redis/redis.module.js';
 import { HealthModule } from './modules/health/index.js';
+import { IdentityModule } from './modules/identity/index.js';
 import { SharedKernelModule } from './shared-kernel/shared-kernel.module.js';
 import { buildLoggerOptions } from './bootstrap/logger.options.js';
 
@@ -20,6 +21,7 @@ export class AppModule {
         DatabaseModule,
         RedisModule,
         HealthModule,
+        IdentityModule,
       ],
     };
   }

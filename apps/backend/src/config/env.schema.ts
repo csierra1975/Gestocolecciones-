@@ -27,6 +27,8 @@ export const envSchema = z.object({
   REDIS_URL: z.url().refine((url) => /^rediss?:\/\//.test(url), {
     error: 'Debe ser una URL redis:// o rediss://',
   }),
+  // Comprobación de contraseñas filtradas con Have I Been Pwned (k-anonimato).
+  HIBP_ENABLED: z.stringbool().default(true),
 });
 
 export type AppConfig = z.infer<typeof envSchema>;
