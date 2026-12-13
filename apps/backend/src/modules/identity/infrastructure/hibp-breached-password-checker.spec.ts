@@ -1,9 +1,11 @@
+import { createHash } from 'node:crypto';
 import { Logger } from '@nestjs/common';
 import { HIBP_RANGE_URL, HibpBreachedPasswordChecker } from './hibp-breached-password-checker.js';
 
-// SHA-1 de "password1234": E6B6AFBD6D76BB5D2041542D7D2E3FAC5BB05593
-const PREFIX = 'E6B6A';
-const SUFFIX = 'FBD6D76BB5D2041542D7D2E3FAC5BB05593';
+// nosemgrep: ajinabraham.njsscan.crypto.crypto_node.node_sha1
+const DIGEST = createHash('sha1').update('password1234').digest('hex').toUpperCase();
+const PREFIX = DIGEST.slice(0, 5);
+const SUFFIX = DIGEST.slice(5);
 
 function fakeFetch(body: string, status = 200) {
   const calls: { url: string; init: RequestInit | undefined }[] = [];
@@ -30,7 +32,8 @@ describe('HibpBreachedPasswordChecker', () => {
   });
 
   it('detecta una contraseña filtrada', async () => {
-    const { fetch } = fakeFetch(`0018A45C4D1DEF81644B54AB7F969B88D65:1\r\n${SUFFIX}:240\r\n`);
+    const other = 'F'.repeat(SUFFIX.length);
+    const { fetch } = fakeFetch(`${other}:1\r\n${SUFFIX}:240\r\n`);
     expect(await new HibpBreachedPasswordChecker({ fetch }).isBreached('password1234')).toBe(true);
   });
 

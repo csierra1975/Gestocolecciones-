@@ -24,6 +24,9 @@ export class HibpBreachedPasswordChecker implements BreachedPasswordChecker {
   }
 
   async isBreached(plain: string): Promise<boolean> {
+    // SHA-1 lo impone el protocolo de HIBP y aquí no protege nada: solo sirve para buscar
+    // el prefijo en el rango. El hash de la contraseña que se guarda es Argon2id.
+    // nosemgrep: ajinabraham.njsscan.crypto.crypto_node.node_sha1
     const digest = createHash('sha1').update(plain, 'utf8').digest('hex').toUpperCase();
     const prefix = digest.slice(0, 5);
     const suffix = digest.slice(5);
