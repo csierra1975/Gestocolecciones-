@@ -24,12 +24,12 @@ Diseño completo: [documento de diseño](https://claude.ai/artifact/6DsUTr6A75bo
 
 ## Comandos
 
-| Qué | Comando (desde la raíz) |
-| --- | --- |
-| Lint (ESLint + dependency-cruiser) | `npm run lint` |
-| Tipos | `npm run typecheck` |
-| Tests | `npm test` / `npm run test:cov` |
-| Formato | `npm run format:check` |
-| Build | `npm run build` |
-| E2E backend | `npm run test:e2e -w @gestocolecciones/backend` |
-| Migraciones | `npm run db:generate -w @gestocolecciones/backend`, `npm run db:migrate -w @gestocolecciones/backend` |
+| Qué                                | Comando (desde la raíz)                                                                               |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Lint (ESLint + dependency-cruiser) | `npm run lint`                                                                                        |
+| Tipos                              | `npm run typecheck`                                                                                   |
+| Tests                              | `npm test` / `npm run test:cov`                                                                       |
+| Formato                            | `npm run format:check`                                                                                |
+| Build                              | `npm run build`                                                                                       |
+| E2E backend                        | `npm run test:e2e -w @gestocolecciones/backend`                                                       |
+| Migraciones                        | `npm run db:generate -w @gestocolecciones/backend`, `npm run db:migrate -w @gestocolecciones/backend` |

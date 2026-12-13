@@ -2,14 +2,14 @@
 
 Pirámide con el peso en dominio y casos de uso, que se prueban sin red ni base de datos gracias a los puertos. Todo corre en CI en cada PR y bloquea el merge si falla.
 
-| Nivel | Qué cubre | Herramientas | Dónde |
-| --- | --- | --- | --- |
-| Unitario dominio | Entidades, objetos de valor, invariantes, estrategias de campo | Vitest, sin mocks | `*.spec.ts` junto al código |
-| Unitario aplicación | Casos de uso con fakes en memoria | Vitest | `*.spec.ts` junto al caso de uso |
-| Contrato de puertos | La misma batería contra el fake y el adaptador real | Vitest | `infrastructure/*.contract.ts` |
-| Integración | Repositorios contra PostgreSQL real; proveedores contra respuestas grabadas | Testcontainers, MSW/nock | `*.int-spec.ts` |
-| API (e2e) | Endpoints completos: auth, validación, errores, aislamiento | Supertest + `test/support/test-app.ts` | `test/*.e2e-spec.ts` |
-| Seguridad | Dependencias, SAST | npm audit, CodeQL/Semgrep | CI |
+| Nivel               | Qué cubre                                                                   | Herramientas                           | Dónde                            |
+| ------------------- | --------------------------------------------------------------------------- | -------------------------------------- | -------------------------------- |
+| Unitario dominio    | Entidades, objetos de valor, invariantes, estrategias de campo              | Vitest, sin mocks                      | `*.spec.ts` junto al código      |
+| Unitario aplicación | Casos de uso con fakes en memoria                                           | Vitest                                 | `*.spec.ts` junto al caso de uso |
+| Contrato de puertos | La misma batería contra el fake y el adaptador real                         | Vitest                                 | `infrastructure/*.contract.ts`   |
+| Integración         | Repositorios contra PostgreSQL real; proveedores contra respuestas grabadas | Testcontainers, MSW/nock               | `*.int-spec.ts`                  |
+| API (e2e)           | Endpoints completos: auth, validación, errores, aislamiento                 | Supertest + `test/support/test-app.ts` | `test/*.e2e-spec.ts`             |
+| Seguridad           | Dependencias, SAST                                                          | npm audit, CodeQL/Semgrep              | CI                               |
 
 ## Reglas
 
@@ -29,9 +29,15 @@ Pirámide con el peso en dominio y casos de uso, que se prueban sin red ni base 
 // application/ports/metadata-provider.contract.ts
 export function metadataProviderContract(name: string, make: () => Promise<MetadataProvider>) {
   describe(`MetadataProvider contract: ${name}`, () => {
-    it('devuelve candidatos con id, título y plataformas', async () => { /* ... */ });
-    it('devuelve lista vacía, no error, si no hay resultados', async () => { /* ... */ });
-    it('devuelve ExternalServiceUnavailable si el servicio falla', async () => { /* ... */ });
+    it('devuelve candidatos con id, título y plataformas', async () => {
+      /* ... */
+    });
+    it('devuelve lista vacía, no error, si no hay resultados', async () => {
+      /* ... */
+    });
+    it('devuelve ExternalServiceUnavailable si el servicio falla', async () => {
+      /* ... */
+    });
   });
 }
 

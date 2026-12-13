@@ -15,12 +15,12 @@ Una herramienta de coleccionista: ordenada, precisa y cálida. Las protagonistas
 
 ## Color
 
-| Rol | Valor de partida | Uso |
-| --- | --- | --- |
-| Primary | paleta **teal** (500 `#009688`, 700 `#00796B` en claro; 300 `#4DB6AC` en oscuro) | Acción principal, selección, foco |
-| Tertiary / acento | paleta **amber** (500 `#FFC107`) | Solo valoraciones, logros y destacados puntuales |
-| Surface | grises neutros ligeramente cálidos (paleta `stone` / `zinc`) | Fondos y contenedores por niveles tonales |
-| Error | paleta **red** del preset | Errores y acciones destructivas |
+| Rol               | Valor de partida                                                                 | Uso                                              |
+| ----------------- | -------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Primary           | paleta **teal** (500 `#009688`, 700 `#00796B` en claro; 300 `#4DB6AC` en oscuro) | Acción principal, selección, foco                |
+| Tertiary / acento | paleta **amber** (500 `#FFC107`)                                                 | Solo valoraciones, logros y destacados puntuales |
+| Surface           | grises neutros ligeramente cálidos (paleta `stone` / `zinc`)                     | Fondos y contenedores por niveles tonales        |
+| Error             | paleta **red** del preset                                                        | Errores y acciones destructivas                  |
 
 Un solo acento dominante. Sin degradados.
 
@@ -42,7 +42,7 @@ Radios: 4 (chips, inputs), 8 (botones), 12 (tarjetas), 16 (diálogos), 28 (hojas
 
 ## Movimiento
 
-- Duraciones 100–300 ms; curvas M3 *standard* y *emphasized*.
+- Duraciones 100–300 ms; curvas M3 _standard_ y _emphasized_.
 - Un momento expresivo por flujo (ítem añadido, set completado). Todo con alternativa reducida.
 
 ## Imágenes

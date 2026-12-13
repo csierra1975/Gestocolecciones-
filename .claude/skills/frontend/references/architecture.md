@@ -47,13 +47,20 @@ export const ItemsStore = signalStore(
   withState<ItemsState>({ items: [], cursor: null, status: 'idle', filters: initialFilters }),
   withComputed(({ items }) => ({ isEmpty: computed(() => items().length === 0) })),
   withMethods((store, api = inject(ItemsApi)) => ({
-    load: rxMethod<ItemFilters>(pipe(
-      tap(() => patchState(store, { status: 'loading' })),
-      switchMap((f) => api.list(f).pipe(tapResponse({
-        next: (page) => patchState(store, { items: page.items, cursor: page.next, status: 'ready' }),
-        error: (e: ProblemDetails) => patchState(store, { status: 'error', error: e.code }),
-      }))),
-    )),
+    load: rxMethod<ItemFilters>(
+      pipe(
+        tap(() => patchState(store, { status: 'loading' })),
+        switchMap((f) =>
+          api.list(f).pipe(
+            tapResponse({
+              next: (page) =>
+                patchState(store, { items: page.items, cursor: page.next, status: 'ready' }),
+              error: (e: ProblemDetails) => patchState(store, { status: 'error', error: e.code }),
+            }),
+          ),
+        ),
+      ),
+    ),
   })),
 );
 ```

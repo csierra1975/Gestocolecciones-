@@ -41,17 +41,17 @@ Tests unitarios `*.spec.ts` junto al código; e2e en `apps/backend/test/*.e2e-sp
 
 ## Qué va en cada capa
 
-| Pieza | Capa | Puede importar |
-| --- | --- | --- |
-| Entidad, agregado, objeto de valor, invariante | `domain` | `shared-kernel/domain` |
-| Evento de dominio (`ItemAdded`) | `domain` | `shared-kernel/domain` |
-| Error de negocio tipado | `domain` | `shared-kernel/domain` |
-| Caso de uso (comando o consulta) | `application` | `domain`, sus `ports` |
-| Puerto (`ItemRepository`, `MetadataProvider`, `Clock`) | `application/ports` | `domain` |
-| Repositorio Drizzle, adaptador IGDB, S3 | `infrastructure` | `application`, `domain`, librerías |
-| Decorators de caché, rate limit, circuit breaker | `infrastructure` | igual que arriba |
-| Controlador, guard, pipe, esquema Zod de petición | `interface` | `application`, `@gestocolecciones/contracts` |
-| Composición (qué adaptador implementa cada puerto) | `<modulo>.module.ts` | todo el módulo |
+| Pieza                                                  | Capa                 | Puede importar                               |
+| ------------------------------------------------------ | -------------------- | -------------------------------------------- |
+| Entidad, agregado, objeto de valor, invariante         | `domain`             | `shared-kernel/domain`                       |
+| Evento de dominio (`ItemAdded`)                        | `domain`             | `shared-kernel/domain`                       |
+| Error de negocio tipado                                | `domain`             | `shared-kernel/domain`                       |
+| Caso de uso (comando o consulta)                       | `application`        | `domain`, sus `ports`                        |
+| Puerto (`ItemRepository`, `MetadataProvider`, `Clock`) | `application/ports`  | `domain`                                     |
+| Repositorio Drizzle, adaptador IGDB, S3                | `infrastructure`     | `application`, `domain`, librerías           |
+| Decorators de caché, rate limit, circuit breaker       | `infrastructure`     | igual que arriba                             |
+| Controlador, guard, pipe, esquema Zod de petición      | `interface`          | `application`, `@gestocolecciones/contracts` |
+| Composición (qué adaptador implementa cada puerto)     | `<modulo>.module.ts` | todo el módulo                               |
 
 Si una pieza no encaja, casi siempre es porque mezcla dos responsabilidades: pártela.
 

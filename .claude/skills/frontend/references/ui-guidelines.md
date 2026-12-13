@@ -1,6 +1,6 @@
 # Guía de UI: Material Design 3 con PrimeNG
 
-Gestocolecciones usa **PrimeNG** como librería de componentes y **Material Design 3** (la guía de diseño actual de Google, incluida su variante *Expressive*) como gramática visual: roles de color, tipografía, forma, estados, movimiento y layout adaptativo. Por encima, un **suelo de calidad** tomado de la skill Hallmark para que la interfaz no parezca generada por IA.
+Gestocolecciones usa **PrimeNG** como librería de componentes y **Material Design 3** (la guía de diseño actual de Google, incluida su variante _Expressive_) como gramática visual: roles de color, tipografía, forma, estados, movimiento y layout adaptativo. Por encima, un **suelo de calidad** tomado de la skill Hallmark para que la interfaz no parezca generada por IA.
 
 Los valores concretos (paleta, fuentes, radios) están en [`DESIGN.md`](../../../../DESIGN.md). Esta guía dice cómo aplicarlos.
 
@@ -23,16 +23,16 @@ Los valores concretos (paleta, fuentes, radios) están en [`DESIGN.md`](../../..
 
 **Capas de estado.** Todo control tiene estados hover, focus, pressed, disabled, y si aplica selected, loading y error, expresados como capa de opacidad sobre el color base (aprox. hover 8 %, focus y pressed 10–12 %). Los componentes PrimeNG ya los traen: no los anules.
 
-**Movimiento.** Transiciones cortas (100–300 ms) con curvas de M3 (*standard* para lo cotidiano, *emphasized* para entradas importantes). Solo se animan `transform` y `opacity`. Todo movimiento tiene alternativa con `prefers-reduced-motion: reduce`. Expresividad con mesura: un momento destacado por pantalla (añadir un ítem, completar un set), no animación decorativa por todas partes.
+**Movimiento.** Transiciones cortas (100–300 ms) con curvas de M3 (_standard_ para lo cotidiano, _emphasized_ para entradas importantes). Solo se animan `transform` y `opacity`. Todo movimiento tiene alternativa con `prefers-reduced-motion: reduce`. Expresividad con mesura: un momento destacado por pantalla (añadir un ítem, completar un set), no animación decorativa por todas partes.
 
 **Layout adaptativo por clase de ventana**:
 
-| Clase | Ancho | Navegación | Contenido |
-| --- | --- | --- | --- |
-| Compacta | < 600 px | Barra inferior (3–5 destinos) o menú | Una columna, listas |
-| Media | 600–839 px | Rail lateral | Una o dos columnas |
-| Expandida | 840–1199 px | Rail o drawer | Lista + detalle |
-| Grande | ≥ 1200 px | Drawer fijo | Lista + detalle, contenedor con ancho máximo centrado |
+| Clase     | Ancho       | Navegación                           | Contenido                                             |
+| --------- | ----------- | ------------------------------------ | ----------------------------------------------------- |
+| Compacta  | < 600 px    | Barra inferior (3–5 destinos) o menú | Una columna, listas                                   |
+| Media     | 600–839 px  | Rail lateral                         | Una o dos columnas                                    |
+| Expandida | 840–1199 px | Rail o drawer                        | Lista + detalle                                       |
+| Grande    | ≥ 1200 px   | Drawer fijo                          | Lista + detalle, contenedor con ancho máximo centrado |
 
 Usa `BreakpointObserver` del CDK expuesto como signal. El contenedor tiene ancho máximo: en pantallas muy anchas crecen los márgenes, no las columnas ni la medida del texto (60–75 caracteres por línea).
 
@@ -40,23 +40,23 @@ Usa `BreakpointObserver` del CDK expuesto como signal. El contenedor tiene ancho
 
 ## 3. Componentes PrimeNG por caso de uso
 
-| Necesidad | Componente |
-| --- | --- |
-| Listado de ítems con filtros, orden y paginación | `Table` (escritorio) / `DataView` (tarjetas o lista en móvil) |
-| Portadas y fotos | `Image`, `Galleria` |
-| Formularios | `InputText`, `InputNumber` (moneda con `mode="currency"`), `DatePicker`, `Select`, `MultiSelect`, `AutoComplete` (alta asistida), `Rating`, `FloatLabel`, `Message` para errores |
-| Acciones | `Button` (una sola variante primaria por pantalla), `SplitButton`, `Menu` |
-| Avisos | `Toast` para resultados, `ConfirmDialog` para acciones destructivas |
-| Carga | `Skeleton` con la forma del contenido; nunca un spinner de pantalla completa |
-| Etiquetas de estado | `Tag`, `Chip` |
-| Navegación | `Menubar` / `PanelMenu` / `Drawer` según la clase de ventana |
+| Necesidad                                        | Componente                                                                                                                                                                       |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Listado de ítems con filtros, orden y paginación | `Table` (escritorio) / `DataView` (tarjetas o lista en móvil)                                                                                                                    |
+| Portadas y fotos                                 | `Image`, `Galleria`                                                                                                                                                              |
+| Formularios                                      | `InputText`, `InputNumber` (moneda con `mode="currency"`), `DatePicker`, `Select`, `MultiSelect`, `AutoComplete` (alta asistida), `Rating`, `FloatLabel`, `Message` para errores |
+| Acciones                                         | `Button` (una sola variante primaria por pantalla), `SplitButton`, `Menu`                                                                                                        |
+| Avisos                                           | `Toast` para resultados, `ConfirmDialog` para acciones destructivas                                                                                                              |
+| Carga                                            | `Skeleton` con la forma del contenido; nunca un spinner de pantalla completa                                                                                                     |
+| Etiquetas de estado                              | `Tag`, `Chip`                                                                                                                                                                    |
+| Navegación                                       | `Menubar` / `PanelMenu` / `Drawer` según la clase de ventana                                                                                                                     |
 
 Si PrimeNG no tiene algo, se construye con el CDK de Angular (a11y, overlays) antes que con otra librería.
 
 ## 4. Estados de cada pantalla
 
 - **Cargando**: `Skeleton` con la forma real del contenido.
-- **Vacío**: explica qué falta y ofrece la acción (*Aún no tienes colecciones. Crear colección*). Sin ilustraciones genéricas.
+- **Vacío**: explica qué falta y ofrece la acción (_Aún no tienes colecciones. Crear colección_). Sin ilustraciones genéricas.
 - **Error**: mensaje traducido desde el código del Problem Details y botón de reintento. Nunca un error técnico crudo.
 - **Sin permiso / no encontrado**: página 404 común (el backend devuelve 404 también para lo ajeno).
 - **Optimista**: tras guardar, feedback inmediato y `Toast` breve; si falla, se revierte y se avisa.
@@ -72,7 +72,7 @@ Si PrimeNG no tiene algo, se construye con el CDK de Angular (a11y, overlays) an
 5. Todo elemento interactivo tiene `:focus-visible` inmediato y visible.
 6. Toda animación tiene alternativa con `prefers-reduced-motion`.
 7. **Nunca datos inventados**: ni métricas, ni testimonios, ni logos, ni recuentos de relleno. Si falta un dato, se muestra el estado vacío.
-8. Sin *eyebrows* (la etiqueta pequeña encima de cada título) y sin etiquetas en mayúsculas espaciadas o versalitas: etiquetas, cabeceras de tabla y chips en la fuente de cuerpo, un paso más pequeñas, en minúscula o tipo oración.
+8. Sin _eyebrows_ (la etiqueta pequeña encima de cada título) y sin etiquetas en mayúsculas espaciadas o versalitas: etiquetas, cabeceras de tabla y chips en la fuente de cuerpo, un paso más pequeñas, en minúscula o tipo oración.
 9. Sin cadenas de metadatos unidas por puntos medios, sin flechas pegadas al texto de un enlace, sin puntos de estado decorativos.
 10. Nunca degradados morado-azul, tarjeta dentro de tarjeta, emojis como iconos ni ventanas de navegador dibujadas.
 11. Una idea por pantalla; textos cortos y concretos del dominio (colecciones, ítems, plataformas), no frases de marketing genéricas.

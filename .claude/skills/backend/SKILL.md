@@ -19,12 +19,14 @@ Fuente de verdad: el [documento de diseño](https://claude.ai/artifact/6DsUTr6A7
 ## Reglas que no se negocian
 
 **Dependencias**
+
 - `domain` no importa nada externo: ni NestJS, ni Drizzle, ni Zod, ni `node:*` salvo tipos triviales. Solo TypeScript y `shared-kernel`.
 - `application` depende de `domain` y define los **puertos** (interfaces) que necesita.
 - `infrastructure` e `interface` dependen de `application`; nunca al revés.
 - Un módulo solo usa otro a través de su API pública (`index.ts` con casos de uso) o de **eventos de dominio**. Nada de importar internos ajenos: lo vigila `dependency-cruiser` en CI.
 
 **SOLID**
+
 - Un caso de uso por clase (`AddItemToCollection`, `SearchExternalGames`), con un único método `execute`.
 - Controladores sin lógica: validan entrada, llaman al caso de uso y mapean el resultado.
 - Extensión por registro, no por `if/switch`: tipos de colección, tipos de campo y proveedores se añaden registrando una clase nueva.
@@ -32,12 +34,14 @@ Fuente de verdad: el [documento de diseño](https://claude.ai/artifact/6DsUTr6A7
 - Los casos de uso reciben puertos por constructor; la composición (módulo NestJS) inyecta adaptadores.
 
 **Errores**
+
 - Errores de negocio como valores con `Result<T, E>` del `shared-kernel`; no se lanzan excepciones para casos previstos.
 - Tipos de error de dominio: `ValidationError`, `NotFound`, `Forbidden`, `Conflict`, `ExternalServiceUnavailable`.
 - Un único filtro global los traduce a **Problem Details (RFC 9457)**. Lo inesperado se registra con id de correlación y sale como 500 genérico, sin trazas.
 - El backend no devuelve textos de UI: devuelve códigos de error y claves (`condition.like_new`) que traduce el frontend.
 
 **Datos**
+
 - Nunca se expone una entidad: Mapper/DTO entre dominio, persistencia y API.
 - Dinero con el objeto de valor `Money` (entero en unidades mínimas + código ISO 4217). Nunca `number` con decimales para importes.
 - Reloj e id generator son puertos (`Clock`, `IdGenerator`); nunca `new Date()` ni `randomUUID()` dentro del dominio o de un caso de uso.
@@ -45,6 +49,7 @@ Fuente de verdad: el [documento de diseño](https://claude.ai/artifact/6DsUTr6A7
 - Toda migración es reversible o documenta por qué no.
 
 **Seguridad (resumen; detalle en [references/security.md](references/security.md))**
+
 - Cada caso de uso recibe el `userId` del contexto autenticado y filtra por `owner_id`. Nunca se confía en un `ownerId` del cuerpo.
 - Recursos de otro usuario devuelven **404**, no 403.
 - Toda entrada se valida con Zod en modo estricto (rechaza propiedades desconocidas, limita longitudes).
@@ -52,6 +57,7 @@ Fuente de verdad: el [documento de diseño](https://claude.ai/artifact/6DsUTr6A7
 - Ni secretos, ni tokens, ni contraseñas, ni emails completos en logs.
 
 **Testing (detalle en [references/testing.md](references/testing.md))**
+
 - Dominio: Vitest, sin mocks. Casos de uso: fakes en memoria reutilizables, no mocks ad hoc.
 - Todo puerto con más de una implementación tiene una batería de **contract tests** que corre contra el fake y contra el adaptador real.
 - Todo endpoint nuevo lleva el test de aislamiento: «el usuario B no puede leer ni modificar recursos de A».

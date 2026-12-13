@@ -2,21 +2,21 @@
 
 Usa el patrón cuando resuelve un problema real del cambio, no por adorno. Esta tabla dice dónde se espera cada uno; si introduces uno fuera de ella, justifícalo en el PR.
 
-| Patrón | Dónde se usa | Señal de que lo necesitas |
-| --- | --- | --- |
-| Repository + Unit of Work | Persistencia de agregados; una transacción por caso de uso | Un caso de uso modifica más de una tabla |
-| Adapter | Cada proveedor de metadatos (IGDB, RAWG), almacenamiento de ficheros | Hablas con un sistema externo |
-| Decorator | Caché, rate limit, reintentos y circuit breaker sobre proveedores; logging y métricas sobre casos de uso | Quieres añadir un comportamiento transversal sin tocar la clase |
-| Strategy | Tipos de dato de campos (`FieldTypeStrategy`), hashing de contraseñas | Varias variantes del mismo algoritmo |
-| Registry + Factory | `TypeRegistry` de tipos de colección; fábrica de validadores Zod a partir de definiciones | Añadir una variante debería ser registrar una clase |
-| Chain of Responsibility | Orden de consulta de proveedores (IGDB y, si falla, RAWG) | Varios manejadores en orden con respaldo |
-| Specification | Filtros de listado combinables que el repositorio traduce a SQL | Filtros que se combinan con AND/OR |
-| Command / Query | Casos de uso de escritura y de lectura separados | Siempre |
-| Domain Events + Observer | `ItemAdded`, `CatalogEntryLinked`... para estadísticas, comunidad y trabajos | Otro módulo debe reaccionar sin que el emisor lo conozca |
-| State machine | Intercambios (`trading`) | Un agregado con estados y transiciones permitidas |
-| Result / Either | Errores de negocio | Siempre para fallos previstos |
-| Mapper / DTO | Entre dominio, persistencia y API | Siempre: nunca se expone una entidad |
-| Outbox | Eventos que disparan notificaciones o emails | El efecto no puede perderse si el proceso cae |
+| Patrón                    | Dónde se usa                                                                                             | Señal de que lo necesitas                                       |
+| ------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Repository + Unit of Work | Persistencia de agregados; una transacción por caso de uso                                               | Un caso de uso modifica más de una tabla                        |
+| Adapter                   | Cada proveedor de metadatos (IGDB, RAWG), almacenamiento de ficheros                                     | Hablas con un sistema externo                                   |
+| Decorator                 | Caché, rate limit, reintentos y circuit breaker sobre proveedores; logging y métricas sobre casos de uso | Quieres añadir un comportamiento transversal sin tocar la clase |
+| Strategy                  | Tipos de dato de campos (`FieldTypeStrategy`), hashing de contraseñas                                    | Varias variantes del mismo algoritmo                            |
+| Registry + Factory        | `TypeRegistry` de tipos de colección; fábrica de validadores Zod a partir de definiciones                | Añadir una variante debería ser registrar una clase             |
+| Chain of Responsibility   | Orden de consulta de proveedores (IGDB y, si falla, RAWG)                                                | Varios manejadores en orden con respaldo                        |
+| Specification             | Filtros de listado combinables que el repositorio traduce a SQL                                          | Filtros que se combinan con AND/OR                              |
+| Command / Query           | Casos de uso de escritura y de lectura separados                                                         | Siempre                                                         |
+| Domain Events + Observer  | `ItemAdded`, `CatalogEntryLinked`... para estadísticas, comunidad y trabajos                             | Otro módulo debe reaccionar sin que el emisor lo conozca        |
+| State machine             | Intercambios (`trading`)                                                                                 | Un agregado con estados y transiciones permitidas               |
+| Result / Either           | Errores de negocio                                                                                       | Siempre para fallos previstos                                   |
+| Mapper / DTO              | Entre dominio, persistencia y API                                                                        | Siempre: nunca se expone una entidad                            |
+| Outbox                    | Eventos que disparan notificaciones o emails                                                             | El efecto no puede perderse si el proceso cae                   |
 
 ## Ejemplos breves
 
@@ -24,14 +24,18 @@ Usa el patrón cuando resuelve un problema real del cambio, no por adorno. Esta 
 
 ```ts
 export class Money {
-  private constructor(readonly amountMinor: number, readonly currency: CurrencyCode) {}
+  private constructor(
+    readonly amountMinor: number,
+    readonly currency: CurrencyCode,
+  ) {}
   static of(amountMinor: number, currency: CurrencyCode): Result<Money, ValidationError> {
     if (!Number.isSafeInteger(amountMinor) || amountMinor < 0)
       return err(new ValidationError('money.invalid_amount'));
     return ok(new Money(amountMinor, currency));
   }
   add(other: Money): Result<Money, ValidationError> {
-    if (other.currency !== this.currency) return err(new ValidationError('money.currency_mismatch'));
+    if (other.currency !== this.currency)
+      return err(new ValidationError('money.currency_mismatch'));
     return Money.of(this.amountMinor + other.amountMinor, this.currency);
   }
 }
@@ -43,7 +47,11 @@ Constructor privado y fábrica que valida: un objeto de valor inválido no puede
 
 ```ts
 export class CachedMetadataProvider implements MetadataProvider {
-  constructor(private readonly inner: MetadataProvider, private readonly cache: Cache, private readonly ttl: number) {}
+  constructor(
+    private readonly inner: MetadataProvider,
+    private readonly cache: Cache,
+    private readonly ttl: number,
+  ) {}
   async search(q: GameQuery) {
     const key = `meta:${this.inner.id}:${q.hash()}`;
     const hit = await this.cache.get<GameCandidate[]>(key);
@@ -62,7 +70,9 @@ La composición encadena: `new CircuitBreaker(new RateLimited(new Cached(new Igd
 ```ts
 export class FieldTypeRegistry {
   private readonly strategies = new Map<DataType, FieldTypeStrategy>();
-  register(s: FieldTypeStrategy) { this.strategies.set(s.dataType, s); }
+  register(s: FieldTypeStrategy) {
+    this.strategies.set(s.dataType, s);
+  }
   get(t: DataType): FieldTypeStrategy {
     const s = this.strategies.get(t);
     if (!s) throw new Error(`Unknown data type ${t}`); // error de programación, no de negocio
@@ -76,7 +86,12 @@ Añadir un tipo de campo = una clase `FieldTypeStrategy` nueva + registrarla. Ni
 ### Specification
 
 ```ts
-const spec = and(ownedBy(userId), inCollection(collectionId), onPlatform('ps2'), customField('region', eq('PAL')));
+const spec = and(
+  ownedBy(userId),
+  inCollection(collectionId),
+  onPlatform('ps2'),
+  customField('region', eq('PAL')),
+);
 const page = await itemReader.list(spec, { cursor, limit: 50 });
 ```
 
