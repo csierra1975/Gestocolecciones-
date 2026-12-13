@@ -1,0 +1,42 @@
+{
+  "name": "gestocolecciones",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Gesti\u00f3n de colecciones personales: monorepo con API (NestJS) y web (Angular).",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build:contracts && npm run build -w @gestocolecciones/backend && npm run build -w @gestocolecciones/frontend",
+    "dev:backend": "npm run start:dev -w @gestocolecciones/backend",
+    "dev:frontend": "npm run start -w @gestocolecciones/frontend",
+    "lint": "npm run build:contracts && eslint . && npm run lint:deps -w @gestocolecciones/backend",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "npm run build:contracts && npm run typecheck --workspaces --if-present",
+    "test": "npm run build:contracts && npm run test --workspaces --if-present",
+    "test:cov": "npm run build:contracts && npm run test:cov --workspaces --if-present",
+    "test:e2e": "npm run build:contracts && npm run test:e2e --workspaces --if-present",
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down",
+    "build:contracts": "npm run build -w @gestocolecciones/contracts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "angular-eslint": "^22.8.0",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-import-resolver-typescript": "^4.4.6",
+    "eslint-plugin-boundaries": "^7.4.5",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0"
+  },
+  "type": "module"
+}

@@ -1,0 +1,110 @@
+# Gestocolecciones
+
+Aplicación web para gestionar colecciones personales, empezando por videojuegos (juegos, consolas y accesorios). Backend en Node.js con NestJS y frontend en Angular, con arquitectura hexagonal, SOLID y tests desde el primer día.
+
+- Diseño completo: [documento de diseño](https://claude.ai/artifact/6DsUTr6A75boDoL3Qg4eF7)
+- Roadmap: [docs/roadmap.md](docs/roadmap.md)
+- Decisiones de arquitectura: [docs/adr](docs/adr/README.md)
+
+## Estructura
+
+```
+apps/
+  backend/     API REST (NestJS 12 + Fastify, Drizzle, PostgreSQL, Redis)
+  frontend/    Web (Angular 22 zoneless, PrimeNG, Transloco, NgRx Signals)
+packages/
+  contracts/   Esquemas Zod y tipos compartidos entre backend y frontend
+docs/          Roadmap y ADRs
+infra/         Scripts de inicialización de la infraestructura local
+```
+
+### Backend
+
+Monolito modular con arquitectura hexagonal ([ADR 001](docs/adr/001-monolito-modular-hexagonal.md)). Cada módulo de negocio vive en `apps/backend/src/modules/<módulo>/`:
+
+```
+domain/          entidades, objetos de valor, reglas de negocio (TypeScript puro)
+application/     casos de uso (una clase por caso) y puertos en application/ports
+infrastructure/  adaptadores que implementan los puertos (Drizzle, Redis, proveedores)
+interface/       controladores HTTP, sin lógica
+testing/         fakes reutilizables de los puertos
+<módulo>.module.ts   composición: NestJS enchufa adaptadores a puertos
+index.ts         API pública del módulo
+```
+
+Las dependencias van siempre hacia el dominio. `npm run lint` lo comprueba con dependency-cruiser: el dominio no importa frameworks, la aplicación no conoce adaptadores y un módulo no puede usar los internos de otro.
+
+Lo transversal está en `src/shared-kernel` (`Result`, errores de dominio, puertos `Clock` e `IdGenerator`, filtro de Problem Details, pipe de validación con Zod) y en `src/infrastructure` (conexiones a PostgreSQL y Redis). El módulo `health` sirve de ejemplo completo.
+
+### Frontend
+
+```
+src/app/
+  core/         configuración, interceptores HTTP, i18n
+  shared/       componentes de presentación (solo input/output)
+  data-access/  servicios de API y stores (NgRx Signal Store)
+  features/     una carpeta por feature, cargada de forma diferida
+```
+
+Una feature solo puede importar de `core`, `shared` y `data-access`, nunca de otra feature (lo comprueba ESLint con eslint-plugin-boundaries). Textos en `public/i18n/{es,en}.json`; español por defecto.
+
+## Requisitos
+
+- Node.js 24 (`.nvmrc`; funciona desde 22.12)
+- Docker con Docker Compose
+
+## Arrancar en local
+
+```bash
+npm install
+npm run infra:up                           # PostgreSQL 17, Redis y MinIO
+cp apps/backend/.env.example apps/backend/.env
+npm run dev:backend                        # http://localhost:3000/api/v1/health
+npm run dev:frontend                       # http://localhost:4200
+```
+
+El frontend redirige `/api` al backend con el proxy de `ng serve` (`apps/frontend/proxy.conf.json`).
+
+La configuración del backend se valida con Zod al arrancar: si falta una variable obligatoria, la app no arranca y dice cuál. Todas las variables están documentadas en [`apps/backend/.env.example`](apps/backend/.env.example).
+
+### Endpoints disponibles
+
+| Método | Ruta                   | Descripción                                                   |
+| ------ | ---------------------- | ------------------------------------------------------------- |
+| GET    | `/api/v1/health`       | Liveness: el proceso responde                                 |
+| GET    | `/api/v1/health/ready` | Readiness: comprueba PostgreSQL y Redis (503 si alguno falla) |
+
+## Comandos
+
+| Comando                                            | Qué hace                                                                    |
+| -------------------------------------------------- | --------------------------------------------------------------------------- |
+| `npm run lint`                                     | ESLint en todo el repo y fronteras de capas con dependency-cruiser          |
+| `npm run format` / `format:check`                  | Prettier                                                                    |
+| `npm run typecheck`                                | `tsc --noEmit` en los tres paquetes                                         |
+| `npm test`                                         | Tests unitarios y e2e (Vitest)                                              |
+| `npm run test:cov`                                 | Tests con umbrales de cobertura: dominio y aplicación ≥ 90 %, global ≥ 80 % |
+| `npm run build`                                    | Compila contratos, backend y frontend                                       |
+| `npm run db:generate -w @gestocolecciones/backend` | Genera migraciones de Drizzle                                               |
+| `npm run db:migrate -w @gestocolecciones/backend`  | Aplica migraciones                                                          |
+
+## Tests
+
+- Dominio y casos de uso se prueban sin red ni base de datos, sustituyendo los puertos por fakes (`testing/`).
+- Los tests e2e del backend (`apps/backend/test`) arrancan la app completa con la configuración HTTP real y fakes en lugar de PostgreSQL y Redis.
+- El reloj y los ids se inyectan (`FixedClock`, `SequentialIdGenerator`) para que los tests sean deterministas.
+
+## Seguridad incluida
+
+- Cabeceras con Helmet (CSP mínima, HSTS, nosniff, Referrer-Policy) y CORS solo para los orígenes configurados.
+- Límite de tamaño del cuerpo y validación estricta de entrada con Zod.
+- Errores en formato Problem Details (RFC 9457); los errores inesperados devuelven un 500 genérico sin trazas.
+- Logs estructurados con Pino, id de correlación (`x-request-id`) y redacción de cabeceras sensibles.
+- CI con gitleaks, `npm audit`, CodeQL y Dependabot.
+
+## Integración continua
+
+Cada pull request ejecuta formato, lint, tipos, tests con cobertura, build y escaneo de seguridad (`.github/workflows`). Para que bloquee el merge, activa la protección de `main` en GitHub (Settings → Branches) exigiendo los checks de CI.
+
+## Flujo de trabajo
+
+Cada tarea o feature se desarrolla en su propia rama y entra en `main` mediante pull request.

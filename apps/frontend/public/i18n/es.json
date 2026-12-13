@@ -1,0 +1,24 @@
+{
+  "app": { "name": "Gestocolecciones", "language": "Idioma" },
+  "home": {
+    "title": "Bienvenido",
+    "intro": "Gestiona tus colecciones de videojuegos y mucho más.",
+    "backend": "Estado del servidor:",
+    "retry": "Comprobar de nuevo"
+  },
+  "status": {
+    "idle": "Sin comprobar",
+    "loading": "Comprobando…",
+    "up": "Conectado",
+    "down": "Sin conexión"
+  },
+  "errors": {
+    "network_error": "No se puede contactar con el servidor.",
+    "not_found": "No encontrado.",
+    "forbidden": "No tienes permiso para hacer esto.",
+    "conflict": "Otra persona ha cambiado estos datos. Recarga e inténtalo de nuevo.",
+    "validation_failed": "Revisa los campos marcados.",
+    "internal_error": "Algo ha fallado. Inténtalo más tarde.",
+    "unexpected_error": "Error inesperado."
+  }
+}
