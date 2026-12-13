@@ -2,12 +2,17 @@ import { FixedClock } from '../../../shared-kernel/testing/fixed-clock.js';
 import { SequentialIdGenerator } from '../../../shared-kernel/testing/sequential-id-generator.js';
 import { EmailVerificationIssuer } from '../application/email-verification-issuer.js';
 import { NewPasswordValidator } from '../application/new-password-validator.js';
+import { SessionIssuer } from '../application/session-issuer.js';
+import { FakeAccessTokens } from './fake-access-tokens.js';
+import { InMemoryRefreshSessionRepository } from './in-memory-refresh-session-repository.js';
 import { FakeAccountMailer } from './fake-account-mailer.js';
 import { FakeBreachedPasswordChecker } from './fake-breached-password-checker.js';
 import { FakeOpaqueTokenGenerator } from './fake-opaque-token-generator.js';
 import { FakePasswordHasher } from './fake-password-hasher.js';
 import { InMemoryAccountTokenRepository } from './in-memory-account-token-repository.js';
 import { InMemoryUserRepository } from './in-memory-user-repository.js';
+
+export const REFRESH_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 /** Todos los fakes del módulo identity conectados entre sí, para tests de casos de uso. */
 export function identityFixture() {
@@ -21,6 +26,16 @@ export function identityFixture() {
   const breached = new FakeBreachedPasswordChecker();
   const passwords = new NewPasswordValidator(breached);
   const verification = new EmailVerificationIssuer(tokens, generator, mailer, ids, clock);
+  const sessions = new InMemoryRefreshSessionRepository();
+  const accessTokens = new FakeAccessTokens();
+  const sessionIssuer = new SessionIssuer(
+    sessions,
+    accessTokens,
+    generator,
+    ids,
+    clock,
+    REFRESH_TTL_MS,
+  );
   return {
     clock,
     ids,
@@ -32,6 +47,9 @@ export function identityFixture() {
     breached,
     passwords,
     verification,
+    sessions,
+    accessTokens,
+    sessionIssuer,
   };
 }
 

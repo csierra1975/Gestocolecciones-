@@ -1,4 +1,5 @@
-import { Module } from '@nestjs/common';
+import { Logger, Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { APP_CONFIG, type AppConfig } from '../../config/env.schema.js';
 import { DRIZZLE, type Database } from '../../infrastructure/database/database.module.js';
 import { CLOCK, type Clock } from '../../shared-kernel/application/ports/clock.js';
@@ -11,6 +12,20 @@ import {
   type IdGenerator,
 } from '../../shared-kernel/application/ports/id-generator.js';
 import { EmailVerificationIssuer } from './application/email-verification-issuer.js';
+import { GetCurrentUser } from './application/get-current-user.use-case.js';
+import { LogIn } from './application/log-in.use-case.js';
+import { LogOut } from './application/log-out.use-case.js';
+import {
+  ACCESS_TOKEN_ISSUER,
+  ACCESS_TOKEN_VERIFIER,
+  type AccessTokenIssuer,
+} from './application/ports/access-token.js';
+import {
+  REFRESH_SESSION_REPOSITORY,
+  type RefreshSessionRepository,
+} from './application/ports/refresh-session-repository.js';
+import { RefreshUserSession } from './application/refresh-session.use-case.js';
+import { SessionIssuer } from './application/session-issuer.js';
 import { NewPasswordValidator } from './application/new-password-validator.js';
 import { ACCOUNT_MAILER, type AccountMailer } from './application/ports/account-mailer.js';
 import {
@@ -36,12 +51,39 @@ import { DisabledBreachedPasswordChecker } from './infrastructure/disabled-breac
 import { TemplatedAccountMailer } from './infrastructure/email/templated-account-mailer.js';
 import { HibpBreachedPasswordChecker } from './infrastructure/hibp-breached-password-checker.js';
 import { DrizzleAccountTokenRepository } from './infrastructure/persistence/drizzle-account-token-repository.js';
+import {
+  generateAccessTokenKeys,
+  importAccessTokenKeys,
+  JoseAccessTokens,
+} from './infrastructure/jose-access-tokens.js';
+import { DrizzleRefreshSessionRepository } from './infrastructure/persistence/drizzle-refresh-session-repository.js';
 import { DrizzleUserRepository } from './infrastructure/persistence/drizzle-user-repository.js';
-import { AuthController } from './interface/auth.controller.js';
+import { AuthController, COOKIE_SETTINGS } from './interface/auth.controller.js';
+import { AccessTokenGuard, RolesGuard } from './interface/auth.guards.js';
+import { MeController } from './interface/me.controller.js';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+async function createAccessTokens(config: AppConfig): Promise<JoseAccessTokens> {
+  let keys;
+  if (config.JWT_PRIVATE_KEY && config.JWT_PUBLIC_KEY) {
+    keys = await importAccessTokenKeys(config.JWT_PRIVATE_KEY, config.JWT_PUBLIC_KEY);
+  } else {
+    new Logger('Identity').warn(
+      'Sin JWT_PRIVATE_KEY/JWT_PUBLIC_KEY: claves efímeras, las sesiones no sobreviven a un reinicio',
+    );
+    keys = await generateAccessTokenKeys();
+  }
+  return new JoseAccessTokens({
+    keys,
+    issuer: config.JWT_ISSUER,
+    ttlSeconds: config.JWT_ACCESS_TTL_SECONDS,
+  });
+}
 
 /** Composición del módulo identity: aquí (y solo aquí) se enchufan adaptadores a puertos. */
 @Module({
-  controllers: [AuthController],
+  controllers: [AuthController, MeController],
   providers: [
     // Adaptadores
     {
@@ -54,7 +96,20 @@ import { AuthController } from './interface/auth.controller.js';
       inject: [DRIZZLE],
       useFactory: (db: Database) => new DrizzleAccountTokenRepository(db),
     },
+    {
+      provide: REFRESH_SESSION_REPOSITORY,
+      inject: [DRIZZLE],
+      useFactory: (db: Database) => new DrizzleRefreshSessionRepository(db),
+    },
     { provide: PASSWORD_HASHER, useFactory: () => new Argon2PasswordHasher() },
+    { provide: JoseAccessTokens, inject: [APP_CONFIG], useFactory: createAccessTokens },
+    { provide: ACCESS_TOKEN_ISSUER, useExisting: JoseAccessTokens },
+    { provide: ACCESS_TOKEN_VERIFIER, useExisting: JoseAccessTokens },
+    {
+      provide: COOKIE_SETTINGS,
+      inject: [APP_CONFIG],
+      useFactory: (config: AppConfig) => ({ secure: config.COOKIE_SECURE }),
+    },
     { provide: OPAQUE_TOKEN_GENERATOR, useFactory: () => new CryptoOpaqueTokenGenerator() },
     {
       provide: BREACHED_PASSWORD_CHECKER,
@@ -92,6 +147,33 @@ import { AuthController } from './interface/auth.controller.js';
         ids: IdGenerator,
         clock: Clock,
       ) => new EmailVerificationIssuer(tokens, generator, mailer, ids, clock),
+    },
+    {
+      provide: SessionIssuer,
+      inject: [
+        REFRESH_SESSION_REPOSITORY,
+        ACCESS_TOKEN_ISSUER,
+        OPAQUE_TOKEN_GENERATOR,
+        ID_GENERATOR,
+        CLOCK,
+        APP_CONFIG,
+      ],
+      useFactory: (
+        sessions: RefreshSessionRepository,
+        accessTokens: AccessTokenIssuer,
+        generator: OpaqueTokenGenerator,
+        ids: IdGenerator,
+        clock: Clock,
+        config: AppConfig,
+      ) =>
+        new SessionIssuer(
+          sessions,
+          accessTokens,
+          generator,
+          ids,
+          clock,
+          config.REFRESH_TOKEN_TTL_DAYS * DAY_MS,
+        ),
     },
     // Casos de uso
     {
@@ -131,6 +213,46 @@ import { AuthController } from './interface/auth.controller.js';
       useFactory: (users: UserRepository, verification: EmailVerificationIssuer) =>
         new ResendEmailVerification(users, verification),
     },
+    {
+      provide: LogIn,
+      inject: [USER_REPOSITORY, PASSWORD_HASHER, SessionIssuer],
+      useFactory: (users: UserRepository, hasher: PasswordHasher, sessions: SessionIssuer) =>
+        new LogIn(users, hasher, sessions),
+    },
+    {
+      provide: RefreshUserSession,
+      inject: [
+        REFRESH_SESSION_REPOSITORY,
+        USER_REPOSITORY,
+        OPAQUE_TOKEN_GENERATOR,
+        SessionIssuer,
+        CLOCK,
+      ],
+      useFactory: (
+        sessions: RefreshSessionRepository,
+        users: UserRepository,
+        generator: OpaqueTokenGenerator,
+        issuer: SessionIssuer,
+        clock: Clock,
+      ) => new RefreshUserSession(sessions, users, generator, issuer, clock),
+    },
+    {
+      provide: LogOut,
+      inject: [REFRESH_SESSION_REPOSITORY, OPAQUE_TOKEN_GENERATOR, CLOCK],
+      useFactory: (
+        sessions: RefreshSessionRepository,
+        generator: OpaqueTokenGenerator,
+        clock: Clock,
+      ) => new LogOut(sessions, generator, clock),
+    },
+    {
+      provide: GetCurrentUser,
+      inject: [USER_REPOSITORY],
+      useFactory: (users: UserRepository) => new GetCurrentUser(users),
+    },
+    // Guards globales: todo exige token salvo @Public(), y @Roles() restringe por rol.
+    { provide: APP_GUARD, useClass: AccessTokenGuard },
+    { provide: APP_GUARD, useClass: RolesGuard },
   ],
 })
 export class IdentityModule {}

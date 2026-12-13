@@ -12,12 +12,14 @@ import {
   ACCOUNT_TOKEN_REPOSITORY,
   BREACHED_PASSWORD_CHECKER,
   PASSWORD_HASHER,
+  REFRESH_SESSION_REPOSITORY,
   USER_REPOSITORY,
 } from '../../src/modules/identity/index.js';
 import { FakeHealthIndicator } from '../../src/modules/health/testing/fake-health-indicator.js';
 import { FakeAccountMailer } from '../../src/modules/identity/testing/fake-account-mailer.js';
 import { FakeBreachedPasswordChecker } from '../../src/modules/identity/testing/fake-breached-password-checker.js';
 import { FakePasswordHasher } from '../../src/modules/identity/testing/fake-password-hasher.js';
+import { InMemoryRefreshSessionRepository } from '../../src/modules/identity/testing/in-memory-refresh-session-repository.js';
 import { InMemoryAccountTokenRepository } from '../../src/modules/identity/testing/in-memory-account-token-repository.js';
 import { InMemoryUserRepository } from '../../src/modules/identity/testing/in-memory-user-repository.js';
 
@@ -41,6 +43,7 @@ export interface TestApp {
   readonly users: InMemoryUserRepository;
   readonly accountTokens: InMemoryAccountTokenRepository;
   readonly mailer: FakeAccountMailer;
+  readonly sessions: InMemoryRefreshSessionRepository;
   close(): Promise<void>;
 }
 
@@ -52,6 +55,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   const users = new InMemoryUserRepository();
   const accountTokens = new InMemoryAccountTokenRepository();
   const mailer = new FakeAccountMailer();
+  const sessions = new InMemoryRefreshSessionRepository();
 
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule.forRoot(testConfig)],
@@ -66,6 +70,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(users)
     .overrideProvider(ACCOUNT_TOKEN_REPOSITORY)
     .useValue(accountTokens)
+    .overrideProvider(REFRESH_SESSION_REPOSITORY)
+    .useValue(sessions)
     .overrideProvider(ACCOUNT_MAILER)
     .useValue(mailer)
     .overrideProvider(PASSWORD_HASHER)
@@ -81,5 +87,5 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   await configureApp(app, testConfig);
   await app.init();
   await app.getHttpAdapter().getInstance().ready();
-  return { app, users, accountTokens, mailer, close: () => app.close() };
+  return { app, users, accountTokens, mailer, sessions, close: () => app.close() };
 }

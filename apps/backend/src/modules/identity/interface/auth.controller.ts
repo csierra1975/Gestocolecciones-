@@ -1,25 +1,49 @@
-import { Body, Controller, HttpCode, HttpStatus, Inject, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Inject, Post, Req, Res } from '@nestjs/common';
 import {
+  loginRequestSchema,
   registerRequestSchema,
   resendVerificationRequestSchema,
   verifyEmailRequestSchema,
+  type LoginRequest,
   type ResendVerificationRequest,
+  type SessionResponse,
   type VerifyEmailRequest,
 } from '@gestocolecciones/contracts';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { z } from 'zod';
+import { Public } from '../../../shared-kernel/interface/http/auth-context.js';
 import { unwrapOrThrow } from '../../../shared-kernel/interface/http/domain-exception.js';
 import { ZodValidationPipe } from '../../../shared-kernel/interface/http/zod-validation.pipe.js';
+import { LogIn } from '../application/log-in.use-case.js';
+import { LogOut } from '../application/log-out.use-case.js';
+import { RefreshUserSession } from '../application/refresh-session.use-case.js';
 import { RegisterUser } from '../application/register-user.use-case.js';
 import { ResendEmailVerification } from '../application/resend-email-verification.use-case.js';
 import { VerifyEmail } from '../application/verify-email.use-case.js';
+import type { SessionClient } from '../domain/refresh-session.js';
+import { toSessionResponse } from './session.mapper.js';
+import {
+  assertCsrf,
+  clearSessionCookies,
+  readRefreshCookie,
+  setSessionCookies,
+  type CookieSettings,
+} from './session-cookies.js';
+
+export const COOKIE_SETTINGS = Symbol('CookieSettings');
 
 /** Adaptador HTTP de la cuenta: valida la entrada, llama al caso de uso y nada más. */
+@Public()
 @Controller('auth')
 export class AuthController {
   constructor(
     @Inject(RegisterUser) private readonly registerUser: RegisterUser,
     @Inject(VerifyEmail) private readonly verifyEmail: VerifyEmail,
     @Inject(ResendEmailVerification) private readonly resendVerification: ResendEmailVerification,
+    @Inject(LogIn) private readonly logIn: LogIn,
+    @Inject(RefreshUserSession) private readonly refreshSession: RefreshUserSession,
+    @Inject(LogOut) private readonly logOut: LogOut,
+    @Inject(COOKIE_SETTINGS) private readonly cookies: CookieSettings,
   ) {}
 
   @Post('register')
@@ -46,4 +70,56 @@ export class AuthController {
   ): Promise<void> {
     unwrapOrThrow(await this.resendVerification.execute(body));
   }
+
+  @Post('login')
+  @HttpCode(HttpStatus.OK)
+  async login(
+    @Body(new ZodValidationPipe(loginRequestSchema)) body: LoginRequest,
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ): Promise<SessionResponse> {
+    const tokens = unwrapOrThrow(await this.logIn.execute({ ...body, client: client(request) }));
+    setSessionCookies(reply, tokens.refreshToken, tokens.refreshTokenExpiresAt, this.cookies);
+    return toSessionResponse(tokens);
+  }
+
+  @Post('refresh')
+  @HttpCode(HttpStatus.OK)
+  async refresh(
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ): Promise<SessionResponse> {
+    assertCsrf(request);
+    const result = await this.refreshSession.execute({
+      refreshToken: readRefreshCookie(request) ?? '',
+      client: client(request),
+    });
+    if (!result.ok) {
+      clearSessionCookies(reply, this.cookies);
+    }
+    const tokens = unwrapOrThrow(result);
+    setSessionCookies(reply, tokens.refreshToken, tokens.refreshTokenExpiresAt, this.cookies);
+    return toSessionResponse(tokens);
+  }
+
+  @Post('logout')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async logout(
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ): Promise<void> {
+    assertCsrf(request);
+    await this.logOut.execute({ refreshToken: readRefreshCookie(request) });
+    clearSessionCookies(reply, this.cookies);
+  }
+}
+
+const MAX_USER_AGENT = 512;
+
+function client(request: FastifyRequest): SessionClient {
+  const userAgent = request.headers['user-agent'];
+  return {
+    userAgent: typeof userAgent === 'string' ? userAgent.slice(0, MAX_USER_AGENT) : null,
+    ip: request.ip || null,
+  };
 }

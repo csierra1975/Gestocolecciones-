@@ -26,14 +26,27 @@ describe('loadConfig', () => {
     );
   });
 
-  it('exige SMTP_URL en producción', () => {
-    expect(() => loadConfig({ ...validEnv, NODE_ENV: 'production' })).toThrow(/SMTP_URL/);
-    const config = loadConfig({
+  it('exige SMTP, claves JWT y cookies Secure en producción', () => {
+    const production = {
       ...validEnv,
       NODE_ENV: 'production',
       SMTP_URL: 'smtps://user:pass@smtp.example.com:465',
-    });
-    expect(config.SMTP_URL).toBe('smtps://user:pass@smtp.example.com:465');
+      JWT_PRIVATE_KEY: 'private',
+      JWT_PUBLIC_KEY: 'public',
+    };
+    expect(loadConfig(production).SMTP_URL).toBe('smtps://user:pass@smtp.example.com:465');
+    expect(() => loadConfig({ ...production, SMTP_URL: undefined })).toThrow(/SMTP_URL/);
+    expect(() => loadConfig({ ...production, JWT_PUBLIC_KEY: undefined })).toThrow(
+      /JWT_PRIVATE_KEY/,
+    );
+    expect(() => loadConfig({ ...production, COOKIE_SECURE: 'false' })).toThrow(/COOKIE_SECURE/);
+  });
+
+  it('limita la vida del token de acceso a 15 minutos', () => {
+    expect(loadConfig(validEnv).JWT_ACCESS_TTL_SECONDS).toBe(900);
+    expect(() => loadConfig({ ...validEnv, JWT_ACCESS_TTL_SECONDS: '3600' })).toThrow(
+      /JWT_ACCESS_TTL_SECONDS/,
+    );
   });
 
   it('rechaza SMTP_URL con un esquema inesperado', () => {
