@@ -2,6 +2,9 @@ version: 2
 updates:
   - package-ecosystem: npm
     directory: /
+    # Espera 7 días antes de proponer versiones recién publicadas (paquetes maliciosos o inestables).
+    cooldown:
+      default-days: 7
     schedule:
       interval: weekly
       day: monday
@@ -19,9 +22,15 @@ updates:
         patterns: ['eslint', '@eslint/*', 'typescript-eslint', 'eslint-*', 'prettier']
   - package-ecosystem: github-actions
     directory: /
+    # Espera 7 días antes de proponer versiones recién publicadas (paquetes maliciosos o inestables).
+    cooldown:
+      default-days: 7
     schedule:
       interval: weekly
   - package-ecosystem: docker-compose
     directory: /
+    # Espera 7 días antes de proponer versiones recién publicadas (paquetes maliciosos o inestables).
+    cooldown:
+      default-days: 7
     schedule:
       interval: monthly
