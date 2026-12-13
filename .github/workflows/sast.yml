@@ -1,0 +1,32 @@
+name: SAST
+
+# CodeQL necesita "code scanning", que en repositorios privados requiere GitHub Advanced
+# Security. Semgrep (open source) cubre el análisis estático sin ese requisito.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 4 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  semgrep:
+    name: Análisis estático (Semgrep)
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep:latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - run: >-
+          semgrep scan
+          --config p/typescript
+          --config p/javascript
+          --config p/nodejsscan
+          --config p/owasp-top-ten
+          --config p/github-actions
+          --metrics off
+          --error
+          --exclude package-lock.json

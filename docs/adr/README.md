@@ -1,0 +1,18 @@
+# Registro de decisiones de arquitectura (ADR)
+
+Cada decisión relevante se registra aquí con su contexto, la decisión, las alternativas y sus consecuencias. Copia [`000-plantilla.md`](000-plantilla.md) para crear una nueva.
+
+Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus fases.
+
+| ADR                                      | Decisión                                                      | Estado    |
+| ---------------------------------------- | ------------------------------------------------------------- | --------- |
+| [001](001-monolito-modular-hexagonal.md) | Monolito modular con arquitectura hexagonal                   | Aceptada  |
+| [002](002-nestjs-capa-exterior.md)       | NestJS (con Fastify) solo como capa exterior                  | Aceptada  |
+| [003](003-postgresql-columnas-jsonb.md)  | PostgreSQL con columnas relacionales y JSONB                  | Aceptada  |
+| [004](004-tipos-coleccion-en-codigo.md)  | Tipos de colección como definiciones en código y versionadas  | Propuesta |
+| [005](005-ficha-y-copia.md)              | Separar la ficha de la obra (CatalogEntry) de la copia (Item) | Propuesta |
+| [006](006-igdb-rawg.md)                  | IGDB como proveedor principal y RAWG como respaldo            | Propuesta |
+| [007](007-jwt-y-refresh-cookie.md)       | JWT corto en memoria y refresh token opaco en cookie HttpOnly | Propuesta |
+| [008](008-drizzle-orm.md)                | Drizzle ORM detrás de repositorios                            | Aceptada  |
+| [025](025-primeng.md)                    | PrimeNG como librería de componentes del frontend             | Aceptada  |
+| [026](026-monorepo-npm-workspaces.md)    | Monorepo con npm workspaces                                   | Aceptada  |

@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": ".",
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "strictPropertyInitialization": false,
+    "incremental": true,
+    "removeComments": true,
+    "types": ["node", "vitest/globals"]
+  },
+  "include": ["src", "test", "*.config.ts", "*.config.*.ts"]
+}

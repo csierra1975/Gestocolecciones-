@@ -1,0 +1,28 @@
+name: Funcionalidad
+description: Una funcionalidad o tarea nueva
+labels: ['enhancement']
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Objetivo
+      description: Qué se quiere conseguir y para quién.
+    validations:
+      required: true
+  - type: textarea
+    id: tasks
+    attributes:
+      label: Tareas
+      value: |
+        - [ ]
+  - type: input
+    id: requirements
+    attributes:
+      label: Requisitos relacionados
+      description: IDs del documento de diseño (por ejemplo RF-20, RNF-04).
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      multiple: true
+      options: [backend, frontend, contracts, infra, docs]

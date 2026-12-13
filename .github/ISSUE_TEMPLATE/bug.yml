@@ -1,0 +1,27 @@
+name: Error
+description: Algo no funciona como debería
+labels: ['bug']
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Qué pasa
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducirlo
+      value: |
+        1.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Qué debería pasar
+  - type: input
+    id: correlation
+    attributes:
+      label: Id de correlación
+      description: Valor de la cabecera x-request-id o del campo correlationId del error, si lo tienes.

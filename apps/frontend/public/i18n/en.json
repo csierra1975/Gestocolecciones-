@@ -1,0 +1,24 @@
+{
+  "app": { "name": "Gestocolecciones", "language": "Language" },
+  "home": {
+    "title": "Welcome",
+    "intro": "Manage your video game collections and much more.",
+    "backend": "Server status:",
+    "retry": "Check again"
+  },
+  "status": {
+    "idle": "Not checked",
+    "loading": "Checking…",
+    "up": "Connected",
+    "down": "Offline"
+  },
+  "errors": {
+    "network_error": "The server cannot be reached.",
+    "not_found": "Not found.",
+    "forbidden": "You are not allowed to do this.",
+    "conflict": "Someone else changed this data. Reload and try again.",
+    "validation_failed": "Check the highlighted fields.",
+    "internal_error": "Something went wrong. Try again later.",
+    "unexpected_error": "Unexpected error."
+  }
+}

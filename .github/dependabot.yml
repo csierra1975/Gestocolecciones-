@@ -1,0 +1,36 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    # Espera 7 días antes de proponer versiones recién publicadas (paquetes maliciosos o inestables).
+    cooldown:
+      default-days: 7
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    groups:
+      angular:
+        patterns: ['@angular/*', '@angular-devkit/*', 'angular-eslint']
+      nestjs:
+        patterns: ['@nestjs/*', 'fastify', '@fastify/*']
+      primeng:
+        patterns: ['primeng', '@primeuix/*']
+      testing:
+        patterns: ['vitest', '@vitest/*', 'supertest', '@types/supertest']
+      lint:
+        patterns: ['eslint', '@eslint/*', 'typescript-eslint', 'eslint-*', 'prettier']
+  - package-ecosystem: github-actions
+    directory: /
+    # Espera 7 días antes de proponer versiones recién publicadas (paquetes maliciosos o inestables).
+    cooldown:
+      default-days: 7
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker-compose
+    directory: /
+    # Espera 7 días antes de proponer versiones recién publicadas (paquetes maliciosos o inestables).
+    cooldown:
+      default-days: 7
+    schedule:
+      interval: monthly
