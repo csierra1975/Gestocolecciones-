@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { waitForEmailLink } from './support/mailpit';
 
-const PASSPHRASE = 'caballo correcto pila grapa';
+const CORRECT_HORSE = 'caballo correcto pila grapa';
 
 /** Email único por ejecución: el registro limita los envíos por dirección. */
 const uniqueEmail = (prefix: string) => `${prefix}-${Date.now()}@example.com`;
@@ -17,14 +17,14 @@ test('registro, verificación por email, login y sesión que sobrevive a la reca
 
   await page.getByRole('link', { name: 'Crear una cuenta' }).click();
   await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Contraseña nueva').fill(PASSPHRASE);
+  await page.getByLabel('Contraseña nueva').fill(CORRECT_HORSE);
   await page.getByRole('button', { name: 'Crear cuenta' }).click();
   await expect(page.getByText(/Revisa tu correo/)).toBeVisible();
 
   // Sin verificar, el login avisa y ofrece reenviar el email.
   await page.goto('/auth/login');
   await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Contraseña', { exact: true }).fill(PASSPHRASE);
+  await page.getByLabel('Contraseña', { exact: true }).fill(CORRECT_HORSE);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page.getByText('Tienes que verificar tu email antes de entrar.')).toBeVisible();
 
@@ -33,7 +33,7 @@ test('registro, verificación por email, login y sesión que sobrevive a la reca
 
   await page.getByRole('main').getByRole('link', { name: 'Iniciar sesión' }).click();
   await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Contraseña', { exact: true }).fill(PASSPHRASE);
+  await page.getByLabel('Contraseña', { exact: true }).fill(CORRECT_HORSE);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page.getByRole('link', { name: email })).toBeVisible();
 
