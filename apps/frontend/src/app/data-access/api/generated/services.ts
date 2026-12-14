@@ -6,3 +6,4 @@ export { CollectionTypesService } from './services/collection-types.service';
 export { CollectionsService } from './services/collections.service';
 export { HealthService } from './services/health.service';
 export { MeService } from './services/me.service';
+export { PlatformsService } from './services/platforms.service';

@@ -33,8 +33,22 @@
     {
       "idx": 4,
       "version": "7",
-      "when": 1797273441235,
-      "tag": "0004_collections",
+      "when": 1797273046975,
+      "tag": "0004_catalog_platforms",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797273067358,
+      "tag": "0005_catalog_platforms_seed",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797273744199,
+      "tag": "0006_collections",
       "breakpoints": true
     }
   ]
