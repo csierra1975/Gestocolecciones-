@@ -6,5 +6,6 @@ export { ACCOUNT_MAILER } from './application/ports/account-mailer.js';
 export { ACCOUNT_TOKEN_REPOSITORY } from './application/ports/account-token-repository.js';
 export { BREACHED_PASSWORD_CHECKER } from './application/ports/breached-password-checker.js';
 export { REFRESH_SESSION_REPOSITORY } from './application/ports/refresh-session-repository.js';
+export { LOGIN_ATTEMPT_STORE } from './application/ports/login-attempt-store.js';
 export { PASSWORD_HASHER } from './application/ports/password-hasher.js';
 export { USER_REPOSITORY } from './application/ports/user-repository.js';

@@ -20,7 +20,7 @@ describe('sesiones', () => {
 
   beforeEach(async () => {
     f = identityFixture();
-    logIn = new LogIn(f.users, f.hasher, f.sessionIssuer);
+    logIn = new LogIn(f.users, f.hasher, f.sessionIssuer, f.loginThrottle);
     refresh = new RefreshUserSession(f.sessions, f.users, f.generator, f.sessionIssuer, f.clock);
     logOut = new LogOut(f.sessions, f.generator, f.clock);
     await f.users.save(
@@ -119,6 +119,74 @@ describe('sesiones', () => {
         kind: 'forbidden',
         code: 'email_not_verified',
       });
+    });
+  });
+
+  describe('bloqueo progresivo', () => {
+    const fail = (email = 'ada@example.com', ip = client.ip) =>
+      logIn.execute({ email, password: 'otra contraseña larga', client: { ...client, ip } });
+
+    it('bloquea la cuenta 1 minuto al quinto fallo, sin comprobar la contraseña', async () => {
+      for (let i = 0; i < 5; i++) await fail();
+      const verify = vi.spyOn(f.hasher, 'verify');
+
+      const locked = await logIn.execute({
+        email: 'ada@example.com',
+        password: CORRECT_HORSE,
+        client,
+      });
+
+      expect(!locked.ok && locked.error).toMatchObject({
+        kind: 'too_many_requests',
+        code: 'login_locked',
+        retryAfterSeconds: 60,
+      });
+      expect(verify).not.toHaveBeenCalled();
+
+      f.clock.advance(60_000);
+      expect(
+        (await logIn.execute({ email: 'ada@example.com', password: CORRECT_HORSE, client })).ok,
+      ).toBe(true);
+    });
+
+    it('cada fallo durante el bloqueo progresivo dobla la espera', async () => {
+      for (let i = 0; i < 5; i++) await fail();
+      f.clock.advance(60_000);
+      await fail();
+
+      const locked = await fail();
+
+      expect(!locked.ok && locked.error).toMatchObject({ retryAfterSeconds: 120 });
+    });
+
+    it('bloquea igual un email sin cuenta, para no revelar cuáles existen', async () => {
+      for (let i = 0; i < 5; i++) await fail('nadie@example.com');
+      const locked = await fail('nadie@example.com');
+      expect(!locked.ok && locked.error.code).toBe('login_locked');
+    });
+
+    it('un acierto reinicia el contador de la cuenta', async () => {
+      for (let i = 0; i < 4; i++) await fail();
+      await login();
+      for (let i = 0; i < 4; i++) await fail();
+      expect(
+        (await logIn.execute({ email: 'ada@example.com', password: CORRECT_HORSE, client })).ok,
+      ).toBe(true);
+    });
+
+    it('bloquea la IP tras muchos fallos contra cuentas distintas', async () => {
+      for (let i = 0; i < 20; i++) await fail(`user${i}@example.com`, '198.51.100.9');
+
+      const fromIp = await logIn.execute({
+        email: 'ada@example.com',
+        password: CORRECT_HORSE,
+        client: { ...client, ip: '198.51.100.9' },
+      });
+
+      expect(!fromIp.ok && fromIp.error.code).toBe('login_locked');
+      expect(
+        (await logIn.execute({ email: 'ada@example.com', password: CORRECT_HORSE, client })).ok,
+      ).toBe(true);
     });
   });
 

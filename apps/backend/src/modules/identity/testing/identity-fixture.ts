@@ -2,7 +2,9 @@ import { FixedClock } from '../../../shared-kernel/testing/fixed-clock.js';
 import { SequentialIdGenerator } from '../../../shared-kernel/testing/sequential-id-generator.js';
 import { EmailVerificationIssuer } from '../application/email-verification-issuer.js';
 import { NewPasswordValidator } from '../application/new-password-validator.js';
+import { LoginThrottle } from '../application/login-throttle.js';
 import { SessionIssuer } from '../application/session-issuer.js';
+import { InMemoryLoginAttemptStore } from './in-memory-login-attempt-store.js';
 import { FakeAccessTokens } from './fake-access-tokens.js';
 import { InMemoryRefreshSessionRepository } from './in-memory-refresh-session-repository.js';
 import { FakeAccountMailer } from './fake-account-mailer.js';
@@ -36,6 +38,8 @@ export function identityFixture() {
     clock,
     REFRESH_TTL_MS,
   );
+  const loginAttempts = new InMemoryLoginAttemptStore(clock);
+  const loginThrottle = new LoginThrottle(loginAttempts);
   return {
     clock,
     ids,
@@ -50,6 +54,8 @@ export function identityFixture() {
     sessions,
     accessTokens,
     sessionIssuer,
+    loginAttempts,
+    loginThrottle,
   };
 }
 

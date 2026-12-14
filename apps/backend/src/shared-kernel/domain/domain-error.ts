@@ -8,6 +8,7 @@ export type DomainErrorKind =
   | 'not_found'
   | 'forbidden'
   | 'conflict'
+  | 'too_many_requests'
   | 'external_service_unavailable';
 
 export interface FieldIssue {
@@ -66,6 +67,18 @@ export class ConflictError extends DomainError {
 
   constructor(code = 'conflict', detail?: string) {
     super(code, detail);
+  }
+}
+
+/** Límite de peticiones o bloqueo temporal. Indica cuándo se puede reintentar. */
+export class TooManyRequestsError extends DomainError {
+  readonly kind = 'too_many_requests' as const;
+
+  constructor(
+    readonly retryAfterSeconds: number,
+    code = 'too_many_requests',
+  ) {
+    super(code);
   }
 }
 

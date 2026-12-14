@@ -6,6 +6,7 @@ import {
   ExternalServiceUnavailableError,
   ForbiddenError,
   NotFoundError,
+  TooManyRequestsError,
   UnauthorizedError,
   ValidationError,
 } from '../../domain/domain-error.js';
@@ -81,6 +82,14 @@ describe('ProblemDetailsFilter', () => {
       instance: '/api/v1/things/1',
       correlationId: 'corr-1',
     });
+  });
+
+  it('añade Retry-After a los 429', () => {
+    const { host, reply } = fakeHost();
+    filter.catch(new DomainException(new TooManyRequestsError(42, 'login_locked')), host);
+    expect(reply.statusCode).toBe(429);
+    expect(reply.headers['retry-after']).toBe('42');
+    expect(reply.body).toMatchObject({ code: 'login_locked' });
   });
 
   it('traduce las HttpException de NestJS', () => {

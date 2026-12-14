@@ -19,7 +19,7 @@ export default defineConfig({
           // PostgreSQL real con Testcontainers (o TEST_DATABASE_URL). Comparten base de
           // datos, así que los ficheros corren en serie.
           include: ['src/**/*.int-spec.ts', 'test/**/*.int-spec.ts'],
-          globalSetup: ['./test/support/postgres.global-setup.ts'],
+          globalSetup: ['./test/support/integration.global-setup.ts'],
           fileParallelism: false,
           hookTimeout: 120_000,
           testTimeout: 20_000,

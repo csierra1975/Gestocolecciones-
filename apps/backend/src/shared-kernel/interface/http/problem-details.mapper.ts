@@ -12,6 +12,7 @@ const STATUS_BY_KIND: Record<DomainErrorKind, { status: number; title: string }>
   // Los recursos ajenos se responden como 404 en los casos de uso; 403 queda para roles.
   forbidden: { status: 403, title: 'Forbidden' },
   conflict: { status: 409, title: 'Conflict' },
+  too_many_requests: { status: 429, title: 'Too Many Requests' },
   external_service_unavailable: { status: 503, title: 'Service Unavailable' },
 };
 

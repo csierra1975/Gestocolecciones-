@@ -166,3 +166,6 @@ dist/
 !.vscode/extensions.json
 .idea/
 .DS_Store
+
+# Volcado de Redis en local
+dump.rdb

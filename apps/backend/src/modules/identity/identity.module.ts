@@ -1,7 +1,9 @@
 import { Logger, Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { APP_CONFIG, type AppConfig } from '../../config/env.schema.js';
+import type { Redis } from 'ioredis';
 import { DRIZZLE, type Database } from '../../infrastructure/database/database.module.js';
+import { REDIS } from '../../infrastructure/redis/redis.module.js';
 import { CLOCK, type Clock } from '../../shared-kernel/application/ports/clock.js';
 import {
   EMAIL_SENDER,
@@ -14,6 +16,11 @@ import {
 import { EmailVerificationIssuer } from './application/email-verification-issuer.js';
 import { GetCurrentUser } from './application/get-current-user.use-case.js';
 import { LogIn } from './application/log-in.use-case.js';
+import { LoginThrottle } from './application/login-throttle.js';
+import {
+  LOGIN_ATTEMPT_STORE,
+  type LoginAttemptStore,
+} from './application/ports/login-attempt-store.js';
 import { LogOut } from './application/log-out.use-case.js';
 import {
   ACCESS_TOKEN_ISSUER,
@@ -48,6 +55,7 @@ import { ResetPassword } from './application/reset-password.use-case.js';
 import { ResendEmailVerification } from './application/resend-email-verification.use-case.js';
 import { VerifyEmail } from './application/verify-email.use-case.js';
 import { Argon2PasswordHasher } from './infrastructure/argon2-password-hasher.js';
+import { RedisLoginAttemptStore } from './infrastructure/redis-login-attempt-store.js';
 import { CryptoOpaqueTokenGenerator } from './infrastructure/crypto-opaque-token-generator.js';
 import { DisabledBreachedPasswordChecker } from './infrastructure/disabled-breached-password-checker.js';
 import { TemplatedAccountMailer } from './infrastructure/email/templated-account-mailer.js';
@@ -102,6 +110,11 @@ async function createAccessTokens(config: AppConfig): Promise<JoseAccessTokens> 
       provide: REFRESH_SESSION_REPOSITORY,
       inject: [DRIZZLE],
       useFactory: (db: Database) => new DrizzleRefreshSessionRepository(db),
+    },
+    {
+      provide: LOGIN_ATTEMPT_STORE,
+      inject: [REDIS],
+      useFactory: (redis: Redis) => new RedisLoginAttemptStore(redis),
     },
     { provide: PASSWORD_HASHER, useFactory: () => new Argon2PasswordHasher() },
     { provide: JoseAccessTokens, inject: [APP_CONFIG], useFactory: createAccessTokens },
@@ -177,6 +190,11 @@ async function createAccessTokens(config: AppConfig): Promise<JoseAccessTokens> 
           config.REFRESH_TOKEN_TTL_DAYS * DAY_MS,
         ),
     },
+    {
+      provide: LoginThrottle,
+      inject: [LOGIN_ATTEMPT_STORE],
+      useFactory: (store: LoginAttemptStore) => new LoginThrottle(store),
+    },
     // Casos de uso
     {
       provide: RegisterUser,
@@ -217,9 +235,13 @@ async function createAccessTokens(config: AppConfig): Promise<JoseAccessTokens> 
     },
     {
       provide: LogIn,
-      inject: [USER_REPOSITORY, PASSWORD_HASHER, SessionIssuer],
-      useFactory: (users: UserRepository, hasher: PasswordHasher, sessions: SessionIssuer) =>
-        new LogIn(users, hasher, sessions),
+      inject: [USER_REPOSITORY, PASSWORD_HASHER, SessionIssuer, LoginThrottle],
+      useFactory: (
+        users: UserRepository,
+        hasher: PasswordHasher,
+        sessions: SessionIssuer,
+        throttle: LoginThrottle,
+      ) => new LogIn(users, hasher, sessions, throttle),
     },
     {
       provide: RefreshUserSession,
