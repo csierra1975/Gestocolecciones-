@@ -1,6 +1,6 @@
 import { ValidationError } from '../../../shared-kernel/domain/domain-error.js';
 import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
-import { findKind } from '../domain/collection-type-definition.js';
+import { findKind, type ItemKindDefinition } from '../domain/collection-type-definition.js';
 import type { TypeRegistry } from '../domain/type-registry.js';
 import type { AttributesValidator, FieldValues } from './ports/attributes-validator.js';
 
@@ -8,6 +8,12 @@ export interface ValidateItemAttributesCommand {
   readonly typeId: string;
   readonly kind: string;
   readonly attributes: unknown;
+}
+
+export interface ValidatedAttributes {
+  readonly attributes: FieldValues;
+  /** Definición de la clase: campos promovidos y catálogo del estado de conservación. */
+  readonly kind: ItemKindDefinition;
 }
 
 /**
@@ -20,7 +26,7 @@ export class ValidateItemAttributes {
     private readonly validator: AttributesValidator,
   ) {}
 
-  execute(command: ValidateItemAttributesCommand): Result<FieldValues, ValidationError> {
+  execute(command: ValidateItemAttributesCommand): Result<ValidatedAttributes, ValidationError> {
     const type = this.registry.find(command.typeId);
     if (!type) {
       return err(new ValidationError([{ path: 'typeId', code: 'unknown_collection_type' }]));
@@ -37,6 +43,6 @@ export class ValidateItemAttributes {
       }));
       return err(new ValidationError(issues));
     }
-    return ok(result.value);
+    return ok({ attributes: result.value, kind });
   }
 }

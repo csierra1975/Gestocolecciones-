@@ -62,7 +62,8 @@ describe('casos de uso de type-system', () => {
 
     it('devuelve los valores validados', () => {
       const result = validate.execute({ typeId: 'videogames', kind: 'game', attributes: { a: 1 } });
-      expect(result).toEqual(ok({ a: 1 }));
+      expect(result.ok && result.value.attributes).toEqual({ a: 1 });
+      expect(result.ok && result.value.kind.kind).toBe('game');
     });
   });
 });

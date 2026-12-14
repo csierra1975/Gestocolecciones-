@@ -31,6 +31,14 @@ export type { DeleteCollection$Params as DeleteCollection$Params } from './fn/co
 export { deleteCollection as deleteCollection } from './fn/collections/delete-collection';
 export type { UpdateCollection$Params as UpdateCollection$Params } from './fn/collections/update-collection';
 export { updateCollection as updateCollection } from './fn/collections/update-collection';
+export type { CreateItem$Params as CreateItem$Params } from './fn/items/create-item';
+export { createItem as createItem } from './fn/items/create-item';
+export type { GetItem$Params as GetItem$Params } from './fn/items/get-item';
+export { getItem as getItem } from './fn/items/get-item';
+export type { DeleteItem$Params as DeleteItem$Params } from './fn/items/delete-item';
+export { deleteItem as deleteItem } from './fn/items/delete-item';
+export type { UpdateItem$Params as UpdateItem$Params } from './fn/items/update-item';
+export { updateItem as updateItem } from './fn/items/update-item';
 export type { GetLiveness$Params as GetLiveness$Params } from './fn/health/get-liveness';
 export { getLiveness as getLiveness } from './fn/health/get-liveness';
 export type { GetReadiness$Params as GetReadiness$Params } from './fn/health/get-readiness';

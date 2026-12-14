@@ -30,6 +30,24 @@ const choice = (
 const shortText = (key: string, maxLength = 100): FieldDefinition =>
   field(key, 'text', { constraints: { maxLength } });
 
+const conditionOptions = (list: string, values: readonly string[]) =>
+  values.map((value) => ({ value, labelKey: `${PREFIX}.condition.${list}.${value}` }));
+
+const DEFECTS = conditionOptions('defects', [
+  'sun_fade',
+  'yellowing',
+  'scratches',
+  'disc_scratched',
+  'box_damaged',
+  'corner_damage',
+  'price_sticker',
+  'handwriting',
+  'water_damage',
+  'smoke_odor',
+  'missing_parts',
+  'label_damaged',
+]);
+
 const platform = field('platform', 'platform', { required: true, promoted: true });
 const REGIONS = ['pal', 'ntsc_u', 'ntsc_j', 'ntsc_c', 'region_free'];
 const region = choice('region', 'region', REGIONS);
@@ -48,6 +66,10 @@ export const VIDEOGAMES_TYPE: CollectionTypeDefinition = {
     {
       kind: 'game',
       labelKey: `${PREFIX}.kinds.game`,
+      condition: {
+        components: conditionOptions('components', ['box', 'manual', 'media', 'inserts']),
+        defects: DEFECTS,
+      },
       fields: [
         platform,
         region,
@@ -85,6 +107,16 @@ export const VIDEOGAMES_TYPE: CollectionTypeDefinition = {
     {
       kind: 'hardware',
       labelKey: `${PREFIX}.kinds.hardware`,
+      condition: {
+        components: conditionOptions('components', [
+          'shell',
+          'box',
+          'controllers',
+          'cables',
+          'manuals',
+        ]),
+        defects: DEFECTS,
+      },
       fields: [
         platform,
         shortText('model'),
@@ -101,6 +133,10 @@ export const VIDEOGAMES_TYPE: CollectionTypeDefinition = {
     {
       kind: 'accessory',
       labelKey: `${PREFIX}.kinds.accessory`,
+      condition: {
+        components: conditionOptions('components', ['shell', 'box', 'manual']),
+        defects: DEFECTS,
+      },
       fields: [
         platform,
         choice('accessoryType', 'accessoryType', [

@@ -6,9 +6,11 @@ export type { CollectionList } from './models/collection-list';
 export type { CollectionType } from './models/collection-type';
 export type { CollectionTypeList } from './models/collection-type-list';
 export type { CreateCollectionRequest } from './models/create-collection-request';
+export type { CreateItemRequest } from './models/create-item-request';
 export type { CurrentUser } from './models/current-user';
 export type { ForgotPasswordRequest } from './models/forgot-password-request';
 export type { HealthReport } from './models/health-report';
+export type { Item } from './models/item';
 export type { Liveness } from './models/liveness';
 export type { LoginRequest } from './models/login-request';
 export type { PlatformList } from './models/platform-list';
@@ -18,4 +20,5 @@ export type { ResendVerificationRequest } from './models/resend-verification-req
 export type { ResetPasswordRequest } from './models/reset-password-request';
 export type { SessionResponse } from './models/session-response';
 export type { UpdateCollectionRequest } from './models/update-collection-request';
+export type { UpdateItemRequest } from './models/update-item-request';
 export type { VerifyEmailRequest } from './models/verify-email-request';

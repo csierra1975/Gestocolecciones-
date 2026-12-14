@@ -5,3 +5,7 @@ export const collectionNotFound = (): NotFoundError => new NotFoundError('collec
 
 export const collectionVersionConflict = (): ConflictError =>
   new ConflictError('collection_version_conflict');
+
+export const itemNotFound = (): NotFoundError => new NotFoundError('item_not_found');
+
+export const itemVersionConflict = (): ConflictError => new ConflictError('item_version_conflict');

@@ -5,7 +5,24 @@ import {
   ID_GENERATOR,
   type IdGenerator,
 } from '../../shared-kernel/application/ports/id-generator.js';
-import { GetCollectionType, TypeSystemModule } from '../type-system/index.js';
+import {
+  DOMAIN_EVENT_PUBLISHER,
+  type DomainEventPublisher,
+} from '../../shared-kernel/application/ports/domain-event-publisher.js';
+import { CatalogModule, FindPlatform } from '../catalog/index.js';
+import {
+  GetCollectionType,
+  TypeSystemModule,
+  ValidateItemAttributes,
+} from '../type-system/index.js';
+import { AddItem } from './application/add-item.use-case.js';
+import { DeleteItem } from './application/delete-item.use-case.js';
+import { GetItem } from './application/get-item.use-case.js';
+import { ItemContextResolver } from './application/item-context-resolver.js';
+import { ITEM_REPOSITORY, type ItemRepository } from './application/ports/item-repository.js';
+import { UpdateItem } from './application/update-item.use-case.js';
+import { DrizzleItemRepository } from './infrastructure/persistence/drizzle-item-repository.js';
+import { ItemsController } from './interface/items.controller.js';
 import { CreateCollection } from './application/create-collection.use-case.js';
 import { DeleteCollection } from './application/delete-collection.use-case.js';
 import { GetCollection } from './application/get-collection.use-case.js';
@@ -19,8 +36,8 @@ import { DrizzleCollectionRepository } from './infrastructure/persistence/drizzl
 import { CollectionsController } from './interface/collections.controller.js';
 
 @Module({
-  imports: [TypeSystemModule],
-  controllers: [CollectionsController],
+  imports: [TypeSystemModule, CatalogModule],
+  controllers: [CollectionsController, ItemsController],
   providers: [
     {
       provide: COLLECTION_REPOSITORY,
@@ -56,6 +73,56 @@ import { CollectionsController } from './interface/collections.controller.js';
       provide: DeleteCollection,
       inject: [COLLECTION_REPOSITORY],
       useFactory: (repo: CollectionRepository) => new DeleteCollection(repo),
+    },
+    {
+      provide: ITEM_REPOSITORY,
+      inject: [DRIZZLE],
+      useFactory: (db: Database) => new DrizzleItemRepository(db),
+    },
+    {
+      provide: ItemContextResolver,
+      inject: [ValidateItemAttributes, FindPlatform],
+      useFactory: (validate: ValidateItemAttributes, platforms: FindPlatform) =>
+        new ItemContextResolver(validate, platforms),
+    },
+    {
+      provide: AddItem,
+      inject: [
+        COLLECTION_REPOSITORY,
+        ITEM_REPOSITORY,
+        ItemContextResolver,
+        ID_GENERATOR,
+        CLOCK,
+        DOMAIN_EVENT_PUBLISHER,
+      ],
+      useFactory: (
+        collections: CollectionRepository,
+        items: ItemRepository,
+        contexts: ItemContextResolver,
+        ids: IdGenerator,
+        clock: Clock,
+        events: DomainEventPublisher,
+      ) => new AddItem(collections, items, contexts, ids, clock, events),
+    },
+    {
+      provide: GetItem,
+      inject: [ITEM_REPOSITORY],
+      useFactory: (items: ItemRepository) => new GetItem(items),
+    },
+    {
+      provide: UpdateItem,
+      inject: [COLLECTION_REPOSITORY, ITEM_REPOSITORY, ItemContextResolver, CLOCK],
+      useFactory: (
+        collections: CollectionRepository,
+        items: ItemRepository,
+        contexts: ItemContextResolver,
+        clock: Clock,
+      ) => new UpdateItem(collections, items, contexts, clock),
+    },
+    {
+      provide: DeleteItem,
+      inject: [ITEM_REPOSITORY],
+      useFactory: (items: ItemRepository) => new DeleteItem(items),
     },
   ],
 })

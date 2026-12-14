@@ -50,6 +50,13 @@
       "when": 1797273744199,
       "tag": "0006_collections",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797274006313,
+      "tag": "0007_catalog_entries_and_items",
+      "breakpoints": true
     }
   ]
 }

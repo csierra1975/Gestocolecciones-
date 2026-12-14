@@ -2,4 +2,7 @@
 export { CollectionsModule } from './collections.module.js';
 // Puertos que los tests de la aplicación completa sustituyen por fakes.
 export { COLLECTION_REPOSITORY } from './application/ports/collection-repository.js';
+export { ITEM_REPOSITORY } from './application/ports/item-repository.js';
+export type { ItemAdded } from './domain/item-events.js';
 export { COLLECTIONS_OPERATIONS } from './interface/collections.openapi.js';
+export { ITEMS_OPERATIONS } from './interface/items.openapi.js';

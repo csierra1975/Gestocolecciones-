@@ -4,6 +4,8 @@ import { findKind } from './collection-type-definition.js';
 import { VIDEOGAMES_TYPE } from './definitions/videogames.js';
 import { TypeRegistry } from './type-registry.js';
 
+const NO_CONDITION = { components: [], defects: [] };
+
 const minimal = (overrides: Partial<CollectionTypeDefinition> = {}): CollectionTypeDefinition => ({
   id: 'books',
   version: 1,
@@ -13,6 +15,7 @@ const minimal = (overrides: Partial<CollectionTypeDefinition> = {}): CollectionT
       kind: 'book',
       labelKey: 'collectionTypes.books.kinds.book',
       fields: [{ key: 'isbn', labelKey: 'isbn', dataType: 'text', required: false }],
+      condition: NO_CONDITION,
     },
   ],
   ...overrides,
@@ -39,8 +42,8 @@ describe('TypeRegistry', () => {
       'repetido',
       minimal({
         kinds: [
-          { kind: 'book', labelKey: 'a', fields: [] },
-          { kind: 'book', labelKey: 'b', fields: [] },
+          { kind: 'book', labelKey: 'a', fields: [], condition: NO_CONDITION },
+          { kind: 'book', labelKey: 'b', fields: [], condition: NO_CONDITION },
         ],
       }),
     ],
@@ -51,6 +54,7 @@ describe('TypeRegistry', () => {
           {
             kind: 'book',
             labelKey: 'a',
+            condition: NO_CONDITION,
             fields: [{ key: 'cover', labelKey: 'c', dataType: 'select', required: false }],
           },
         ],
@@ -63,6 +67,7 @@ describe('TypeRegistry', () => {
           {
             kind: 'book',
             labelKey: 'a',
+            condition: NO_CONDITION,
             fields: [
               {
                 key: 'isbn',
@@ -72,6 +77,25 @@ describe('TypeRegistry', () => {
                 options: [{ value: 'x', labelKey: 'x' }],
               },
             ],
+          },
+        ],
+      }),
+    ],
+    [
+      'box repetido',
+      minimal({
+        kinds: [
+          {
+            kind: 'book',
+            labelKey: 'a',
+            fields: [],
+            condition: {
+              components: [
+                { value: 'box', labelKey: 'x' },
+                { value: 'box', labelKey: 'y' },
+              ],
+              defects: [],
+            },
           },
         ],
       }),
