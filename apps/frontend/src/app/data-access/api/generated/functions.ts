@@ -17,6 +17,10 @@ export type { VerifyEmail$Params as VerifyEmail$Params } from './fn/auth/verify-
 export { verifyEmail as verifyEmail } from './fn/auth/verify-email';
 export type { ResendVerification$Params as ResendVerification$Params } from './fn/auth/resend-verification';
 export { resendVerification as resendVerification } from './fn/auth/resend-verification';
+export type { ListCollectionTypes$Params as ListCollectionTypes$Params } from './fn/collection-types/list-collection-types';
+export { listCollectionTypes as listCollectionTypes } from './fn/collection-types/list-collection-types';
+export type { GetCollectionType$Params as GetCollectionType$Params } from './fn/collection-types/get-collection-type';
+export { getCollectionType as getCollectionType } from './fn/collection-types/get-collection-type';
 export type { GetLiveness$Params as GetLiveness$Params } from './fn/health/get-liveness';
 export { getLiveness as getLiveness } from './fn/health/get-liveness';
 export type { GetReadiness$Params as GetReadiness$Params } from './fn/health/get-readiness';

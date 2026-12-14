@@ -7,6 +7,8 @@ export { RequestBuilder } from './request-builder';
 export type { StrictHttpResponse } from './strict-http-response';
 export { Api } from './api';
 
+export type { CollectionType } from './models/collection-type';
+export type { CollectionTypeList } from './models/collection-type-list';
 export type { CurrentUser } from './models/current-user';
 export type { ForgotPasswordRequest } from './models/forgot-password-request';
 export type { HealthReport } from './models/health-report';
@@ -21,6 +23,7 @@ export type { SessionResponse } from './models/session-response';
 export type { VerifyEmailRequest } from './models/verify-email-request';
 export { BaseService } from './base-service';
 export { AuthService } from './services/auth.service';
+export { CollectionTypesService } from './services/collection-types.service';
 export { HealthService } from './services/health.service';
 export { MeService } from './services/me.service';
 export { PlatformsService } from './services/platforms.service';
@@ -41,6 +44,10 @@ export type { VerifyEmail$Params as VerifyEmail$Params } from './fn/auth/verify-
 export { verifyEmail as verifyEmail } from './fn/auth/verify-email';
 export type { ResendVerification$Params as ResendVerification$Params } from './fn/auth/resend-verification';
 export { resendVerification as resendVerification } from './fn/auth/resend-verification';
+export type { ListCollectionTypes$Params as ListCollectionTypes$Params } from './fn/collection-types/list-collection-types';
+export { listCollectionTypes as listCollectionTypes } from './fn/collection-types/list-collection-types';
+export type { GetCollectionType$Params as GetCollectionType$Params } from './fn/collection-types/get-collection-type';
+export { getCollectionType as getCollectionType } from './fn/collection-types/get-collection-type';
 export type { GetLiveness$Params as GetLiveness$Params } from './fn/health/get-liveness';
 export { getLiveness as getLiveness } from './fn/health/get-liveness';
 export type { GetReadiness$Params as GetReadiness$Params } from './fn/health/get-readiness';

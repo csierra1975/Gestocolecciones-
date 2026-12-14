@@ -27,6 +27,15 @@ describe('Contrato OpenAPI (e2e)', () => {
     expect(missing).toEqual([]);
   });
 
+  it('documenta los parámetros de ruta', () => {
+    const document = buildApiDocument() as {
+      paths: Record<string, Record<string, { parameters?: { name: string; in: string }[] }>>;
+    };
+    expect(document.paths['/collection-types/{typeId}']?.['get']?.parameters).toEqual([
+      { name: 'typeId', in: 'path', required: true, schema: { type: 'string' } },
+    ]);
+  });
+
   it('no hay rutas de la API sin documentar', () => {
     const documented = new Set(
       API_OPERATIONS.map(
