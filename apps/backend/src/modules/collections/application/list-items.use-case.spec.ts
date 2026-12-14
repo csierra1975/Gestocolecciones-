@@ -12,7 +12,26 @@ const sort = { field: 'createdAt', direction: 'desc' } as const;
 
 async function fixture() {
   const collections = new InMemoryCollectionRepository();
-  await collections.insert(aCollection().withId(COLLECTION).ownedBy(ADA).build());
+  await collections.insert(
+    aCollection()
+      .withId(COLLECTION)
+      .ownedBy(ADA)
+      .withCustomFields([
+        { key: 'cf_hours001', label: 'Horas', dataType: 'number', required: false },
+        {
+          key: 'cf_shelf001',
+          label: 'Balda',
+          dataType: 'multiselect',
+          required: false,
+          options: [
+            { value: 'o_top00001', label: 'Arriba' },
+            { value: 'o_down0001', label: 'Abajo' },
+          ],
+        },
+        { key: 'cf_value001', label: 'Valor', dataType: 'money', required: false },
+      ])
+      .build(),
+  );
   const items = new InMemoryItemRepository();
   const day = (n: number) => new Date(Date.UTC(2026, 0, n));
   await items.insert(
@@ -23,6 +42,7 @@ async function fixture() {
       .with({
         createdAt: day(1),
         attributes: { platform: PS2_ID, format: 'physical', hasManual: true, languages: ['es'] },
+        customValues: { cf_hours001: 40, cf_shelf001: ['o_top00001', 'o_down0001'] },
       })
       .build(),
   );
@@ -36,6 +56,7 @@ async function fixture() {
         createdAt: day(2),
         status: 'sold',
         attributes: { platform: PS2_ID, format: 'digital' },
+        customValues: { cf_hours001: 12, cf_shelf001: ['o_down0001'] },
       })
       .build(),
   );
@@ -99,5 +120,44 @@ describe('ListItems', () => {
       'attr.modded:unknown_field',
     ]);
     expect(await f.titles({ attributes: { modded: 'true' } })).toEqual([]);
+  });
+
+  it('filtra por campos propios con las claves y opciones que define la colección', async () => {
+    const f = await fixture();
+    expect(await f.titles({ customValues: { cf_hours001: '12' } })).toEqual(['Ico']);
+    expect(await f.titles({ customValues: { cf_shelf001: 'o_top00001' } })).toHaveLength(1);
+    expect(await f.titles({ customValues: { cf_shelf001: 'o_down0001' } })).toHaveLength(2);
+    expect(
+      await f.titles({
+        customValues: { cf_shelf001: 'o_down0001' },
+        attributes: { format: 'digital' },
+      }),
+    ).toEqual(['Ico']);
+  });
+
+  it('rechaza claves de campos propios desconocidas, valores inválidos y tipos sin filtro', async () => {
+    const f = await fixture();
+    expect(
+      await f.issues({
+        customValues: {
+          region: 'pal',
+          cf_hours001: 'muchas',
+          cf_shelf001: 'o_nope0001',
+          cf_value001: '10',
+        },
+      }),
+    ).toEqual([
+      'cf.region:unknown_field',
+      'cf.cf_hours001:invalid_value',
+      'cf.cf_shelf001:invalid_value',
+      'cf.cf_value001:unsupported_filter',
+    ]);
+    const attributes = Object.fromEntries(
+      Array.from({ length: 6 }, (_, i) => [`k${String(i)}`, 'x']),
+    );
+    const customValues = Object.fromEntries(
+      Array.from({ length: 5 }, (_, i) => [`cf_${String(i)}`, 'x']),
+    );
+    expect(await f.issues({ attributes, customValues })).toContain('attr:too_many_filters');
   });
 });

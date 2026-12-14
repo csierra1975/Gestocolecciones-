@@ -49,7 +49,8 @@ const isFiltered = (query: ItemQuery): boolean =>
     query.kind ||
     query.platform ||
     query.status ||
-    Object.values(query.attributes ?? {}).some(Boolean),
+    Object.values(query.attributes ?? {}).some(Boolean) ||
+    Object.values(query.customValues ?? {}).some(Boolean),
   );
 
 /**

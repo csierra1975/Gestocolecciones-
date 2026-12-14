@@ -10,6 +10,7 @@ import {
   backend,
   COLLECTION_ID,
   collectionsTestingProviders,
+  CUSTOM_FIELDS,
   flushCollectionContext,
   ITEM_ID,
 } from './collections.testing';
@@ -17,14 +18,14 @@ import { SEARCH_DEBOUNCE_MS } from './ui/item-filters.component';
 
 const ITEMS_URL = `${API}/collections/${COLLECTION_ID}/items`;
 
-async function setup() {
+async function setup(collection = aCollection({ description: 'Solo PAL' })) {
   await render(CollectionItemsPage, {
     imports: [provideTestingI18n()],
     providers: collectionsTestingProviders(),
     inputs: { collectionId: COLLECTION_ID },
   });
   const http = backend();
-  await flushCollectionContext(http, aCollection({ description: 'Solo PAL' }));
+  await flushCollectionContext(http, collection);
   const nextItems = async (): Promise<TestRequest> =>
     vi.waitFor(() => http.expectOne((req) => req.url === ITEMS_URL));
   return { http, nextItems };
@@ -95,6 +96,25 @@ describe('CollectionItemsPage', () => {
     expect(byRegion.request.params.get('kind')).toBe('game');
     expect(byRegion.request.params.get('attr.region')).toBe('pal');
     byRegion.flush({ items: [anItem()], nextCursor: null });
+  });
+
+  it('filtra por los campos propios de la colección con el prefijo cf.', async () => {
+    const user = userEvent.setup();
+    const { nextItems } = await setup(aCollection({ customFields: CUSTOM_FIELDS }));
+    (await nextItems()).flush({ items: [anItem()], nextCursor: null });
+
+    await user.click(await screen.findByRole('combobox', { name: 'Balda' }));
+    await user.click(await screen.findByRole('option', { name: 'Abajo' }));
+    const byShelf = await nextItems();
+    expect(byShelf.request.params.get('cf.cf_shelf001')).toBe('o_down0001');
+    byShelf.flush({ items: [anItem()], nextCursor: null });
+
+    await user.type(screen.getByRole('spinbutton', { name: 'Horas' }), '40');
+    await user.tab();
+    const byHours = await nextItems();
+    expect(byHours.request.params.get('cf.cf_shelf001')).toBe('o_down0001');
+    expect(byHours.request.params.get('cf.cf_hours001')).toBe('40');
+    byHours.flush({ items: [], nextCursor: null });
   });
 
   it('carga la página siguiente con el cursor', async () => {

@@ -25,5 +25,5 @@ Cada persona guarda datos distintos de sus ítems: horas jugadas, dónde está e
 
 ## Consecuencias
 
-- Los filtros por campos propios (#30) consultarán el JSONB de `custom_values` con operadores seguros sobre claves validadas contra la definición.
+- Los filtros por campos propios (#30) usan el prefijo `cf.` en la URL (`cf.<clave>=<valor>`), validan la clave y el valor contra la definición de la colección y consultan `custom_values` por contención JSONB (`@>`, con el índice GIN), siempre con parámetros. Comparten con `attr.` el límite de 10 filtros. El importe y el texto largo no se filtran.
 - Un ítem puede arrastrar valores huérfanos de campos borrados hasta su siguiente edición; la interfaz solo muestra los de campos definidos.

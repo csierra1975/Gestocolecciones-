@@ -4,6 +4,7 @@ import { Money } from '../../../shared-kernel/domain/money.js';
 import {
   and,
   attributeContains,
+  customValueContains,
   inCollection,
   ofKind,
   onPlatform,
@@ -147,6 +148,7 @@ export function itemReaderContract(
             updatedAt: day(3),
             platformId: SWITCH_ID,
             attributes: { platform: SWITCH_ID, format: 'physical', region: 'pal' },
+            customValues: { cf_hours001: 40, cf_tags0001: ['o_fav00001', 'o_new00001'] },
           }),
         anItem()
           .withId(itemId(4))
@@ -156,6 +158,7 @@ export function itemReaderContract(
             createdAt: day(4),
             updatedAt: day(4),
             attributes: { platform: PS2_ID, modded: true },
+            customValues: { cf_hours001: 3, cf_tags0001: ['o_fav00001'], region: 'pal' },
           }),
       ];
       for (const seed of seeds) {
@@ -189,6 +192,19 @@ export function itemReaderContract(
       expect(await ids(and(base, attributeContains('format', 'physical'), ofKind('game')))).toEqual(
         [itemId(3), itemId(1)],
       );
+    });
+
+    it('filtra por campos propios JSONB sin mezclarlos con los atributos', async () => {
+      expect(await ids(and(base, customValueContains('cf_hours001', 40)))).toEqual([itemId(3)]);
+      expect(await ids(and(base, customValueContains('cf_tags0001', 'o_fav00001')))).toEqual([
+        itemId(4),
+        itemId(3),
+      ]);
+      expect(await ids(and(base, customValueContains('region', 'pal')))).toEqual([itemId(4)]);
+      expect(await ids(and(base, attributeContains('region', 'pal')))).toEqual([
+        itemId(3),
+        itemId(1),
+      ]);
     });
 
     it('pagina por cursor sin saltos ni repeticiones, en cualquier orden', async () => {

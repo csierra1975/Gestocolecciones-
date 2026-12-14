@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import {
   ATTRIBUTE_FILTER_PREFIX,
+  CUSTOM_FIELD_FILTER_PREFIX,
   type CollectionType,
   type ItemSortField,
   type ItemStatus,
@@ -34,6 +35,8 @@ export interface ItemQuery {
   readonly sort?: ItemSortField;
   readonly order?: 'asc' | 'desc';
   readonly attributes?: Readonly<Record<string, string>>;
+  /** Filtros por campos propios de la colección, por su clave. */
+  readonly customValues?: Readonly<Record<string, string>>;
 }
 
 export const ITEMS_PAGE_SIZE = 24;
@@ -127,7 +130,8 @@ export class CollectionsApi {
   }
 
   /**
-   * El cliente generado no conoce los filtros `attr.*` (dependen del tipo), así que la
+   * El cliente generado no conoce los filtros `attr.*` ni `cf.*` (dependen del tipo y de la
+   * colección), así que la
    * petición se monta aquí con la misma ruta que publica el contrato.
    */
   listItems(collectionId: string, query: ItemQuery, cursor?: string): Observable<ItemPage> {
@@ -146,6 +150,9 @@ export class CollectionsApi {
     }
     for (const [key, value] of Object.entries(query.attributes ?? {})) {
       if (value) params = params.set(`${ATTRIBUTE_FILTER_PREFIX}${key}`, value);
+    }
+    for (const [key, value] of Object.entries(query.customValues ?? {})) {
+      if (value) params = params.set(`${CUSTOM_FIELD_FILTER_PREFIX}${key}`, value);
     }
     const path = listItems.PATH.replace('{collectionId}', encodeURIComponent(collectionId));
     return this.http.get<ItemPage>(`${this.config.rootUrl}${path}`, { params });

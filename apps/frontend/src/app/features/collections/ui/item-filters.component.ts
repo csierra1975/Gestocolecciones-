@@ -37,9 +37,20 @@ const SORT_OPTIONS: readonly SortOption[] = [
 const isFilterable = (field: FieldDefinition): boolean =>
   field.dataType === 'select' || field.dataType === 'boolean';
 
+/** Campos propios con filtro de lista: opciones, sí/no y valoración. */
+const isChoiceFilter = (field: FieldDefinition): boolean =>
+  isFilterable(field) || field.dataType === 'multiselect' || field.dataType === 'rating';
+
+/** Campos propios con filtro de texto exacto. */
+const isTextFilter = (field: FieldDefinition): boolean =>
+  field.dataType === 'text' || field.dataType === 'number';
+
+const RATINGS = ['1', '2', '3', '4', '5'];
+
 /**
  * Filtros del listado de ítems: búsqueda (con espera de 300 ms), clase, plataforma, estado,
- * orden y, con una clase elegida, sus campos de lista cerrada. Solo emite la consulta nueva.
+ * orden, con una clase elegida sus campos de lista cerrada y los campos propios de la colección
+ * (cuyas etiquetas son texto literal). Solo emite la consulta nueva.
  */
 @Component({
   selector: 'app-item-filters',
@@ -164,6 +175,47 @@ const isFilterable = (field: FieldDefinition): boolean =>
           </p-select>
         </div>
       }
+      @for (field of customFields(); track field.key) {
+        <div class="filter">
+          <label [id]="'filter-cf-' + field.key + '-label'" [for]="'filter-cf-' + field.key">{{
+            field.labelKey
+          }}</label>
+          @if (isTextFilter(field)) {
+            <input
+              pInputText
+              [id]="'filter-cf-' + field.key"
+              [type]="field.dataType === 'number' ? 'number' : 'text'"
+              [name]="'cf-' + field.key"
+              maxlength="100"
+              [placeholder]="'items.filters.exact' | transloco"
+              [ngModel]="query().customValues?.[field.key] ?? ''"
+              (change)="changeCustomText(field.key, $event)"
+              [fluid]="true"
+            />
+          } @else {
+            <p-select
+              [inputId]="'filter-cf-' + field.key"
+              [name]="'cf-' + field.key"
+              [options]="customOptionsOf(field)"
+              optionValue="value"
+              optionLabel="label"
+              [ngModel]="query().customValues?.[field.key] ?? null"
+              (ngModelChange)="changeCustom(field.key, $event)"
+              [showClear]="true"
+              [placeholder]="'items.filters.all' | transloco"
+              [ariaLabelledBy]="'filter-cf-' + field.key + '-label'"
+              [fluid]="true"
+            >
+              <ng-template #selectedItem let-option>{{
+                option.translate ? (option.label | transloco) : option.label
+              }}</ng-template>
+              <ng-template #item let-option>{{
+                option.translate ? (option.label | transloco) : option.label
+              }}</ng-template>
+            </p-select>
+          }
+        </div>
+      }
     </form>
   `,
   styles: `
@@ -187,12 +239,17 @@ const isFilterable = (field: FieldDefinition): boolean =>
 export class ItemFiltersComponent {
   readonly kinds = input.required<ItemKindDefinition[]>();
   readonly platforms = input.required<Platform[]>();
+  /** Campos propios de la colección, con la etiqueta literal en `labelKey`. */
+  readonly customFields = input<readonly FieldDefinition[], readonly FieldDefinition[]>([], {
+    transform: (fields) => fields.filter((f) => isChoiceFilter(f) || isTextFilter(f)),
+  });
   readonly query = input.required<ItemQuery>();
   readonly queryChange = output<ItemQuery>();
 
   protected readonly statuses: ItemStatus[] = [...ITEM_STATUSES];
   protected readonly sortOptions = [...SORT_OPTIONS];
   protected readonly searchText = new Subject<string>();
+  protected readonly isTextFilter = isTextFilter;
 
   protected readonly sortValue = computed(() => {
     const { sort = 'createdAt', order = 'desc' } = this.query();
@@ -226,6 +283,27 @@ export class ItemFiltersComponent {
     return [...(field.options ?? [])];
   }
 
+  /** Opciones de un campo propio: las suyas (literales), sí/no o las estrellas (traducidas). */
+  protected customOptionsOf(
+    field: FieldDefinition,
+  ): { value: string; label: string; translate: boolean }[] {
+    if (field.dataType === 'boolean') {
+      return this.optionsOf(field).map((o) => ({
+        value: o.value,
+        label: o.labelKey,
+        translate: true,
+      }));
+    }
+    if (field.dataType === 'rating') {
+      return RATINGS.map((value) => ({ value, label: `${value} / 5`, translate: false }));
+    }
+    return (field.options ?? []).map((o) => ({
+      value: o.value,
+      label: o.labelKey,
+      translate: false,
+    }));
+  }
+
   protected patch(change: Partial<ItemQuery>): void {
     this.queryChange.emit({ ...this.query(), ...change });
   }
@@ -238,6 +316,15 @@ export class ItemFiltersComponent {
   protected changeSort(value: string): void {
     const option = SORT_OPTIONS.find((o) => o.value === value) ?? SORT_OPTIONS[0];
     this.patch({ sort: option.sort, order: option.order });
+  }
+
+  protected changeCustom(key: string, value: string | null): void {
+    const entries = Object.entries({ ...this.query().customValues, [key]: value?.trim() ?? '' });
+    this.patch({ customValues: Object.fromEntries(entries.filter(([, v]) => v)) });
+  }
+
+  protected changeCustomText(key: string, event: Event): void {
+    if (event.target instanceof HTMLInputElement) this.changeCustom(key, event.target.value);
   }
 
   protected changeAttribute(key: string, value: string | null): void {
