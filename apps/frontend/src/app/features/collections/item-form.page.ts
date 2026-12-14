@@ -27,6 +27,8 @@ import { DynamicFormComponent } from '../../shared/dynamic-form/dynamic-form.com
 import type { DynamicFormLookups } from '../../shared/dynamic-form/field-type';
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
 import { errorKey, fieldErrorsAt, isNotFound } from './feedback';
+import { GameSearchComponent, type PickedGame } from './game-search.component';
+import { providerName } from './game-search.store';
 import { ItemEditorStore } from './item-editor.store';
 import {
   conditionFields,
@@ -38,6 +40,10 @@ import {
   NOTES_FIELDS,
   PURCHASE_FIELDS,
 } from './item-form-model';
+
+/** Tipo y clase con alta asistida (el proveedor de metadatos es de videojuegos). */
+const ASSISTED_TYPE = 'videogames';
+const ASSISTED_KIND = 'game';
 
 /** Un bloque del formulario: sus campos y su grupo de controles. */
 interface Section {
@@ -68,6 +74,7 @@ interface KindSections {
     SkeletonModule,
     DynamicFormComponent,
     LoadErrorComponent,
+    GameSearchComponent,
   ],
   providers: [ItemEditorStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -94,6 +101,26 @@ interface KindSections {
           <a [routerLink]="cancelLink()">{{ 'common.back' | transloco }}</a>
         }
         @case ('ready') {
+          @if (assisted()) {
+            @if (pickedGame(); as game) {
+              <div class="picked panel gc-rise" aria-live="polite">
+                <p class="picked__text">
+                  {{ 'items.search.picked' | transloco: { title: game.title } }}
+                  <a [href]="game.sourceUrl" target="_blank" rel="noopener noreferrer">{{
+                    'items.search.attribution' | transloco: { provider: game.providerName }
+                  }}</a>
+                </p>
+                <p-button
+                  [text]="true"
+                  severity="contrast"
+                  [label]="'items.search.unlink' | transloco"
+                  (onClick)="pickedGame.set(null)"
+                />
+              </div>
+            } @else {
+              <app-game-search [platforms]="store.platforms()" (picked)="applyPick($event)" />
+            }
+          }
           @if (general(); as general) {
             <form class="item-form" [formGroup]="general.form" (ngSubmit)="submit()" novalidate>
               <div aria-live="polite">
@@ -230,6 +257,23 @@ interface KindSections {
       font-size: 1.375rem;
       font-weight: 800;
     }
+    .picked {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 1rem 1.25rem;
+      border-radius: var(--gc-radius-panel);
+      background: var(--gc-mint-tint);
+    }
+    .picked__text {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0;
+      font-weight: 700;
+    }
     .form-skeleton {
       display: flex;
       flex-direction: column;
@@ -310,6 +354,20 @@ export class ItemFormPage implements OnInit {
     };
   });
 
+  /** Alta asistida: solo al crear y si hay proveedor de metadatos para el tipo (videojuegos). */
+  protected readonly assisted = computed(
+    () => this.loadedItem() === null && this.store.type()?.id === ASSISTED_TYPE,
+  );
+
+  /** Juego elegido en el buscador: el ítem se enlazará con su ficha al guardar. */
+  protected readonly pickedGame = signal<{
+    readonly provider: string;
+    readonly providerName: string;
+    readonly externalId: string;
+    readonly title: string;
+    readonly sourceUrl: string;
+  } | null>(null);
+
   protected readonly serverErrors = computed(() => fieldErrorsAt(this.store.saveError()));
   protected readonly attributeErrors = computed(() =>
     fieldErrorsAt(this.store.saveError(), 'attributes.'),
@@ -358,6 +416,29 @@ export class ItemFormPage implements OnInit {
     return this.builder.value(section.fields, section.form, mode, this.lookups());
   }
 
+  /**
+   * Precarga el formulario con la ficha elegida: título, clase y plataforma. El resto son
+   * datos de la copia (estado, precio, conservación) y se quedan para la persona.
+   */
+  protected applyPick({ details, platformId }: PickedGame): void {
+    this.general()?.form.get('title')?.setValue(details.title);
+    const kinds = this.store.type()?.kinds ?? [];
+    if (kinds.some((k) => k.kind === ASSISTED_KIND)) {
+      this.kindPicker()?.form.get('kind')?.setValue(ASSISTED_KIND);
+      this.selectedKind.set(ASSISTED_KIND);
+    }
+    const known = new Set(this.store.platforms().map((p) => p.id));
+    const platform = platformId ?? details.platformIds.find((id) => known.has(id)) ?? null;
+    if (platform) this.kindSections()?.attributes.form.get('platform')?.setValue(platform);
+    this.pickedGame.set({
+      provider: details.provider,
+      providerName: providerName(details.provider),
+      externalId: details.externalId,
+      title: details.title,
+      sourceUrl: details.sourceUrl,
+    });
+  }
+
   async submit(): Promise<void> {
     const general = this.general();
     if (!general) return;
@@ -394,9 +475,18 @@ export class ItemFormPage implements OnInit {
 
     const saved = item
       ? await this.store.update(common)
-      : await this.store.create({ ...common, kind: kindSections.kind.kind } as CreateItemRequest);
+      : await this.store.create({
+          ...common,
+          kind: kindSections.kind.kind,
+          ...this.metadataLink(),
+        } as CreateItemRequest);
     if (saved) {
       await this.router.navigate(['/collections', saved.collectionId, 'items', saved.id]);
     }
+  }
+
+  private metadataLink(): Pick<CreateItemRequest, 'metadata'> {
+    const game = this.pickedGame();
+    return game ? { metadata: { provider: game.provider, externalId: game.externalId } } : {};
   }
 }

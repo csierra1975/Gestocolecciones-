@@ -17,6 +17,26 @@ import {
 import { ItemFormPage } from './item-form.page';
 
 const ITEM_URL = `${API}/collections/${COLLECTION_ID}/items/${ITEM_ID}`;
+const SEARCH_URL = `${API}/metadata/search`;
+const DETAILS_URL = `${API}/metadata/games/igdb/1001`;
+
+const SHADOW = {
+  provider: 'igdb',
+  externalId: '1001',
+  title: 'Shadow of the Colossus',
+  releaseYear: 2005,
+  platformIds: [PS2],
+  coverUrl: 'https://images.igdb.com/igdb/image/upload/t_cover_big/co1.jpg',
+  sourceUrl: 'https://www.igdb.com/games/shadow-of-the-colossus',
+};
+const SHADOW_DETAILS = {
+  ...SHADOW,
+  summary: null,
+  releaseDate: '2005-10-18',
+  genres: [],
+  developers: ['Team Ico'],
+  publishers: [],
+};
 
 async function setup(itemId?: string) {
   await render(ItemFormPage, {
@@ -120,5 +140,109 @@ describe('ItemFormPage', () => {
       );
 
     expect(await screen.findByText('Esa plataforma no está en el catálogo.')).toBeTruthy();
+  });
+
+  describe('alta asistida', () => {
+    async function searchFor(text: string, http: ReturnType<typeof backend>) {
+      await userEvent.type(
+        await screen.findByRole('searchbox', { name: 'Título del juego' }),
+        text,
+      );
+      await vi.waitFor(() => {
+        expect(http.match((req) => req.url === SEARCH_URL)).toHaveLength(0);
+      });
+    }
+
+    it('elige un juego del buscador, precarga el formulario y lo enlaza al guardar', async () => {
+      const user = userEvent.setup();
+      const { http, navigate } = await setup();
+
+      await user.type(await screen.findByRole('searchbox', { name: 'Título del juego' }), 'shadow');
+      const search = await vi.waitFor(() => http.expectOne((req) => req.url === SEARCH_URL));
+      expect(search.request.params.get('text')).toBe('shadow');
+      search.flush({ provider: 'igdb', items: [SHADOW] });
+
+      expect(await screen.findByText('Datos de IGDB')).toBeTruthy();
+      const source = screen.getByRole('link', { name: 'Ver en IGDB' });
+      expect(source.getAttribute('href')).toBe(SHADOW.sourceUrl);
+
+      await user.click(
+        screen.getByRole('button', { name: 'Usar este juego: Shadow of the Colossus' }),
+      );
+      http.expectOne(DETAILS_URL).flush(SHADOW_DETAILS);
+
+      expect(await screen.findByText(/Juego elegido: Shadow of the Colossus/)).toBeTruthy();
+      expect(screen.queryByRole('searchbox', { name: 'Título del juego' })).toBeNull();
+      const title = await screen.findByRole('textbox', { name: /Título/ });
+      expect((title as HTMLInputElement).value).toBe('Shadow of the Colossus');
+
+      await choose(/Formato/, 'Físico');
+      await choose(/Estado general/, 'Muy bueno');
+      await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+      const request = http.expectOne(`${API}/collections/${COLLECTION_ID}/items`);
+      expect(request.request.body).toMatchObject({
+        kind: 'game',
+        title: 'Shadow of the Colossus',
+        attributes: { platform: PS2, format: 'physical' },
+        metadata: { provider: 'igdb', externalId: '1001' },
+      });
+      request.flush(anItem());
+      await vi.waitFor(() => {
+        expect(navigate).toHaveBeenCalled();
+      });
+    });
+
+    it('al quitar el juego elegido el alta vuelve a ser manual', async () => {
+      const user = userEvent.setup();
+      const { http } = await setup();
+      await user.type(await screen.findByRole('searchbox', { name: 'Título del juego' }), 'shadow');
+      const search = await vi.waitFor(() => http.expectOne((req) => req.url === SEARCH_URL));
+      search.flush({ provider: 'igdb', items: [SHADOW] });
+      await user.click(
+        await screen.findByRole('button', { name: 'Usar este juego: Shadow of the Colossus' }),
+      );
+      http.expectOne(DETAILS_URL).flush(SHADOW_DETAILS);
+
+      await user.click(await screen.findByRole('button', { name: 'Quitar' }));
+      expect(await screen.findByRole('searchbox', { name: 'Título del juego' })).toBeTruthy();
+
+      await choose(/Formato/, 'Físico');
+      await choose(/Estado general/, 'Muy bueno');
+      await user.click(screen.getByRole('button', { name: 'Guardar' }));
+      const request = http.expectOne(`${API}/collections/${COLLECTION_ID}/items`);
+      expect(request.request.body).not.toHaveProperty('metadata');
+    });
+
+    it('si el buscador no está configurado lo avisa y deja el alta manual', async () => {
+      const user = userEvent.setup();
+      const { http } = await setup();
+      await user.type(await screen.findByRole('searchbox', { name: 'Título del juego' }), 'shadow');
+      const search = await vi.waitFor(() => http.expectOne((req) => req.url === SEARCH_URL));
+      search.flush(problem(503, 'metadata.not_configured'), {
+        status: 503,
+        statusText: 'Service Unavailable',
+      });
+
+      expect(
+        await screen.findByText(
+          'El buscador de juegos no está disponible en este servidor. Rellena el formulario a mano.',
+        ),
+      ).toBeTruthy();
+      expect(screen.getByRole('combobox', { name: /Clase/ })).toBeTruthy();
+    });
+
+    it('no busca con menos de dos letras', async () => {
+      const { http } = await setup();
+      await searchFor('s', http);
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      http.expectNone((req) => req.url === SEARCH_URL);
+    });
+
+    it('en la edición no ofrece el buscador', async () => {
+      await setup(ITEM_ID);
+      await screen.findByRole('textbox', { name: /Título/ });
+      expect(screen.queryByRole('searchbox', { name: 'Título del juego' })).toBeNull();
+    });
   });
 });

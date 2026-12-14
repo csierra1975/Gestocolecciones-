@@ -380,6 +380,21 @@
     "delete": {
       "title": "Delete item",
       "message": "“{{title}}” will be deleted. This cannot be undone."
+    },
+    "search": {
+      "title": "Find the game",
+      "hint": "Search for the game and pick yours to fill in the title and platform. The rest is about your copy.",
+      "text": "Game title",
+      "platform": "Search on platform",
+      "empty": "No games match. Try another title or fill in the form by hand.",
+      "use": "Use this game",
+      "viewAt": "View on {{provider}}",
+      "attribution": "Data from {{provider}}",
+      "picked": "Picked game: {{title}}.",
+      "unlink": "Remove",
+      "unavailable": "The game search isn't responding right now. You can fill in the form by hand.",
+      "notConfigured": "Game search isn't available on this server. Fill in the form by hand.",
+      "busy": "There are a lot of searches right now. Wait a few seconds and try again."
     }
   }
 }

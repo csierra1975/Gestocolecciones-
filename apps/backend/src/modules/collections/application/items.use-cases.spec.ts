@@ -9,6 +9,7 @@ import {
   ValidateItemAttributes,
 } from '../../type-system/index.js';
 import { aCollection } from '../testing/collection.builder.js';
+import { FakeCatalogLinker } from '../testing/fake-catalog-linker.js';
 import { InMemoryCollectionRepository } from '../testing/in-memory-collection-repository.js';
 import { InMemoryItemRepository } from '../testing/in-memory-item-repository.js';
 import { AddItem } from './add-item.use-case.js';
@@ -39,6 +40,7 @@ async function fixture() {
   await collections.insert(aCollection().withId(COLLECTION).ownedBy(ADA).build());
   const items = new InMemoryItemRepository();
   const events = new RecordingEventPublisher();
+  const catalog = new FakeCatalogLinker();
   const contexts = new ItemContextResolver(
     new ValidateItemAttributes(createTypeRegistry(), createAttributesValidator()),
     platforms,
@@ -54,7 +56,9 @@ async function fixture() {
       new SequentialIdGenerator('item'),
       clock,
       events,
+      catalog,
     ),
+    catalog,
     get: new GetItem(items),
     update: new UpdateItem(collections, items, contexts, clock),
     remove: new DeleteItem(items),
@@ -67,6 +71,58 @@ const game = {
 };
 
 describe('casos de uso de ítems', () => {
+  it('en el alta asistida enlaza el ítem con la ficha del catálogo y guarda el origen', async () => {
+    const f = await fixture();
+    const result = await f.add.execute({
+      userId: ADA,
+      collectionId: COLLECTION,
+      ...game,
+      metadata: { provider: 'igdb', externalId: '1972' },
+    });
+
+    expect(result.ok && result.value.toProps()).toMatchObject({
+      catalogEntryId: '01940000-0000-7000-8000-00000000e001',
+      source: 'igdb',
+    });
+    expect(f.catalog.requests).toEqual([
+      { provider: 'igdb', externalId: '1972', typeId: 'videogames', kind: 'game' },
+    ]);
+  });
+
+  it('rechaza un proveedor desconocido sin consultar el catálogo', async () => {
+    const f = await fixture();
+    const result = await f.add.execute({
+      userId: ADA,
+      collectionId: COLLECTION,
+      ...game,
+      metadata: { provider: 'manual', externalId: '1' },
+    });
+
+    expect(result.ok ? null : result.error.code).toBe('validation_failed');
+    expect(f.catalog.requests).toEqual([]);
+  });
+
+  it('no da de alta el ítem si el juego no existe o el proveedor está caído', async () => {
+    const f = await fixture();
+    const missing = await f.add.execute({
+      userId: ADA,
+      collectionId: COLLECTION,
+      ...game,
+      metadata: { provider: 'igdb', externalId: '424242' },
+    });
+    f.catalog.failing = true;
+    const down = await f.add.execute({
+      userId: ADA,
+      collectionId: COLLECTION,
+      ...game,
+      metadata: { provider: 'igdb', externalId: '1972' },
+    });
+
+    expect(missing.ok ? null : missing.error.code).toBe('game_not_found');
+    expect(down.ok ? null : down.error.code).toBe('external_service_unavailable');
+    expect(f.items.all()).toHaveLength(0);
+  });
+
   it('da de alta un ítem manual, promueve la plataforma y publica ItemAdded', async () => {
     const f = await fixture();
     const result = await f.add.execute({ userId: ADA, collectionId: COLLECTION, ...game });

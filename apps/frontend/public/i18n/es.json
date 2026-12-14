@@ -380,6 +380,21 @@
     "delete": {
       "title": "Borrar ítem",
       "message": "Se borrará «{{title}}». No se puede deshacer."
+    },
+    "search": {
+      "title": "Buscar el juego",
+      "hint": "Busca el juego y elige el tuyo para rellenar el título y la plataforma. Lo demás es de tu copia.",
+      "text": "Título del juego",
+      "platform": "Buscar en la plataforma",
+      "empty": "Ningún juego coincide. Prueba con otro título o rellena el formulario a mano.",
+      "use": "Usar este juego",
+      "viewAt": "Ver en {{provider}}",
+      "attribution": "Datos de {{provider}}",
+      "picked": "Juego elegido: {{title}}.",
+      "unlink": "Quitar",
+      "unavailable": "El buscador de juegos no responde ahora mismo. Puedes rellenar el formulario a mano.",
+      "notConfigured": "El buscador de juegos no está disponible en este servidor. Rellena el formulario a mano.",
+      "busy": "Hay muchas búsquedas ahora mismo. Espera unos segundos y vuelve a probar."
     }
   }
 }

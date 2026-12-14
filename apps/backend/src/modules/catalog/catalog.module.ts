@@ -1,5 +1,16 @@
 import { Module } from '@nestjs/common';
 import { DRIZZLE, type Database } from '../../infrastructure/database/database.module.js';
+import { CLOCK, type Clock } from '../../shared-kernel/application/ports/clock.js';
+import {
+  ID_GENERATOR,
+  type IdGenerator,
+} from '../../shared-kernel/application/ports/id-generator.js';
+import { ImportCatalogEntry } from './application/import-catalog-entry.use-case.js';
+import {
+  CATALOG_ENTRY_REPOSITORY,
+  type CatalogEntryRepository,
+} from './application/ports/catalog-entry-repository.js';
+import { DrizzleCatalogEntryRepository } from './infrastructure/persistence/drizzle-catalog-entry-repository.js';
 import { FindPlatformExternalId } from './application/find-platform-external-id.use-case.js';
 import { FindPlatform } from './application/find-platform.use-case.js';
 import { ListPlatforms } from './application/list-platforms.use-case.js';
@@ -27,6 +38,17 @@ import { PlatformsController } from './interface/platforms.controller.js';
       useFactory: (catalog: PlatformCatalog) => new FindPlatform(catalog),
     },
     {
+      provide: CATALOG_ENTRY_REPOSITORY,
+      inject: [DRIZZLE],
+      useFactory: (db: Database) => new DrizzleCatalogEntryRepository(db),
+    },
+    {
+      provide: ImportCatalogEntry,
+      inject: [CATALOG_ENTRY_REPOSITORY, ID_GENERATOR, CLOCK],
+      useFactory: (entries: CatalogEntryRepository, ids: IdGenerator, clock: Clock) =>
+        new ImportCatalogEntry(entries, ids, clock),
+    },
+    {
       provide: FindPlatformExternalId,
       inject: [PLATFORM_CATALOG],
       useFactory: (catalog: PlatformCatalog) => new FindPlatformExternalId(catalog),
@@ -37,6 +59,6 @@ import { PlatformsController } from './interface/platforms.controller.js';
       useFactory: (catalog: PlatformCatalog) => new ResolveExternalPlatforms(catalog),
     },
   ],
-  exports: [FindPlatform, FindPlatformExternalId, ResolveExternalPlatforms],
+  exports: [FindPlatform, FindPlatformExternalId, ResolveExternalPlatforms, ImportCatalogEntry],
 })
 export class CatalogModule {}

@@ -72,6 +72,41 @@ describe('Ítems con alta manual (e2e)', () => {
     expect(res.json()).not.toHaveProperty('ownerId');
   });
 
+  it('alta asistida: enlaza el ítem con una ficha compartida del catálogo', async () => {
+    const assisted = {
+      ...game,
+      title: 'Shadow of the Colossus',
+      metadata: { provider: 'igdb', externalId: '1001' },
+    };
+
+    const first = itemSchema.parse((await create(ada, assisted)).json());
+    const second = itemSchema.parse((await create(ada, assisted)).json());
+
+    expect(first.source).toBe('igdb');
+    expect(first.catalogEntryId).not.toBeNull();
+    expect(second.catalogEntryId).toBe(first.catalogEntryId);
+    const entry = await t.catalogEntries.findById(first.catalogEntryId ?? '');
+    expect(entry?.referenceFor('igdb')?.url).toBe(
+      'https://metadata.example.com/games/shadow-of-the-colossus',
+    );
+    expect(entry?.data).toMatchObject({ developers: ['Team Ico'], releaseDate: '2005-10-18' });
+  });
+
+  it('alta asistida: 404 si el juego no existe y 503 si el proveedor está caído', async () => {
+    const missing = await create(ada, {
+      ...game,
+      metadata: { provider: 'igdb', externalId: '424242' },
+    });
+    t.metadata.failing = true;
+    const down = await create(ada, { ...game, metadata: { provider: 'igdb', externalId: '1001' } });
+
+    expect([missing.statusCode, missing.json<{ code: string }>().code]).toEqual([
+      404,
+      'game_not_found',
+    ]);
+    expect(down.statusCode).toBe(503);
+  });
+
   it('valida los campos específicos contra el tipo y la plataforma contra el catálogo', async () => {
     const res = await create(ada, {
       kind: 'game',

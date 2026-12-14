@@ -15,6 +15,10 @@ export type ItemStatus = (typeof ITEM_STATUSES)[number];
 export const ITEM_SOURCES = ['manual', 'igdb', 'rawg'] as const;
 export type ItemSource = (typeof ITEM_SOURCES)[number];
 
+export function isItemSource(value: string): value is ItemSource {
+  return (ITEM_SOURCES as readonly string[]).includes(value);
+}
+
 export const TITLE_MAX = 300;
 export const ITEM_DESCRIPTION_MAX = 10_000;
 export const TAGS_MAX = 20;
@@ -79,6 +83,8 @@ export interface AddItemProps {
   readonly details: ItemDetailsInput;
   readonly context: ItemContext;
   readonly now: Date;
+  /** Ficha del catálogo y proveedor de origen en el alta asistida; sin ella, alta manual. */
+  readonly origin?: { readonly catalogEntryId: string; readonly source: ItemSource };
 }
 
 /**
@@ -101,8 +107,8 @@ export class Item {
       kind: input.kind,
       ...details.value,
       platformId: input.context.platformId,
-      catalogEntryId: null,
-      source: 'manual',
+      catalogEntryId: input.origin?.catalogEntryId ?? null,
+      source: input.origin?.source ?? 'manual',
       version: 1,
       createdAt: input.now,
       updatedAt: input.now,

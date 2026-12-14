@@ -26,6 +26,10 @@ export interface CreateItemRequest {
   } | null;
   description?: string | null;
   kind: string;
+  metadata?: {
+    provider: string;
+    externalId: string;
+  };
   purchasePlace?: string | null;
   purchasePrice?: {
     amountMinor: number;
