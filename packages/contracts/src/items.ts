@@ -58,7 +58,7 @@ const tags = z.array(z.string().max(100)).max(50);
 const purchasePlace = z.string().max(400);
 const acquiredAt = z.string().max(10);
 
-/** POST /collections/{collectionId}/items: alta manual. */
+/** POST /collections/{collectionId}/items: alta manual o asistida (con `metadata`). */
 export const createItemRequestSchema = z.strictObject({
   kind: z.string().min(1).max(50),
   title,
@@ -72,6 +72,10 @@ export const createItemRequestSchema = z.strictObject({
   purchasePlace: purchasePlace.nullable().optional(),
   /** Campos específicos de la clase; se validan contra el esquema del tipo. */
   attributes: z.record(z.string(), z.unknown()),
+  /** Alta asistida: juego elegido en el buscador. Enlaza el ítem con su ficha del catálogo. */
+  metadata: z
+    .strictObject({ provider: z.string().max(40), externalId: z.string().max(40) })
+    .optional(),
 });
 export type CreateItemRequest = z.infer<typeof createItemRequestSchema>;
 

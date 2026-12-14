@@ -102,9 +102,9 @@ export class ItemsController {
     @Body(new ZodValidationPipe(createItemRequestSchema)) body: CreateItemRequest,
     @Res({ passthrough: true }) reply: FastifyReply,
   ): Promise<ItemDto> {
-    const { kind, ...details } = body;
+    const { kind, metadata, ...details } = body;
     const item = unwrapOrThrow(
-      await this.addItem.execute({ userId: user.userId, collectionId, kind, details }),
+      await this.addItem.execute({ userId: user.userId, collectionId, kind, details, metadata }),
     );
     void reply
       .status(201)

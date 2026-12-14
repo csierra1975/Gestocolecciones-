@@ -9,7 +9,10 @@ import {
   DOMAIN_EVENT_PUBLISHER,
   type DomainEventPublisher,
 } from '../../shared-kernel/application/ports/domain-event-publisher.js';
-import { CatalogModule, FindPlatform } from '../catalog/index.js';
+import { CatalogModule, FindPlatform, ImportCatalogEntry } from '../catalog/index.js';
+import { GetGameDetails, MetadataModule } from '../metadata/index.js';
+import { CATALOG_LINKER, type CatalogLinker } from './application/ports/catalog-linker.js';
+import { MetadataCatalogLinker } from './infrastructure/metadata-catalog-linker.js';
 import {
   GetCollectionType,
   TypeSystemModule,
@@ -38,7 +41,7 @@ import { DrizzleCollectionRepository } from './infrastructure/persistence/drizzl
 import { CollectionsController } from './interface/collections.controller.js';
 
 @Module({
-  imports: [TypeSystemModule, CatalogModule],
+  imports: [TypeSystemModule, CatalogModule, MetadataModule],
   controllers: [CollectionsController, ItemsController],
   providers: [
     {
@@ -99,6 +102,12 @@ import { CollectionsController } from './interface/collections.controller.js';
         new ItemContextResolver(validate, platforms),
     },
     {
+      provide: CATALOG_LINKER,
+      inject: [GetGameDetails, ImportCatalogEntry],
+      useFactory: (details: GetGameDetails, importEntry: ImportCatalogEntry) =>
+        new MetadataCatalogLinker(details, importEntry),
+    },
+    {
       provide: AddItem,
       inject: [
         COLLECTION_REPOSITORY,
@@ -107,6 +116,7 @@ import { CollectionsController } from './interface/collections.controller.js';
         ID_GENERATOR,
         CLOCK,
         DOMAIN_EVENT_PUBLISHER,
+        CATALOG_LINKER,
       ],
       useFactory: (
         collections: CollectionRepository,
@@ -115,7 +125,8 @@ import { CollectionsController } from './interface/collections.controller.js';
         ids: IdGenerator,
         clock: Clock,
         events: DomainEventPublisher,
-      ) => new AddItem(collections, items, contexts, ids, clock, events),
+        catalog: CatalogLinker,
+      ) => new AddItem(collections, items, contexts, ids, clock, events, catalog),
     },
     {
       provide: GetItem,

@@ -30,7 +30,7 @@ describe('Metadatos de juegos (e2e)', () => {
 
   it('exige autenticación', async () => {
     expect((await get('/search?text=colossus', {})).statusCode).toBe(401);
-    expect((await get('/games/fake/1001', {})).statusCode).toBe(401);
+    expect((await get('/games/igdb/1001', {})).statusCode).toBe(401);
   });
 
   it('busca juegos y dice qué proveedor respondió', async () => {
@@ -40,7 +40,7 @@ describe('Metadatos de juegos (e2e)', () => {
 
     expect(res.statusCode).toBe(200);
     const body = gameSearchResultSchema.parse(res.json());
-    expect(body.provider).toBe('fake');
+    expect(body.provider).toBe('igdb');
     expect(body.items.map((game) => game.externalId)).toEqual([SHADOW_OF_THE_COLOSSUS.externalId]);
     expect(body.items[0]?.sourceUrl).toBe(SHADOW_OF_THE_COLOSSUS.sourceUrl);
   });
@@ -63,7 +63,7 @@ describe('Metadatos de juegos (e2e)', () => {
   });
 
   it('devuelve la ficha completa de un juego', async () => {
-    const res = await get(`/games/fake/${SHADOW_OF_THE_COLOSSUS.externalId}`);
+    const res = await get(`/games/igdb/${SHADOW_OF_THE_COLOSSUS.externalId}`);
 
     expect(res.statusCode).toBe(200);
     expect(gameDetailsSchema.parse(res.json())).toMatchObject({
@@ -74,7 +74,7 @@ describe('Metadatos de juegos (e2e)', () => {
   });
 
   it('da 404 game_not_found si el juego o el proveedor no existen', async () => {
-    for (const url of ['/games/fake/424242', '/games/otro/1001']) {
+    for (const url of ['/games/igdb/424242', '/games/otro/1001']) {
       const res = await get(url);
       expect(res.statusCode).toBe(404);
       expect(problemDetailsSchema.parse(res.json()).code).toBe('game_not_found');

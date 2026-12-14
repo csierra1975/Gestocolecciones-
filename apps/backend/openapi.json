@@ -1988,6 +1988,21 @@
               "type": "string"
             },
             "additionalProperties": {}
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "provider": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "externalId": {
+                "type": "string",
+                "maxLength": 40
+              }
+            },
+            "required": ["provider", "externalId"],
+            "additionalProperties": false
           }
         },
         "required": ["kind", "title", "attributes"],

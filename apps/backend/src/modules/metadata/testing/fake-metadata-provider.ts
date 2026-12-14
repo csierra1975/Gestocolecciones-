@@ -29,7 +29,7 @@ export class FakeMetadataProvider implements MetadataProvider {
       .filter((game) => game.title.toLowerCase().includes(text))
       .filter((game) => query.platformId === null || game.platformIds.includes(query.platformId))
       .slice(0, query.limit)
-      .map(toCandidate);
+      .map((game) => toCandidate({ ...game, provider: this.id }));
     return Promise.resolve(ok(found));
   }
 
