@@ -20,5 +20,3 @@ export interface MetadataProvider {
     externalId: string,
   ): Promise<Result<GameDetails | null, ExternalServiceUnavailableError>>;
 }
-
-export const METADATA_PROVIDER = Symbol('MetadataProvider');

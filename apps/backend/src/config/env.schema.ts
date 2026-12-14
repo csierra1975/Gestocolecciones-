@@ -83,6 +83,10 @@ export const envSchema = z
     // asistida queda desactivada y la app sigue con el alta manual.
     IGDB_CLIENT_ID: optionalSecret,
     IGDB_CLIENT_SECRET: optionalSecret,
+    // Clave de RAWG (respaldo de IGDB, ADR 028): plan gratuito de 20.000 peticiones al mes.
+    // El presupuesto mensual se queda por debajo para no pasarse nunca.
+    RAWG_API_KEY: optionalSecret,
+    RAWG_MONTHLY_BUDGET: z.coerce.number().int().min(1).max(20_000).default(15_000),
     // Refresco en segundo plano de las fichas del catálogo (BullMQ sobre REDIS_URL). Solo se
     // activa si hay proveedor configurado. Cada pasada pide como mucho BATCH_SIZE fichas.
     METADATA_REFRESH_ENABLED: z.stringbool().default(true),

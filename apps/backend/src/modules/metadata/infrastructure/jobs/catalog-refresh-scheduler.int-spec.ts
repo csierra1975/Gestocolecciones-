@@ -4,7 +4,7 @@ import { inject } from 'vitest';
 import type { RefreshSummary } from '../../application/refresh-catalog-entries.use-case.js';
 import { CatalogRefreshScheduler } from './catalog-refresh-scheduler.js';
 
-const SUMMARY: RefreshSummary = { refreshed: 1, missing: 0, skipped: 0, interrupted: false };
+const SUMMARY: RefreshSummary = { refreshed: 1, missing: 0, skipped: 0, deferred: 0 };
 
 describe('CatalogRefreshScheduler (BullMQ sobre Redis)', () => {
   const queueName = `catalog-refresh-test-${process.pid}-${Date.now()}`;
