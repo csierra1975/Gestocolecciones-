@@ -54,6 +54,43 @@ jobs:
       - run: npm ci
       - run: npm run build
 
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    # Flujos críticos en un navegador contra la API real, con PostgreSQL, Redis y Mailpit.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: gesto
+          POSTGRES_PASSWORD: gesto_ci_password
+          POSTGRES_DB: gestocolecciones
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U gesto" --health-interval 5s --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+      mailpit:
+        image: axllent/mailpit:latest
+        ports: ['1025:1025', '8025:8025']
+    env:
+      E2E_DATABASE_URL: postgres://gesto:gesto_ci_password@localhost:5432/gestocolecciones
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx -w @gestocolecciones/frontend playwright install --with-deps chromium
+      - run: npm run build:contracts
+      - run: npm run db:migrate -w @gestocolecciones/backend
+        env:
+          DATABASE_URL: ${{ env.E2E_DATABASE_URL }}
+      - run: npm run e2e
+
   security:
     name: Secretos y dependencias
     runs-on: ubuntu-latest
