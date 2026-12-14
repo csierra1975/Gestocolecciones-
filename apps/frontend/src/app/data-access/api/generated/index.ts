@@ -15,6 +15,8 @@ export type { CreateCollectionRequest } from './models/create-collection-request
 export type { CreateItemRequest } from './models/create-item-request';
 export type { CurrentUser } from './models/current-user';
 export type { ForgotPasswordRequest } from './models/forgot-password-request';
+export type { GameDetails } from './models/game-details';
+export type { GameSearchResult } from './models/game-search-result';
 export type { HealthReport } from './models/health-report';
 export type { Item } from './models/item';
 export type { ItemPage } from './models/item-page';
@@ -36,6 +38,7 @@ export { CollectionsService } from './services/collections.service';
 export { ItemsService } from './services/items.service';
 export { HealthService } from './services/health.service';
 export { MeService } from './services/me.service';
+export { MetadataService } from './services/metadata.service';
 export { PlatformsService } from './services/platforms.service';
 
 export type { Login$Params as Login$Params } from './fn/auth/login';
@@ -84,5 +87,9 @@ export type { GetReadiness$Params as GetReadiness$Params } from './fn/health/get
 export { getReadiness as getReadiness } from './fn/health/get-readiness';
 export type { GetMe$Params as GetMe$Params } from './fn/me/get-me';
 export { getMe as getMe } from './fn/me/get-me';
+export type { GetGameDetails$Params as GetGameDetails$Params } from './fn/metadata/get-game-details';
+export { getGameDetails as getGameDetails } from './fn/metadata/get-game-details';
+export type { SearchGames$Params as SearchGames$Params } from './fn/metadata/search-games';
+export { searchGames as searchGames } from './fn/metadata/search-games';
 export type { ListPlatforms$Params as ListPlatforms$Params } from './fn/platforms/list-platforms';
 export { listPlatforms as listPlatforms } from './fn/platforms/list-platforms';

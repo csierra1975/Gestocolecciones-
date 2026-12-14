@@ -10,6 +10,7 @@ import { CollectionsModule } from './modules/collections/index.js';
 import { CatalogModule } from './modules/catalog/index.js';
 import { HealthModule } from './modules/health/index.js';
 import { IdentityModule } from './modules/identity/index.js';
+import { MetadataModule } from './modules/metadata/index.js';
 import { TypeSystemModule } from './modules/type-system/index.js';
 import { SharedKernelModule } from './shared-kernel/shared-kernel.module.js';
 import { buildLoggerOptions } from './bootstrap/logger.options.js';
@@ -32,6 +33,7 @@ export class AppModule {
         TypeSystemModule,
         CollectionsModule,
         CatalogModule,
+        MetadataModule,
       ],
     };
   }

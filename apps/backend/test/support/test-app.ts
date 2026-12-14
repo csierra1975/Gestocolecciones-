@@ -25,6 +25,8 @@ import { InMemoryItemRepository } from '../../src/modules/collections/testing/in
 import { PLATFORM_CATALOG } from '../../src/modules/catalog/index.js';
 import { InMemoryPlatformCatalog } from '../../src/modules/catalog/testing/in-memory-platform-catalog.js';
 import { GAME_BOY, PS2, SWITCH } from '../../src/modules/catalog/testing/platform.fixtures.js';
+import { METADATA_PROVIDER } from '../../src/modules/metadata/index.js';
+import { FakeMetadataProvider } from '../../src/modules/metadata/testing/fake-metadata-provider.js';
 import { FakeHealthIndicator } from '../../src/modules/health/testing/fake-health-indicator.js';
 import { FakeAccountMailer } from '../../src/modules/identity/testing/fake-account-mailer.js';
 import { FakeBreachedPasswordChecker } from '../../src/modules/identity/testing/fake-breached-password-checker.js';
@@ -62,6 +64,7 @@ export interface TestApp {
   readonly collections: InMemoryCollectionRepository;
   readonly items: InMemoryItemRepository;
   readonly platforms: InMemoryPlatformCatalog;
+  readonly metadata: FakeMetadataProvider;
   readonly clock: TestClock;
   /** Rutas registradas en Fastify (método y URL), para comprobar el contrato OpenAPI. */
   readonly routes: readonly { method: string; url: string }[];
@@ -82,6 +85,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   const collections = new InMemoryCollectionRepository();
   const items = new InMemoryItemRepository();
   const platforms = new InMemoryPlatformCatalog([PS2, SWITCH, GAME_BOY]);
+  const metadata = new FakeMetadataProvider();
 
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule.forRoot(testConfig)],
@@ -112,6 +116,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(items)
     .overrideProvider(PLATFORM_CATALOG)
     .useValue(platforms)
+    .overrideProvider(METADATA_PROVIDER)
+    .useValue(metadata)
     .overrideProvider(BREACHED_PASSWORD_CHECKER)
     .useValue(new FakeBreachedPasswordChecker())
     .compile();
@@ -142,6 +148,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     collections,
     items,
     platforms,
+    metadata,
     clock,
     routes,
     close: () => app.close(),

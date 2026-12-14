@@ -9,6 +9,8 @@ export type { CreateCollectionRequest } from './models/create-collection-request
 export type { CreateItemRequest } from './models/create-item-request';
 export type { CurrentUser } from './models/current-user';
 export type { ForgotPasswordRequest } from './models/forgot-password-request';
+export type { GameDetails } from './models/game-details';
+export type { GameSearchResult } from './models/game-search-result';
 export type { HealthReport } from './models/health-report';
 export type { Item } from './models/item';
 export type { ItemPage } from './models/item-page';

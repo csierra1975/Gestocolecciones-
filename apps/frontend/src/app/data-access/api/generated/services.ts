@@ -7,4 +7,5 @@ export { CollectionsService } from './services/collections.service';
 export { ItemsService } from './services/items.service';
 export { HealthService } from './services/health.service';
 export { MeService } from './services/me.service';
+export { MetadataService } from './services/metadata.service';
 export { PlatformsService } from './services/platforms.service';

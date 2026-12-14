@@ -10,6 +10,12 @@ const csv = z
   )
   .pipe(z.array(z.url()).min(1));
 
+/** Valor opcional; vacío cuenta como ausente (`VAR=` en un .env o en Docker Compose). */
+const optionalSecret = z.preprocess(
+  (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+  z.string().trim().min(1).optional(),
+);
+
 /**
  * Proxies de confianza delante de la API (para la IP real del cliente en logs y rate limiting):
  * `false`, `true` (toda la cadena), un número de saltos o una lista de IPs/CIDR separadas por
@@ -73,6 +79,10 @@ export const envSchema = z
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(30),
     // Cookies con el atributo Secure. Solo se desactiva en desarrollo sobre http (Safari).
     COOKIE_SECURE: z.stringbool().default(true),
+    // Credenciales de una aplicación de Twitch para IGDB (ADR 028). Sin ellas, el alta
+    // asistida queda desactivada y la app sigue con el alta manual.
+    IGDB_CLIENT_ID: optionalSecret,
+    IGDB_CLIENT_SECRET: optionalSecret,
     // Límite global de peticiones por IP y minuto (los endpoints sensibles tienen el suyo).
     RATE_LIMIT_GLOBAL_PER_MINUTE: z.coerce.number().int().min(1).default(300),
   })
@@ -89,6 +99,10 @@ export const envSchema = z
       error: 'JWT_PRIVATE_KEY y JWT_PUBLIC_KEY obligatorias en producción',
     },
   )
+  .refine((env) => (env.IGDB_CLIENT_ID === undefined) === (env.IGDB_CLIENT_SECRET === undefined), {
+    path: ['IGDB_CLIENT_ID'],
+    error: 'IGDB_CLIENT_ID e IGDB_CLIENT_SECRET van juntas',
+  })
   .refine((env) => env.NODE_ENV !== 'production' || env.COOKIE_SECURE, {
     path: ['COOKIE_SECURE'],
     error: 'Debe ser true en producción',

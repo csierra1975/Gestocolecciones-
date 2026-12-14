@@ -3,6 +3,7 @@ import { COLLECTIONS_OPERATIONS, ITEMS_OPERATIONS } from '../modules/collections
 import { CATALOG_OPERATIONS } from '../modules/catalog/index.js';
 import { HEALTH_OPERATIONS } from '../modules/health/index.js';
 import { IDENTITY_OPERATIONS } from '../modules/identity/index.js';
+import { METADATA_OPERATIONS } from '../modules/metadata/index.js';
 import { TYPE_SYSTEM_OPERATIONS } from '../modules/type-system/index.js';
 import type { ApiOperation } from './api-operation.js';
 import { buildOpenApiDocument } from './openapi-document.js';
@@ -15,6 +16,7 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
   ...COLLECTIONS_OPERATIONS,
   ...ITEMS_OPERATIONS,
   ...CATALOG_OPERATIONS,
+  ...METADATA_OPERATIONS,
 ];
 
 export const buildApiDocument = (): Record<string, unknown> =>

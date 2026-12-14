@@ -20,6 +20,9 @@ x-api-environment: &api-environment
   TRUST_PROXY: ${TRUST_PROXY:-1}
   COOKIE_SECURE: ${COOKIE_SECURE:-true}
   HIBP_ENABLED: ${HIBP_ENABLED:-true}
+  # Alta asistida con IGDB (opcional, ADR 028): credenciales de una aplicación de Twitch.
+  IGDB_CLIENT_ID: ${IGDB_CLIENT_ID:-}
+  IGDB_CLIENT_SECRET: ${IGDB_CLIENT_SECRET:-}
   OTEL_SDK_DISABLED: ${OTEL_SDK_DISABLED:-true}
   OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
 
