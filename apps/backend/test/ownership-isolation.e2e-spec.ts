@@ -97,7 +97,12 @@ describe('Aislamiento entre usuarios en colecciones e ítems (e2e)', () => {
   let bob: { authorization: string };
   let owned: Owned;
 
-  const call = (headers: Record<string, string>, method: HttpMethod, url: string, payload?: object) =>
+  const call = (
+    headers: Record<string, string>,
+    method: HttpMethod,
+    url: string,
+    payload?: object,
+  ) =>
     t.app.inject({
       method: method.toUpperCase() as Uppercase<HttpMethod>,
       url: `${API}${url}`,
