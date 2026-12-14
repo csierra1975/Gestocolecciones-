@@ -53,8 +53,23 @@ describe('Metadatos de juegos (e2e)', () => {
     },
   );
 
-  it('responde 503 con un código traducible si el proveedor está caído', async () => {
+  it('si IGDB está caído responde RAWG, y la ficha se pide a RAWG', async () => {
     t.metadata.failing = true;
+
+    const res = await get('/search?text=colossus');
+    const details = await get(`/games/rawg/${SHADOW_OF_THE_COLOSSUS.externalId}`);
+
+    expect(res.statusCode).toBe(200);
+    expect(gameSearchResultSchema.parse(res.json())).toMatchObject({
+      provider: 'rawg',
+      items: [{ provider: 'rawg', externalId: SHADOW_OF_THE_COLOSSUS.externalId }],
+    });
+    expect(details.statusCode).toBe(200);
+  });
+
+  it('responde 503 con un código traducible si todos los proveedores están caídos', async () => {
+    t.metadata.failing = true;
+    t.rawg.failing = true;
 
     const res = await get('/search?text=colossus');
 

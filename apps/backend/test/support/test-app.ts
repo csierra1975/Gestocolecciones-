@@ -26,7 +26,10 @@ import { CATALOG_ENTRY_REPOSITORY, PLATFORM_CATALOG } from '../../src/modules/ca
 import { InMemoryCatalogEntryRepository } from '../../src/modules/catalog/testing/in-memory-catalog-entry-repository.js';
 import { InMemoryPlatformCatalog } from '../../src/modules/catalog/testing/in-memory-platform-catalog.js';
 import { GAME_BOY, PS2, SWITCH } from '../../src/modules/catalog/testing/platform.fixtures.js';
-import { METADATA_PROVIDER } from '../../src/modules/metadata/index.js';
+import {
+  METADATA_PROVIDER_CHAIN,
+  MetadataProviderChain,
+} from '../../src/modules/metadata/index.js';
 import { FakeMetadataProvider } from '../../src/modules/metadata/testing/fake-metadata-provider.js';
 import { FakeHealthIndicator } from '../../src/modules/health/testing/fake-health-indicator.js';
 import { FakeAccountMailer } from '../../src/modules/identity/testing/fake-account-mailer.js';
@@ -66,7 +69,9 @@ export interface TestApp {
   readonly collections: InMemoryCollectionRepository;
   readonly items: InMemoryItemRepository;
   readonly platforms: InMemoryPlatformCatalog;
+  /** Proveedor principal (IGDB) y respaldo (RAWG) de la cadena de metadatos. */
   readonly metadata: FakeMetadataProvider;
+  readonly rawg: FakeMetadataProvider;
   readonly catalogEntries: InMemoryCatalogEntryRepository;
   readonly clock: TestClock;
   /** Rutas registradas en Fastify (método y URL), para comprobar el contrato OpenAPI. */
@@ -90,6 +95,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   const platforms = new InMemoryPlatformCatalog([PS2, SWITCH, GAME_BOY]);
   // Se presenta como IGDB para que el alta asistida guarde un origen válido.
   const metadata = new FakeMetadataProvider(undefined, 'igdb');
+  const rawg = new FakeMetadataProvider(undefined, 'rawg');
   const catalogEntries = new InMemoryCatalogEntryRepository();
 
   const moduleRef = await Test.createTestingModule({
@@ -123,8 +129,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(platforms)
     .overrideProvider(CATALOG_ENTRY_REPOSITORY)
     .useValue(catalogEntries)
-    .overrideProvider(METADATA_PROVIDER)
-    .useValue(metadata)
+    .overrideProvider(METADATA_PROVIDER_CHAIN)
+    .useValue(new MetadataProviderChain([metadata, rawg]))
     .overrideProvider(BREACHED_PASSWORD_CHECKER)
     .useValue(new FakeBreachedPasswordChecker())
     .compile();
@@ -156,6 +162,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     items,
     platforms,
     metadata,
+    rawg,
     catalogEntries,
     clock,
     routes,

@@ -57,7 +57,7 @@ export class CatalogRefreshScheduler implements OnApplicationBootstrap, OnApplic
     const summary = await this.refresh.execute();
     this.logger.log(
       `Refresco de fichas: ${summary.refreshed} actualizadas, ${summary.missing} sin datos, ` +
-        `${summary.skipped} de otro proveedor${summary.interrupted ? ' (cortado: el proveedor no responde)' : ''}`,
+        `${summary.skipped} sin proveedor y ${summary.deferred} aplazadas (proveedor sin respuesta)`,
     );
     return summary;
   }

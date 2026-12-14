@@ -1,5 +1,5 @@
 import { catalogDataOf } from '../domain/game-metadata.js';
-import type { MetadataProvider } from './ports/metadata-provider.js';
+import type { MetadataProviderChain } from './metadata-provider-chain.js';
 import type { RefreshableCatalog } from './ports/refreshable-catalog.js';
 
 export interface RefreshCatalogEntriesOptions {
@@ -13,21 +13,22 @@ export interface RefreshSummary {
   readonly refreshed: number;
   /** El proveedor ya no tiene la obra: se conservan los datos y se anota la consulta. */
   readonly missing: number;
-  /** Sin referencia en este proveedor: se dejan para otro. */
+  /** Sin referencia en ningún proveedor configurado: se dejan como están. */
   readonly skipped: number;
-  /** El proveedor dejó de responder y la pasada se cortó; se reintentan en la siguiente. */
-  readonly interrupted: boolean;
+  /** Su proveedor dejó de responder en esta pasada: se reintentan en la siguiente. */
+  readonly deferred: number;
 }
 
 /**
- * Pasada de refresco de las fichas compartidas: pide al proveedor las más antiguas, de una
- * en una (los límites y el circuit breaker del proveedor siguen aplicando) y guarda lo nuevo.
- * Si el proveedor falla se corta la pasada para no gastar cuota contra un servicio caído.
+ * Pasada de refresco de las fichas compartidas: pide las más antiguas, de una en una, al
+ * primer proveedor de la cadena con el que la ficha tenga referencia (los límites y el circuit
+ * breaker de cada proveedor siguen aplicando) y guarda lo nuevo. Si un proveedor falla, no se
+ * le vuelve a llamar en esta pasada para no gastar cuota contra un servicio caído.
  */
 export class RefreshCatalogEntries {
   constructor(
     private readonly catalog: RefreshableCatalog,
-    private readonly provider: MetadataProvider,
+    private readonly providers: MetadataProviderChain,
     private readonly options: RefreshCatalogEntriesOptions,
   ) {}
 
@@ -36,14 +37,27 @@ export class RefreshCatalogEntries {
     let refreshed = 0;
     let missing = 0;
     let skipped = 0;
+    let deferred = 0;
+    const down = new Set<string>();
     for (const entry of stale) {
-      const ref = entry.refs.find((candidate) => candidate.provider === this.provider.id);
-      if (!ref) {
+      const ref = this.providers.ids
+        .map((id) => entry.refs.find((candidate) => candidate.provider === id))
+        .find((candidate) => candidate !== undefined);
+      const provider = ref && this.providers.provider(ref.provider);
+      if (!ref || !provider) {
         skipped++;
         continue;
       }
-      const found = await this.provider.getDetails(ref.externalId);
-      if (!found.ok) return { refreshed, missing, skipped, interrupted: true };
+      if (down.has(provider.id)) {
+        deferred++;
+        continue;
+      }
+      const found = await provider.getDetails(ref.externalId);
+      if (!found.ok) {
+        down.add(provider.id);
+        deferred++;
+        continue;
+      }
       const game = found.value;
       await this.catalog.refresh(
         entry.id,
@@ -59,6 +73,6 @@ export class RefreshCatalogEntries {
       if (game) refreshed++;
       else missing++;
     }
-    return { refreshed, missing, skipped, interrupted: false };
+    return { refreshed, missing, skipped, deferred };
   }
 }

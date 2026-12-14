@@ -5,6 +5,7 @@ import type {
   RefreshableCatalog,
   StaleCatalogEntry,
 } from './ports/refreshable-catalog.js';
+import { MetadataProviderChain } from './metadata-provider-chain.js';
 import { RefreshCatalogEntries } from './refresh-catalog-entries.use-case.js';
 
 class FakeCatalog implements RefreshableCatalog {
@@ -39,9 +40,10 @@ describe('RefreshCatalogEntries', () => {
       { id: 'e3', refs: [{ provider: 'rawg', externalId: 'ico' }] },
     ]);
 
-    const summary = await new RefreshCatalogEntries(catalog, provider, options).execute();
+    const chain = new MetadataProviderChain([provider]);
+    const summary = await new RefreshCatalogEntries(catalog, chain, options).execute();
 
-    expect(summary).toEqual({ refreshed: 1, missing: 1, skipped: 1, interrupted: false });
+    expect(summary).toEqual({ refreshed: 1, missing: 1, skipped: 1, deferred: 0 });
     expect(catalog.asked).toEqual([{ maxAgeDays: 30, limit: 10 }]);
     expect(catalog.refreshed.get('e1')).toMatchObject({
       provider: 'igdb',
@@ -52,7 +54,7 @@ describe('RefreshCatalogEntries', () => {
     expect(catalog.refreshed.has('e3')).toBe(false);
   });
 
-  it('corta la pasada si el proveedor no responde, sin tocar las fichas', async () => {
+  it('deja de llamar a un proveedor caído en la pasada, sin tocar sus fichas', async () => {
     const provider = new FakeMetadataProvider(undefined, 'igdb');
     provider.failing = true;
     const catalog = new FakeCatalog([
@@ -60,10 +62,40 @@ describe('RefreshCatalogEntries', () => {
       igdbEntry('e2', ICO.externalId),
     ]);
 
-    const summary = await new RefreshCatalogEntries(catalog, provider, options).execute();
+    const chain = new MetadataProviderChain([provider]);
+    const summary = await new RefreshCatalogEntries(catalog, chain, options).execute();
 
-    expect(summary.interrupted).toBe(true);
+    expect(summary.deferred).toBe(2);
     expect(provider.calls).toHaveLength(1);
     expect(catalog.refreshed.size).toBe(0);
+  });
+
+  it('usa el primer proveedor de la cadena con el que la ficha tiene referencia', async () => {
+    const igdb = new FakeMetadataProvider(undefined, 'igdb');
+    igdb.failing = true;
+    const rawg = new FakeMetadataProvider(undefined, 'rawg');
+    const catalog = new FakeCatalog([
+      igdbEntry('e1', SHADOW_OF_THE_COLOSSUS.externalId),
+      {
+        id: 'e2',
+        refs: [
+          { provider: 'rawg', externalId: ICO.externalId },
+          { provider: 'igdb', externalId: ICO.externalId },
+        ],
+      },
+      { id: 'e3', refs: [{ provider: 'rawg', externalId: SHADOW_OF_THE_COLOSSUS.externalId }] },
+    ]);
+
+    const summary = await new RefreshCatalogEntries(
+      catalog,
+      new MetadataProviderChain([igdb, rawg]),
+      options,
+    ).execute();
+
+    // e1 solo está en IGDB (caído); e2 se pide a IGDB primero y, al estar caído, se aplaza;
+    // e3 solo está en RAWG.
+    expect(summary).toEqual({ refreshed: 1, missing: 0, skipped: 0, deferred: 2 });
+    expect(igdb.calls).toEqual([`details:${SHADOW_OF_THE_COLOSSUS.externalId}`]);
+    expect(catalog.refreshed.get('e3')).toMatchObject({ provider: 'rawg' });
   });
 });

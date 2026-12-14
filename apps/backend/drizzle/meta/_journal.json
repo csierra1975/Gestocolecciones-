@@ -78,6 +78,13 @@
       "when": 1797282661441,
       "tag": "0010_catalog_entries_fetched_at_idx",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797283390764,
+      "tag": "0011_catalog_platforms_rawg_refs",
+      "breakpoints": true
     }
   ]
 }

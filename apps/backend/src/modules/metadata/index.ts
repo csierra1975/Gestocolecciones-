@@ -1,7 +1,11 @@
 // API pública del módulo metadata: lo único que otros módulos pueden importar.
 export { MetadataModule } from './metadata.module.js';
 export { GetGameDetails } from './application/get-game-details.use-case.js';
-export { METADATA_PROVIDER, type MetadataProvider } from './application/ports/metadata-provider.js';
+export {
+  METADATA_PROVIDER_CHAIN,
+  MetadataProviderChain,
+} from './application/metadata-provider-chain.js';
+export type { MetadataProvider } from './application/ports/metadata-provider.js';
 export {
   catalogDataOf,
   type GameCandidate,
