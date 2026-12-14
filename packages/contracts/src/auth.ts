@@ -25,3 +25,36 @@ export type VerifyEmailRequest = z.infer<typeof verifyEmailRequestSchema>;
 /** POST /auth/verify-email/resend: responde 202 sin cuerpo, exista o no la cuenta. */
 export const resendVerificationRequestSchema = z.strictObject({ email });
 export type ResendVerificationRequest = z.infer<typeof resendVerificationRequestSchema>;
+
+export const userRoleSchema = z.enum(['user', 'admin']);
+export type UserRole = z.infer<typeof userRoleSchema>;
+
+/** POST /auth/login. */
+export const loginRequestSchema = z.strictObject({ email, password });
+export type LoginRequest = z.infer<typeof loginRequestSchema>;
+
+/** GET /me: la cuenta autenticada. */
+export const currentUserSchema = z.object({
+  id: z.string(),
+  email: z.string(),
+  role: userRoleSchema,
+  locale: localeSchema,
+  emailVerified: z.boolean(),
+});
+export type CurrentUser = z.infer<typeof currentUserSchema>;
+
+/**
+ * Respuesta de POST /auth/login y POST /auth/refresh. El refresh token no viaja en el
+ * cuerpo: va en una cookie HttpOnly limitada a /api/v1/auth.
+ */
+export const sessionResponseSchema = z.object({
+  accessToken: z.string(),
+  tokenType: z.literal('Bearer'),
+  expiresAt: z.iso.datetime(),
+  user: currentUserSchema,
+});
+export type SessionResponse = z.infer<typeof sessionResponseSchema>;
+
+/** Cookie y cabecera del token anti-CSRF de doble envío (los nombres que usa Angular). */
+export const XSRF_COOKIE = 'XSRF-TOKEN';
+export const XSRF_HEADER = 'X-XSRF-TOKEN';

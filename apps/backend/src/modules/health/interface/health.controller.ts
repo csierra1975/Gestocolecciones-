@@ -1,11 +1,13 @@
 import { Controller, Get, Inject, Res } from '@nestjs/common';
 import type { HealthReport, Liveness } from '@gestocolecciones/contracts';
 import type { FastifyReply } from 'fastify';
+import { Public } from '../../../shared-kernel/interface/http/auth-context.js';
 import { CheckReadiness } from '../application/check-readiness.use-case.js';
 import { GetLiveness } from '../application/get-liveness.use-case.js';
 import type { ReadinessReport } from '../domain/readiness-report.js';
 
 /** Adaptador HTTP: sin lógica, solo traduce casos de uso a respuestas. */
+@Public()
 @Controller('health')
 export class HealthController {
   constructor(

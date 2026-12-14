@@ -1,7 +1,8 @@
+import cookie from '@fastify/cookie';
 import helmet from '@fastify/helmet';
 import cors from '@fastify/cors';
 import type { IncomingMessage } from 'node:http';
-import { CORRELATION_ID_HEADER } from '@gestocolecciones/contracts';
+import { CORRELATION_ID_HEADER, XSRF_HEADER } from '@gestocolecciones/contracts';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Logger } from 'nestjs-pino';
@@ -29,6 +30,7 @@ export async function configureApp(app: NestFastifyApplication, config: AppConfi
   app.useGlobalFilters(new ProblemDetailsFilter());
   app.enableShutdownHooks();
 
+  await app.register(cookie);
   await app.register(helmet, {
     // La API solo sirve JSON: CSP mínima sin las directivas por defecto pensadas para HTML.
     contentSecurityPolicy: {
@@ -44,6 +46,7 @@ export async function configureApp(app: NestFastifyApplication, config: AppConfi
   await app.register(cors, {
     origin: config.CORS_ORIGINS,
     credentials: true,
+    allowedHeaders: ['content-type', 'authorization', CORRELATION_ID_HEADER, XSRF_HEADER],
     exposedHeaders: [CORRELATION_ID_HEADER, 'etag'],
   });
 

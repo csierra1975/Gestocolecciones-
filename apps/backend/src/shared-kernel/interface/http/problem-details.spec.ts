@@ -6,6 +6,7 @@ import {
   ExternalServiceUnavailableError,
   ForbiddenError,
   NotFoundError,
+  UnauthorizedError,
   ValidationError,
 } from '../../domain/domain-error.js';
 import { err, ok } from '../../domain/result.js';
@@ -42,6 +43,7 @@ function fakeHost() {
 describe('problemFromDomainError', () => {
   it.each([
     [new NotFoundError(), 404, 'not_found'],
+    [new UnauthorizedError('invalid_credentials'), 401, 'invalid_credentials'],
     [new ForbiddenError(), 403, 'forbidden'],
     [new ConflictError('version_mismatch', 'otra versión'), 409, 'version_mismatch'],
     [new ExternalServiceUnavailableError('igdb'), 503, 'external_service_unavailable'],

@@ -40,10 +40,33 @@ export const envSchema = z
       .refine((url) => /^smtps?:\/\//.test(url), { error: 'Debe ser una URL smtp:// o smtps://' })
       .optional(),
     MAIL_FROM: z.string().min(3).default('Gestocolecciones <no-reply@gestocolecciones.local>'),
+    // Claves Ed25519 en PEM (o PEM en base64) para firmar los tokens de acceso. Fuera de
+    // producción, si faltan, se genera un par efímero al arrancar.
+    JWT_PRIVATE_KEY: z.string().min(1).optional(),
+    JWT_PUBLIC_KEY: z.string().min(1).optional(),
+    JWT_ISSUER: z.string().min(1).default('gestocolecciones'),
+    // Vida del token de acceso: de 1 a 15 minutos (15 por defecto).
+    JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().min(60).max(900).default(900),
+    REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(30),
+    // Cookies con el atributo Secure. Solo se desactiva en desarrollo sobre http (Safari).
+    COOKIE_SECURE: z.stringbool().default(true),
   })
   .refine((env) => env.NODE_ENV !== 'production' || env.SMTP_URL !== undefined, {
     path: ['SMTP_URL'],
     error: 'Obligatoria en producción',
+  })
+  .refine(
+    (env) =>
+      env.NODE_ENV !== 'production' ||
+      (env.JWT_PRIVATE_KEY !== undefined && env.JWT_PUBLIC_KEY !== undefined),
+    {
+      path: ['JWT_PRIVATE_KEY'],
+      error: 'JWT_PRIVATE_KEY y JWT_PUBLIC_KEY obligatorias en producción',
+    },
+  )
+  .refine((env) => env.NODE_ENV !== 'production' || env.COOKIE_SECURE, {
+    path: ['COOKIE_SECURE'],
+    error: 'Debe ser true en producción',
   });
 
 export type AppConfig = z.infer<typeof envSchema>;

@@ -7,6 +7,7 @@ import {
 
 const STATUS_BY_KIND: Record<DomainErrorKind, { status: number; title: string }> = {
   validation: { status: 400, title: 'Bad Request' },
+  unauthorized: { status: 401, title: 'Unauthorized' },
   not_found: { status: 404, title: 'Not Found' },
   // Los recursos ajenos se responden como 404 en los casos de uso; 403 queda para roles.
   forbidden: { status: 403, title: 'Forbidden' },

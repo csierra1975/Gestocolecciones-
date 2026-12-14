@@ -12,7 +12,7 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [004](004-tipos-coleccion-en-codigo.md)         | Tipos de colección como definiciones en código y versionadas      | Propuesta |
 | [005](005-ficha-y-copia.md)                     | Separar la ficha de la obra (CatalogEntry) de la copia (Item)     | Propuesta |
 | [006](006-igdb-rawg.md)                         | IGDB como proveedor principal y RAWG como respaldo                | Propuesta |
-| [007](007-jwt-y-refresh-cookie.md)              | JWT corto en memoria y refresh token opaco en cookie HttpOnly     | Propuesta |
+| [007](007-jwt-y-refresh-cookie.md)              | JWT corto en memoria y refresh token opaco en cookie HttpOnly     | Aceptada  |
 | [008](008-drizzle-orm.md)                       | Drizzle ORM detrás de repositorios                                | Aceptada  |
 | [009](009-credenciales-argon2id-hibp.md)        | Credenciales con Argon2id y comprobación de contraseñas filtradas | Aceptada  |
 | [010](010-registro-sin-enumeracion-y-emails.md) | Registro sin enumeración de cuentas y emails por puerto           | Aceptada  |

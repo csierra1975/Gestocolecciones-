@@ -3,7 +3,12 @@
  * La capa HTTP los convierte en Problem Details (RFC 9457) en un único sitio.
  */
 export type DomainErrorKind =
-  'validation' | 'not_found' | 'forbidden' | 'conflict' | 'external_service_unavailable';
+  | 'validation'
+  | 'unauthorized'
+  | 'not_found'
+  | 'forbidden'
+  | 'conflict'
+  | 'external_service_unavailable';
 
 export interface FieldIssue {
   readonly path: string;
@@ -28,6 +33,15 @@ export class ValidationError extends DomainError {
     code = 'validation_failed',
   ) {
     super(code);
+  }
+}
+
+/** Falta autenticación o no es válida (credenciales, sesión caducada...). */
+export class UnauthorizedError extends DomainError {
+  readonly kind = 'unauthorized' as const;
+
+  constructor(code = 'unauthorized', detail?: string) {
+    super(code, detail);
   }
 }
 
