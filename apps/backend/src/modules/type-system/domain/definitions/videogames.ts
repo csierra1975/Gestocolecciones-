@@ -1,0 +1,120 @@
+import type { CollectionTypeDefinition } from '../collection-type-definition.js';
+import type { DataType, FieldConstraints, FieldDefinition } from '../field-definition.js';
+
+const PREFIX = 'collectionTypes.videogames';
+
+const field = (
+  key: string,
+  dataType: DataType,
+  extra: { required?: boolean; constraints?: FieldConstraints; promoted?: boolean } = {},
+): FieldDefinition => ({
+  key,
+  labelKey: `${PREFIX}.fields.${key}`,
+  dataType,
+  required: extra.required ?? false,
+  ...(extra.constraints ? { constraints: extra.constraints } : {}),
+  ...(extra.promoted ? { promoted: true } : {}),
+});
+
+/** Campo select o multiselect cuyas opciones se traducen con `options.<lista>.<valor>`. */
+const choice = (
+  key: string,
+  list: string,
+  values: readonly string[],
+  extra: { required?: boolean; multiple?: boolean } = {},
+): FieldDefinition => ({
+  ...field(key, extra.multiple ? 'multiselect' : 'select', extra),
+  options: values.map((value) => ({ value, labelKey: `${PREFIX}.options.${list}.${value}` })),
+});
+
+const shortText = (key: string, maxLength = 100): FieldDefinition =>
+  field(key, 'text', { constraints: { maxLength } });
+
+const platform = field('platform', 'platform', { required: true, promoted: true });
+const REGIONS = ['pal', 'ntsc_u', 'ntsc_j', 'ntsc_c', 'region_free'];
+const region = choice('region', 'region', REGIONS);
+const WORKING_STATUSES = ['working', 'faulty', 'not_working'];
+const workingStatus = choice('workingStatus', 'workingStatus', WORKING_STATUSES);
+
+/**
+ * Tipo Videojuegos, versión 1: Juego, Consola/Hardware y Accesorio. Son los campos de la
+ * copia del usuario (`Item.attributes`); los de la obra viven en la ficha del catálogo.
+ */
+export const VIDEOGAMES_TYPE: CollectionTypeDefinition = {
+  id: 'videogames',
+  version: 1,
+  labelKey: `${PREFIX}.label`,
+  kinds: [
+    {
+      kind: 'game',
+      labelKey: `${PREFIX}.kinds.game`,
+      fields: [
+        platform,
+        region,
+        choice('format', 'format', ['physical', 'digital'], { required: true }),
+        shortText('edition'),
+        choice('completeness', 'completeness', ['loose', 'boxed', 'complete', 'sealed']),
+        field('hasManual', 'boolean'),
+        field('hasBox', 'boolean'),
+        shortText('barcode', 32),
+        shortText('serialCode', 50),
+        choice(
+          'languages',
+          'language',
+          ['es', 'en', 'fr', 'de', 'it', 'pt', 'ja', 'zh', 'ko', 'other'],
+          { multiple: true },
+        ),
+        choice('digitalStore', 'digitalStore', [
+          'steam',
+          'psn',
+          'eshop',
+          'xbox',
+          'gog',
+          'epic',
+          'other',
+        ]),
+        choice('playStatus', 'playStatus', [
+          'not_started',
+          'playing',
+          'finished',
+          'completed',
+          'abandoned',
+        ]),
+      ],
+    },
+    {
+      kind: 'hardware',
+      labelKey: `${PREFIX}.kinds.hardware`,
+      fields: [
+        platform,
+        shortText('model'),
+        shortText('hardwareRevision'),
+        shortText('edition'),
+        region,
+        shortText('serialNumber'),
+        shortText('storage', 50),
+        field('includedItems', 'textList', { constraints: { maxItems: 30, maxLength: 100 } }),
+        field('modded', 'boolean'),
+        workingStatus,
+      ],
+    },
+    {
+      kind: 'accessory',
+      labelKey: `${PREFIX}.kinds.accessory`,
+      fields: [
+        platform,
+        choice('accessoryType', 'accessoryType', [
+          'controller',
+          'memory_card',
+          'cable',
+          'peripheral',
+          'other',
+        ]),
+        shortText('model'),
+        shortText('manufacturer'),
+        region,
+        workingStatus,
+      ],
+    },
+  ],
+};
