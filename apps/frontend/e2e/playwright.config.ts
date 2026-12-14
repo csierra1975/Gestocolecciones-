@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * E2E de los flujos críticos (registro, verificación y login) contra la API real, con
+ * E2E de los flujos críticos (cuenta, colecciones e ítems) contra la API real, con
  * PostgreSQL, Redis y Mailpit levantados (`npm run infra:up` en local, servicios en la CI).
  * Playwright arranca la API compilada y `ng serve`, que redirige /api a la API.
  */
