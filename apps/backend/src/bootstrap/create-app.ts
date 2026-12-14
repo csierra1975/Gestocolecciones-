@@ -4,6 +4,8 @@ import cors from '@fastify/cors';
 import type { IncomingMessage } from 'node:http';
 import { CORRELATION_ID_HEADER, XSRF_HEADER } from '@gestocolecciones/contracts';
 import { NestFactory } from '@nestjs/core';
+import { trace } from '@opentelemetry/api';
+import { ATTR_HTTP_ROUTE } from '@opentelemetry/semantic-conventions';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Logger } from 'nestjs-pino';
 import type { AppConfig } from '../config/env.schema.js';
@@ -11,6 +13,9 @@ import { resolveCorrelationId } from '../shared-kernel/interface/http/correlatio
 import { ProblemDetailsFilter } from '../shared-kernel/interface/http/problem-details.filter.js';
 
 export const GLOBAL_PREFIX = 'api/v1';
+
+/** Atributo del span HTTP con el id de correlación (el mismo que llevan los logs). */
+export const CORRELATION_ID_SPAN_ATTRIBUTE = 'app.correlation_id';
 
 export function createFastifyAdapter(config: AppConfig): FastifyAdapter {
   return new FastifyAdapter({
@@ -50,12 +55,24 @@ export async function configureApp(app: NestFastifyApplication, config: AppConfi
     exposedHeaders: [CORRELATION_ID_HEADER, 'etag'],
   });
 
-  app
-    .getHttpAdapter()
-    .getInstance()
-    .addHook('onSend', async (request, reply) => {
-      void reply.header(CORRELATION_ID_HEADER, request.id);
-    });
+  const fastify = app.getHttpAdapter().getInstance();
+  // Si OpenTelemetry está activo: enlaza la traza HTTP con el id de correlación de los logs
+  // y le pone la ruta (plantilla, sin ids) para poder agrupar.
+  fastify.addHook('onRequest', (request, _reply, done) => {
+    const span = trace.getActiveSpan();
+    if (span) {
+      span.setAttribute(CORRELATION_ID_SPAN_ATTRIBUTE, request.id);
+      const route = request.routeOptions.url;
+      if (route) {
+        span.setAttribute(ATTR_HTTP_ROUTE, route);
+        span.updateName(`${request.method} ${route}`);
+      }
+    }
+    done();
+  });
+  fastify.addHook('onSend', async (request, reply) => {
+    void reply.header(CORRELATION_ID_HEADER, request.id);
+  });
 }
 
 export async function createApp(
