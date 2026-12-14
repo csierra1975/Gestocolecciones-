@@ -30,9 +30,9 @@
     "api:check": "npm run api:generate && git diff --exit-code -- apps/backend/openapi.json apps/frontend/src/app/data-access/api && test -z \"$(git status --porcelain -- apps/backend/openapi.json apps/frontend/src/app/data-access/api)\""
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
+    "@eslint/js": "^10.0.1",
     "angular-eslint": "^22.8.0",
-    "eslint": "^9.39.5",
+    "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-import-resolver-typescript": "^4.4.6",
     "eslint-plugin-boundaries": "^7.4.5",
