@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import {
   collectionTypeListSchema,
   collectionTypeSchema,
@@ -54,6 +55,22 @@ describe('Tipos de colección (e2e)', () => {
         { value: 'digital', labelKey: 'collectionTypes.videogames.options.format.digital' },
       ],
     });
+  });
+
+  it('coincide con el esquema que usan los tests del frontend', async () => {
+    // Si cambia el tipo, regenera apps/frontend/src/app/shared/testing/videogames-type.json.
+    const fixture: unknown = JSON.parse(
+      readFileSync(
+        new URL('../../frontend/src/app/shared/testing/videogames-type.json', import.meta.url),
+        'utf8',
+      ),
+    );
+    const res = await t.app.inject({
+      method: 'GET',
+      url: '/api/v1/collection-types/videogames',
+      headers,
+    });
+    expect(res.json()).toEqual(fixture);
   });
 
   it('responde 404 con un código estable para un tipo desconocido', async () => {

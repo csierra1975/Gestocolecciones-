@@ -1,0 +1,675 @@
+{
+  "id": "videogames",
+  "version": 1,
+  "labelKey": "collectionTypes.videogames.label",
+  "kinds": [
+    {
+      "kind": "game",
+      "labelKey": "collectionTypes.videogames.kinds.game",
+      "condition": {
+        "components": [
+          {
+            "value": "box",
+            "labelKey": "collectionTypes.videogames.condition.components.box"
+          },
+          {
+            "value": "manual",
+            "labelKey": "collectionTypes.videogames.condition.components.manual"
+          },
+          {
+            "value": "media",
+            "labelKey": "collectionTypes.videogames.condition.components.media"
+          },
+          {
+            "value": "inserts",
+            "labelKey": "collectionTypes.videogames.condition.components.inserts"
+          }
+        ],
+        "defects": [
+          {
+            "value": "sun_fade",
+            "labelKey": "collectionTypes.videogames.condition.defects.sun_fade"
+          },
+          {
+            "value": "yellowing",
+            "labelKey": "collectionTypes.videogames.condition.defects.yellowing"
+          },
+          {
+            "value": "scratches",
+            "labelKey": "collectionTypes.videogames.condition.defects.scratches"
+          },
+          {
+            "value": "disc_scratched",
+            "labelKey": "collectionTypes.videogames.condition.defects.disc_scratched"
+          },
+          {
+            "value": "box_damaged",
+            "labelKey": "collectionTypes.videogames.condition.defects.box_damaged"
+          },
+          {
+            "value": "corner_damage",
+            "labelKey": "collectionTypes.videogames.condition.defects.corner_damage"
+          },
+          {
+            "value": "price_sticker",
+            "labelKey": "collectionTypes.videogames.condition.defects.price_sticker"
+          },
+          {
+            "value": "handwriting",
+            "labelKey": "collectionTypes.videogames.condition.defects.handwriting"
+          },
+          {
+            "value": "water_damage",
+            "labelKey": "collectionTypes.videogames.condition.defects.water_damage"
+          },
+          {
+            "value": "smoke_odor",
+            "labelKey": "collectionTypes.videogames.condition.defects.smoke_odor"
+          },
+          {
+            "value": "missing_parts",
+            "labelKey": "collectionTypes.videogames.condition.defects.missing_parts"
+          },
+          {
+            "value": "label_damaged",
+            "labelKey": "collectionTypes.videogames.condition.defects.label_damaged"
+          }
+        ]
+      },
+      "fields": [
+        {
+          "key": "platform",
+          "labelKey": "collectionTypes.videogames.fields.platform",
+          "dataType": "platform",
+          "required": true
+        },
+        {
+          "key": "region",
+          "labelKey": "collectionTypes.videogames.fields.region",
+          "dataType": "select",
+          "required": false,
+          "options": [
+            {
+              "value": "pal",
+              "labelKey": "collectionTypes.videogames.options.region.pal"
+            },
+            {
+              "value": "ntsc_u",
+              "labelKey": "collectionTypes.videogames.options.region.ntsc_u"
+            },
+            {
+              "value": "ntsc_j",
+              "labelKey": "collectionTypes.videogames.options.region.ntsc_j"
+            },
+            {
+              "value": "ntsc_c",
+              "labelKey": "collectionTypes.videogames.options.region.ntsc_c"
+            },
+            {
+              "value": "region_free",
+              "labelKey": "collectionTypes.videogames.options.region.region_free"
+            }
+          ]
+        },
+        {
+          "key": "format",
+          "labelKey": "collectionTypes.videogames.fields.format",
+          "dataType": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "physical",
+              "labelKey": "collectionTypes.videogames.options.format.physical"
+            },
+            {
+              "value": "digital",
+              "labelKey": "collectionTypes.videogames.options.format.digital"
+            }
+          ]
+        },
+        {
+          "key": "edition",
+          "labelKey": "collectionTypes.videogames.fields.edition",
+          "dataType": "text",
+          "required": false,
+          "constraints": {
+            "maxLength": 100
+          }
+        },
+        {
+          "key": "completeness",
+          "labelKey": "collectionTypes.videogames.fields.completeness",
+          "dataType": "select",
+          "required": false,
+          "options": [
+            {
+              "value": "loose",
+              "labelKey": "collectionTypes.videogames.options.completeness.loose"
+            },
+            {
+              "value": "boxed",
+              "labelKey": "collectionTypes.videogames.options.completeness.boxed"
+            },
+            {
+              "value": "complete",
+              "labelKey": "collectionTypes.videogames.options.completeness.complete"
+            },
+            {
+              "value": "sealed",
+              "labelKey": "collectionTypes.videogames.options.completeness.sealed"
+            }
+          ]
+        },
+        {
+          "key": "hasManual",
+          "labelKey": "collectionTypes.videogames.fields.hasManual",
+          "dataType": "boolean",
+          "required": false
+        },
+        {
+          "key": "hasBox",
+          "labelKey": "collectionTypes.videogames.fields.hasBox",
+          "dataType": "boolean",
+          "required": false
+        },
+        {
+          "key": "barcode",
+          "labelKey": "collectionTypes.videogames.fields.barcode",
+          "dataType": "text",
+          "required": false,
+          "constraints": {
+            "maxLength": 32
+          }
+        },
+        {
+          "key": "serialCode",
+          "labelKey": "collectionTypes.videogames.fields.serialCode",
+          "dataType": "text",
+          "required": false,
+          "constraints": {
+            "maxLength": 50
+          }
+        },
+        {
+          "key": "languages",
+          "labelKey": "collectionTypes.videogames.fields.languages",
+          "dataType": "multiselect",
+          "required": false,
+          "options": [
+            {
+              "value": "es",
+              "labelKey": "collectionTypes.videogames.options.language.es"
+            },
+            {
+              "value": "en",
+              "labelKey": "collectionTypes.videogames.options.language.en"
+            },
+            {
+              "value": "fr",
+              "labelKey": "collectionTypes.videogames.options.language.fr"
+            },
+            {
+              "value": "de",
+              "labelKey": "collectionTypes.videogames.options.language.de"
+            },
+            {
+              "value": "it",
+              "labelKey": "collectionTypes.videogames.options.language.it"
+            },
+            {
+              "value": "pt",
+              "labelKey": "collectionTypes.videogames.options.language.pt"
+            },
+            {
+              "value": "ja",
+              "labelKey": "collectionTypes.videogames.options.language.ja"
+            },
+            {
+              "value": "zh",
+              "labelKey": "collectionTypes.videogames.options.language.zh"
+            },
+            {
+              "value": "ko",
+              "labelKey": "collectionTypes.videogames.options.language.ko"
+            },
+            {
+              "value": "other",
+              "labelKey": "collectionTypes.videogames.options.language.other"
+            }
+          ]
+        },
+        {
+          "key": "digitalStore",
+          "labelKey": "collectionTypes.videogames.fields.digitalStore",
+          "dataType": "select",
+          "required": false,
+          "options": [
+            {
+              "value": "steam",
+              "labelKey": "collectionTypes.videogames.options.digitalStore.steam"
+            },
+            {
+              "value": "psn",
+              "labelKey": "collectionTypes.videogames.options.digitalStore.psn"
+            },
+            {
+              "value": "eshop",
+              "labelKey": "collectionTypes.videogames.options.digitalStore.eshop"
+            },
+            {
+              "value": "xbox",
+              "labelKey": "collectionTypes.videogames.options.digitalStore.xbox"
+            },
+            {
+              "value": "gog",
+              "labelKey": "collectionTypes.videogames.options.digitalStore.gog"
+            },
+            {
+              "value": "epic",
+              "labelKey": "collectionTypes.videogames.options.digitalStore.epic"
+            },
+            {
+              "value": "other",
+              "labelKey": "collectionTypes.videogames.options.digitalStore.other"
+            }
+          ]
+        },
+        {
+          "key": "playStatus",
+          "labelKey": "collectionTypes.videogames.fields.playStatus",
+          "dataType": "select",
+          "required": false,
+          "options": [
+            {
+              "value": "not_started",
+              "labelKey": "collectionTypes.videogames.options.playStatus.not_started"
+            },
+            {
+              "value": "playing",
+              "labelKey": "collectionTypes.videogames.options.playStatus.playing"
+            },
+            {
+              "value": "finished",
+              "labelKey": "collectionTypes.videogames.options.playStatus.finished"
+            },
+            {
+              "value": "completed",
+              "labelKey": "collectionTypes.videogames.options.playStatus.completed"
+            },
+            {
+              "value": "abandoned",
+              "labelKey": "collectionTypes.videogames.options.playStatus.abandoned"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "hardware",
+      "labelKey": "collectionTypes.videogames.kinds.hardware",
+      "condition": {
+        "components": [
+          {
+            "value": "shell",
+            "labelKey": "collectionTypes.videogames.condition.components.shell"
+          },
+          {
+            "value": "box",
+            "labelKey": "collectionTypes.videogames.condition.components.box"
+          },
+          {
+            "value": "controllers",
+            "labelKey": "collectionTypes.videogames.condition.components.controllers"
+          },
+          {
+            "value": "cables",
+            "labelKey": "collectionTypes.videogames.condition.components.cables"
+          },
+          {
+            "value": "manuals",
+            "labelKey": "collectionTypes.videogames.condition.components.manuals"
+          }
+        ],
+        "defects": [
+          {
+            "value": "sun_fade",
+            "labelKey": "collectionTypes.videogames.condition.defects.sun_fade"
+          },
+          {
+            "value": "yellowing",
+            "labelKey": "collectionTypes.videogames.condition.defects.yellowing"
+          },
+          {
+            "value": "scratches",
+            "labelKey": "collectionTypes.videogames.condition.defects.scratches"
+          },
+          {
+            "value": "disc_scratched",
+            "labelKey": "collectionTypes.videogames.condition.defects.disc_scratched"
+          },
+          {
+            "value": "box_damaged",
+            "labelKey": "collectionTypes.videogames.condition.defects.box_damaged"
+          },
+          {
+            "value": "corner_damage",
+            "labelKey": "collectionTypes.videogames.condition.defects.corner_damage"
+          },
+          {
+            "value": "price_sticker",
+            "labelKey": "collectionTypes.videogames.condition.defects.price_sticker"
+          },
+          {
+            "value": "handwriting",
+            "labelKey": "collectionTypes.videogames.condition.defects.handwriting"
+          },
+          {
+            "value": "water_damage",
+            "labelKey": "collectionTypes.videogames.condition.defects.water_damage"
+          },
+          {
+            "value": "smoke_odor",
+            "labelKey": "collectionTypes.videogames.condition.defects.smoke_odor"
+          },
+          {
+            "value": "missing_parts",
+            "labelKey": "collectionTypes.videogames.condition.defects.missing_parts"
+          },
+          {
+            "value": "label_damaged",
+            "labelKey": "collectionTypes.videogames.condition.defects.label_damaged"
+          }
+        ]
+      },
+      "fields": [
+        {
+          "key": "platform",
+          "labelKey": "collectionTypes.videogames.fields.platform",
+          "dataType": "platform",
+          "required": true
+        },
+        {
+          "key": "model",
+          "labelKey": "collectionTypes.videogames.fields.model",
+          "dataType": "text",
+          "required": false,
+          "constraints": {
+            "maxLength": 100
+          }
+        },
+        {
+          "key": "hardwareRevision",
+          "labelKey": "collectionTypes.videogames.fields.hardwareRevision",
+          "dataType": "text",
+          "required": false,
+          "constraints": {
+            "maxLength": 100
+          }
+        },
+        {
+          "key": "edition",
+          "labelKey": "collectionTypes.videogames.fields.edition",
+          "dataType": "text",
+          "required": false,
+          "constraints": {
+            "maxLength": 100
+          }
+        },
+        {
+          "key": "region",
+          "labelKey": "collectionTypes.videogames.fields.region",
+          "dataType": "select",
+          "required": false,
+          "options": [
+            {
+              "value": "pal",
+              "labelKey": "collectionTypes.videogames.options.region.pal"
+            },
+            {
+              "value": "ntsc_u",
+              "labelKey": "collectionTypes.videogames.options.region.ntsc_u"
+            },
+            {
+              "value": "ntsc_j",
+              "labelKey": "collectionTypes.videogames.options.region.ntsc_j"
+            },
+            {
+              "value": "ntsc_c",
+              "labelKey": "collectionTypes.videogames.options.region.ntsc_c"
+            },
+            {
+              "value": "region_free",
+              "labelKey": "collectionTypes.videogames.options.region.region_free"
+            }
+          ]
+        },
+        {
+          "key": "serialNumber",
+          "labelKey": "collectionTypes.videogames.fields.serialNumber",
+          "dataType": "text",
+          "required": false,
+          "constraints": {
+            "maxLength": 100
+          }
+        },
+        {
+          "key": "storage",
+          "labelKey": "collectionTypes.videogames.fields.storage",
+          "dataType": "text",
+          "required": false,
+          "constraints": {
+            "maxLength": 50
+          }
+        },
+        {
+          "key": "includedItems",
+          "labelKey": "collectionTypes.videogames.fields.includedItems",
+          "dataType": "textList",
+          "required": false,
+          "constraints": {
+            "maxItems": 30,
+            "maxLength": 100
+          }
+        },
+        {
+          "key": "modded",
+          "labelKey": "collectionTypes.videogames.fields.modded",
+          "dataType": "boolean",
+          "required": false
+        },
+        {
+          "key": "workingStatus",
+          "labelKey": "collectionTypes.videogames.fields.workingStatus",
+          "dataType": "select",
+          "required": false,
+          "options": [
+            {
+              "value": "working",
+              "labelKey": "collectionTypes.videogames.options.workingStatus.working"
+            },
+            {
+              "value": "faulty",
+              "labelKey": "collectionTypes.videogames.options.workingStatus.faulty"
+            },
+            {
+              "value": "not_working",
+              "labelKey": "collectionTypes.videogames.options.workingStatus.not_working"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "accessory",
+      "labelKey": "collectionTypes.videogames.kinds.accessory",
+      "condition": {
+        "components": [
+          {
+            "value": "shell",
+            "labelKey": "collectionTypes.videogames.condition.components.shell"
+          },
+          {
+            "value": "box",
+            "labelKey": "collectionTypes.videogames.condition.components.box"
+          },
+          {
+            "value": "manual",
+            "labelKey": "collectionTypes.videogames.condition.components.manual"
+          }
+        ],
+        "defects": [
+          {
+            "value": "sun_fade",
+            "labelKey": "collectionTypes.videogames.condition.defects.sun_fade"
+          },
+          {
+            "value": "yellowing",
+            "labelKey": "collectionTypes.videogames.condition.defects.yellowing"
+          },
+          {
+            "value": "scratches",
+            "labelKey": "collectionTypes.videogames.condition.defects.scratches"
+          },
+          {
+            "value": "disc_scratched",
+            "labelKey": "collectionTypes.videogames.condition.defects.disc_scratched"
+          },
+          {
+            "value": "box_damaged",
+            "labelKey": "collectionTypes.videogames.condition.defects.box_damaged"
+          },
+          {
+            "value": "corner_damage",
+            "labelKey": "collectionTypes.videogames.condition.defects.corner_damage"
+          },
+          {
+            "value": "price_sticker",
+            "labelKey": "collectionTypes.videogames.condition.defects.price_sticker"
+          },
+          {
+            "value": "handwriting",
+            "labelKey": "collectionTypes.videogames.condition.defects.handwriting"
+          },
+          {
+            "value": "water_damage",
+            "labelKey": "collectionTypes.videogames.condition.defects.water_damage"
+          },
+          {
+            "value": "smoke_odor",
+            "labelKey": "collectionTypes.videogames.condition.defects.smoke_odor"
+          },
+          {
+            "value": "missing_parts",
+            "labelKey": "collectionTypes.videogames.condition.defects.missing_parts"
+          },
+          {
+            "value": "label_damaged",
+            "labelKey": "collectionTypes.videogames.condition.defects.label_damaged"
+          }
+        ]
+      },
+      "fields": [
+        {
+          "key": "platform",
+          "labelKey": "collectionTypes.videogames.fields.platform",
+          "dataType": "platform",
+          "required": true
+        },
+        {
+          "key": "accessoryType",
+          "labelKey": "collectionTypes.videogames.fields.accessoryType",
+          "dataType": "select",
+          "required": false,
+          "options": [
+            {
+              "value": "controller",
+              "labelKey": "collectionTypes.videogames.options.accessoryType.controller"
+            },
+            {
+              "value": "memory_card",
+              "labelKey": "collectionTypes.videogames.options.accessoryType.memory_card"
+            },
+            {
+              "value": "cable",
+              "labelKey": "collectionTypes.videogames.options.accessoryType.cable"
+            },
+            {
+              "value": "peripheral",
+              "labelKey": "collectionTypes.videogames.options.accessoryType.peripheral"
+            },
+            {
+              "value": "other",
+              "labelKey": "collectionTypes.videogames.options.accessoryType.other"
+            }
+          ]
+        },
+        {
+          "key": "model",
+          "labelKey": "collectionTypes.videogames.fields.model",
+          "dataType": "text",
+          "required": false,
+          "constraints": {
+            "maxLength": 100
+          }
+        },
+        {
+          "key": "manufacturer",
+          "labelKey": "collectionTypes.videogames.fields.manufacturer",
+          "dataType": "text",
+          "required": false,
+          "constraints": {
+            "maxLength": 100
+          }
+        },
+        {
+          "key": "region",
+          "labelKey": "collectionTypes.videogames.fields.region",
+          "dataType": "select",
+          "required": false,
+          "options": [
+            {
+              "value": "pal",
+              "labelKey": "collectionTypes.videogames.options.region.pal"
+            },
+            {
+              "value": "ntsc_u",
+              "labelKey": "collectionTypes.videogames.options.region.ntsc_u"
+            },
+            {
+              "value": "ntsc_j",
+              "labelKey": "collectionTypes.videogames.options.region.ntsc_j"
+            },
+            {
+              "value": "ntsc_c",
+              "labelKey": "collectionTypes.videogames.options.region.ntsc_c"
+            },
+            {
+              "value": "region_free",
+              "labelKey": "collectionTypes.videogames.options.region.region_free"
+            }
+          ]
+        },
+        {
+          "key": "workingStatus",
+          "labelKey": "collectionTypes.videogames.fields.workingStatus",
+          "dataType": "select",
+          "required": false,
+          "options": [
+            {
+              "value": "working",
+              "labelKey": "collectionTypes.videogames.options.workingStatus.working"
+            },
+            {
+              "value": "faulty",
+              "labelKey": "collectionTypes.videogames.options.workingStatus.faulty"
+            },
+            {
+              "value": "not_working",
+              "labelKey": "collectionTypes.videogames.options.workingStatus.not_working"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
