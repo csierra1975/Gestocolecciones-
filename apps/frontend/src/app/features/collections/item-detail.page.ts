@@ -115,7 +115,7 @@ function conditionRows(item: Item, componentLabels: ReadonlyMap<string, string>)
         }
         @case ('ready') {
           @if (store.item(); as item) {
-            <header [class]="'page-header ' + toneOf(item.collectionId)">
+            <header [class]="'page-header tone-hero gc-rise ' + toneOf(item.collectionId)">
               <div class="page-header__text">
                 <h1 class="page-title">{{ item.title }}</h1>
                 <div class="page-tags">
@@ -131,12 +131,13 @@ function conditionRows(item: Item, componentLabels: ReadonlyMap<string, string>)
                 <a
                   pButton
                   [text]="true"
+                  severity="contrast"
                   [routerLink]="['/collections', item.collectionId, 'items', item.id, 'edit']"
                   >{{ 'common.edit' | transloco }}</a
                 >
                 <p-button
                   [label]="'common.delete' | transloco"
-                  severity="danger"
+                  severity="contrast"
                   [outlined]="true"
                   (onClick)="confirmDelete(item)"
                 />
@@ -149,7 +150,7 @@ function conditionRows(item: Item, componentLabels: ReadonlyMap<string, string>)
             </div>
 
             @for (section of sections(); track section.titleKey) {
-              <section class="detail-section panel">
+              <section class="detail-section panel gc-rise" [style.--i]="$index + 1">
                 <h2 class="detail-section__title">{{ section.titleKey | transloco }}</h2>
                 @if (section.rows.length === 0) {
                   <p class="detail-empty">{{ 'items.detail.nothing' | transloco }}</p>
@@ -193,27 +194,11 @@ function conditionRows(item: Item, componentLabels: ReadonlyMap<string, string>)
       min-height: 44px;
       overflow-wrap: anywhere;
     }
-    .page-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 1rem;
-      padding: 1.5rem;
-      border-radius: var(--gc-radius-card);
-      background: var(--tone-bg);
-      color: var(--tone-fg);
-    }
     .page-header__text {
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
       min-width: 0;
-    }
-    .page-title {
-      margin: 0;
-      font-size: 2rem;
-      overflow-wrap: break-word;
     }
     .page-tags {
       display: flex;

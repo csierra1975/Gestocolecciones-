@@ -6,37 +6,38 @@ Estado: **en uso** desde la fase 2 (pantallas de colecciones e ítems).
 
 ## Carácter
 
-Una app de coleccionista para disfrutar, no una herramienta de oficina: **moderna, colorida y amable**. Color con contrastes suaves (pasteles con texto oscuro del mismo tono, nada de blanco y negro puros) y un minimalismo moderado: aire y orden, pero con color, formas redondeadas y algún detalle con personalidad. Las protagonistas siguen siendo las colecciones, las portadas y las fotos de los ítems.
+Una app de coleccionista para disfrutar, no una herramienta de oficina ni una plantilla: **álbum de pegatinas**. Colores vivos y saturados rellenando tarjetas y cabeceras, siempre con texto de tinta oscura encima (vivos, pero sin choques de color ni blanco y negro puros en grandes superficies). Contorno de tinta de 2 px y **sombra sólida desplazada**, como una pegatina sobre papel; tarjetas de colección con otra carta asomando detrás; papel cálido con una trama de puntos. Minimalismo moderado: orden y aire, con detalles con personalidad. Las protagonistas siguen siendo las colecciones, las portadas y las fotos de los ítems.
 
 ## Base técnica
 
-- PrimeNG en modo con estilos, preset **Aura** de `@primeuix/themes` extendido con `definePreset` en `apps/frontend/src/app/core/theme/gesto-preset.ts`.
-- Tokens propios (tonos, radios de tarjeta, sombra suave, fondo de página) en `apps/frontend/src/styles.scss`, siempre con `light-dark()` para el modo oscuro (`.app-dark`).
+- PrimeNG en modo con estilos, preset **Aura** de `@primeuix/themes` extendido con `definePreset` en `apps/frontend/src/app/core/theme/gesto-preset.ts` (paletas propias `grape` y `paper`, botones en píldora, foco de 3 px).
+- Tokens propios (`--gc-*`: tinta, papel, rellenos y tintes, contorno, sombras, curvas) y clases de estilo (`.tone--*`, `.tone-hero`, `.tone-chip`, `.panel`, `.gc-rise`) en `apps/frontend/src/styles.scss`, siempre con `light-dark()` para el modo oscuro (`.app-dark`).
 
 ## Color
 
-| Rol     | Valor                                                                                   | Uso                                                    |
-| ------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| Primary | paleta **violet** (600 `#7C3AED` en claro, 300 `#C4B5FD` en oscuro)                     | Acción principal, enlaces, foco, navegación activa     |
-| Surface | neutros con tinte **lavanda** (50 `#FAF8FD` fondo de página, 0 `#FFFFFF` paneles)       | Fondo de página y paneles; el texto es 800 `#322D42`   |
-| Tonos   | **lilac, mint, coral, sky, sun, rose**: fondo pastel, texto oscuro del tono y un acento | Tarjetas de colección, cabeceras y etiquetas de estado |
-| Error   | paleta **red** del preset                                                               | Errores                                                |
+| Rol     | Valor                                                                                        | Uso                                                           |
+| ------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Primary | paleta **grape** (600 `#6934F0` en claro, 300 `#B69AFF` en oscuro)                           | Acción principal, enlaces, foco, navegación activa            |
+| Surface | paleta **paper**, crema cálido (50 `#FFFAF2` papel) hasta tinta 900 `#1F1633`                | Fondo de página; paneles blancos; texto y contornos tinta     |
+| Tonos   | **grape, mint, coral, sky, sun, bubblegum**: relleno vivo (`--gc-x`) y tinte (`--gc-x-tint`) | Tarjetas de colección, cabeceras, lomos y etiquetas de estado |
+| Error   | paleta **red** del preset                                                                    | Errores                                                       |
 
-- Cada colección tiene un tono estable calculado a partir de su id (`shared/ui/tone.ts`). Su tarjeta y la cabecera de sus páginas usan ese tono.
-- Estados de un ítem: en la colección = mint, lo quiero = rose, pedido = lilac, prestado = sky, vendido = sun. El color siempre acompaña al texto, nunca lo sustituye.
-- Contraste: texto del tono sobre su fondo ≥ 6:1; texto normal ≥ 4,5:1; controles ≥ 3:1. Suave a la vista, pero siempre AA.
-- Sin degradados.
+- Cada colección tiene un tono estable calculado a partir de su id (`shared/ui/tone.ts`). Su tarjeta y la cabecera de sus páginas (`.tone-hero`) usan ese tono.
+- Estados de un ítem: en la colección = mint, lo quiero = bubblegum, pedido = grape, prestado = sky, vendido = sun (`statusTone()`). En la lista, el estado colorea también el lomo de la fila. El color siempre acompaña al texto, nunca lo sustituye.
+- Sobre un relleno vivo el texto es siempre tinta (`--gc-on-color`, ≥ 7:1). Texto normal ≥ 4,5:1; controles y contornos ≥ 3:1.
+- Sin degradados (la trama de puntos del papel es la única textura).
 
 ## Tipografía
 
-- Familia: **Nunito** (variable, autoalojada con `@fontsource-variable/nunito`), con respaldo `system-ui, sans-serif`. Redondeada y cercana.
-- Cuerpo a 16 px; títulos en peso 800; etiquetas y botones en 700.
+- Títulos: **Bricolage Grotesque** (variable, `@fontsource-variable/bricolage-grotesque`) en peso 800, interletrado −0,02 em. Le da personalidad a la marca, cabeceras y títulos de tarjetas e ítems.
+- Cuerpo: **Nunito** (variable, `@fontsource-variable/nunito`), con respaldo `system-ui, sans-serif`. Cuerpo a 16 px; etiquetas y botones en 700–800.
 - Números tabulares (`font-variant-numeric: tabular-nums`) en tablas, precios y estadísticas.
 
 ## Forma
 
-- Radios: 6 (chips pequeños), 10 (inputs), 14 (controles), 18 (paneles), 20 (tarjetas y cabeceras), 24 (diálogos), píldora (botones, etiquetas y enlaces de navegación).
-- Paneles blancos con una sombra muy suave sobre el fondo lavanda, en vez de bordes duros.
+- Radios: 6 (chips pequeños), 10–12 (inputs y controles), 18 (paneles), 22 (tarjetas y cabeceras), píldora (botones, etiquetas y enlaces de navegación).
+- Contorno `--gc-outline` (2 px de tinta) y sombra sólida desplazada `--gc-shadow-pop` (4 px) o `--gc-shadow-pop-lg` (6 px) en tarjetas, cabeceras, paneles y botones con relleno. Nada de sombras difusas.
+- Una sola rotación ligera por elemento (−1° a 2°) para el efecto de pegatina; nunca en texto largo ni en formularios.
 
 ## Espaciado y layout
 
@@ -46,8 +47,12 @@ Una app de coleccionista para disfrutar, no una herramienta de oficina: **modern
 
 ## Movimiento
 
-- Duraciones 100–300 ms; curvas M3 _standard_ y _emphasized_.
-- Un momento expresivo por flujo (ítem añadido, set completado). Todo con alternativa reducida.
+Sutil y con un pequeño rebote, nunca decorativo en bucle. Solo se animan `transform`, `translate`, `rotate` y `opacity`.
+
+- **Entrada**: tarjetas, filas y paneles suben y aparecen con `.gc-rise` (360 ms, `--gc-ease-out`), escalonados 45 ms con la variable `--i` (máximo 24 pasos).
+- **Hover**: la tarjeta se levanta (`translate` −3 px, rotación leve) y la carta de detrás se abre en abanico; filas y botones se desplazan hacia su sombra al pulsar. 150–250 ms con `--gc-ease-pop`.
+- **Marca**: las tres cartas del logo se abren al pasar el ratón.
+- `prefers-reduced-motion: reduce` desactiva entradas, abanicos y desplazamientos.
 
 ## Imágenes
 

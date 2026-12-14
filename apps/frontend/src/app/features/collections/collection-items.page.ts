@@ -52,7 +52,7 @@ import { ItemListComponent } from './ui/item-list.component';
                 'collections.backToList' | transloco
               }}</a>
             </nav>
-            <header [class]="'page-header ' + toneOf(collection.id)">
+            <header [class]="'page-header tone-hero gc-rise ' + toneOf(collection.id)">
               <div class="page-header__text">
                 <h1 class="page-title">{{ collection.name }}</h1>
                 @if (collection.description) {
@@ -60,9 +60,13 @@ import { ItemListComponent } from './ui/item-list.component';
                 }
               </div>
               <div class="page-actions">
-                <a pButton [text]="true" [routerLink]="['/collections', collection.id, 'edit']">{{
-                  'collections.items.editCollection' | transloco
-                }}</a>
+                <a
+                  pButton
+                  [text]="true"
+                  severity="contrast"
+                  [routerLink]="['/collections', collection.id, 'edit']"
+                  >{{ 'collections.items.editCollection' | transloco }}</a
+                >
                 <a pButton [routerLink]="['/collections', collection.id, 'items', 'new']">{{
                   'collections.items.addItem' | transloco
                 }}</a>
@@ -152,24 +156,8 @@ import { ItemListComponent } from './ui/item-list.component';
       max-width: 72rem;
       margin-inline: auto;
     }
-    .page-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 1rem;
-      padding: 1.5rem;
-      border-radius: var(--gc-radius-card);
-      background: var(--tone-bg);
-      color: var(--tone-fg);
-    }
     .page-header__text {
       min-width: 0;
-    }
-    .page-title {
-      margin: 0;
-      font-size: 2rem;
-      overflow-wrap: break-word;
     }
     .page-description {
       margin: 0.5rem 0 0;

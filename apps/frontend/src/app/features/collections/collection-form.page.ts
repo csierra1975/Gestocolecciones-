@@ -118,7 +118,7 @@ function collectionFields(types: readonly CollectionType[], isEdit: boolean): Fi
         @case ('ready') {
           @if (editor(); as editor) {
             <form
-              class="form-stack panel"
+              class="form-stack panel gc-rise"
               [formGroup]="editor.form"
               (ngSubmit)="submit()"
               novalidate
@@ -161,7 +161,7 @@ function collectionFields(types: readonly CollectionType[], isEdit: boolean): Fi
     }
     .page-title {
       margin: 0;
-      font-size: 2rem;
+      font-size: clamp(2rem, 5vw, 2.75rem);
     }
     .form-skeleton {
       display: flex;

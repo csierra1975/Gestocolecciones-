@@ -4,39 +4,49 @@
  * preset no cubre, siempre con variante clara y oscura.
  */
 
+/*
+ * Estilo «pegatina de coleccionista» (DESIGN.md): colores vivos rellenos, contorno de tinta,
+ * sombra desplazada sólida y un poco de movimiento. Solo se animan transform y opacity.
+ */
 :root {
   color-scheme: light;
 
-  --gc-font-family: 'Nunito Variable', system-ui, sans-serif;
-  --gc-page-background: light-dark(#faf8fd, #16131f);
-  --gc-radius-card: 20px;
+  --gc-font-body: 'Nunito Variable', system-ui, sans-serif;
+  --gc-font-display: 'Bricolage Grotesque Variable', 'Nunito Variable', system-ui, sans-serif;
+
+  /* Tinta: contornos, sombras y texto sobre los colores vivos. */
+  --gc-ink: light-dark(#1f1633, #fffaf2);
+  /* Texto sobre los rellenos vivos: tinta oscura en los dos modos (los rellenos son claros). */
+  --gc-on-color: #1f1633;
+  --gc-ink-soft: light-dark(rgb(31 22 51 / 14%), rgb(255 250 242 / 14%));
+  --gc-paper: light-dark(#fffaf2, #140d24);
+  --gc-card: light-dark(#ffffff, #1f1633);
+  --gc-outline: 2px solid var(--gc-ink);
+  --gc-shadow-pop: 4px 4px 0 var(--gc-ink);
+  --gc-shadow-pop-lg: 6px 6px 0 var(--gc-ink);
+  --gc-radius-card: 22px;
   --gc-radius-panel: 18px;
-  --gc-shadow-soft:
-    0 1px 2px light-dark(rgb(71 65 90 / 6%), rgb(0 0 0 / 30%)),
-    0 4px 16px light-dark(rgb(71 65 90 / 6%), rgb(0 0 0 / 20%));
+
+  /* Movimiento: curvas con un pequeño rebote para lo que entra o se levanta. */
+  --gc-ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --gc-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /*
-   * Tonos de las colecciones y de los estados: fondo pastel, texto oscuro del mismo tono
-   * (≥ 6:1 sobre su fondo) y un acento medio para iconos y bordes.
+   * Colores de colecciones y estados: relleno vivo con texto de tinta (≥ 7:1) y un tinte
+   * claro para fondos grandes.
    */
-  --gc-mint-bg: light-dark(#dcf5eb, #173a30);
-  --gc-mint-fg: light-dark(#115c44, #bdeed9);
-  --gc-mint-accent: light-dark(#2fb487, #4fd1a5);
-  --gc-coral-bg: light-dark(#ffe4de, #44231d);
-  --gc-coral-fg: light-dark(#8a2f22, #ffcfc5);
-  --gc-coral-accent: light-dark(#f2785f, #ff9a85);
-  --gc-sky-bg: light-dark(#ddeffe, #18324a);
-  --gc-sky-fg: light-dark(#1b4f80, #c4e3ff);
-  --gc-sky-accent: light-dark(#4a9fe3, #78bdf5);
-  --gc-sun-bg: light-dark(#fff1cc, #3d3013);
-  --gc-sun-fg: light-dark(#6e4b00, #ffe39a);
-  --gc-sun-accent: light-dark(#e9a91c, #f5c451);
-  --gc-lilac-bg: light-dark(#eee6ff, #2d2350);
-  --gc-lilac-fg: light-dark(#4f2f9a, #dccdff);
-  --gc-lilac-accent: light-dark(#8d6be8, #ae95f5);
-  --gc-rose-bg: light-dark(#ffe2ee, #44202f);
-  --gc-rose-fg: light-dark(#8c2752, #ffc8dd);
-  --gc-rose-accent: light-dark(#e9689a, #f58fb5);
+  --gc-grape: light-dark(#b69aff, #8a63ff);
+  --gc-grape-tint: light-dark(#efe7ff, #2c1f52);
+  --gc-mint: light-dark(#4cdfa4, #2fbf86);
+  --gc-mint-tint: light-dark(#dcfbee, #123a2c);
+  --gc-coral: light-dark(#ff8a6b, #f2704e);
+  --gc-coral-tint: light-dark(#ffe6de, #47211a);
+  --gc-sky: light-dark(#5cc8ff, #2fa8e8);
+  --gc-sky-tint: light-dark(#ddf3ff, #133449);
+  --gc-sun: light-dark(#ffcd3c, #e8b31f);
+  --gc-sun-tint: light-dark(#fff3cc, #3f3212);
+  --gc-bubblegum: light-dark(#ff86c3, #ef6aae);
+  --gc-bubblegum-tint: light-dark(#ffe3f1, #45192f);
 }
 
 .app-dark {
@@ -48,19 +58,24 @@ body {
   overflow-x: clip;
 }
 
+/* Papel con una trama de puntos muy suave: textura de álbum, no un degradado. */
 body {
   margin: 0;
-  font-family: var(--gc-font-family);
-  background: var(--gc-page-background);
+  font-family: var(--gc-font-body);
   color: var(--p-text-color);
+  background-color: var(--gc-paper);
+  background-image: radial-gradient(var(--gc-ink-soft) 1px, transparent 1.5px);
+  background-size: 22px 22px;
   -webkit-font-smoothing: antialiased;
 }
 
 h1,
 h2,
 h3 {
+  font-family: var(--gc-font-display);
   font-weight: 800;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
 }
 
 a {
@@ -74,8 +89,40 @@ a[pButton] {
 }
 
 :focus-visible {
-  outline: 2px solid var(--p-primary-color);
+  outline: 3px solid var(--p-primary-400);
   outline-offset: 2px;
+}
+
+/*
+ * Botones rellenos como pegatinas: contorno de tinta y sombra sólida que se «pulsa» al
+ * hacer clic (se mueve el botón, la sombra no se anima).
+ */
+.p-button:not(.p-button-text):not(.p-button-link) {
+  border: var(--gc-outline);
+  box-shadow: 3px 3px 0 var(--gc-ink);
+  transition: transform 120ms var(--gc-ease-out);
+}
+.p-button:not(.p-button-text):not(.p-button-link):hover {
+  transform: translate(-1px, -1px);
+}
+.p-button:not(.p-button-text):not(.p-button-link):active {
+  transform: translate(2px, 2px);
+}
+
+/* Entrada escalonada: cada elemento lleva `style="--i: n"` con su posición. */
+@keyframes gc-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.gc-rise {
+  animation: gc-rise 420ms var(--gc-ease-pop) both;
+  animation-delay: calc(min(var(--i, 0), 12) * 45ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -83,67 +130,102 @@ a[pButton] {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
   }
 }
 
-/* Tonos aplicables a tarjetas, chips y etiquetas: `class="tone tone--mint"`. */
+/* Colores aplicables a tarjetas, chips y cabeceras: `class="tone tone--mint"`. */
 .tone {
-  --tone-bg: var(--gc-lilac-bg);
-  --tone-fg: var(--gc-lilac-fg);
-  --tone-accent: var(--gc-lilac-accent);
+  --tone: var(--gc-grape);
+  --tone-tint: var(--gc-grape-tint);
+}
+.tone--grape {
+  --tone: var(--gc-grape);
+  --tone-tint: var(--gc-grape-tint);
 }
 .tone--mint {
-  --tone-bg: var(--gc-mint-bg);
-  --tone-fg: var(--gc-mint-fg);
-  --tone-accent: var(--gc-mint-accent);
+  --tone: var(--gc-mint);
+  --tone-tint: var(--gc-mint-tint);
 }
 .tone--coral {
-  --tone-bg: var(--gc-coral-bg);
-  --tone-fg: var(--gc-coral-fg);
-  --tone-accent: var(--gc-coral-accent);
+  --tone: var(--gc-coral);
+  --tone-tint: var(--gc-coral-tint);
 }
 .tone--sky {
-  --tone-bg: var(--gc-sky-bg);
-  --tone-fg: var(--gc-sky-fg);
-  --tone-accent: var(--gc-sky-accent);
+  --tone: var(--gc-sky);
+  --tone-tint: var(--gc-sky-tint);
 }
 .tone--sun {
-  --tone-bg: var(--gc-sun-bg);
-  --tone-fg: var(--gc-sun-fg);
-  --tone-accent: var(--gc-sun-accent);
+  --tone: var(--gc-sun);
+  --tone-tint: var(--gc-sun-tint);
 }
-.tone--lilac {
-  --tone-bg: var(--gc-lilac-bg);
-  --tone-fg: var(--gc-lilac-fg);
-  --tone-accent: var(--gc-lilac-accent);
-}
-.tone--rose {
-  --tone-bg: var(--gc-rose-bg);
-  --tone-fg: var(--gc-rose-fg);
-  --tone-accent: var(--gc-rose-accent);
+.tone--bubblegum {
+  --tone: var(--gc-bubblegum);
+  --tone-tint: var(--gc-bubblegum-tint);
 }
 
-/* Etiqueta de color suave con texto: el estado nunca se transmite solo por el color. */
+/* Etiqueta-pegatina: relleno vivo, texto y contorno de tinta. Siempre con texto. */
 .tone-chip {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
   padding: 0.25rem 0.75rem;
+  border: 1.5px solid var(--gc-ink);
   border-radius: 999px;
-  background: var(--tone-bg);
-  color: var(--tone-fg);
+  background: var(--tone);
+  color: var(--gc-on-color);
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.25;
+  white-space: nowrap;
 }
 
-/* Panel: superficie blanca sobre el fondo lavanda, para agrupar sin bordes duros. */
+/*
+ * Cabecera de una colección o un ítem: relleno del color de la colección, con un círculo
+ * de su tinte asomando por la esquina.
+ */
+.tone-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  padding: 1.75rem 1.5rem 1.5rem;
+  border: var(--gc-outline);
+  border-radius: var(--gc-radius-card);
+  background: var(--tone);
+  color: var(--gc-on-color);
+  box-shadow: var(--gc-shadow-pop-lg);
+}
+.tone-hero::after {
+  content: '';
+  position: absolute;
+  top: -3.5rem;
+  right: -2.5rem;
+  z-index: -1;
+  width: 11rem;
+  height: 11rem;
+  border: var(--gc-outline);
+  border-radius: 999px;
+  background: var(--tone-tint);
+}
+.tone-hero h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  overflow-wrap: break-word;
+}
+
+/* Panel: cartulina blanca con contorno de tinta y sombra sólida. */
 .panel {
   padding: 1.5rem;
+  border: var(--gc-outline);
   border-radius: var(--gc-radius-panel);
-  background: var(--p-content-background);
-  box-shadow: var(--gc-shadow-soft);
+  background: var(--gc-card);
+  box-shadow: var(--gc-shadow-pop);
 }
 
 /* Formulario en columna: campos apilados con la escala de espaciado (DESIGN.md). */

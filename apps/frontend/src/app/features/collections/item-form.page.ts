@@ -102,7 +102,7 @@ interface KindSections {
                 }
               </div>
 
-              <fieldset class="form-section">
+              <fieldset class="form-section gc-rise">
                 <legend class="form-section__title">{{ 'items.form.general' | transloco }}</legend>
                 @if (kindPicker(); as picker) {
                   <app-dynamic-form
@@ -123,7 +123,7 @@ interface KindSections {
               </fieldset>
 
               @if (kindSections(); as sections) {
-                <fieldset class="form-section">
+                <fieldset class="form-section gc-rise">
                   <legend class="form-section__title">
                     {{
                       'items.form.details'
@@ -139,7 +139,7 @@ interface KindSections {
                     [serverErrors]="attributeErrors()"
                   />
                 </fieldset>
-                <fieldset class="form-section">
+                <fieldset class="form-section gc-rise">
                   <legend class="form-section__title">
                     {{ 'items.form.condition' | transloco }}
                   </legend>
@@ -153,7 +153,7 @@ interface KindSections {
                 </fieldset>
               }
 
-              <fieldset class="form-section">
+              <fieldset class="form-section gc-rise">
                 <legend class="form-section__title">{{ 'items.form.purchase' | transloco }}</legend>
                 <app-dynamic-form
                   idPrefix="item-purchase"
@@ -165,7 +165,7 @@ interface KindSections {
                 />
               </fieldset>
 
-              <fieldset class="form-section">
+              <fieldset class="form-section gc-rise">
                 <legend class="form-section__title">{{ 'items.form.notes' | transloco }}</legend>
                 <app-dynamic-form
                   idPrefix="item-notes"
@@ -202,7 +202,7 @@ interface KindSections {
     }
     .page-title {
       margin: 0;
-      font-size: 2rem;
+      font-size: clamp(2rem, 5vw, 2.75rem);
     }
     .item-form {
       display: flex;
@@ -216,17 +216,18 @@ interface KindSections {
       min-width: 0;
       margin: 0;
       padding: 1.25rem 1.5rem 1.5rem;
-      border: 0;
+      border: var(--gc-outline);
       border-radius: var(--gc-radius-panel);
-      background: var(--p-content-background);
-      box-shadow: var(--gc-shadow-soft);
+      background: var(--gc-card);
+      box-shadow: var(--gc-shadow-pop);
     }
     .form-section__title {
       float: left;
       width: 100%;
       margin-bottom: 0.25rem;
       padding: 0;
-      font-size: 1.25rem;
+      font-family: var(--gc-font-display);
+      font-size: 1.375rem;
       font-weight: 800;
     }
     .form-skeleton {
