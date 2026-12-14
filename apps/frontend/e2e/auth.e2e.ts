@@ -1,10 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { CORRECT_HORSE, uniqueEmail } from './support/accounts';
 import { waitForEmailLink } from './support/mailpit';
-
-const CORRECT_HORSE = 'caballo correcto pila grapa';
-
-/** Email único por ejecución: el registro limita los envíos por dirección. */
-const uniqueEmail = (prefix: string) => `${prefix}-${Date.now()}@example.com`;
 
 test('registro, verificación por email, login y sesión que sobrevive a la recarga', async ({
   page,
