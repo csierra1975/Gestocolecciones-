@@ -1,0 +1,229 @@
+import { ChangeDetectionStrategy, Component, inject, input, type OnInit } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { ButtonModule } from 'primeng/button';
+import { MessageModule } from 'primeng/message';
+import { SkeletonModule } from 'primeng/skeleton';
+import type { ItemQuery } from '../../data-access/collections/collections-api.service';
+import { LoadErrorComponent } from '../../shared/ui/load-error.component';
+import { CollectionItemsStore } from './collection-items.store';
+import { errorKey, isNotFound } from './feedback';
+import { ItemFiltersComponent } from './ui/item-filters.component';
+import { ItemListComponent } from './ui/item-list.component';
+
+/** Una colección y sus ítems, con filtros y paginación por cursor («Cargar más»). */
+@Component({
+  selector: 'app-collection-items-page',
+  imports: [
+    RouterLink,
+    TranslocoPipe,
+    ButtonModule,
+    MessageModule,
+    SkeletonModule,
+    LoadErrorComponent,
+    ItemFiltersComponent,
+    ItemListComponent,
+  ],
+  providers: [CollectionItemsStore],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <section class="page">
+      @switch (store.status()) {
+        @case ('loading') {
+          <div class="list-skeleton" role="status" [attr.aria-label]="'common.loading' | transloco">
+            <p-skeleton width="50%" height="2rem" />
+            <p-skeleton height="3rem" />
+            <p-skeleton height="3rem" />
+          </div>
+        }
+        @case ('error') {
+          <app-load-error
+            [messageKey]="errorKey(store.errorCode() ?? '')"
+            [retryable]="!isNotFound(store.errorCode())"
+            (retry)="load()"
+          />
+          <a routerLink="/collections">{{ 'collections.backToList' | transloco }}</a>
+        }
+        @case ('ready') {
+          @if (store.collection(); as collection) {
+            <nav [attr.aria-label]="'common.breadcrumb' | transloco">
+              <a class="back-link" routerLink="/collections">{{
+                'collections.backToList' | transloco
+              }}</a>
+            </nav>
+            <header class="page-header">
+              <div class="page-header__text">
+                <h1 class="page-title">{{ collection.name }}</h1>
+                @if (collection.description) {
+                  <p class="page-description">{{ collection.description }}</p>
+                }
+              </div>
+              <div class="page-actions">
+                <a pButton [text]="true" [routerLink]="['/collections', collection.id, 'edit']">{{
+                  'collections.items.editCollection' | transloco
+                }}</a>
+                <a pButton [routerLink]="['/collections', collection.id, 'items', 'new']">{{
+                  'collections.items.addItem' | transloco
+                }}</a>
+              </div>
+            </header>
+
+            <app-item-filters
+              [kinds]="store.type()?.kinds ?? []"
+              [platforms]="store.platforms()"
+              [query]="store.query()"
+              (queryChange)="search($event)"
+            />
+
+            <div class="sr-status visually-hidden" aria-live="polite">
+              @if (store.itemsStatus() === 'ready') {
+                {{ 'collections.items.count' | transloco: { count: store.items().length } }}
+              }
+            </div>
+
+            @switch (store.itemsStatus()) {
+              @case ('loading') {
+                <div
+                  class="list-skeleton"
+                  role="status"
+                  [attr.aria-label]="'common.loading' | transloco"
+                >
+                  <p-skeleton height="3rem" />
+                  <p-skeleton height="3rem" />
+                  <p-skeleton height="3rem" />
+                </div>
+              }
+              @case ('error') {
+                <app-load-error
+                  [messageKey]="errorKey(store.errorCode() ?? '')"
+                  (retry)="store.reloadItems()"
+                />
+              }
+              @case ('ready') {
+                @if (store.isEmpty()) {
+                  <div class="empty-state">
+                    @if (store.filtered()) {
+                      <p>{{ 'collections.items.noResults' | transloco }}</p>
+                      <p-button
+                        [label]="'items.filters.clear' | transloco"
+                        [outlined]="true"
+                        (onClick)="search({})"
+                      />
+                    } @else {
+                      <p>{{ 'collections.items.empty' | transloco }}</p>
+                      <a pButton [routerLink]="['/collections', collection.id, 'items', 'new']">{{
+                        'collections.items.addFirst' | transloco
+                      }}</a>
+                    }
+                  </div>
+                } @else {
+                  <app-item-list
+                    [items]="store.items()"
+                    [kinds]="store.type()?.kinds ?? []"
+                    [platformNames]="store.platformNames()"
+                  />
+                  @if (store.errorCode(); as code) {
+                    <p-message severity="error">{{ errorKey(code) | transloco }}</p-message>
+                  }
+                  @if (store.hasMore()) {
+                    <p-button
+                      class="load-more"
+                      [label]="'collections.items.loadMore' | transloco"
+                      [outlined]="true"
+                      [loading]="store.loadingMore()"
+                      (onClick)="store.loadMore()"
+                    />
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    </section>
+  `,
+  styles: `
+    .page {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      max-width: 72rem;
+      margin-inline: auto;
+    }
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .page-header__text {
+      min-width: 0;
+    }
+    .page-title {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 500;
+      overflow-wrap: break-word;
+    }
+    .page-description {
+      margin: 0.5rem 0 0;
+      color: var(--p-text-muted-color);
+      overflow-wrap: break-word;
+    }
+    .page-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+    .list-skeleton {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .empty-state p {
+      margin: 0;
+    }
+    .load-more {
+      align-self: center;
+    }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  `,
+})
+export class CollectionItemsPage implements OnInit {
+  readonly collectionId = input.required<string>();
+
+  protected readonly store = inject(CollectionItemsStore);
+  protected readonly errorKey = errorKey;
+  protected readonly isNotFound = isNotFound;
+
+  ngOnInit(): void {
+    this.load();
+  }
+
+  protected load(): void {
+    void this.store.load(this.collectionId());
+  }
+
+  protected search(query: ItemQuery): void {
+    void this.store.search(query);
+  }
+}

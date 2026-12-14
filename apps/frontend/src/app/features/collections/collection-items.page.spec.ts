@@ -1,0 +1,117 @@
+import { render, screen } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
+import type { TestRequest } from '@angular/common/http/testing';
+import { provideTestingI18n } from '../../shared/testing/i18n.testing';
+import { CollectionItemsPage } from './collection-items.page';
+import {
+  aCollection,
+  anItem,
+  API,
+  backend,
+  COLLECTION_ID,
+  collectionsTestingProviders,
+  flushCollectionContext,
+  ITEM_ID,
+} from './collections.testing';
+import { SEARCH_DEBOUNCE_MS } from './ui/item-filters.component';
+
+const ITEMS_URL = `${API}/collections/${COLLECTION_ID}/items`;
+
+async function setup() {
+  await render(CollectionItemsPage, {
+    imports: [provideTestingI18n()],
+    providers: collectionsTestingProviders(),
+    inputs: { collectionId: COLLECTION_ID },
+  });
+  const http = backend();
+  await flushCollectionContext(http, aCollection({ description: 'Solo PAL' }));
+  const nextItems = async (): Promise<TestRequest> =>
+    vi.waitFor(() => http.expectOne((req) => req.url === ITEMS_URL));
+  return { http, nextItems };
+}
+
+describe('CollectionItemsPage', () => {
+  it('muestra la colección y sus ítems con plataforma, estado y conservación', async () => {
+    const { nextItems } = await setup();
+    const request = await nextItems();
+    expect(request.request.params.get('limit')).toBe('24');
+    request.flush({
+      items: [anItem({ condition: { grade: 'very_good' }, quantity: 2 })],
+      nextCursor: null,
+    });
+
+    expect(await screen.findByRole('heading', { name: 'Mis juegos' })).toBeTruthy();
+    expect(screen.getByText('Solo PAL')).toBeTruthy();
+    const link = screen.getByRole('link', { name: 'Shadow of the Colossus' });
+    expect(link.getAttribute('href')).toBe(`/collections/${COLLECTION_ID}/items/${ITEM_ID}`);
+    expect(screen.getByText('PlayStation 2')).toBeTruthy();
+    expect(screen.getByText('En la colección')).toBeTruthy();
+    expect(screen.getByText('Muy bueno')).toBeTruthy();
+    expect(screen.getByText('2 unidades')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Cargar más' })).toBeNull();
+  });
+
+  it('sin ítems, invita a añadir el primero', async () => {
+    const { nextItems } = await setup();
+    (await nextItems()).flush({ items: [], nextCursor: null });
+
+    const add = await screen.findByRole('link', { name: 'Añadir el primer ítem' });
+    expect(add.getAttribute('href')).toBe(`/collections/${COLLECTION_ID}/items/new`);
+  });
+
+  it('busca por título tras una pausa al escribir', async () => {
+    const user = userEvent.setup();
+    const { nextItems } = await setup();
+    (await nextItems()).flush({ items: [anItem()], nextCursor: null });
+
+    await user.type(await screen.findByRole('searchbox', { name: 'Buscar por título' }), 'ico');
+    await new Promise((resolve) => setTimeout(resolve, SEARCH_DEBOUNCE_MS + 50));
+
+    const search = await nextItems();
+    expect(search.request.params.get('q')).toBe('ico');
+    search.flush({ items: [], nextCursor: null });
+
+    expect(await screen.findByText('Ningún ítem coincide con los filtros.')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Quitar filtros' }));
+    const cleared = await nextItems();
+    expect(cleared.request.params.has('q')).toBe(false);
+    cleared.flush({ items: [anItem()], nextCursor: null });
+  });
+
+  it('filtra por clase y por un campo específico de esa clase', async () => {
+    const user = userEvent.setup();
+    const { nextItems } = await setup();
+    (await nextItems()).flush({ items: [anItem()], nextCursor: null });
+
+    await user.click(await screen.findByRole('combobox', { name: 'Clase' }));
+    await user.click(await screen.findByRole('option', { name: 'Juego' }));
+    const byKind = await nextItems();
+    expect(byKind.request.params.get('kind')).toBe('game');
+    byKind.flush({ items: [anItem()], nextCursor: null });
+
+    await user.click(await screen.findByRole('combobox', { name: 'Región' }));
+    await user.click(await screen.findByRole('option', { name: 'PAL' }));
+    const byRegion = await nextItems();
+    expect(byRegion.request.params.get('kind')).toBe('game');
+    expect(byRegion.request.params.get('attr.region')).toBe('pal');
+    byRegion.flush({ items: [anItem()], nextCursor: null });
+  });
+
+  it('carga la página siguiente con el cursor', async () => {
+    const user = userEvent.setup();
+    const { nextItems } = await setup();
+    (await nextItems()).flush({ items: [anItem()], nextCursor: 'c-1' });
+
+    await user.click(await screen.findByRole('button', { name: 'Cargar más' }));
+    const more = await nextItems();
+    expect(more.request.params.get('cursor')).toBe('c-1');
+    more.flush({
+      items: [anItem({ id: '0194a000-0000-7000-8000-000000000102', title: 'Ico' })],
+      nextCursor: null,
+    });
+
+    expect(await screen.findByRole('link', { name: 'Ico' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Shadow of the Colossus' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Cargar más' })).toBeNull();
+  });
+});

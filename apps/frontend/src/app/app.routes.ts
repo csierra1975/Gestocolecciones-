@@ -17,5 +17,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadChildren: () => import('./features/account/account.routes').then((m) => m.ACCOUNT_ROUTES),
   },
+  {
+    path: 'collections',
+    canActivate: [authGuard],
+    loadChildren: () =>
+      import('./features/collections/collections.routes').then((m) => m.COLLECTIONS_ROUTES),
+  },
   { path: '**', redirectTo: '' },
 ];
