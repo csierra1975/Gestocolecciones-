@@ -395,6 +395,15 @@
       "unavailable": "The game search isn't responding right now. You can fill in the form by hand.",
       "notConfigured": "Game search isn't available on this server. Fill in the form by hand.",
       "busy": "There are a lot of searches right now. Wait a few seconds and try again."
+    },
+    "catalog": {
+      "title": "About the game",
+      "releaseDate": "Released",
+      "developers": "Developer",
+      "publishers": "Publisher",
+      "genres": "Genres",
+      "attribution": "Data from {{provider}}",
+      "updated": "updated on {{date}}"
     }
   }
 }

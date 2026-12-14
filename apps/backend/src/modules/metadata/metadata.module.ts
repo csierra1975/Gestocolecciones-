@@ -10,15 +10,23 @@ import {
 import {
   CatalogModule,
   FindPlatformExternalId,
+  ListStaleCatalogEntries,
+  RefreshCatalogEntry,
   ResolveExternalPlatforms,
 } from '../catalog/index.js';
 import { GetGameDetails } from './application/get-game-details.use-case.js';
 import { METADATA_PROVIDER, type MetadataProvider } from './application/ports/metadata-provider.js';
 import { PLATFORM_MAPPING, type PlatformMapping } from './application/ports/platform-mapping.js';
+import {
+  REFRESHABLE_CATALOG,
+  type RefreshableCatalog,
+} from './application/ports/refreshable-catalog.js';
+import { RefreshCatalogEntries } from './application/refresh-catalog-entries.use-case.js';
 import { SearchGames } from './application/search-games.use-case.js';
 import { allowlistedFetch } from './infrastructure/http/allowlisted-fetch.js';
 import { IGDB_HOSTS, IgdbMetadataProvider } from './infrastructure/igdb/igdb-metadata-provider.js';
 import { TwitchAppToken } from './infrastructure/igdb/twitch-app-token.js';
+import { CatalogRefreshScheduler } from './infrastructure/jobs/catalog-refresh-scheduler.js';
 import { CachedMetadataProvider } from './infrastructure/resilience/cached-metadata-provider.js';
 import { CircuitBreakerMetadataProvider } from './infrastructure/resilience/circuit-breaker-metadata-provider.js';
 import { RedisKeyValueCache } from './infrastructure/resilience/key-value-cache.js';
@@ -28,6 +36,13 @@ import { UnconfiguredMetadataProvider } from './infrastructure/resilience/unconf
 import { MetadataController } from './interface/metadata.controller.js';
 
 const HTTP_TIMEOUT_MS = 5_000;
+const HOUR_MS = 60 * 60 * 1000;
+
+/** Token del planificador del refresco; `null` si está desactivado o no hay proveedor. */
+export const CATALOG_REFRESH_SCHEDULER = Symbol('CatalogRefreshScheduler');
+
+const hasProvider = (config: AppConfig): boolean =>
+  config.IGDB_CLIENT_ID !== undefined && config.IGDB_CLIENT_SECRET !== undefined;
 
 @Module({
   imports: [CatalogModule],
@@ -97,6 +112,44 @@ const HTTP_TIMEOUT_MS = 5_000;
       provide: GetGameDetails,
       inject: [METADATA_PROVIDER],
       useFactory: (provider: MetadataProvider) => new GetGameDetails(provider),
+    },
+    {
+      provide: REFRESHABLE_CATALOG,
+      inject: [ListStaleCatalogEntries, RefreshCatalogEntry],
+      useFactory: (
+        listStale: ListStaleCatalogEntries,
+        refreshEntry: RefreshCatalogEntry,
+      ): RefreshableCatalog => ({
+        listStale: async (maxAgeDays, limit) =>
+          (await listStale.execute({ maxAgeDays, limit })).map((entry) => ({
+            id: entry.id,
+            refs: entry.externalRefs,
+          })),
+        refresh: async (entryId, snapshot) => {
+          // Si la ficha se borró entre medias no hay nada que refrescar.
+          await refreshEntry.execute({ entryId, snapshot });
+        },
+      }),
+    },
+    {
+      provide: RefreshCatalogEntries,
+      inject: [REFRESHABLE_CATALOG, METADATA_PROVIDER, APP_CONFIG],
+      useFactory: (catalog: RefreshableCatalog, provider: MetadataProvider, config: AppConfig) =>
+        new RefreshCatalogEntries(catalog, provider, {
+          maxAgeDays: config.METADATA_REFRESH_MAX_AGE_DAYS,
+          batchSize: config.METADATA_REFRESH_BATCH_SIZE,
+        }),
+    },
+    {
+      provide: CATALOG_REFRESH_SCHEDULER,
+      inject: [APP_CONFIG, RefreshCatalogEntries],
+      useFactory: (config: AppConfig, refresh: RefreshCatalogEntries) =>
+        config.METADATA_REFRESH_ENABLED && hasProvider(config)
+          ? new CatalogRefreshScheduler(refresh, {
+              redisUrl: config.REDIS_URL,
+              intervalMs: config.METADATA_REFRESH_INTERVAL_HOURS * HOUR_MS,
+            })
+          : null,
     },
   ],
   exports: [GetGameDetails],

@@ -67,6 +67,8 @@ export const catalogEntries = pgTable(
       'gin',
       sql`${table.normalizedTitle} gin_trgm_ops`,
     ),
+    // Refresco en segundo plano: las fichas más antiguas primero (las nunca consultadas antes).
+    index('catalog_entries_fetched_at_idx').on(table.fetchedAt.asc().nullsFirst()),
   ],
 );
 

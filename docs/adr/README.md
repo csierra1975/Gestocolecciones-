@@ -24,3 +24,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [026](026-monorepo-npm-workspaces.md)              | Monorepo con npm workspaces                                                             | Aceptada  |
 | [027](027-despliegue-portable.md)                  | Despliegue portable: imágenes por pieza, configuración por entorno y migraciones aparte | Aceptada  |
 | [028](028-terminos-igdb-rawg.md)                   | Uso de IGDB y RAWG según sus términos: uso no comercial, atribución y caché acotada     | Aceptada  |
+| [029](029-tareas-en-segundo-plano-bullmq.md)       | Tareas en segundo plano con BullMQ sobre el Redis de la app                             | Aceptada  |

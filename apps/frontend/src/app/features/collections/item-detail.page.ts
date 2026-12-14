@@ -21,6 +21,7 @@ import { LoadErrorComponent } from '../../shared/ui/load-error.component';
 import { errorKey, isNotFound } from './feedback';
 import { ItemDetailStore } from './item-detail.store';
 import { itemValues, NOTES_FIELDS, PURCHASE_FIELDS } from './item-form-model';
+import { CatalogEntryCardComponent } from './ui/catalog-entry-card.component';
 import { statusToneClass } from './ui/status-tone';
 import { displayValue, type DisplayContext, type DisplayValue } from './ui/attribute-value';
 
@@ -84,6 +85,7 @@ function conditionRows(item: Item, componentLabels: ReadonlyMap<string, string>)
     MessageModule,
     SkeletonModule,
     LoadErrorComponent,
+    CatalogEntryCardComponent,
   ],
   providers: [ItemDetailStore, ConfirmationService],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -148,6 +150,10 @@ function conditionRows(item: Item, componentLabels: ReadonlyMap<string, string>)
                 <p-message severity="error">{{ errorKey(code) | transloco }}</p-message>
               }
             </div>
+
+            @if (store.entry(); as entry) {
+              <app-catalog-entry-card [entry]="entry" />
+            }
 
             @for (section of sections(); track section.titleKey) {
               <section class="detail-section panel gc-rise" [style.--i]="$index + 1">

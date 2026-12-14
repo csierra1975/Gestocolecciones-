@@ -83,6 +83,12 @@ export const envSchema = z
     // asistida queda desactivada y la app sigue con el alta manual.
     IGDB_CLIENT_ID: optionalSecret,
     IGDB_CLIENT_SECRET: optionalSecret,
+    // Refresco en segundo plano de las fichas del catálogo (BullMQ sobre REDIS_URL). Solo se
+    // activa si hay proveedor configurado. Cada pasada pide como mucho BATCH_SIZE fichas.
+    METADATA_REFRESH_ENABLED: z.stringbool().default(true),
+    METADATA_REFRESH_INTERVAL_HOURS: z.coerce.number().int().min(1).max(168).default(24),
+    METADATA_REFRESH_MAX_AGE_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+    METADATA_REFRESH_BATCH_SIZE: z.coerce.number().int().min(1).max(500).default(50),
     // Límite global de peticiones por IP y minuto (los endpoints sensibles tienen el suyo).
     RATE_LIMIT_GLOBAL_PER_MINUTE: z.coerce.number().int().min(1).default(300),
   })

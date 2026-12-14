@@ -45,6 +45,7 @@ export const testConfig = loadConfig({
   DATABASE_URL: 'postgres://test:test@localhost:5432/test',
   REDIS_URL: 'redis://localhost:6379',
   HIBP_ENABLED: 'false',
+  METADATA_REFRESH_ENABLED: 'false',
 });
 
 export interface TestAppOptions {

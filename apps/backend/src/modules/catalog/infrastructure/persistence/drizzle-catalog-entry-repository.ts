@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { and, asc, eq, exists, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 import type { Database } from '../../../../infrastructure/database/database.types.js';
 import { isUniqueViolation } from '../../../../infrastructure/database/pg-errors.js';
 import type { CatalogEntryRepository } from '../../application/ports/catalog-entry-repository.js';
@@ -12,24 +12,53 @@ export class DrizzleCatalogEntryRepository implements CatalogEntryRepository {
   constructor(private readonly db: Database) {}
 
   async findById(id: string): Promise<CatalogEntry | null> {
-    const [row] = await this.db.select().from(catalogEntries).where(eq(catalogEntries.id, id));
-    if (!row) return null;
-    const refs = await this.db
+    const rows = await this.db.select().from(catalogEntries).where(eq(catalogEntries.id, id));
+    const [entry] = await this.withReferences(rows);
+    return entry ?? null;
+  }
+
+  async findStale(before: Date, limit: number): Promise<CatalogEntry[]> {
+    const rows = await this.db
       .select()
-      .from(externalReferences)
-      .where(eq(externalReferences.catalogEntryId, id));
-    return CatalogEntry.restore({
-      id: row.id,
-      typeId: row.typeId,
-      kind: row.kind,
-      title: row.title,
-      data: isRecord(row.data) ? row.data : {},
-      externalRefs: refs.map((ref) => ({
-        provider: ref.provider,
-        externalId: ref.externalId,
-        url: ref.url,
-      })),
-      fetchedAt: row.fetchedAt,
+      .from(catalogEntries)
+      .where(
+        and(
+          or(isNull(catalogEntries.fetchedAt), lt(catalogEntries.fetchedAt, before)),
+          exists(
+            this.db
+              .select({ one: sql`1` })
+              .from(externalReferences)
+              .where(eq(externalReferences.catalogEntryId, catalogEntries.id)),
+          ),
+        ),
+      )
+      .orderBy(sql`${catalogEntries.fetchedAt} asc nulls first`, asc(catalogEntries.id))
+      .limit(limit);
+    return this.withReferences(rows);
+  }
+
+  async update(entry: CatalogEntry): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      await tx
+        .update(catalogEntries)
+        .set({
+          title: entry.title,
+          normalizedTitle: entry.normalizedTitle,
+          data: entry.data,
+          fetchedAt: entry.fetchedAt,
+        })
+        .where(eq(catalogEntries.id, entry.id));
+      for (const ref of entry.externalRefs) {
+        await tx
+          .update(externalReferences)
+          .set({ url: ref.url })
+          .where(
+            and(
+              eq(externalReferences.catalogEntryId, entry.id),
+              eq(externalReferences.provider, ref.provider),
+            ),
+          );
+      }
     });
   }
 
@@ -81,7 +110,36 @@ export class DrizzleCatalogEntryRepository implements CatalogEntryRepository {
       throw error;
     }
   }
+
+  /** Une cada fila con sus referencias externas en una sola consulta. */
+  private async withReferences(rows: CatalogEntryRow[]): Promise<CatalogEntry[]> {
+    if (rows.length === 0) return [];
+    const refs = await this.db
+      .select()
+      .from(externalReferences)
+      .where(
+        inArray(
+          externalReferences.catalogEntryId,
+          rows.map((row) => row.id),
+        ),
+      );
+    return rows.map((row) =>
+      CatalogEntry.restore({
+        id: row.id,
+        typeId: row.typeId,
+        kind: row.kind,
+        title: row.title,
+        data: isRecord(row.data) ? row.data : {},
+        externalRefs: refs
+          .filter((ref) => ref.catalogEntryId === row.id)
+          .map((ref) => ({ provider: ref.provider, externalId: ref.externalId, url: ref.url })),
+        fetchedAt: row.fetchedAt,
+      }),
+    );
+  }
 }
+
+type CatalogEntryRow = typeof catalogEntries.$inferSelect;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
