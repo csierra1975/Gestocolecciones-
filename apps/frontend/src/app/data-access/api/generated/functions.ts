@@ -21,6 +21,16 @@ export type { ListCollectionTypes$Params as ListCollectionTypes$Params } from '.
 export { listCollectionTypes as listCollectionTypes } from './fn/collection-types/list-collection-types';
 export type { GetCollectionType$Params as GetCollectionType$Params } from './fn/collection-types/get-collection-type';
 export { getCollectionType as getCollectionType } from './fn/collection-types/get-collection-type';
+export type { ListCollections$Params as ListCollections$Params } from './fn/collections/list-collections';
+export { listCollections as listCollections } from './fn/collections/list-collections';
+export type { CreateCollection$Params as CreateCollection$Params } from './fn/collections/create-collection';
+export { createCollection as createCollection } from './fn/collections/create-collection';
+export type { GetCollection$Params as GetCollection$Params } from './fn/collections/get-collection';
+export { getCollection as getCollection } from './fn/collections/get-collection';
+export type { DeleteCollection$Params as DeleteCollection$Params } from './fn/collections/delete-collection';
+export { deleteCollection as deleteCollection } from './fn/collections/delete-collection';
+export type { UpdateCollection$Params as UpdateCollection$Params } from './fn/collections/update-collection';
+export { updateCollection as updateCollection } from './fn/collections/update-collection';
 export type { GetLiveness$Params as GetLiveness$Params } from './fn/health/get-liveness';
 export { getLiveness as getLiveness } from './fn/health/get-liveness';
 export type { GetReadiness$Params as GetReadiness$Params } from './fn/health/get-readiness';

@@ -19,6 +19,8 @@ import {
   REFRESH_SESSION_REPOSITORY,
   USER_REPOSITORY,
 } from '../../src/modules/identity/index.js';
+import { COLLECTION_REPOSITORY } from '../../src/modules/collections/index.js';
+import { InMemoryCollectionRepository } from '../../src/modules/collections/testing/in-memory-collection-repository.js';
 import { PLATFORM_CATALOG } from '../../src/modules/catalog/index.js';
 import { InMemoryPlatformCatalog } from '../../src/modules/catalog/testing/in-memory-platform-catalog.js';
 import { GAME_BOY, PS2, SWITCH } from '../../src/modules/catalog/testing/platform.fixtures.js';
@@ -56,6 +58,7 @@ export interface TestApp {
   readonly mailer: FakeAccountMailer;
   readonly sessions: InMemoryRefreshSessionRepository;
   readonly rateLimiter: InMemoryRateLimiter;
+  readonly collections: InMemoryCollectionRepository;
   readonly platforms: InMemoryPlatformCatalog;
   readonly clock: TestClock;
   /** Rutas registradas en Fastify (método y URL), para comprobar el contrato OpenAPI. */
@@ -74,6 +77,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   const sessions = new InMemoryRefreshSessionRepository();
   const clock = new FixedClock();
   const rateLimiter = new InMemoryRateLimiter(clock);
+  const collections = new InMemoryCollectionRepository();
   const platforms = new InMemoryPlatformCatalog([PS2, SWITCH, GAME_BOY]);
 
   const moduleRef = await Test.createTestingModule({
@@ -99,6 +103,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(mailer)
     .overrideProvider(PASSWORD_HASHER)
     .useValue(new FakePasswordHasher())
+    .overrideProvider(COLLECTION_REPOSITORY)
+    .useValue(collections)
     .overrideProvider(PLATFORM_CATALOG)
     .useValue(platforms)
     .overrideProvider(BREACHED_PASSWORD_CHECKER)
@@ -128,6 +134,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     mailer,
     sessions,
     rateLimiter,
+    collections,
     platforms,
     clock,
     routes,

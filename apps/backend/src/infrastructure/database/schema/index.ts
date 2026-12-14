@@ -1,4 +1,5 @@
 // Esquema Drizzle: cada módulo define sus tablas en su carpeta infrastructure y se
 // reexportan aquí para drizzle-kit y para el cliente tipado.
 export * from '../../../modules/identity/infrastructure/persistence/identity.schema.js';
+export * from '../../../modules/collections/infrastructure/persistence/collections.schema.js';
 export * from '../../../modules/catalog/infrastructure/persistence/catalog.schema.js';

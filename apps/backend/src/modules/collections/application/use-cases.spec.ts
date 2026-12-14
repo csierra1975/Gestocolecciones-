@@ -1,0 +1,123 @@
+import { FixedClock } from '../../../shared-kernel/testing/fixed-clock.js';
+import { SequentialIdGenerator } from '../../../shared-kernel/testing/sequential-id-generator.js';
+import { createTypeRegistry, GetCollectionType } from '../../type-system/index.js';
+import { aCollection } from '../testing/collection.builder.js';
+import { InMemoryCollectionRepository } from '../testing/in-memory-collection-repository.js';
+import { CreateCollection } from './create-collection.use-case.js';
+import { DeleteCollection } from './delete-collection.use-case.js';
+import { GetCollection } from './get-collection.use-case.js';
+import { ListCollections } from './list-collections.use-case.js';
+import { UpdateCollection } from './update-collection.use-case.js';
+
+const ADA = '00000000-0000-7000-8000-000000000001';
+const BOB = '00000000-0000-7000-8000-000000000002';
+
+function fixture() {
+  const clock = new FixedClock(new Date('2026-05-01T10:00:00.000Z'));
+  const repo = new InMemoryCollectionRepository();
+  const types = new GetCollectionType(createTypeRegistry());
+  return {
+    clock,
+    repo,
+    create: new CreateCollection(types, repo, new SequentialIdGenerator('col'), clock),
+    list: new ListCollections(repo),
+    get: new GetCollection(repo),
+    update: new UpdateCollection(repo, clock),
+    remove: new DeleteCollection(repo),
+  };
+}
+
+describe('casos de uso de colecciones', () => {
+  it('crea una colección del usuario con la versión vigente del tipo', async () => {
+    const f = fixture();
+    const result = await f.create.execute({ userId: ADA, typeId: 'videogames', name: 'Retro' });
+    expect(result.ok && result.value.toProps()).toMatchObject({
+      ownerId: ADA,
+      typeId: 'videogames',
+      typeVersion: 1,
+      currency: 'EUR',
+    });
+    expect((await f.list.execute({ userId: ADA })).length).toBe(1);
+    expect(await f.list.execute({ userId: BOB })).toEqual([]);
+  });
+
+  it('respeta la moneda y la descripción elegidas', async () => {
+    const f = fixture();
+    const result = await f.create.execute({
+      userId: ADA,
+      typeId: 'videogames',
+      name: 'Japón',
+      description: 'Importación',
+      currency: 'JPY',
+    });
+    expect(result.ok && [result.value.currency, result.value.description]).toEqual([
+      'JPY',
+      'Importación',
+    ]);
+  });
+
+  it('rechaza un tipo desconocido y datos inválidos', async () => {
+    const f = fixture();
+    const unknown = await f.create.execute({ userId: ADA, typeId: 'movies', name: 'Pelis' });
+    expect(!unknown.ok && unknown.error.issues).toEqual([
+      { path: 'typeId', code: 'unknown_collection_type' },
+    ]);
+    const invalid = await f.create.execute({ userId: ADA, typeId: 'videogames', name: '' });
+    expect(invalid.ok).toBe(false);
+  });
+
+  it('una colección ajena no existe para el usuario', async () => {
+    const f = fixture();
+    const collection = aCollection().ownedBy(ADA).build();
+    await f.repo.insert(collection);
+    const query = { userId: BOB, collectionId: collection.id };
+    const expectNotFound = (r: { ok: boolean; error?: { code: string } }) =>
+      expect(r.ok ? 'ok' : r.error?.code).toBe('collection_not_found');
+    expectNotFound(await f.get.execute(query));
+    expectNotFound(await f.update.execute({ ...query, changes: { name: 'Mía' } }));
+    expectNotFound(await f.remove.execute(query));
+    expect((await f.get.execute({ userId: ADA, collectionId: collection.id })).ok).toBe(true);
+  });
+
+  it('edita con bloqueo optimista', async () => {
+    const f = fixture();
+    const collection = aCollection().ownedBy(ADA).build();
+    await f.repo.insert(collection);
+    const base = { userId: ADA, collectionId: collection.id };
+    const stale = await f.update.execute({ ...base, expectedVersion: 7, changes: { name: 'X' } });
+    expect(!stale.ok && stale.error.code).toBe('collection_version_conflict');
+    const edited = await f.update.execute({ ...base, expectedVersion: 1, changes: { name: 'X' } });
+    expect(edited.ok && [edited.value.name, edited.value.version]).toEqual(['X', 2]);
+    const invalid = await f.update.execute({ ...base, changes: { currency: 'XXX1' } });
+    expect(!invalid.ok && invalid.error.code).toBe('validation_failed');
+  });
+
+  it('detecta una edición concurrente al guardar', async () => {
+    const f = fixture();
+    const collection = aCollection().ownedBy(ADA).build();
+    await f.repo.insert(collection);
+    const ahead = collection.edit({ name: 'Antes' }, f.clock.now());
+    if (!ahead.ok) throw new Error('setup');
+    // Otra petición guarda entre la lectura y la escritura de esta.
+    const originalFind = f.repo.findOwned.bind(f.repo);
+    f.repo.findOwned = async (id, owner) => {
+      const found = await originalFind(id, owner);
+      await f.repo.update(ahead.value);
+      return found;
+    };
+    const result = await f.update.execute({
+      userId: ADA,
+      collectionId: collection.id,
+      changes: { name: 'Después' },
+    });
+    expect(!result.ok && result.error.code).toBe('collection_version_conflict');
+  });
+
+  it('borra una colección propia', async () => {
+    const f = fixture();
+    const collection = aCollection().ownedBy(ADA).build();
+    await f.repo.insert(collection);
+    expect((await f.remove.execute({ userId: ADA, collectionId: collection.id })).ok).toBe(true);
+    expect(await f.list.execute({ userId: ADA })).toEqual([]);
+  });
+});

@@ -1,4 +1,5 @@
 import { currentUserSchema } from '@gestocolecciones/contracts';
+import { COLLECTIONS_OPERATIONS } from '../modules/collections/index.js';
 import { CATALOG_OPERATIONS } from '../modules/catalog/index.js';
 import { HEALTH_OPERATIONS } from '../modules/health/index.js';
 import { IDENTITY_OPERATIONS } from '../modules/identity/index.js';
@@ -11,6 +12,7 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
   ...HEALTH_OPERATIONS,
   ...IDENTITY_OPERATIONS,
   ...TYPE_SYSTEM_OPERATIONS,
+  ...COLLECTIONS_OPERATIONS,
   ...CATALOG_OPERATIONS,
 ];
 

@@ -1,0 +1,18 @@
+import type { Collection } from '../../domain/collection.js';
+
+/** Persistencia de colecciones. Toda lectura filtra por propietario. */
+export interface CollectionRepository {
+  findOwned(id: string, ownerId: string): Promise<Collection | null>;
+  /** Colecciones del usuario, de la más reciente a la más antigua. */
+  listOwned(ownerId: string): Promise<readonly Collection[]>;
+  insert(collection: Collection): Promise<void>;
+  /**
+   * Guarda una edición solo si la versión almacenada es la anterior a la de `collection`
+   * (bloqueo optimista). Devuelve false si otra edición se adelantó.
+   */
+  update(collection: Collection): Promise<boolean>;
+  /** Devuelve false si no existe o no es del usuario. */
+  deleteOwned(id: string, ownerId: string): Promise<boolean>;
+}
+
+export const COLLECTION_REPOSITORY = Symbol('CollectionRepository');

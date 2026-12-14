@@ -51,7 +51,13 @@ export async function configureApp(app: NestFastifyApplication, config: AppConfi
   await app.register(cors, {
     origin: config.CORS_ORIGINS,
     credentials: true,
-    allowedHeaders: ['content-type', 'authorization', CORRELATION_ID_HEADER, XSRF_HEADER],
+    allowedHeaders: [
+      'content-type',
+      'authorization',
+      'if-match',
+      CORRELATION_ID_HEADER,
+      XSRF_HEADER,
+    ],
     exposedHeaders: [CORRELATION_ID_HEADER, 'etag'],
   });
 

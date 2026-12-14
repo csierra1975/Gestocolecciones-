@@ -1,0 +1,7 @@
+import { ConflictError, NotFoundError } from '../../../shared-kernel/domain/domain-error.js';
+
+/** Ni existe ni se revela si es de otro usuario: siempre 404. */
+export const collectionNotFound = (): NotFoundError => new NotFoundError('collection_not_found');
+
+export const collectionVersionConflict = (): ConflictError =>
+  new ConflictError('collection_version_conflict');
