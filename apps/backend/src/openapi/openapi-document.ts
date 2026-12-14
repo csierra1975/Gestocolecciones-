@@ -69,11 +69,13 @@ export function buildOpenApiDocument(
       };
     }
 
+    const parameters = pathParametersOf(operation.path);
     (paths[operation.path] ??= {})[operation.method] = {
       operationId: operation.operationId,
       tags: [operation.tag],
       summary: operation.summary,
       security: securityOf(operation),
+      ...(parameters.length > 0 ? { parameters } : {}),
       ...(operation.requestBody
         ? {
             requestBody: {
@@ -102,6 +104,16 @@ export function buildOpenApiDocument(
       },
     },
   };
+}
+
+/** Parámetros de ruta a partir de la plantilla (`/collections/{collectionId}`). */
+function pathParametersOf(path: string): JsonObject[] {
+  return [...path.matchAll(/\{([^}]+)\}/g)].map(([, name]) => ({
+    name,
+    in: 'path',
+    required: true,
+    schema: { type: 'string' },
+  }));
 }
 
 function securityOf(operation: ApiOperation): JsonObject[] {

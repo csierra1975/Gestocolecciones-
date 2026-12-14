@@ -78,7 +78,7 @@ export class CollectionTypesService extends BaseService {
    * This method doesn't expect any request body.
    */
   getCollectionType$Response(
-    params?: GetCollectionType$Params,
+    params: GetCollectionType$Params,
     context?: HttpContext,
   ): Observable<StrictHttpResponse<CollectionType>> {
     const obs = getCollectionType(this.http, this.rootUrl, params, context);
@@ -96,7 +96,7 @@ export class CollectionTypesService extends BaseService {
    * This method doesn't expect any request body.
    */
   getCollectionType(
-    params?: GetCollectionType$Params,
+    params: GetCollectionType$Params,
     context?: HttpContext,
   ): Observable<CollectionType> {
     const resp = this.getCollectionType$Response(params, context);

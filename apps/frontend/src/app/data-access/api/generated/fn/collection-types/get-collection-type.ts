@@ -9,16 +9,19 @@ import { RequestBuilder } from '../../request-builder';
 
 import { CollectionType } from '../../models/collection-type';
 
-export interface GetCollectionType$Params {}
+export interface GetCollectionType$Params {
+  typeId: string;
+}
 
 export function getCollectionType(
   http: HttpClient,
   rootUrl: string,
-  params?: GetCollectionType$Params,
+  params: GetCollectionType$Params,
   context?: HttpContext,
 ): Observable<StrictHttpResponse<CollectionType>> {
   const rb = new RequestBuilder(rootUrl, getCollectionType.PATH, 'get');
   if (params) {
+    rb.path('typeId', params.typeId, {});
   }
 
   return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
