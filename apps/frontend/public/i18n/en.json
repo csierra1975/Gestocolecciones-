@@ -103,6 +103,140 @@
     "password_too_short": "The password is too short.",
     "password_too_long": "The password is too long.",
     "password_breached": "This password appears in known data breaches. Choose another one.",
-    "passwords_mismatch": "The passwords don't match."
+    "passwords_mismatch": "The passwords don't match.",
+    "too_long": "The text is too long.",
+    "out_of_range": "The value is out of range.",
+    "not_integer": "Enter a whole number.",
+    "invalid_url": "Enter a web address starting with http:// or https://.",
+    "too_many": "There are too many entries.",
+    "invalid_option": "Choose one of the options.",
+    "unknown_platform": "That platform is not in the catalogue.",
+    "invalid_date": "Enter a valid date.",
+    "invalid_currency": "Choose a valid currency.",
+    "invalid_amount": "Enter a valid amount."
+  },
+  "collectionTypes": {
+    "videogames": {
+      "label": "Video games",
+      "kinds": {
+        "game": "Game",
+        "hardware": "Console or hardware",
+        "accessory": "Accessory"
+      },
+      "fields": {
+        "platform": "Platform",
+        "region": "Region",
+        "format": "Format",
+        "edition": "Edition",
+        "completeness": "Completeness",
+        "hasManual": "Includes manual",
+        "hasBox": "Includes box",
+        "barcode": "Barcode",
+        "serialCode": "Product code",
+        "languages": "Languages",
+        "digitalStore": "Digital store",
+        "playStatus": "Play status",
+        "model": "Model",
+        "hardwareRevision": "Revision",
+        "serialNumber": "Serial number",
+        "storage": "Storage",
+        "includedItems": "Includes (one per line)",
+        "modded": "Modded",
+        "workingStatus": "Working status",
+        "accessoryType": "Accessory type",
+        "manufacturer": "Manufacturer"
+      },
+      "options": {
+        "region": {
+          "pal": "PAL",
+          "ntsc_u": "NTSC-U",
+          "ntsc_j": "NTSC-J",
+          "ntsc_c": "NTSC-C",
+          "region_free": "Region free"
+        },
+        "format": {
+          "physical": "Physical",
+          "digital": "Digital"
+        },
+        "completeness": {
+          "loose": "Loose",
+          "boxed": "Boxed",
+          "complete": "Complete in box (CIB)",
+          "sealed": "Sealed"
+        },
+        "language": {
+          "es": "Spanish",
+          "en": "English",
+          "fr": "French",
+          "de": "German",
+          "it": "Italian",
+          "pt": "Portuguese",
+          "ja": "Japanese",
+          "zh": "Chinese",
+          "ko": "Korean",
+          "other": "Other"
+        },
+        "digitalStore": {
+          "steam": "Steam",
+          "psn": "PlayStation Store",
+          "eshop": "Nintendo eShop",
+          "xbox": "Microsoft Store",
+          "gog": "GOG",
+          "epic": "Epic Games Store",
+          "other": "Other"
+        },
+        "playStatus": {
+          "not_started": "Not started",
+          "playing": "Playing",
+          "finished": "Finished",
+          "completed": "100% completed",
+          "abandoned": "Abandoned"
+        },
+        "workingStatus": {
+          "working": "Working",
+          "faulty": "Faulty",
+          "not_working": "Not working"
+        },
+        "accessoryType": {
+          "controller": "Controller",
+          "memory_card": "Memory card",
+          "cable": "Cable",
+          "peripheral": "Peripheral",
+          "other": "Other"
+        }
+      },
+      "condition": {
+        "components": {
+          "box": "Box",
+          "manual": "Manual",
+          "media": "Disc or cartridge",
+          "inserts": "Inserts",
+          "shell": "Shell",
+          "controllers": "Controllers",
+          "cables": "Cables",
+          "manuals": "Manuals"
+        },
+        "defects": {
+          "sun_fade": "Sun fade",
+          "yellowing": "Yellowed plastic",
+          "scratches": "Scratches",
+          "disc_scratched": "Scratched disc",
+          "box_damaged": "Broken or crushed box",
+          "corner_damage": "Corner damage",
+          "price_sticker": "Price sticker",
+          "handwriting": "Handwriting",
+          "water_damage": "Water damage",
+          "smoke_odor": "Smoke odour",
+          "missing_parts": "Missing parts",
+          "label_damaged": "Damaged label"
+        }
+      }
+    }
+  },
+  "dynamicForm": {
+    "choose": "Choose an option",
+    "choosePlatform": "Choose a platform",
+    "required": "(required)",
+    "ratingValue": "{{value}} out of 5"
   }
 }

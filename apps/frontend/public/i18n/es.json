@@ -103,6 +103,140 @@
     "password_too_short": "La contraseña es demasiado corta.",
     "password_too_long": "La contraseña es demasiado larga.",
     "password_breached": "Esta contraseña aparece en filtraciones conocidas. Elige otra.",
-    "passwords_mismatch": "Las contraseñas no coinciden."
+    "passwords_mismatch": "Las contraseñas no coinciden.",
+    "too_long": "El texto es demasiado largo.",
+    "out_of_range": "El valor está fuera del rango permitido.",
+    "not_integer": "Escribe un número entero.",
+    "invalid_url": "Escribe una dirección web que empiece por http:// o https://.",
+    "too_many": "Hay demasiados elementos.",
+    "invalid_option": "Elige una de las opciones.",
+    "unknown_platform": "Esa plataforma no está en el catálogo.",
+    "invalid_date": "Escribe una fecha válida.",
+    "invalid_currency": "Elige una moneda válida.",
+    "invalid_amount": "Escribe un importe válido."
+  },
+  "collectionTypes": {
+    "videogames": {
+      "label": "Videojuegos",
+      "kinds": {
+        "game": "Juego",
+        "hardware": "Consola o hardware",
+        "accessory": "Accesorio"
+      },
+      "fields": {
+        "platform": "Plataforma",
+        "region": "Región",
+        "format": "Formato",
+        "edition": "Edición",
+        "completeness": "Completitud",
+        "hasManual": "Con manual",
+        "hasBox": "Con caja",
+        "barcode": "Código de barras",
+        "serialCode": "Código de producto",
+        "languages": "Idiomas",
+        "digitalStore": "Tienda digital",
+        "playStatus": "Estado de juego",
+        "model": "Modelo",
+        "hardwareRevision": "Revisión",
+        "serialNumber": "Número de serie",
+        "storage": "Almacenamiento",
+        "includedItems": "Incluye (uno por línea)",
+        "modded": "Modificada",
+        "workingStatus": "Funcionamiento",
+        "accessoryType": "Tipo de accesorio",
+        "manufacturer": "Fabricante"
+      },
+      "options": {
+        "region": {
+          "pal": "PAL",
+          "ntsc_u": "NTSC-U",
+          "ntsc_j": "NTSC-J",
+          "ntsc_c": "NTSC-C",
+          "region_free": "Sin región"
+        },
+        "format": {
+          "physical": "Físico",
+          "digital": "Digital"
+        },
+        "completeness": {
+          "loose": "Solo disco o cartucho",
+          "boxed": "Con caja",
+          "complete": "Completo (CIB)",
+          "sealed": "Precintado"
+        },
+        "language": {
+          "es": "Español",
+          "en": "Inglés",
+          "fr": "Francés",
+          "de": "Alemán",
+          "it": "Italiano",
+          "pt": "Portugués",
+          "ja": "Japonés",
+          "zh": "Chino",
+          "ko": "Coreano",
+          "other": "Otro"
+        },
+        "digitalStore": {
+          "steam": "Steam",
+          "psn": "PlayStation Store",
+          "eshop": "Nintendo eShop",
+          "xbox": "Microsoft Store",
+          "gog": "GOG",
+          "epic": "Epic Games Store",
+          "other": "Otra"
+        },
+        "playStatus": {
+          "not_started": "Sin empezar",
+          "playing": "Jugando",
+          "finished": "Terminado",
+          "completed": "Completado al 100 %",
+          "abandoned": "Abandonado"
+        },
+        "workingStatus": {
+          "working": "Funciona",
+          "faulty": "Con fallos",
+          "not_working": "No funciona"
+        },
+        "accessoryType": {
+          "controller": "Mando",
+          "memory_card": "Tarjeta de memoria",
+          "cable": "Cable",
+          "peripheral": "Periférico",
+          "other": "Otro"
+        }
+      },
+      "condition": {
+        "components": {
+          "box": "Caja",
+          "manual": "Manual",
+          "media": "Disco o cartucho",
+          "inserts": "Insertos",
+          "shell": "Carcasa",
+          "controllers": "Mandos",
+          "cables": "Cables",
+          "manuals": "Manuales"
+        },
+        "defects": {
+          "sun_fade": "Decoloración por sol",
+          "yellowing": "Amarilleo del plástico",
+          "scratches": "Arañazos",
+          "disc_scratched": "Disco rayado",
+          "box_damaged": "Caja rota o aplastada",
+          "corner_damage": "Esquinas dañadas",
+          "price_sticker": "Pegatina de precio",
+          "handwriting": "Escritura a mano",
+          "water_damage": "Humedad",
+          "smoke_odor": "Olor a tabaco",
+          "missing_parts": "Faltan piezas",
+          "label_damaged": "Etiqueta dañada"
+        }
+      }
+    }
+  },
+  "dynamicForm": {
+    "choose": "Elige una opción",
+    "choosePlatform": "Elige una plataforma",
+    "required": "(obligatorio)",
+    "ratingValue": "{{value}} de 5"
   }
 }
