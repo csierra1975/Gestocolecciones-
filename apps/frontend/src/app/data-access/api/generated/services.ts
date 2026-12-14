@@ -6,6 +6,7 @@ export { CatalogService } from './services/catalog.service';
 export { CollectionTypesService } from './services/collection-types.service';
 export { CollectionsService } from './services/collections.service';
 export { ItemsService } from './services/items.service';
+export { PhotosService } from './services/photos.service';
 export { HealthService } from './services/health.service';
 export { MeService } from './services/me.service';
 export { MetadataService } from './services/metadata.service';

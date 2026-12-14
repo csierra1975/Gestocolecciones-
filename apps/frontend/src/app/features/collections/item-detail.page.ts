@@ -27,6 +27,7 @@ import {
   PURCHASE_FIELDS,
 } from './item-form-model';
 import { CatalogEntryCardComponent } from './ui/catalog-entry-card.component';
+import { ItemPhotosComponent } from './ui/item-photos.component';
 import { statusToneClass } from './ui/status-tone';
 import { displayValue, type DisplayContext, type DisplayValue } from './ui/attribute-value';
 
@@ -93,6 +94,7 @@ function conditionRows(item: Item, componentLabels: ReadonlyMap<string, string>)
     SkeletonModule,
     LoadErrorComponent,
     CatalogEntryCardComponent,
+    ItemPhotosComponent,
   ],
   providers: [ItemDetailStore, ConfirmationService],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -161,6 +163,12 @@ function conditionRows(item: Item, componentLabels: ReadonlyMap<string, string>)
             @if (store.entry(); as entry) {
               <app-catalog-entry-card [entry]="entry" />
             }
+
+            <app-item-photos
+              [collectionId]="item.collectionId"
+              [itemId]="item.id"
+              [itemTitle]="item.title"
+            />
 
             @for (section of sections(); track section.titleKey) {
               <section class="detail-section panel gc-rise" [style.--i]="$index + 1">

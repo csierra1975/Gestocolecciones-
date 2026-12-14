@@ -21,6 +21,8 @@
     "openapi:generate": "tsx scripts/generate-openapi.ts && prettier --write openapi.json"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1190.0",
+    "@aws-sdk/s3-request-presigner": "^3.1190.0",
     "@fastify/cookie": "^11.1.5",
     "@fastify/cors": "^11.4.3",
     "@fastify/helmet": "^13.2.1",
@@ -52,6 +54,7 @@
     "pino-http": "^11.0.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
+    "sharp": "^0.35.6",
     "uuid": "^14.0.3",
     "zod": "^4.6.7"
   },

@@ -39,6 +39,9 @@ COPY --from=build --chown=root:root /app/packages/contracts/dist packages/contra
 COPY --from=build --chown=root:root /app/apps/backend/package.json apps/backend/
 COPY --from=build --chown=root:root /app/apps/backend/dist apps/backend/dist
 COPY --from=build --chown=root:root /app/apps/backend/drizzle apps/backend/drizzle
+# Directorio de las fotos con MEDIA_STORAGE=local: móntalo como volumen (no es efímero).
+RUN mkdir -p /app/var/media && chown node:node /app/var/media
+ENV MEDIA_LOCAL_DIR=/app/var/media
 WORKDIR /app/apps/backend
 # Usuario sin privilegios; el código es de root y de solo lectura para él.
 USER node

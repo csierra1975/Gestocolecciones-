@@ -3,3 +3,4 @@
 export * from '../../../modules/identity/infrastructure/persistence/identity.schema.js';
 export * from '../../../modules/collections/infrastructure/persistence/collections.schema.js';
 export * from '../../../modules/catalog/infrastructure/persistence/catalog.schema.js';
+export * from '../../../modules/media/infrastructure/persistence/media.schema.js';
