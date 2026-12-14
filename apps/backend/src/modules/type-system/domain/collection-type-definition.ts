@@ -1,10 +1,20 @@
-import type { FieldDefinition } from './field-definition.js';
+import type { FieldDefinition, FieldOption } from './field-definition.js';
+
+/**
+ * Catálogo del estado de conservación de una clase de ítem: qué componentes se valoran por
+ * separado y qué defectos se pueden marcar.
+ */
+export interface ConditionCatalog {
+  readonly components: readonly FieldOption[];
+  readonly defects: readonly FieldOption[];
+}
 
 /** Clase de ítem de un tipo de colección (Juego, Consola, Accesorio...). */
 export interface ItemKindDefinition {
   readonly kind: string;
   readonly labelKey: string;
   readonly fields: readonly FieldDefinition[];
+  readonly condition: ConditionCatalog;
 }
 
 /** Tipo de colección versionado: sus clases de ítem y los campos de cada una. */

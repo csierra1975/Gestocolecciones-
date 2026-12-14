@@ -6,6 +6,16 @@ export interface CollectionType {
   kinds: Array<{
     kind: string;
     labelKey: string;
+    condition: {
+      components: Array<{
+        value: string;
+        labelKey: string;
+      }>;
+      defects: Array<{
+        value: string;
+        labelKey: string;
+      }>;
+    };
     fields: Array<{
       key: string;
       labelKey: string;

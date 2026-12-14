@@ -1,5 +1,9 @@
 // API pública del módulo type-system: lo único que otros módulos pueden importar.
-export { TypeSystemModule, createTypeRegistry } from './type-system.module.js';
+export {
+  TypeSystemModule,
+  createAttributesValidator,
+  createTypeRegistry,
+} from './type-system.module.js';
 export { TYPE_REGISTRY } from './application/ports/type-registry.token.js';
 export {
   ATTRIBUTES_VALIDATOR,
@@ -10,11 +14,13 @@ export { GetCollectionType } from './application/get-collection-type.use-case.js
 export {
   ValidateItemAttributes,
   type ValidateItemAttributesCommand,
+  type ValidatedAttributes,
 } from './application/validate-item-attributes.use-case.js';
 export { TypeRegistry } from './domain/type-registry.js';
 export {
   findKind,
   type CollectionTypeDefinition,
+  type ConditionCatalog,
   type ItemKindDefinition,
 } from './domain/collection-type-definition.js';
 export type { DataType, FieldDefinition } from './domain/field-definition.js';

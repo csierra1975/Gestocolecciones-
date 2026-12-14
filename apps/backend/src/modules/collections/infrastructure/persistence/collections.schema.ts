@@ -1,5 +1,17 @@
 import { sql } from 'drizzle-orm';
-import { check, index, integer, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import {
+  bigint,
+  check,
+  date,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core';
+import type { ConditionReport } from '../../domain/condition-report.js';
 
 /**
  * Colecciones de cada usuario. `version` es el contador del bloqueo optimista.
@@ -29,3 +41,55 @@ export const collections = pgTable(
 );
 
 export type CollectionRow = typeof collections.$inferSelect;
+
+/**
+ * Ítems (copias) de cada colección. Campos base en columnas; los específicos de la clase en
+ * `attributes` y los personalizados en `custom_values` (JSONB validados en la aplicación).
+ * Las claves foráneas a `platforms` y `catalog_entries` (otro módulo) van en la migración.
+ */
+export const items = pgTable(
+  'items',
+  {
+    id: uuid('id').primaryKey(),
+    collectionId: uuid('collection_id')
+      .notNull()
+      .references(() => collections.id, { onDelete: 'cascade' }),
+    ownerId: uuid('owner_id').notNull(),
+    kind: text('kind').notNull(),
+    title: text('title').notNull(),
+    description: text('description'),
+    status: text('status').notNull().default('owned'),
+    quantity: integer('quantity').notNull().default(1),
+    condition: text('condition'),
+    conditionDetails: jsonb('condition_details').$type<ConditionReport>(),
+    acquiredAt: date('acquired_at', { mode: 'string' }),
+    tags: text('tags').array().notNull().default([]),
+    catalogEntryId: uuid('catalog_entry_id'),
+    platformId: uuid('platform_id'),
+    source: text('source').notNull().default('manual'),
+    attributes: jsonb('attributes').$type<Record<string, unknown>>().notNull().default({}),
+    customValues: jsonb('custom_values').$type<Record<string, unknown>>().notNull().default({}),
+    overrides: jsonb('overrides').$type<Record<string, unknown>>().notNull().default({}),
+    purchasePriceMinor: bigint('purchase_price_minor', { mode: 'number' }),
+    purchaseCurrency: text('purchase_currency'),
+    purchasePlace: text('purchase_place'),
+    version: integer('version').notNull().default(1),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    index('items_collection_kind_idx').on(table.collectionId, table.kind),
+    index('items_owner_idx').on(table.ownerId),
+    check('items_quantity_check', sql`${table.quantity} >= 1`),
+    check(
+      'items_status_check',
+      sql`${table.status} in ('owned', 'wishlist', 'sold', 'lent', 'ordered')`,
+    ),
+    check(
+      'items_purchase_price_check',
+      sql`(${table.purchasePriceMinor} is null) = (${table.purchaseCurrency} is null) and (${table.purchasePriceMinor} is null or ${table.purchasePriceMinor} >= 0)`,
+    ),
+  ],
+);
+
+export type ItemRow = typeof items.$inferSelect;

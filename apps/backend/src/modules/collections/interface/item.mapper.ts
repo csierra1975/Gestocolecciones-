@@ -1,0 +1,47 @@
+import type {
+  ConditionReport as ConditionReportDto,
+  Item as ItemDto,
+} from '@gestocolecciones/contracts';
+import type { ConditionReport } from '../domain/condition-report.js';
+import type { Item } from '../domain/item.js';
+
+/** DTO explícito del ítem: el propietario no se expone. */
+export function toItemDto(item: Item): ItemDto {
+  const p = item.toProps();
+  return {
+    id: p.id,
+    collectionId: p.collectionId,
+    kind: p.kind,
+    title: p.title,
+    description: p.description,
+    status: p.status,
+    quantity: p.quantity,
+    condition: p.condition ? toConditionDto(p.condition) : null,
+    acquiredAt: p.acquiredAt,
+    tags: [...p.tags],
+    purchasePrice: p.purchasePrice
+      ? { amountMinor: p.purchasePrice.amountMinor, currency: p.purchasePrice.currency }
+      : null,
+    purchasePlace: p.purchasePlace,
+    attributes: { ...p.attributes },
+    platformId: p.platformId,
+    catalogEntryId: p.catalogEntryId,
+    source: p.source,
+    version: p.version,
+    createdAt: p.createdAt.toISOString(),
+    updatedAt: p.updatedAt.toISOString(),
+  };
+}
+
+function toConditionDto(report: ConditionReport): ConditionReportDto {
+  return {
+    grade: report.grade,
+    ...(report.seal ? { seal: report.seal } : {}),
+    ...(report.components ? { components: report.components.map((c) => ({ ...c })) } : {}),
+    ...(report.defects ? { defects: report.defects.map((d) => ({ ...d })) } : {}),
+    ...(report.professionalGrading
+      ? { professionalGrading: { ...report.professionalGrading } }
+      : {}),
+    ...(report.notes !== undefined ? { notes: report.notes } : {}),
+  };
+}

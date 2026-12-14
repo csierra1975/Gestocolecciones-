@@ -1,0 +1,184 @@
+import { FixedClock } from '../../../shared-kernel/testing/fixed-clock.js';
+import { RecordingEventPublisher } from '../../../shared-kernel/testing/recording-event-publisher.js';
+import { SequentialIdGenerator } from '../../../shared-kernel/testing/sequential-id-generator.js';
+import { NotFoundError } from '../../../shared-kernel/domain/domain-error.js';
+import { err, ok } from '../../../shared-kernel/domain/result.js';
+import {
+  createAttributesValidator,
+  createTypeRegistry,
+  ValidateItemAttributes,
+} from '../../type-system/index.js';
+import { aCollection } from '../testing/collection.builder.js';
+import { InMemoryCollectionRepository } from '../testing/in-memory-collection-repository.js';
+import { InMemoryItemRepository } from '../testing/in-memory-item-repository.js';
+import { AddItem } from './add-item.use-case.js';
+import { DeleteItem } from './delete-item.use-case.js';
+import { GetItem } from './get-item.use-case.js';
+import { ItemContextResolver, type PlatformLookup } from './item-context-resolver.js';
+import { UpdateItem } from './update-item.use-case.js';
+
+const ADA = '00000000-0000-7000-8000-000000000001';
+const BOB = '00000000-0000-7000-8000-000000000002';
+const COLLECTION = '00000000-0000-7000-8000-00000000c001';
+const PS2 = { id: '01940000-0000-7000-8000-000000000202' };
+const SWITCH = { id: '01940000-0000-7000-8000-000000000307' };
+
+/** Catálogo de pega con PS2 y Switch. */
+const platforms: PlatformLookup = {
+  execute: ({ platformId }) =>
+    Promise.resolve(
+      [PS2, SWITCH].some((p) => p.id === platformId)
+        ? ok({ id: platformId })
+        : err(new NotFoundError('platform_not_found')),
+    ),
+};
+
+async function fixture() {
+  const clock = new FixedClock(new Date('2026-05-01T10:00:00.000Z'));
+  const collections = new InMemoryCollectionRepository();
+  await collections.insert(aCollection().withId(COLLECTION).ownedBy(ADA).build());
+  const items = new InMemoryItemRepository();
+  const events = new RecordingEventPublisher();
+  const contexts = new ItemContextResolver(
+    new ValidateItemAttributes(createTypeRegistry(), createAttributesValidator()),
+    platforms,
+  );
+  return {
+    clock,
+    items,
+    events,
+    add: new AddItem(
+      collections,
+      items,
+      contexts,
+      new SequentialIdGenerator('item'),
+      clock,
+      events,
+    ),
+    get: new GetItem(items),
+    update: new UpdateItem(collections, items, contexts, clock),
+    remove: new DeleteItem(items),
+  };
+}
+
+const game = {
+  kind: 'game',
+  details: { title: 'Final Fantasy X', attributes: { platform: PS2.id, format: 'physical' } },
+};
+
+describe('casos de uso de ítems', () => {
+  it('da de alta un ítem manual, promueve la plataforma y publica ItemAdded', async () => {
+    const f = await fixture();
+    const result = await f.add.execute({ userId: ADA, collectionId: COLLECTION, ...game });
+    expect(result.ok && result.value.toProps()).toMatchObject({
+      ownerId: ADA,
+      collectionId: COLLECTION,
+      platformId: PS2.id,
+      source: 'manual',
+    });
+    expect(f.events.published.map((e) => e.type)).toEqual(['ItemAdded']);
+    expect(f.items.all()).toHaveLength(1);
+  });
+
+  it('no permite añadir a una colección ajena', async () => {
+    const f = await fixture();
+    const result = await f.add.execute({ userId: BOB, collectionId: COLLECTION, ...game });
+    expect(!result.ok && result.error.code).toBe('collection_not_found');
+    expect(f.items.all()).toEqual([]);
+    expect(f.events.published).toEqual([]);
+  });
+
+  it('valida clase, atributos, plataforma y estado de conservación', async () => {
+    const f = await fixture();
+    const add = (kind: string, details: object) =>
+      f.add.execute({
+        userId: ADA,
+        collectionId: COLLECTION,
+        kind,
+        details: { ...game.details, ...details },
+      });
+    const paths = async (kind: string, details: object) => {
+      const r = await add(kind, details);
+      return r.ok
+        ? []
+        : 'issues' in r.error
+          ? r.error.issues.map((i) => `${i.path}:${i.code}`)
+          : [];
+    };
+    expect(await paths('book', {})).toEqual(['kind:unknown_item_kind']);
+    expect(await paths('game', { attributes: { format: 'cloud' } })).toEqual([
+      'attributes.platform:required',
+      'attributes.format:invalid_value',
+    ]);
+    expect(
+      await paths('game', {
+        attributes: { platform: '01940000-0000-7000-8000-0000000fffff', format: 'digital' },
+      }),
+    ).toEqual(['attributes.platform:unknown_platform']);
+    expect(
+      await paths('game', {
+        condition: { grade: 'good', components: [{ component: 'controllers', grade: 'good' }] },
+      }),
+    ).toEqual(['condition.components.0.component:invalid_value']);
+    expect(
+      await paths('hardware', {
+        attributes: { platform: PS2.id },
+        condition: { grade: 'good', components: [{ component: 'controllers', grade: 'good' }] },
+      }),
+    ).toEqual([]);
+  });
+
+  it('edita con merge patch, también dentro de attributes', async () => {
+    const f = await fixture();
+    const added = await f.add.execute({
+      userId: ADA,
+      collectionId: COLLECTION,
+      kind: 'game',
+      details: {
+        ...game.details,
+        description: 'Con manual',
+        purchasePrice: { amountMinor: 1500, currency: 'EUR' },
+        attributes: { ...game.details.attributes, region: 'pal', edition: 'Platinum' },
+      },
+    });
+    if (!added.ok) throw new Error('setup');
+    const query = { userId: ADA, collectionId: COLLECTION, itemId: added.value.id };
+    const result = await f.update.execute({
+      ...query,
+      expectedVersion: 1,
+      patch: {
+        title: 'FFX',
+        description: null,
+        attributes: { platform: SWITCH.id, edition: null },
+      },
+    });
+    expect(result.ok && result.value.toProps()).toMatchObject({
+      title: 'FFX',
+      description: null,
+      platformId: SWITCH.id,
+      attributes: { platform: SWITCH.id, format: 'physical', region: 'pal' },
+      version: 2,
+    });
+    expect(result.ok && result.value.toProps().purchasePrice?.amountMinor).toBe(1500);
+    const stale = await f.update.execute({ ...query, expectedVersion: 1, patch: { title: 'X' } });
+    expect(!stale.ok && stale.error.code).toBe('item_version_conflict');
+    const invalid = await f.update.execute({ ...query, patch: { attributes: { format: null } } });
+    expect(!invalid.ok && invalid.error.code).toBe('validation_failed');
+  });
+
+  it('un ítem ajeno no existe para otro usuario', async () => {
+    const f = await fixture();
+    const added = await f.add.execute({ userId: ADA, collectionId: COLLECTION, ...game });
+    if (!added.ok) throw new Error('setup');
+    const query = { userId: BOB, collectionId: COLLECTION, itemId: added.value.id };
+    expect((await f.get.execute(query)).ok).toBe(false);
+    const update = await f.update.execute({ ...query, patch: { title: 'Mío' } });
+    expect(!update.ok && update.error.code).toBe('collection_not_found');
+    expect((await f.remove.execute(query)).ok).toBe(false);
+    const own = { ...query, userId: ADA };
+    expect((await f.get.execute(own)).ok).toBe(true);
+    expect((await f.remove.execute(own)).ok).toBe(true);
+    const missing = await f.update.execute({ ...own, patch: { title: 'X' } });
+    expect(!missing.ok && missing.error.code).toBe('item_not_found');
+  });
+});

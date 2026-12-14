@@ -41,9 +41,17 @@ export const fieldDefinitionSchema = z.object({
 });
 export type FieldDefinition = z.infer<typeof fieldDefinitionSchema>;
 
+/** Componentes y defectos que se valoran en el estado de conservación de una clase. */
+export const conditionCatalogSchema = z.object({
+  components: z.array(fieldOptionSchema),
+  defects: z.array(fieldOptionSchema),
+});
+export type ConditionCatalog = z.infer<typeof conditionCatalogSchema>;
+
 export const itemKindDefinitionSchema = z.object({
   kind: z.string(),
   labelKey: z.string(),
+  condition: conditionCatalogSchema,
   fields: z.array(fieldDefinitionSchema),
 });
 export type ItemKindDefinition = z.infer<typeof itemKindDefinitionSchema>;

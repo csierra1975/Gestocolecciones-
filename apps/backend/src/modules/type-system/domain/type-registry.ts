@@ -45,6 +45,14 @@ function assertValidDefinition(type: CollectionTypeDefinition): void {
       kind.fields.map((f) => f.key),
       fail,
     );
+    assertUnique(
+      kind.condition.components.map((c) => c.value),
+      fail,
+    );
+    assertUnique(
+      kind.condition.defects.map((d) => d.value),
+      fail,
+    );
     for (const field of kind.fields) {
       if (!SLUG.test(field.key)) fail(`campo ${field.key}`);
       const needsOptions = OPTION_TYPES.includes(field.dataType);

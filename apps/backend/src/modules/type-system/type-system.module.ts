@@ -15,11 +15,14 @@ import { CollectionTypesController } from './interface/collection-types.controll
 /** Tipos de colección registrados. Un tipo nuevo se añade aquí. */
 export const createTypeRegistry = (): TypeRegistry => new TypeRegistry().register(VIDEOGAMES_TYPE);
 
+/** Validador de campos (adaptador Zod). Lo usan la composición y los tests de otros módulos. */
+export const createAttributesValidator = (): AttributesValidator => new ZodAttributesValidator();
+
 @Module({
   controllers: [CollectionTypesController],
   providers: [
     { provide: TYPE_REGISTRY, useFactory: createTypeRegistry },
-    { provide: ATTRIBUTES_VALIDATOR, useFactory: () => new ZodAttributesValidator() },
+    { provide: ATTRIBUTES_VALIDATOR, useFactory: createAttributesValidator },
     {
       provide: ListCollectionTypes,
       inject: [TYPE_REGISTRY],

@@ -10,6 +10,10 @@ export function toCollectionTypeDto(type: CollectionTypeDefinition): CollectionT
     kinds: type.kinds.map((kind) => ({
       kind: kind.kind,
       labelKey: kind.labelKey,
+      condition: {
+        components: kind.condition.components.map(({ value, labelKey }) => ({ value, labelKey })),
+        defects: kind.condition.defects.map(({ value, labelKey }) => ({ value, labelKey })),
+      },
       fields: kind.fields.map((field) => ({
         key: field.key,
         labelKey: field.labelKey,
