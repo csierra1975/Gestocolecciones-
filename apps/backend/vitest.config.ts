@@ -34,6 +34,8 @@ export default defineConfig({
         'src/**/*.int-spec.ts',
         'src/**/testing/**',
         'src/main.ts',
+        // Punto de entrada con efectos (--import): se prueba arrancando la API, no en unitarios.
+        'src/telemetry/register.ts',
         'src/**/*.module.ts',
       ],
       // RNF-03: dominio y aplicación >= 90 %, global >= 80 %. La cobertura se mide con

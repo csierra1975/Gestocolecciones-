@@ -3,7 +3,8 @@
  * Regla de dependencias: interface e infrastructure -> application -> domain.
  * @type {import('dependency-cruiser').IConfiguration}
  */
-const FRAMEWORKS = '^(@nestjs|fastify|@fastify|drizzle-orm|pg|ioredis|nestjs-pino|pino|zod)($|/)';
+const FRAMEWORKS =
+  '^(@nestjs|fastify|@fastify|drizzle-orm|pg|ioredis|nestjs-pino|pino|zod|@opentelemetry)($|/)';
 
 module.exports = {
   forbidden: [
