@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, customType, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { check, customType, index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 /** Texto insensible a mayúsculas (extensión citext de PostgreSQL). */
 const citext = customType<{ data: string }>({ dataType: () => 'citext' });
@@ -25,3 +25,28 @@ export const users = pgTable(
 );
 
 export type UserRow = typeof users.$inferSelect;
+
+/** Tokens de un solo uso (verificación de email y reset). Solo se guarda su hash. */
+export const accountTokens = pgTable(
+  'account_tokens',
+  {
+    id: uuid('id').primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    purpose: text('purpose').notNull(),
+    tokenHash: text('token_hash').notNull().unique('account_tokens_token_hash_unique'),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    usedAt: timestamp('used_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    index('account_tokens_user_purpose_idx').on(table.userId, table.purpose),
+    check(
+      'account_tokens_purpose_check',
+      sql`${table.purpose} in ('email_verification', 'password_reset')`,
+    ),
+  ],
+);
+
+export type AccountTokenRow = typeof accountTokens.$inferSelect;

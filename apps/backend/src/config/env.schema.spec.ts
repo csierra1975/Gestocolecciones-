@@ -25,4 +25,20 @@ describe('loadConfig', () => {
       /REDIS_URL/,
     );
   });
+
+  it('exige SMTP_URL en producción', () => {
+    expect(() => loadConfig({ ...validEnv, NODE_ENV: 'production' })).toThrow(/SMTP_URL/);
+    const config = loadConfig({
+      ...validEnv,
+      NODE_ENV: 'production',
+      SMTP_URL: 'smtps://user:pass@smtp.example.com:465',
+    });
+    expect(config.SMTP_URL).toBe('smtps://user:pass@smtp.example.com:465');
+  });
+
+  it('rechaza SMTP_URL con un esquema inesperado', () => {
+    expect(() => loadConfig({ ...validEnv, SMTP_URL: 'http://mail.example.com' })).toThrow(
+      /SMTP_URL/,
+    );
+  });
 });
