@@ -67,6 +67,13 @@ import { ItemListComponent } from './ui/item-list.component';
                   [routerLink]="['/collections', collection.id, 'edit']"
                   >{{ 'collections.items.editCollection' | transloco }}</a
                 >
+                <a
+                  pButton
+                  [text]="true"
+                  severity="contrast"
+                  [routerLink]="['/collections', collection.id, 'fields']"
+                  >{{ 'collections.items.customFields' | transloco }}</a
+                >
                 <a pButton [routerLink]="['/collections', collection.id, 'items', 'new']">{{
                   'collections.items.addItem' | transloco
                 }}</a>

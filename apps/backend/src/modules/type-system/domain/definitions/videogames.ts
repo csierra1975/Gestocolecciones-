@@ -27,6 +27,27 @@ const choice = (
   options: values.map((value) => ({ value, labelKey: `${PREFIX}.options.${list}.${value}` })),
 });
 
+/** Plantilla de campo personalizado sugerida (etiqueta y opciones en `templates.<clave>`). */
+const template = (
+  key: string,
+  dataType: DataType,
+  extra: { constraints?: FieldConstraints; options?: readonly string[] } = {},
+): FieldDefinition => ({
+  key,
+  labelKey: `${PREFIX}.templates.${key}.label`,
+  dataType,
+  required: false,
+  ...(extra.constraints ? { constraints: extra.constraints } : {}),
+  ...(extra.options
+    ? {
+        options: extra.options.map((value) => ({
+          value,
+          labelKey: `${PREFIX}.templates.${key}.options.${value}`,
+        })),
+      }
+    : {}),
+});
+
 const shortText = (key: string, maxLength = 100): FieldDefinition =>
   field(key, 'text', { constraints: { maxLength } });
 
@@ -152,5 +173,14 @@ export const VIDEOGAMES_TYPE: CollectionTypeDefinition = {
         workingStatus,
       ],
     },
+  ],
+  customFieldTemplates: [
+    template('hoursPlayed', 'number', { constraints: { integer: true, min: 0, max: 100_000 } }),
+    template('favorite', 'boolean'),
+    template('difficultyPlayed', 'select', { options: ['easy', 'normal', 'hard', 'extreme'] }),
+    template('personalRating', 'rating'),
+    template('estimatedValue', 'money'),
+    template('shelfLocation', 'text', { constraints: { maxLength: 100 } }),
+    template('lentTo', 'text', { constraints: { maxLength: 100 } }),
   ],
 };

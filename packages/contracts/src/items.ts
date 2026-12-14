@@ -72,6 +72,8 @@ export const createItemRequestSchema = z.strictObject({
   purchasePlace: purchasePlace.nullable().optional(),
   /** Campos específicos de la clase; se validan contra el esquema del tipo. */
   attributes: z.record(z.string(), z.unknown()),
+  /** Campos personalizados de la colección; se validan contra sus definiciones. */
+  customValues: z.record(z.string(), z.unknown()).optional(),
   /** Alta asistida: juego elegido en el buscador. Enlaza el ítem con su ficha del catálogo. */
   metadata: z
     .strictObject({ provider: z.string().max(40), externalId: z.string().max(40) })
@@ -81,7 +83,7 @@ export type CreateItemRequest = z.infer<typeof createItemRequestSchema>;
 
 /**
  * PATCH /collections/{collectionId}/items/{itemId} con JSON Merge Patch: una clave ausente no
- * cambia y `null` borra (también dentro de `attributes`). La clase no se puede cambiar.
+ * cambia y `null` borra (también dentro de `attributes` y `customValues`). La clase no se puede cambiar.
  */
 export const updateItemRequestSchema = z.strictObject({
   title: title.optional(),
@@ -94,6 +96,7 @@ export const updateItemRequestSchema = z.strictObject({
   purchasePrice: moneySchema.nullable().optional(),
   purchasePlace: purchasePlace.nullable().optional(),
   attributes: z.record(z.string(), z.unknown()).optional(),
+  customValues: z.record(z.string(), z.unknown()).optional(),
 });
 export type UpdateItemRequest = z.infer<typeof updateItemRequestSchema>;
 
@@ -111,6 +114,8 @@ export const itemSchema = z.object({
   purchasePrice: moneySchema.nullable(),
   purchasePlace: z.string().nullable(),
   attributes: z.record(z.string(), z.unknown()),
+  /** Valores de los campos personalizados (la interfaz muestra los que la colección define hoy). */
+  customValues: z.record(z.string(), z.unknown()),
   platformId: z.uuid().nullable(),
   catalogEntryId: z.uuid().nullable(),
   source: itemSourceSchema,

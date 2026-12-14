@@ -3,6 +3,7 @@ import {
   collectionSchema,
   createCollectionRequestSchema,
   updateCollectionRequestSchema,
+  updateCustomFieldsRequestSchema,
 } from '@gestocolecciones/contracts';
 import type { ApiOperation } from '../../../openapi/api-operation.js';
 
@@ -57,6 +58,20 @@ export const COLLECTIONS_OPERATIONS: readonly ApiOperation[] = [
     requestBody: { name: 'UpdateCollectionRequest', schema: updateCollectionRequestSchema },
     requestHeaders: [{ name: 'If-Match', description: 'ETag de la versión editada (W/"n")' }],
     responses: { 200: { description: 'Editada; ETag con la nueva versión', body: collection } },
+    errors: [400, 401, 404, 409],
+  },
+  {
+    method: 'put',
+    path: '/collections/{collectionId}/custom-fields',
+    operationId: 'updateCustomFields',
+    tag,
+    summary: 'Sustituye los campos personalizados de una colección (If-Match opcional)',
+    auth: 'bearer',
+    requestBody: { name: 'UpdateCustomFieldsRequest', schema: updateCustomFieldsRequestSchema },
+    requestHeaders: [{ name: 'If-Match', description: 'ETag de la versión editada (W/"n")' }],
+    responses: {
+      200: { description: 'Campos guardados; ETag con la nueva versión', body: collection },
+    },
     errors: [400, 401, 404, 409],
   },
   {

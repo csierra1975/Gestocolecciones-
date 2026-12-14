@@ -39,6 +39,8 @@ export interface ItemDetails {
   readonly purchasePrice: Money | null;
   readonly purchasePlace: string | null;
   readonly attributes: Readonly<Record<string, unknown>>;
+  /** Campos personalizados de la colección; llegan ya validados contra sus definiciones. */
+  readonly customValues: Readonly<Record<string, unknown>>;
 }
 
 /** Entrada sin validar de una alta o edición; los opcionales toman su valor por defecto. */
@@ -53,6 +55,7 @@ export interface ItemDetailsInput {
   readonly purchasePrice?: { readonly amountMinor: number; readonly currency: string } | null;
   readonly purchasePlace?: string | null;
   readonly attributes: Readonly<Record<string, unknown>>;
+  readonly customValues?: Readonly<Record<string, unknown>>;
 }
 
 /** Contexto que viene del tipo de colección y del catálogo, ya resuelto por el caso de uso. */
@@ -154,7 +157,7 @@ export class Item {
   /** Datos editables actuales, como base de una edición parcial. */
   details(): ItemDetails {
     const { title, description, status, quantity, condition, acquiredAt, tags } = this.props;
-    const { purchasePrice, purchasePlace, attributes } = this.props;
+    const { purchasePrice, purchasePlace, attributes, customValues } = this.props;
     return {
       title,
       description,
@@ -166,6 +169,7 @@ export class Item {
       purchasePrice,
       purchasePlace,
       attributes,
+      customValues,
     };
   }
 
@@ -259,6 +263,7 @@ function validateDetails(
     purchasePrice,
     purchasePlace,
     attributes: input.attributes,
+    customValues: input.customValues ?? {},
   });
 }
 

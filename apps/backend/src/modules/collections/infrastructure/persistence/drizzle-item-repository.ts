@@ -126,7 +126,7 @@ function escapeLike(text: string): string {
   return text.replace(/[\\%_]/g, (c) => `\\${c}`);
 }
 
-type ItemInsert = Omit<ItemRow, 'customValues' | 'overrides'>;
+type ItemInsert = Omit<ItemRow, 'overrides'>;
 
 function toRow(item: Item): ItemInsert {
   const p = item.toProps();
@@ -147,6 +147,7 @@ function toRow(item: Item): ItemInsert {
     platformId: p.platformId,
     source: p.source,
     attributes: { ...p.attributes },
+    customValues: { ...p.customValues },
     purchasePriceMinor: p.purchasePrice?.amountMinor ?? null,
     purchaseCurrency: p.purchasePrice?.currency ?? null,
     purchasePlace: p.purchasePlace,
@@ -172,6 +173,7 @@ function toItem(row: ItemRow): Item {
     purchasePrice: toMoney(row.purchasePriceMinor, row.purchaseCurrency),
     purchasePlace: row.purchasePlace,
     attributes: row.attributes,
+    customValues: row.customValues,
     platformId: row.platformId,
     catalogEntryId: row.catalogEntryId,
     source: oneOf(ITEM_SOURCES, row.source, 'manual') as ItemSource,

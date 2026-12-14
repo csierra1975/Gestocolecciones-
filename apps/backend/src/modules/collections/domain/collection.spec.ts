@@ -25,6 +25,7 @@ describe('Collection', () => {
       name: 'Mis juegos',
       description: null,
       currency: 'EUR',
+      customFields: [],
       version: 1,
       createdAt: now,
       updatedAt: now,

@@ -5,6 +5,7 @@ import {
   type CurrencyCode,
 } from '../../../shared-kernel/domain/currency.js';
 import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
+import type { CustomField } from './custom-field.js';
 
 export const NAME_MAX = 100;
 export const DESCRIPTION_MAX = 2000;
@@ -17,6 +18,8 @@ export interface CollectionProps {
   readonly name: string;
   readonly description: string | null;
   readonly currency: CurrencyCode;
+  /** Campos personalizados de la colección, en el orden en que se muestran. */
+  readonly customFields: readonly CustomField[];
   readonly version: number;
   readonly createdAt: Date;
   readonly updatedAt: Date;
@@ -61,6 +64,7 @@ export class Collection {
         typeId: input.typeId,
         typeVersion: input.typeVersion,
         ...fields.value,
+        customFields: [],
         version: 1,
         createdAt: input.now,
         updatedAt: input.now,
@@ -90,6 +94,16 @@ export class Collection {
     );
   }
 
+  /** Sustituye los campos personalizados (ya validados con `defineCustomFields`). */
+  withCustomFields(customFields: readonly CustomField[], now: Date): Collection {
+    return new Collection({
+      ...this.props,
+      customFields: [...customFields],
+      version: this.props.version + 1,
+      updatedAt: now,
+    });
+  }
+
   isOwnedBy(userId: string): boolean {
     return this.props.ownerId === userId;
   }
@@ -114,6 +128,9 @@ export class Collection {
   }
   get currency(): CurrencyCode {
     return this.props.currency;
+  }
+  get customFields(): readonly CustomField[] {
+    return this.props.customFields;
   }
   get version(): number {
     return this.props.version;

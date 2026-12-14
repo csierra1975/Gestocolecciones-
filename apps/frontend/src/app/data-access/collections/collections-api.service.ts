@@ -16,6 +16,7 @@ import type { Item } from '../api/generated/models/item';
 import type { ItemPage } from '../api/generated/models/item-page';
 import type { PlatformList } from '../api/generated/models/platform-list';
 import type { UpdateCollectionRequest } from '../api/generated/models/update-collection-request';
+import type { UpdateCustomFieldsRequest } from '../api/generated/models/update-custom-fields-request';
 import type { UpdateItemRequest } from '../api/generated/models/update-item-request';
 import { CollectionTypesService } from '../api/generated/services/collection-types.service';
 import { CollectionsService } from '../api/generated/services/collections.service';
@@ -73,6 +74,18 @@ export class CollectionsApi {
     body: UpdateCollectionRequest,
   ): Observable<Collection> {
     return this.collections.updateCollection({
+      collectionId: collection.id,
+      'If-Match': etagOf(collection.version),
+      body,
+    });
+  }
+
+  /** Sustituye la lista de campos propios de la colección (los que no se envían se borran). */
+  updateCustomFields(
+    collection: Pick<Collection, 'id' | 'version'>,
+    body: UpdateCustomFieldsRequest,
+  ): Observable<Collection> {
+    return this.collections.updateCustomFields({
       collectionId: collection.id,
       'If-Match': etagOf(collection.version),
       body,

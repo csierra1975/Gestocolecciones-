@@ -33,6 +33,8 @@ export type { DeleteCollection$Params as DeleteCollection$Params } from './fn/co
 export { deleteCollection as deleteCollection } from './fn/collections/delete-collection';
 export type { UpdateCollection$Params as UpdateCollection$Params } from './fn/collections/update-collection';
 export { updateCollection as updateCollection } from './fn/collections/update-collection';
+export type { UpdateCustomFields$Params as UpdateCustomFields$Params } from './fn/collections/update-custom-fields';
+export { updateCustomFields as updateCustomFields } from './fn/collections/update-custom-fields';
 export type { ListItems$Params as ListItems$Params } from './fn/items/list-items';
 export { listItems as listItems } from './fn/items/list-items';
 export type { CreateItem$Params as CreateItem$Params } from './fn/items/create-item';

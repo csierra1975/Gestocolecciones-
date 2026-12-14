@@ -23,6 +23,11 @@ export interface CollectionTypeDefinition {
   readonly version: number;
   readonly labelKey: string;
   readonly kinds: readonly ItemKindDefinition[];
+  /**
+   * Campos personalizados que se sugieren al configurar una colección de este tipo. Al
+   * aplicarlos, la etiqueta traducida pasa a ser la del campo de la persona.
+   */
+  readonly customFieldTemplates?: readonly FieldDefinition[];
 }
 
 export function findKind(

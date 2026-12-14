@@ -16,6 +16,7 @@ import { MetadataCatalogLinker } from './infrastructure/metadata-catalog-linker.
 import {
   GetCollectionType,
   TypeSystemModule,
+  ValidateFieldValues,
   ValidateItemAttributes,
 } from '../type-system/index.js';
 import { AddItem } from './application/add-item.use-case.js';
@@ -25,7 +26,9 @@ import { ListItems } from './application/list-items.use-case.js';
 import { ITEM_READER, type ItemReader } from './application/ports/item-reader.js';
 import { ItemContextResolver } from './application/item-context-resolver.js';
 import { ITEM_REPOSITORY, type ItemRepository } from './application/ports/item-repository.js';
+import { UpdateCustomFields } from './application/update-custom-fields.use-case.js';
 import { UpdateItem } from './application/update-item.use-case.js';
+import { randomKeyGenerator } from './infrastructure/random-key-generator.js';
 import { DrizzleItemRepository } from './infrastructure/persistence/drizzle-item-repository.js';
 import { ItemsController } from './interface/items.controller.js';
 import { CreateCollection } from './application/create-collection.use-case.js';
@@ -75,6 +78,12 @@ import { CollectionsController } from './interface/collections.controller.js';
       useFactory: (repo: CollectionRepository, clock: Clock) => new UpdateCollection(repo, clock),
     },
     {
+      provide: UpdateCustomFields,
+      inject: [COLLECTION_REPOSITORY, CLOCK],
+      useFactory: (repo: CollectionRepository, clock: Clock) =>
+        new UpdateCustomFields(repo, randomKeyGenerator, clock),
+    },
+    {
       provide: DeleteCollection,
       inject: [COLLECTION_REPOSITORY],
       useFactory: (repo: CollectionRepository) => new DeleteCollection(repo),
@@ -97,9 +106,12 @@ import { CollectionsController } from './interface/collections.controller.js';
     },
     {
       provide: ItemContextResolver,
-      inject: [ValidateItemAttributes, FindPlatform],
-      useFactory: (validate: ValidateItemAttributes, platforms: FindPlatform) =>
-        new ItemContextResolver(validate, platforms),
+      inject: [ValidateItemAttributes, ValidateFieldValues, FindPlatform],
+      useFactory: (
+        validate: ValidateItemAttributes,
+        validateCustom: ValidateFieldValues,
+        platforms: FindPlatform,
+      ) => new ItemContextResolver(validate, validateCustom, platforms),
     },
     {
       provide: CATALOG_LINKER,

@@ -34,6 +34,8 @@ import {
   conditionFields,
   conditionFromForm,
   conditionToForm,
+  customFieldDefinitions,
+  definedCustomValues,
   GENERAL_FIELDS,
   itemValues,
   kindField,
@@ -180,6 +182,22 @@ interface KindSections {
                 </fieldset>
               }
 
+              @if (custom(); as custom) {
+                <fieldset class="form-section gc-rise">
+                  <legend class="form-section__title">
+                    {{ 'items.form.customFields' | transloco }}
+                  </legend>
+                  <app-dynamic-form
+                    idPrefix="item-custom"
+                    [fields]="custom.fields"
+                    [form]="custom.form"
+                    [lookups]="customLookups()"
+                    [submitted]="submitted()"
+                    [serverErrors]="customErrors()"
+                  />
+                </fieldset>
+              }
+
               <fieldset class="form-section gc-rise">
                 <legend class="form-section__title">{{ 'items.form.purchase' | transloco }}</legend>
                 <app-dynamic-form
@@ -301,6 +319,13 @@ export class ItemFormPage implements OnInit {
   protected readonly lookups = computed<DynamicFormLookups>(() => ({
     platforms: this.store.platforms().map(({ id, name }) => ({ id, name })),
     currency: this.store.collection()?.currency ?? 'EUR',
+    literalLabels: false,
+  }));
+
+  /** Los campos propios llevan etiquetas escritas por la persona, no claves de traducción. */
+  protected readonly customLookups = computed<DynamicFormLookups>(() => ({
+    ...this.lookups(),
+    literalLabels: true,
   }));
 
   /** Ítem cargado una vez: los bloques se construyen con sus valores. */
@@ -326,6 +351,15 @@ export class ItemFormPage implements OnInit {
   protected readonly notes = computed<Section>(() =>
     this.section(NOTES_FIELDS, this.initialValues()),
   );
+
+  /** Campos propios de la colección; null si no tiene ninguno. */
+  protected readonly custom = computed<Section | null>(() => {
+    const item = this.loadedItem();
+    if (item === undefined) return null;
+    const fields = customFieldDefinitions(this.store.collection());
+    if (fields.length === 0) return null;
+    return this.section(fields, definedCustomValues(fields, item?.customValues));
+  });
 
   /** En el alta se elige la clase; en la edición no se puede cambiar. */
   protected readonly kindPicker = computed<Section | null>(() => {
@@ -371,6 +405,9 @@ export class ItemFormPage implements OnInit {
   protected readonly serverErrors = computed(() => fieldErrorsAt(this.store.saveError()));
   protected readonly attributeErrors = computed(() =>
     fieldErrorsAt(this.store.saveError(), 'attributes.'),
+  );
+  protected readonly customErrors = computed(() =>
+    fieldErrorsAt(this.store.saveError(), 'customValues.'),
   );
   protected readonly conditionErrors = computed(() =>
     fieldErrorsAt(this.store.saveError(), 'condition.'),
@@ -449,6 +486,7 @@ export class ItemFormPage implements OnInit {
       general,
       kindSections?.attributes,
       kindSections?.condition,
+      this.custom(),
       this.purchase(),
       this.notes(),
     ].filter((s): s is Section => s !== null && s !== undefined);
@@ -471,6 +509,7 @@ export class ItemFormPage implements OnInit {
         kindSections.condition.form.getRawValue(),
         item?.condition ?? null,
       ),
+      ...this.customValuesOf(mode),
     };
 
     const saved = item
@@ -483,6 +522,11 @@ export class ItemFormPage implements OnInit {
     if (saved) {
       await this.router.navigate(['/collections', saved.collectionId, 'items', saved.id]);
     }
+  }
+
+  private customValuesOf(mode: DynamicFormMode): Pick<CreateItemRequest, 'customValues'> {
+    const custom = this.custom();
+    return custom ? { customValues: this.valueOf(custom, mode) } : {};
   }
 
   private metadataLink(): Pick<CreateItemRequest, 'metadata'> {

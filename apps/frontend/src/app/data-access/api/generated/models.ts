@@ -24,5 +24,6 @@ export type { ResendVerificationRequest } from './models/resend-verification-req
 export type { ResetPasswordRequest } from './models/reset-password-request';
 export type { SessionResponse } from './models/session-response';
 export type { UpdateCollectionRequest } from './models/update-collection-request';
+export type { UpdateCustomFieldsRequest } from './models/update-custom-fields-request';
 export type { UpdateItemRequest } from './models/update-item-request';
 export type { VerifyEmailRequest } from './models/verify-email-request';

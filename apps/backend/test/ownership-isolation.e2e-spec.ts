@@ -54,6 +54,13 @@ const CASES: readonly IsolationCase[] = [
     expectedCode: 'collection_not_found',
   },
   {
+    method: 'put',
+    path: '/collections/{collectionId}/custom-fields',
+    url: (o) => `/collections/${o.collectionId}/custom-fields`,
+    payload: { fields: [{ label: 'Mío', dataType: 'text' }] },
+    expectedCode: 'collection_not_found',
+  },
+  {
     method: 'get',
     path: '/collections/{collectionId}/items',
     url: (o) => `/collections/${o.collectionId}/items?status=owned&attr.region=pal`,

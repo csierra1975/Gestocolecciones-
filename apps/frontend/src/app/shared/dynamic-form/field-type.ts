@@ -7,9 +7,18 @@ export interface DynamicFormLookups {
   readonly platforms: { readonly id: string; readonly name: string }[];
   /** Moneda de la colección, para los campos de dinero. */
   readonly currency: string;
+  /**
+   * Las etiquetas de campos y opciones son texto escrito por la persona (campos propios de la
+   * colección) y no claves de traducción.
+   */
+  readonly literalLabels: boolean;
 }
 
-export const EMPTY_LOOKUPS: DynamicFormLookups = { platforms: [], currency: 'EUR' };
+export const EMPTY_LOOKUPS: DynamicFormLookups = {
+  platforms: [],
+  currency: 'EUR',
+  literalLabels: false,
+};
 
 /**
  * Estrategia de un tipo de dato en el formulario dinámico: qué componente lo pinta, qué

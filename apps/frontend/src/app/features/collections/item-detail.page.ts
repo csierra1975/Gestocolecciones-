@@ -20,7 +20,12 @@ import { toneClass, toneFor } from '../../shared/ui/tone';
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
 import { errorKey, isNotFound } from './feedback';
 import { ItemDetailStore } from './item-detail.store';
-import { itemValues, NOTES_FIELDS, PURCHASE_FIELDS } from './item-form-model';
+import {
+  customFieldDefinitions,
+  itemValues,
+  NOTES_FIELDS,
+  PURCHASE_FIELDS,
+} from './item-form-model';
 import { CatalogEntryCardComponent } from './ui/catalog-entry-card.component';
 import { statusToneClass } from './ui/status-tone';
 import { displayValue, type DisplayContext, type DisplayValue } from './ui/attribute-value';
@@ -28,6 +33,8 @@ import { displayValue, type DisplayContext, type DisplayValue } from './ui/attri
 interface DetailRow {
   readonly labelKey: string;
   readonly value: DisplayValue;
+  /** La etiqueta es texto de la persona (campo propio), no una clave de traducción. */
+  readonly literal?: boolean;
 }
 
 interface DetailSection {
@@ -163,7 +170,7 @@ function conditionRows(item: Item, componentLabels: ReadonlyMap<string, string>)
                 } @else {
                   <dl class="detail-list">
                     @for (row of section.rows; track $index) {
-                      <dt>{{ row.labelKey | transloco }}</dt>
+                      <dt>{{ row.literal ? row.labelKey : (row.labelKey | transloco) }}</dt>
                       <dd>
                         @if (row.value.keys; as keys) {
                           @for (key of keys; track $index; let last = $last) {
@@ -288,6 +295,7 @@ export class ItemDetailPage implements OnInit {
     return [
       { titleKey: 'items.form.attributes', rows: rowsOf(kind?.fields ?? [], item.attributes) },
       { titleKey: 'items.form.condition', rows: conditionRows(item, componentLabels) },
+      ...this.customSection(item, context),
       {
         titleKey: 'items.form.purchase',
         rows: [
@@ -301,6 +309,26 @@ export class ItemDetailPage implements OnInit {
       { titleKey: 'items.form.notes', rows: rowsOf(NOTES_FIELDS, itemValues(item)) },
     ];
   });
+
+  /** Campos propios que la colección define hoy; los valores de campos borrados no se ven. */
+  private customSection(item: Item, context: DisplayContext): DetailSection[] {
+    const fields = customFieldDefinitions(this.store.collection());
+    if (fields.length === 0) return [];
+    const rows = fields.flatMap((field): DetailRow[] => {
+      const value = displayValue(field, item.customValues[field.key], context);
+      if (!value) return [];
+      // Las opciones de un campo propio son texto literal; el sí/no sí se traduce.
+      const literalOptions = field.dataType === 'select' || field.dataType === 'multiselect';
+      return [
+        {
+          labelKey: field.labelKey,
+          literal: true,
+          value: literalOptions && value.keys ? { text: value.keys.join(', ') } : value,
+        },
+      ];
+    });
+    return [{ titleKey: 'items.form.customFields', rows }];
+  }
 
   ngOnInit(): void {
     this.load();

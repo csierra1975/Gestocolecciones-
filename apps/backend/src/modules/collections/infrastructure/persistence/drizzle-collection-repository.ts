@@ -32,10 +32,10 @@ export class DrizzleCollectionRepository implements CollectionRepository {
   }
 
   async update(collection: Collection): Promise<boolean> {
-    const { name, description, currency, version, updatedAt } = toRow(collection);
+    const { name, description, currency, customFields, version, updatedAt } = toRow(collection);
     const updated = await this.db
       .update(collections)
-      .set({ name, description, currency, version, updatedAt })
+      .set({ name, description, currency, customFields, version, updatedAt })
       .where(
         and(
           eq(collections.id, collection.id),
@@ -58,7 +58,7 @@ export class DrizzleCollectionRepository implements CollectionRepository {
 
 function toRow(collection: Collection): Omit<CollectionRow, 'archivedAt'> {
   const props = collection.toProps();
-  return { ...props, currency: props.currency };
+  return { ...props, currency: props.currency, customFields: [...props.customFields] };
 }
 
 function toCollection(row: CollectionRow): Collection {
@@ -71,6 +71,7 @@ function toCollection(row: CollectionRow): Collection {
     description: row.description,
     // La restricción CHECK y el dominio garantizan un código ISO 4217 válido.
     currency: row.currency as CurrencyCode,
+    customFields: row.customFields,
     version: row.version,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,

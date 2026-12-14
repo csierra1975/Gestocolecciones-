@@ -27,6 +27,9 @@ export interface Item {
     notes?: string;
   } | null;
   createdAt: string;
+  customValues: {
+    [key: string]: any;
+  };
   description: string | null;
   id: string;
   kind: string;

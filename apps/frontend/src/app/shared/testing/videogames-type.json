@@ -671,5 +671,78 @@
         }
       ]
     }
+  ],
+  "customFieldTemplates": [
+    {
+      "key": "hoursPlayed",
+      "labelKey": "collectionTypes.videogames.templates.hoursPlayed.label",
+      "dataType": "number",
+      "required": false,
+      "constraints": {
+        "integer": true,
+        "min": 0,
+        "max": 100000
+      }
+    },
+    {
+      "key": "favorite",
+      "labelKey": "collectionTypes.videogames.templates.favorite.label",
+      "dataType": "boolean",
+      "required": false
+    },
+    {
+      "key": "difficultyPlayed",
+      "labelKey": "collectionTypes.videogames.templates.difficultyPlayed.label",
+      "dataType": "select",
+      "required": false,
+      "options": [
+        {
+          "value": "easy",
+          "labelKey": "collectionTypes.videogames.templates.difficultyPlayed.options.easy"
+        },
+        {
+          "value": "normal",
+          "labelKey": "collectionTypes.videogames.templates.difficultyPlayed.options.normal"
+        },
+        {
+          "value": "hard",
+          "labelKey": "collectionTypes.videogames.templates.difficultyPlayed.options.hard"
+        },
+        {
+          "value": "extreme",
+          "labelKey": "collectionTypes.videogames.templates.difficultyPlayed.options.extreme"
+        }
+      ]
+    },
+    {
+      "key": "personalRating",
+      "labelKey": "collectionTypes.videogames.templates.personalRating.label",
+      "dataType": "rating",
+      "required": false
+    },
+    {
+      "key": "estimatedValue",
+      "labelKey": "collectionTypes.videogames.templates.estimatedValue.label",
+      "dataType": "money",
+      "required": false
+    },
+    {
+      "key": "shelfLocation",
+      "labelKey": "collectionTypes.videogames.templates.shelfLocation.label",
+      "dataType": "text",
+      "required": false,
+      "constraints": {
+        "maxLength": 100
+      }
+    },
+    {
+      "key": "lentTo",
+      "labelKey": "collectionTypes.videogames.templates.lentTo.label",
+      "dataType": "text",
+      "required": false,
+      "constraints": {
+        "maxLength": 100
+      }
+    }
   ]
 }

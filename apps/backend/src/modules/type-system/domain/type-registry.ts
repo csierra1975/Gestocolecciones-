@@ -1,5 +1,5 @@
 import type { CollectionTypeDefinition } from './collection-type-definition.js';
-import { OPTION_TYPES } from './field-definition.js';
+import { isCustomFieldDataType, OPTION_TYPES, type FieldDefinition } from './field-definition.js';
 
 const SLUG = /^[a-z][a-zA-Z0-9_]*$/;
 
@@ -53,18 +53,29 @@ function assertValidDefinition(type: CollectionTypeDefinition): void {
       kind.condition.defects.map((d) => d.value),
       fail,
     );
-    for (const field of kind.fields) {
-      if (!SLUG.test(field.key)) fail(`campo ${field.key}`);
-      const needsOptions = OPTION_TYPES.includes(field.dataType);
-      if (needsOptions && !field.options?.length) fail(`campo ${field.key} sin opciones`);
-      if (!needsOptions && field.options) fail(`campo ${field.key} con opciones`);
-      if (field.options) {
-        assertUnique(
-          field.options.map((o) => o.value),
-          fail,
-        );
-      }
-    }
+    for (const field of kind.fields) assertValidField(field, fail);
+  }
+  const templates = type.customFieldTemplates ?? [];
+  assertUnique(
+    templates.map((t) => t.key),
+    fail,
+  );
+  for (const template of templates) {
+    assertValidField(template, fail);
+    if (!isCustomFieldDataType(template.dataType)) fail(`plantilla ${template.key}`);
+  }
+}
+
+function assertValidField(field: FieldDefinition, fail: (reason: string) => never): void {
+  if (!SLUG.test(field.key)) fail(`campo ${field.key}`);
+  const needsOptions = OPTION_TYPES.includes(field.dataType);
+  if (needsOptions && !field.options?.length) fail(`campo ${field.key} sin opciones`);
+  if (!needsOptions && field.options) fail(`campo ${field.key} con opciones`);
+  if (field.options) {
+    assertUnique(
+      field.options.map((o) => o.value),
+      fail,
+    );
   }
 }
 

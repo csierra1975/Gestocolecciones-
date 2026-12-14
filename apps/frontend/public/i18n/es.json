@@ -236,6 +236,35 @@
           "missing_parts": "Faltan piezas",
           "label_damaged": "Etiqueta dañada"
         }
+      },
+      "templates": {
+        "hoursPlayed": {
+          "label": "Horas jugadas"
+        },
+        "favorite": {
+          "label": "Favorito"
+        },
+        "difficultyPlayed": {
+          "label": "Dificultad jugada",
+          "options": {
+            "easy": "Fácil",
+            "normal": "Normal",
+            "hard": "Difícil",
+            "extreme": "Extrema"
+          }
+        },
+        "personalRating": {
+          "label": "Mi valoración"
+        },
+        "estimatedValue": {
+          "label": "Valor estimado"
+        },
+        "shelfLocation": {
+          "label": "Ubicación en la estantería"
+        },
+        "lentTo": {
+          "label": "Prestado a"
+        }
       }
     }
   },
@@ -304,7 +333,8 @@
       "noResults": "Ningún ítem coincide con los filtros.",
       "loadMore": "Cargar más",
       "count": "{{count}} ítems en pantalla",
-      "back": "Volver a la colección"
+      "back": "Volver a la colección",
+      "customFields": "Campos propios"
     }
   },
   "items": {
@@ -357,7 +387,8 @@
       "attributes": "Detalles",
       "condition": "Estado de conservación",
       "purchase": "Compra",
-      "notes": "Notas"
+      "notes": "Notas",
+      "customFields": "Campos propios"
     },
     "filters": {
       "search": "Buscar por título",
@@ -404,6 +435,56 @@
       "genres": "Géneros",
       "attribution": "Datos de {{provider}}",
       "updated": "actualizados el {{date}}"
+    }
+  },
+  "customFields": {
+    "title": "Campos propios",
+    "intro": "Añade los datos que quieras guardar en los ítems de esta colección. Aparecerán en el formulario y en la ficha de cada ítem.",
+    "fromTemplate": "Empieza desde una sugerencia",
+    "templatePlaceholder": "Elige una sugerencia",
+    "addTemplate": "Añadir sugerencia",
+    "fieldNumber": "Campo {{n}}",
+    "label": "Nombre del campo",
+    "dataType": "Tipo de dato",
+    "typeLocked": "El tipo no se puede cambiar una vez guardado.",
+    "required": "Obligatorio",
+    "options": "Opciones",
+    "optionNumber": "Opción {{n}}",
+    "noOptions": "Añade al menos una opción.",
+    "addOption": "Añadir opción",
+    "removeOption": "Quitar opción {{n}}",
+    "moveUp": "Subir campo {{n}}",
+    "moveDown": "Bajar campo {{n}}",
+    "remove": "Quitar",
+    "add": "Añadir campo",
+    "empty": "Esta colección aún no tiene campos propios.",
+    "removalWarning": "Al guardar, los valores de los campos que has quitado dejarán de verse en los ítems.",
+    "dataTypes": {
+      "text": "Texto corto",
+      "longText": "Texto largo",
+      "number": "Número",
+      "money": "Importe",
+      "date": "Fecha",
+      "boolean": "Sí o no",
+      "select": "Una opción de una lista",
+      "multiselect": "Varias opciones de una lista",
+      "url": "Enlace",
+      "rating": "Valoración (1 a 5)"
+    },
+    "errors": {
+      "required": "Este campo es obligatorio.",
+      "too_long": "El texto es demasiado largo.",
+      "optionLabel": "Cada opción necesita un nombre de hasta 60 caracteres.",
+      "duplicate_label": "Ya hay otro campo o una opción con ese nombre.",
+      "too_many_fields": "Una colección puede tener como mucho 30 campos propios.",
+      "too_many_options": "Un campo puede tener como mucho 50 opciones.",
+      "data_type_change": "El tipo de un campo guardado no se puede cambiar.",
+      "unexpected_options": "Este tipo de dato no lleva opciones.",
+      "unknown_option": "Esa opción ya no existe. Recarga la página.",
+      "unknown_field": "Ese campo ya no existe. Recarga la página.",
+      "invalid_constraints": "Los límites de este campo no son válidos para su tipo.",
+      "invalid_data_type": "Elige un tipo de dato de la lista.",
+      "invalid": "Revisa este campo."
     }
   }
 }

@@ -6,6 +6,7 @@ import {
   type AttributesValidator,
 } from './application/ports/attributes-validator.js';
 import { TYPE_REGISTRY } from './application/ports/type-registry.token.js';
+import { ValidateFieldValues } from './application/validate-field-values.use-case.js';
 import { ValidateItemAttributes } from './application/validate-item-attributes.use-case.js';
 import { VIDEOGAMES_TYPE } from './domain/definitions/videogames.js';
 import { TypeRegistry } from './domain/type-registry.js';
@@ -34,12 +35,23 @@ export const createAttributesValidator = (): AttributesValidator => new ZodAttri
       useFactory: (registry: TypeRegistry) => new GetCollectionType(registry),
     },
     {
+      provide: ValidateFieldValues,
+      inject: [ATTRIBUTES_VALIDATOR],
+      useFactory: (validator: AttributesValidator) => new ValidateFieldValues(validator),
+    },
+    {
       provide: ValidateItemAttributes,
       inject: [TYPE_REGISTRY, ATTRIBUTES_VALIDATOR],
       useFactory: (registry: TypeRegistry, validator: AttributesValidator) =>
         new ValidateItemAttributes(registry, validator),
     },
   ],
-  exports: [TYPE_REGISTRY, ATTRIBUTES_VALIDATOR, GetCollectionType, ValidateItemAttributes],
+  exports: [
+    TYPE_REGISTRY,
+    ATTRIBUTES_VALIDATOR,
+    GetCollectionType,
+    ValidateItemAttributes,
+    ValidateFieldValues,
+  ],
 })
 export class TypeSystemModule {}

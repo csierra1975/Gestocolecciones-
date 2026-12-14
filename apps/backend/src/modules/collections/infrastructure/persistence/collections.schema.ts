@@ -12,6 +12,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import type { ConditionReport } from '../../domain/condition-report.js';
+import type { CustomField } from '../../domain/custom-field.js';
 
 /**
  * Colecciones de cada usuario. `version` es el contador del bloqueo optimista.
@@ -28,6 +29,8 @@ export const collections = pgTable(
     name: text('name').notNull(),
     description: text('description'),
     currency: text('currency').notNull().default('EUR'),
+    // Definiciones de los campos personalizados (validadas en el dominio).
+    customFields: jsonb('custom_fields').$type<CustomField[]>().notNull().default([]),
     archivedAt: timestamp('archived_at', { withTimezone: true }),
     version: integer('version').notNull().default(1),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
