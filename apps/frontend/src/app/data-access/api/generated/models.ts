@@ -11,6 +11,7 @@ export type { CurrentUser } from './models/current-user';
 export type { ForgotPasswordRequest } from './models/forgot-password-request';
 export type { HealthReport } from './models/health-report';
 export type { Item } from './models/item';
+export type { ItemPage } from './models/item-page';
 export type { Liveness } from './models/liveness';
 export type { LoginRequest } from './models/login-request';
 export type { PlatformList } from './models/platform-list';

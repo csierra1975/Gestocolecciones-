@@ -3,6 +3,7 @@ import {
   CONTRACT_ADA,
   CONTRACT_BOB,
   CONTRACT_COLLECTIONS,
+  itemReaderContract,
   itemRepositoryContract,
 } from '../../testing/item-repository.contract.js';
 import { anItem } from '../../testing/item.builder.js';
@@ -32,6 +33,12 @@ async function seedOwners(): Promise<void> {
 itemRepositoryContract('drizzle', async () => {
   await seedOwners();
   return new DrizzleItemRepository(database.db);
+});
+
+itemReaderContract('drizzle', async () => {
+  await seedOwners();
+  const repo = new DrizzleItemRepository(database.db);
+  return { repo, reader: repo };
 });
 
 describe('tabla items', () => {

@@ -115,3 +115,32 @@ export const itemSchema = z.object({
   updatedAt: z.iso.datetime(),
 });
 export type Item = z.infer<typeof itemSchema>;
+
+export const itemSortFieldSchema = z.enum(['createdAt', 'updatedAt', 'title']);
+export type ItemSortField = z.infer<typeof itemSortFieldSchema>;
+
+/** Prefijo de los filtros por campos específicos en la URL: `attr.region=pal`. */
+export const ATTRIBUTE_FILTER_PREFIX = 'attr.';
+
+/**
+ * GET /collections/{collectionId}/items. Además de estos parámetros admite filtros por campos
+ * específicos con el prefijo `attr.` (p. ej. `attr.region=pal&attr.hasManual=true`).
+ */
+export const listItemsQuerySchema = z.strictObject({
+  kind: z.string().max(50).optional(),
+  platform: z.uuid().optional(),
+  status: itemStatusSchema.optional(),
+  q: z.string().max(200).optional(),
+  sort: itemSortFieldSchema.default('createdAt'),
+  order: z.enum(['asc', 'desc']).default('desc'),
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+  cursor: z.string().max(1000).optional(),
+});
+export type ListItemsQuery = z.input<typeof listItemsQuerySchema>;
+
+/** Página de ítems. `nextCursor` es opaco; null si no hay más. */
+export const itemPageSchema = z.object({
+  items: z.array(itemSchema),
+  nextCursor: z.string().nullable(),
+});
+export type ItemPage = z.infer<typeof itemPageSchema>;

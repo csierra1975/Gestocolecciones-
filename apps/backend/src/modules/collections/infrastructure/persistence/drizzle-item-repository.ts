@@ -1,7 +1,9 @@
-import { and, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, sql, type SQL } from 'drizzle-orm';
 import type { Database } from '../../../../infrastructure/database/database.types.js';
 import { Money } from '../../../../shared-kernel/domain/money.js';
+import type { ItemPage, ItemPageRequest, ItemReader } from '../../application/ports/item-reader.js';
 import type { ItemRepository } from '../../application/ports/item-repository.js';
+import type { ItemSortField, ItemSpec } from '../../domain/item-specification.js';
 import {
   Item,
   ITEM_SOURCES,
@@ -12,7 +14,7 @@ import {
 import { items, type ItemRow } from './collections.schema.js';
 
 /** Ítems en PostgreSQL. Todas las consultas filtran por colección y propietario. */
-export class DrizzleItemRepository implements ItemRepository {
+export class DrizzleItemRepository implements ItemRepository, ItemReader {
   constructor(private readonly db: Database) {}
 
   async findOwned(collectionId: string, itemId: string, ownerId: string): Promise<Item | null> {
@@ -48,6 +50,30 @@ export class DrizzleItemRepository implements ItemRepository {
     return updated.length === 1;
   }
 
+  async list(spec: ItemSpec, page: ItemPageRequest): Promise<ItemPage> {
+    const { field, direction } = page.sort;
+    const sortColumn = SORT_COLUMNS[field];
+    const conditions = [toSql(spec)];
+    if (page.after) {
+      const after = field === 'title' ? page.after.value : new Date(page.after.value);
+      const op = direction === 'asc' ? sql`>` : sql`<`;
+      conditions.push(sql`(${sortColumn}, ${items.id}) ${op} (${after}, ${page.after.id})`);
+    }
+    const order = direction === 'asc' ? asc : desc;
+    const rows = await this.db
+      .select()
+      .from(items)
+      .where(and(...conditions))
+      .orderBy(order(sortColumn), order(items.id))
+      .limit(page.limit + 1);
+    const found = rows.slice(0, page.limit).map(toItem);
+    const last = rows.length > page.limit ? rows[page.limit - 1] : undefined;
+    return {
+      items: found,
+      next: last ? { value: cursorValue(last, field), id: last.id } : null,
+    };
+  }
+
   async deleteOwned(collectionId: string, itemId: string, ownerId: string): Promise<boolean> {
     const deleted = await this.db
       .delete(items)
@@ -57,6 +83,47 @@ export class DrizzleItemRepository implements ItemRepository {
       .returning({ id: items.id });
     return deleted.length === 1;
   }
+}
+
+const SORT_COLUMNS: Record<ItemSortField, SQL> = {
+  createdAt: sql`${items.createdAt}`,
+  updatedAt: sql`${items.updatedAt}`,
+  title: sql`lower(${items.title})`,
+};
+
+function cursorValue(row: ItemRow, field: ItemSortField): string {
+  if (field === 'title') return row.title.toLowerCase();
+  return (field === 'createdAt' ? row.createdAt : row.updatedAt).toISOString();
+}
+
+/** Traduce una especificación a SQL parametrizado (nunca se interpola texto del usuario). */
+function toSql(spec: ItemSpec): SQL {
+  switch (spec.type) {
+    case 'and':
+      return and(...spec.specs.map(toSql)) ?? sql`true`;
+    case 'ownedBy':
+      return eq(items.ownerId, spec.userId);
+    case 'inCollection':
+      return eq(items.collectionId, spec.collectionId);
+    case 'ofKind':
+      return eq(items.kind, spec.kind);
+    case 'onPlatform':
+      return eq(items.platformId, spec.platformId);
+    case 'withStatus':
+      return eq(items.status, spec.status);
+    case 'titleMatches':
+      return sql`f_unaccent(lower(${items.title})) like '%' || f_unaccent(lower(${escapeLike(spec.text)})) || '%'`;
+    case 'attributeContains': {
+      // Contención JSONB (usa el índice GIN): igualdad para valores y pertenencia para listas.
+      const scalar = JSON.stringify({ [spec.key]: spec.value });
+      const list = JSON.stringify({ [spec.key]: [spec.value] });
+      return sql`(${items.attributes} @> ${scalar}::jsonb or ${items.attributes} @> ${list}::jsonb)`;
+    }
+  }
+}
+
+function escapeLike(text: string): string {
+  return text.replace(/[\\%_]/g, (c) => `\\${c}`);
 }
 
 type ItemInsert = Omit<ItemRow, 'customValues' | 'overrides'>;

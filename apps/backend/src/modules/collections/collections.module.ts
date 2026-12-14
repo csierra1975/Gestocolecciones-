@@ -18,6 +18,8 @@ import {
 import { AddItem } from './application/add-item.use-case.js';
 import { DeleteItem } from './application/delete-item.use-case.js';
 import { GetItem } from './application/get-item.use-case.js';
+import { ListItems } from './application/list-items.use-case.js';
+import { ITEM_READER, type ItemReader } from './application/ports/item-reader.js';
 import { ItemContextResolver } from './application/item-context-resolver.js';
 import { ITEM_REPOSITORY, type ItemRepository } from './application/ports/item-repository.js';
 import { UpdateItem } from './application/update-item.use-case.js';
@@ -78,6 +80,17 @@ import { CollectionsController } from './interface/collections.controller.js';
       provide: ITEM_REPOSITORY,
       inject: [DRIZZLE],
       useFactory: (db: Database) => new DrizzleItemRepository(db),
+    },
+    // El mismo adaptador sirve el lado de lectura (CQRS ligero).
+    { provide: ITEM_READER, useExisting: ITEM_REPOSITORY },
+    {
+      provide: ListItems,
+      inject: [COLLECTION_REPOSITORY, GetCollectionType, ITEM_READER],
+      useFactory: (
+        collections: CollectionRepository,
+        types: GetCollectionType,
+        reader: ItemReader,
+      ) => new ListItems(collections, types, reader),
     },
     {
       provide: ItemContextResolver,
