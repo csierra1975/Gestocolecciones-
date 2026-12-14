@@ -16,14 +16,15 @@ test('registro, verificación por email, login y sesión que sobrevive a la reca
   await expect(page).toHaveURL(/\/auth\/login\?returnUrl=%2Faccount$/);
 
   await page.getByRole('link', { name: 'Crear una cuenta' }).click();
-  await page.getByLabel('Email').fill(email);
+  await expect(page).toHaveURL(/\/auth\/register$/);
+  await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Contraseña nueva').fill(CORRECT_HORSE);
   await page.getByRole('button', { name: 'Crear cuenta' }).click();
   await expect(page.getByText(/Revisa tu correo/)).toBeVisible();
 
   // Sin verificar, el login avisa y ofrece reenviar el email.
   await page.goto('/auth/login');
-  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Contraseña', { exact: true }).fill(CORRECT_HORSE);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page.getByText('Tienes que verificar tu email antes de entrar.')).toBeVisible();
@@ -32,7 +33,8 @@ test('registro, verificación por email, login y sesión que sobrevive a la reca
   await expect(page.getByText('Email verificado. Ya puedes iniciar sesión.')).toBeVisible();
 
   await page.getByRole('main').getByRole('link', { name: 'Iniciar sesión' }).click();
-  await page.getByLabel('Email').fill(email);
+  await expect(page).toHaveURL(/\/auth\/login$/);
+  await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Contraseña', { exact: true }).fill(CORRECT_HORSE);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page.getByRole('link', { name: email })).toBeVisible();
@@ -50,7 +52,7 @@ test('registro, verificación por email, login y sesión que sobrevive a la reca
 
 test('el login con una contraseña incorrecta muestra un error genérico', async ({ page }) => {
   await page.goto('/auth/login');
-  await page.getByLabel('Email').fill(uniqueEmail('nadie'));
+  await page.getByLabel('Email', { exact: true }).fill(uniqueEmail('nadie'));
   await page.getByLabel('Contraseña', { exact: true }).fill('no es la buena frase');
   await page.getByRole('button', { name: 'Entrar' }).click();
 

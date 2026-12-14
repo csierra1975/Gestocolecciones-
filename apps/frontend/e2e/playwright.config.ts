@@ -30,6 +30,8 @@ export default defineConfig({
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
   workers: 1,
+  // La primera carga de cada pantalla compila en `ng serve` y el registro hashea con Argon2id.
+  expect: { timeout: 15_000 },
   outputDir: '../test-results',
   reporter: isCI
     ? [['github'], ['html', { open: 'never', outputFolder: '../playwright-report' }]]
