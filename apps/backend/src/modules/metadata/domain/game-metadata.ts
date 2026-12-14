@@ -26,3 +26,12 @@ export interface GameDetails extends GameCandidate {
   readonly developers: readonly string[];
   readonly publishers: readonly string[];
 }
+
+/**
+ * Datos de la ficha compartida del catálogo a partir de la ficha del proveedor. El título y la
+ * página de la obra van aparte (título de la ficha y referencia externa).
+ */
+export function catalogDataOf(game: GameDetails): Record<string, unknown> {
+  const { summary, releaseDate, genres, developers, publishers, coverUrl, platformIds } = game;
+  return { summary, releaseDate, genres, developers, publishers, coverUrl, platformIds };
+}

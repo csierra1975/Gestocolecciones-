@@ -1,0 +1,1 @@
+CREATE INDEX "catalog_entries_fetched_at_idx" ON "catalog_entries" USING btree ("fetched_at" NULLS FIRST);

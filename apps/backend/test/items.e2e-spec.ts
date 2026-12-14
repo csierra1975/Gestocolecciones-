@@ -1,4 +1,9 @@
-import { collectionSchema, itemSchema, problemDetailsSchema } from '@gestocolecciones/contracts';
+import {
+  catalogEntrySchema,
+  collectionSchema,
+  itemSchema,
+  problemDetailsSchema,
+} from '@gestocolecciones/contracts';
 import { PS2, SWITCH } from '../src/modules/catalog/testing/platform.fixtures.js';
 import { signInAs } from './support/auth.js';
 import { createTestApp, type TestApp } from './support/test-app.js';
@@ -90,6 +95,37 @@ describe('Ítems con alta manual (e2e)', () => {
       'https://metadata.example.com/games/shadow-of-the-colossus',
     );
     expect(entry?.data).toMatchObject({ developers: ['Team Ico'], releaseDate: '2005-10-18' });
+
+    const shown = await t.app.inject({
+      method: 'GET',
+      url: `/api/v1/catalog/entries/${first.catalogEntryId ?? ''}`,
+      headers: ada,
+    });
+    expect(shown.statusCode).toBe(200);
+    expect(catalogEntrySchema.parse(shown.json())).toMatchObject({
+      title: 'Shadow of the Colossus',
+      developers: ['Team Ico'],
+      releaseDate: '2005-10-18',
+      sources: [
+        { provider: 'igdb', url: 'https://metadata.example.com/games/shadow-of-the-colossus' },
+      ],
+    });
+  });
+
+  it('ficha del catálogo: 404 si no existe y 401 sin sesión', async () => {
+    const url = '/api/v1/catalog/entries/01940000-0000-7000-8000-00000000efff';
+    const missing = await t.app.inject({ method: 'GET', url, headers: ada });
+    const malformed = await t.app.inject({
+      method: 'GET',
+      url: '/api/v1/catalog/entries/x',
+      headers: ada,
+    });
+    const anonymous = await t.app.inject({ method: 'GET', url });
+
+    expect(missing.json<{ code: string }>().code).toBe('catalog_entry_not_found');
+    expect([missing.statusCode, malformed.statusCode, anonymous.statusCode]).toEqual([
+      404, 404, 401,
+    ]);
   });
 
   it('alta asistida: 404 si el juego no existe y 503 si el proveedor está caído', async () => {

@@ -7,6 +7,7 @@ export { RequestBuilder } from './request-builder';
 export type { StrictHttpResponse } from './strict-http-response';
 export { Api } from './api';
 
+export type { CatalogEntry } from './models/catalog-entry';
 export type { Collection } from './models/collection';
 export type { CollectionList } from './models/collection-list';
 export type { CollectionType } from './models/collection-type';
@@ -33,6 +34,7 @@ export type { UpdateItemRequest } from './models/update-item-request';
 export type { VerifyEmailRequest } from './models/verify-email-request';
 export { BaseService } from './base-service';
 export { AuthService } from './services/auth.service';
+export { CatalogService } from './services/catalog.service';
 export { CollectionTypesService } from './services/collection-types.service';
 export { CollectionsService } from './services/collections.service';
 export { ItemsService } from './services/items.service';
@@ -57,6 +59,8 @@ export type { VerifyEmail$Params as VerifyEmail$Params } from './fn/auth/verify-
 export { verifyEmail as verifyEmail } from './fn/auth/verify-email';
 export type { ResendVerification$Params as ResendVerification$Params } from './fn/auth/resend-verification';
 export { resendVerification as resendVerification } from './fn/auth/resend-verification';
+export type { GetCatalogEntry$Params as GetCatalogEntry$Params } from './fn/catalog/get-catalog-entry';
+export { getCatalogEntry as getCatalogEntry } from './fn/catalog/get-catalog-entry';
 export type { ListCollectionTypes$Params as ListCollectionTypes$Params } from './fn/collection-types/list-collection-types';
 export { listCollectionTypes as listCollectionTypes } from './fn/collection-types/list-collection-types';
 export type { GetCollectionType$Params as GetCollectionType$Params } from './fn/collection-types/get-collection-type';

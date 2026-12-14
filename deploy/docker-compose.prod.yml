@@ -23,6 +23,8 @@ x-api-environment: &api-environment
   # Alta asistida con IGDB (opcional, ADR 028): credenciales de una aplicación de Twitch.
   IGDB_CLIENT_ID: ${IGDB_CLIENT_ID:-}
   IGDB_CLIENT_SECRET: ${IGDB_CLIENT_SECRET:-}
+  # Refresco de las fichas del catálogo en segundo plano (ADR 029).
+  METADATA_REFRESH_ENABLED: ${METADATA_REFRESH_ENABLED:-true}
   OTEL_SDK_DISABLED: ${OTEL_SDK_DISABLED:-true}
   OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
 

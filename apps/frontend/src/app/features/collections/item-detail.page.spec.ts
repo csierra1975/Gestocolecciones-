@@ -92,4 +92,60 @@ describe('ItemDetailPage', () => {
       expect(navigate).toHaveBeenCalledWith(['/collections', COLLECTION_ID]);
     });
   });
+
+  it('si el ítem viene del catálogo muestra la ficha del juego y cita al proveedor', async () => {
+    const entryId = '0194a000-0000-7000-8000-0000000e0001';
+    const { http } = await setup();
+    http.expectOne(ITEM_URL).flush(anItem({ catalogEntryId: entryId, source: 'igdb' }));
+    await flushCollectionContext(http);
+    const entryRequest = await vi.waitFor(() =>
+      http.expectOne(`${API}/catalog/entries/${entryId}`),
+    );
+    entryRequest.flush({
+      id: entryId,
+      kind: 'game',
+      title: 'Shadow of the Colossus',
+      coverUrl: 'https://images.igdb.com/igdb/image/upload/t_cover_big/co1.jpg',
+      summary: 'Dieciséis colosos.',
+      releaseDate: '2005-10-18',
+      genres: ['Aventura'],
+      developers: ['Team Ico'],
+      publishers: [],
+      sources: [{ provider: 'igdb', url: 'https://www.igdb.com/games/shadow-of-the-colossus' }],
+      fetchedAt: '2026-12-14T10:00:00.000Z',
+    });
+
+    const work = await screen.findByRole('region', { name: 'Sobre el juego' });
+    expect(within(work).getByText('Team Ico')).toBeTruthy();
+    expect(within(work).getByText('18 de octubre de 2005')).toBeTruthy();
+    expect(within(work).getByText('Dieciséis colosos.')).toBeTruthy();
+    expect(within(work).getByRole('link', { name: 'Datos de IGDB' }).getAttribute('href')).toBe(
+      'https://www.igdb.com/games/shadow-of-the-colossus',
+    );
+  });
+
+  it('si la ficha del catálogo no carga, el ítem se ve igual', async () => {
+    const entryId = '0194a000-0000-7000-8000-0000000e0001';
+    const { http } = await setup();
+    http.expectOne(ITEM_URL).flush(anItem({ catalogEntryId: entryId, source: 'igdb' }));
+    await flushCollectionContext(http);
+    const entryRequest = await vi.waitFor(() =>
+      http.expectOne(`${API}/catalog/entries/${entryId}`),
+    );
+    entryRequest.flush(problem(404, 'catalog_entry_not_found'), {
+      status: 404,
+      statusText: 'Not Found',
+    });
+
+    expect(await screen.findByRole('heading', { name: 'Shadow of the Colossus' })).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Sobre el juego' })).toBeNull();
+  });
+
+  it('un ítem dado de alta a mano no pide ficha al catálogo', async () => {
+    const { http } = await setup();
+    http.expectOne(ITEM_URL).flush(anItem());
+    await flushCollectionContext(http);
+    await screen.findByRole('heading', { name: 'Shadow of the Colossus' });
+    http.expectNone((req) => req.url.startsWith(`${API}/catalog/`));
+  });
 });

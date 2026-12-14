@@ -24,4 +24,17 @@ export class InMemoryCatalogEntryRepository implements CatalogEntryRepository {
     this.entries.set(entry.id, entry);
     return entry;
   }
+
+  findStale(before: Date, limit: number): Promise<CatalogEntry[]> {
+    const stale = [...this.entries.values()]
+      .filter((entry) => entry.externalRefs.length > 0)
+      .filter((entry) => entry.fetchedAt === null || entry.fetchedAt < before)
+      .sort((a, b) => (a.fetchedAt?.getTime() ?? 0) - (b.fetchedAt?.getTime() ?? 0));
+    return Promise.resolve(stale.slice(0, limit));
+  }
+
+  update(entry: CatalogEntry): Promise<void> {
+    if (this.entries.has(entry.id)) this.entries.set(entry.id, entry);
+    return Promise.resolve();
+  }
 }

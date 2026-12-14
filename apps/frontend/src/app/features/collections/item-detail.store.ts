@@ -4,6 +4,7 @@ import { patchState, signalStore, withComputed, withMethods, withState } from '@
 import { firstValueFrom } from 'rxjs';
 import type { Collection } from '../../data-access/api/generated/models/collection';
 import type { Item } from '../../data-access/api/generated/models/item';
+import { CatalogApi, type CatalogEntry } from '../../data-access/catalog/catalog-api.service';
 import {
   CollectionsApi,
   type Platform,
@@ -20,6 +21,8 @@ interface ItemDetailState {
   type: CollectionType | null;
   platforms: Platform[];
   item: Item | null;
+  /** Ficha compartida del catálogo si el ítem se dio de alta desde un proveedor. */
+  entry: CatalogEntry | null;
   deleteErrorCode: string | null;
 }
 
@@ -30,6 +33,7 @@ const initialState: ItemDetailState = {
   type: null,
   platforms: [],
   item: null,
+  entry: null,
   deleteErrorCode: null,
 };
 
@@ -39,17 +43,29 @@ export const ItemDetailStore = signalStore(
   withComputed(({ type, item }) => ({
     kind: computed(() => type()?.kinds.find((k) => k.kind === item()?.kind) ?? null),
   })),
-  withMethods((store, api = inject(CollectionsApi)) => ({
+  withMethods((store, api = inject(CollectionsApi), catalog = inject(CatalogApi)) => ({
     async load(collectionId: string, itemId: string): Promise<void> {
-      patchState(store, { status: 'loading', errorCode: null });
+      patchState(store, { status: 'loading', errorCode: null, entry: null });
+      let item: Item;
       try {
-        const [context, item] = await Promise.all([
+        const [context, loaded] = await Promise.all([
           loadCollectionContext(api, collectionId),
           firstValueFrom(api.getItem(collectionId, itemId)),
         ]);
+        item = loaded;
         patchState(store, { status: 'ready', ...context, item });
       } catch (error) {
         patchState(store, { status: 'error', errorCode: toApiError(error).code });
+        return;
+      }
+      // La ficha del catálogo es un complemento: si no carga, el ítem se ve igual.
+      if (item.catalogEntryId) {
+        try {
+          const entry = await firstValueFrom(catalog.getEntry(item.catalogEntryId));
+          if (store.item()?.id === item.id) patchState(store, { entry });
+        } catch {
+          patchState(store, { entry: null });
+        }
       }
     },
     async remove(): Promise<boolean> {

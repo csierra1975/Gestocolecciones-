@@ -1,4 +1,5 @@
 export * from './auth.js';
+export * from './catalog-entries.js';
 export * from './collection-types.js';
 export * from './collections.js';
 export * from './health.js';

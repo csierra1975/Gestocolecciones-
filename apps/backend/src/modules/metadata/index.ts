@@ -2,6 +2,11 @@
 export { MetadataModule } from './metadata.module.js';
 export { GetGameDetails } from './application/get-game-details.use-case.js';
 export { METADATA_PROVIDER, type MetadataProvider } from './application/ports/metadata-provider.js';
-export type { GameCandidate, GameDetails, MetadataProviderId } from './domain/game-metadata.js';
+export {
+  catalogDataOf,
+  type GameCandidate,
+  type GameDetails,
+  type MetadataProviderId,
+} from './domain/game-metadata.js';
 export { GameQuery, type GameQueryInput } from './domain/game-query.js';
 export { METADATA_OPERATIONS } from './interface/metadata.openapi.js';

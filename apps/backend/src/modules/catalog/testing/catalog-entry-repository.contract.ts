@@ -1,7 +1,12 @@
 import type { CatalogEntryRepository } from '../application/ports/catalog-entry-repository.js';
 import { CatalogEntry } from '../domain/catalog-entry.js';
 
-const anEntry = (id: string, externalId: string, title = 'Shadow of the Colossus') =>
+const anEntry = (
+  id: string,
+  externalId: string,
+  title = 'Shadow of the Colossus',
+  fetchedAt: Date | null = new Date('2026-12-14T10:00:00.000Z'),
+) =>
   CatalogEntry.restore({
     id,
     typeId: 'videogames',
@@ -11,7 +16,7 @@ const anEntry = (id: string, externalId: string, title = 'Shadow of the Colossus
     externalRefs: [
       { provider: 'igdb', externalId, url: `https://www.igdb.com/games/${externalId}` },
     ],
-    fetchedAt: new Date('2026-12-14T10:00:00.000Z'),
+    fetchedAt,
   });
 
 /** Contrato de CatalogEntryRepository: `setup` devuelve un repositorio vacío. */
@@ -58,6 +63,49 @@ export function catalogEntryRepositoryContract(
     it('devuelve null si no existe', async () => {
       expect(await repo.findById('01940000-0000-7000-8000-00000000efff')).toBeNull();
       expect(await repo.findByExternalRef('igdb', '0')).toBeNull();
+    });
+
+    it('lista las fichas sin consultar desde una fecha, de la más antigua a la más reciente', async () => {
+      await repo.insertOrGetExisting(
+        anEntry('01940000-0000-7000-8000-00000000e001', '1', 'Reciente', new Date('2026-12-10')),
+      );
+      await repo.insertOrGetExisting(
+        anEntry('01940000-0000-7000-8000-00000000e002', '2', 'Antigua', new Date('2026-01-01')),
+      );
+      await repo.insertOrGetExisting(
+        anEntry('01940000-0000-7000-8000-00000000e003', '3', 'Media', new Date('2026-06-01')),
+      );
+
+      const stale = await repo.findStale(new Date('2026-12-01'), 10);
+      expect(stale.map((entry) => entry.title)).toEqual(['Antigua', 'Media']);
+      expect(await repo.findStale(new Date('2026-12-01'), 1)).toHaveLength(1);
+    });
+
+    it('actualiza los datos refrescados de una ficha', async () => {
+      const entry = await repo.insertOrGetExisting(
+        anEntry('01940000-0000-7000-8000-00000000e001', '1972'),
+      );
+      const at = new Date('2026-12-20T08:00:00.000Z');
+
+      await repo.update(
+        entry.refreshed(
+          {
+            provider: 'igdb',
+            title: 'Shadow of the Colossus (2005)',
+            url: 'https://www.igdb.com/games/sotc',
+            data: { summary: 'Nueva sinopsis.' },
+          },
+          at,
+        ),
+      );
+
+      const found = await repo.findByExternalRef('igdb', '1972');
+      expect(found?.title).toBe('Shadow of the Colossus (2005)');
+      expect(found?.normalizedTitle).toBe('shadow of the colossus 2005');
+      expect(found?.data).toEqual({ summary: 'Nueva sinopsis.', genres: ['Adventure'] });
+      expect(found?.externalRefs[0]?.url).toBe('https://www.igdb.com/games/sotc');
+      expect(found?.fetchedAt?.toISOString()).toBe(at.toISOString());
+      expect(await repo.findStale(new Date('2026-12-15'), 10)).toHaveLength(0);
     });
   });
 }
