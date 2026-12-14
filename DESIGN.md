@@ -2,37 +2,42 @@
 
 Decisiones visuales del producto. Lo aplican la skill de frontend (`.claude/skills/frontend`) y cualquier herramienta de diseño que lea `DESIGN.md` (Hallmark lo trata como sistema bloqueado). Cambiar algo aquí es una decisión de producto: hazlo en un PR propio.
 
-Estado: **propuesta inicial**, pendiente de validar con pantallas reales.
+Estado: **en uso** desde la fase 2 (pantallas de colecciones e ítems).
 
 ## Carácter
 
-Una herramienta de coleccionista: ordenada, precisa y cálida. Las protagonistas son las portadas y las fotos de los ítems; la interfaz se aparta. Densidad media en escritorio (listados largos), cómoda en móvil.
+Una app de coleccionista para disfrutar, no una herramienta de oficina ni una plantilla: **álbum de pegatinas**. Colores vivos y saturados rellenando tarjetas y cabeceras, siempre con texto de tinta oscura encima (vivos, pero sin choques de color ni blanco y negro puros en grandes superficies). Contorno de tinta de 2 px y **sombra sólida desplazada**, como una pegatina sobre papel; tarjetas de colección con otra carta asomando detrás; papel cálido con una trama de puntos. Minimalismo moderado: orden y aire, con detalles con personalidad. Las protagonistas siguen siendo las colecciones, las portadas y las fotos de los ítems.
 
 ## Base técnica
 
-- PrimeNG en modo con estilos, preset **Material** de `@primeuix/themes` extendido con `definePreset` en `apps/frontend/src/app/core/theme/gesto-preset.ts`.
-- Modo claro y oscuro (`.app-dark`), siguiendo el sistema por defecto y elegible en preferencias.
+- PrimeNG en modo con estilos, preset **Aura** de `@primeuix/themes` extendido con `definePreset` en `apps/frontend/src/app/core/theme/gesto-preset.ts` (paletas propias `grape` y `paper`, botones en píldora, foco de 3 px).
+- Tokens propios (`--gc-*`: tinta, papel, rellenos y tintes, contorno, sombras, curvas) y clases de estilo (`.tone--*`, `.tone-hero`, `.tone-chip`, `.panel`, `.gc-rise`) en `apps/frontend/src/styles.scss`, siempre con `light-dark()` para el modo oscuro (`.app-dark`).
 
 ## Color
 
-| Rol               | Valor de partida                                                                 | Uso                                              |
-| ----------------- | -------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Primary           | paleta **teal** (500 `#009688`, 700 `#00796B` en claro; 300 `#4DB6AC` en oscuro) | Acción principal, selección, foco                |
-| Tertiary / acento | paleta **amber** (500 `#FFC107`)                                                 | Solo valoraciones, logros y destacados puntuales |
-| Surface           | grises neutros ligeramente cálidos (paleta `stone` / `zinc`)                     | Fondos y contenedores por niveles tonales        |
-| Error             | paleta **red** del preset                                                        | Errores y acciones destructivas                  |
+| Rol     | Valor                                                                                        | Uso                                                           |
+| ------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Primary | paleta **grape** (600 `#6934F0` en claro, 300 `#B69AFF` en oscuro)                           | Acción principal, enlaces, foco, navegación activa            |
+| Surface | paleta **paper**, crema cálido (50 `#FFFAF2` papel) hasta tinta 900 `#1F1633`                | Fondo de página; paneles blancos; texto y contornos tinta     |
+| Tonos   | **grape, mint, coral, sky, sun, bubblegum**: relleno vivo (`--gc-x`) y tinte (`--gc-x-tint`) | Tarjetas de colección, cabeceras, lomos y etiquetas de estado |
+| Error   | paleta **red** del preset                                                                    | Errores                                                       |
 
-Un solo acento dominante. Sin degradados.
+- Cada colección tiene un tono estable calculado a partir de su id (`shared/ui/tone.ts`). Su tarjeta y la cabecera de sus páginas (`.tone-hero`) usan ese tono.
+- Estados de un ítem: en la colección = mint, lo quiero = bubblegum, pedido = grape, prestado = sky, vendido = sun (`statusTone()`). En la lista, el estado colorea también el lomo de la fila. El color siempre acompaña al texto, nunca lo sustituye.
+- Sobre un relleno vivo el texto es siempre tinta (`--gc-on-color`, ≥ 7:1). Texto normal ≥ 4,5:1; controles y contornos ≥ 3:1.
+- Sin degradados (la trama de puntos del papel es la única textura).
 
 ## Tipografía
 
-- Familia: **Roboto Flex** (variable, autoalojada), con respaldo `system-ui, sans-serif`.
-- Escala M3: display 57/45/36, headline 32/28/24, title 22/16/14, body 16/14/12, label 14/12/11 px.
-- Cuerpo a 16 px; títulos en peso 500; números tabulares (`font-variant-numeric: tabular-nums`) en tablas, precios y estadísticas.
+- Títulos: **Bricolage Grotesque** (variable, `@fontsource-variable/bricolage-grotesque`) en peso 800, interletrado −0,02 em. Le da personalidad a la marca, cabeceras y títulos de tarjetas e ítems.
+- Cuerpo: **Nunito** (variable, `@fontsource-variable/nunito`), con respaldo `system-ui, sans-serif`. Cuerpo a 16 px; etiquetas y botones en 700–800.
+- Números tabulares (`font-variant-numeric: tabular-nums`) en tablas, precios y estadísticas.
 
 ## Forma
 
-Radios: 4 (chips, inputs), 8 (botones), 12 (tarjetas), 16 (diálogos), 28 (hojas inferiores), full (avatares, FAB).
+- Radios: 6 (chips pequeños), 10–12 (inputs y controles), 18 (paneles), 22 (tarjetas y cabeceras), píldora (botones, etiquetas y enlaces de navegación).
+- Contorno `--gc-outline` (2 px de tinta) y sombra sólida desplazada `--gc-shadow-pop` (4 px) o `--gc-shadow-pop-lg` (6 px) en tarjetas, cabeceras, paneles y botones con relleno. Nada de sombras difusas.
+- Una sola rotación ligera por elemento (−1° a 2°) para el efecto de pegatina; nunca en texto largo ni en formularios.
 
 ## Espaciado y layout
 
@@ -42,8 +47,12 @@ Radios: 4 (chips, inputs), 8 (botones), 12 (tarjetas), 16 (diálogos), 28 (hojas
 
 ## Movimiento
 
-- Duraciones 100–300 ms; curvas M3 _standard_ y _emphasized_.
-- Un momento expresivo por flujo (ítem añadido, set completado). Todo con alternativa reducida.
+Sutil y con un pequeño rebote, nunca decorativo en bucle. Solo se animan `transform`, `translate`, `rotate` y `opacity`.
+
+- **Entrada**: tarjetas, filas y paneles suben y aparecen con `.gc-rise` (360 ms, `--gc-ease-out`), escalonados 45 ms con la variable `--i` (máximo 24 pasos).
+- **Hover**: la tarjeta se levanta (`translate` −3 px, rotación leve) y la carta de detrás se abre en abanico; filas y botones se desplazan hacia su sombra al pulsar. 150–250 ms con `--gc-ease-pop`.
+- **Marca**: las tres cartas del logo se abren al pasar el ratón.
+- `prefers-reduced-motion: reduce` desactiva entradas, abanicos y desplazamientos.
 
 ## Imágenes
 

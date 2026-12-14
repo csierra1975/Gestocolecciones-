@@ -36,6 +36,7 @@ Fuente de verdad: el [documento de diseño](https://claude.ai/artifact/6DsUTr6A7
 
 **UI y diseño** (detalle en [references/ui-guidelines.md](references/ui-guidelines.md))
 
+- Estilo del producto: álbum de pegatinas de coleccionista, moderno y con personalidad; nunca aspecto de oficina ni de plantilla. Rellenos vivos por colección y por estado con texto de tinta, contorno de tinta de 2 px y sombra sólida desplazada, papel crema con trama de puntos, Bricolage Grotesque en títulos y Nunito en cuerpo, entradas escalonadas (`.gc-rise`) y hover sutil con alternativa reducida (detalle en `DESIGN.md`).
 - Componentes de PrimeNG con el preset del proyecto; ningún color, radio, sombra ni fuente literal fuera de los tokens.
 - Material Design 3 como gramática: roles de color, escala tipográfica, escala de forma, capas de estado, navegación adaptativa por tamaño de ventana.
 - Suelo de calidad inspirado en Hallmark: foco visible, `prefers-reduced-motion`, nada de datos inventados, nada de rasgos «hechos por IA» (eyebrows, mayúsculas espaciadas, degradados morados, tarjeta dentro de tarjeta, emojis como iconos).

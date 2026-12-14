@@ -54,7 +54,6 @@ import { AccountStore } from './account.store';
     .account-title {
       margin: 0 0 1.5rem;
       font-size: 1.5rem;
-      font-weight: 500;
     }
     .account-skeleton {
       display: flex;

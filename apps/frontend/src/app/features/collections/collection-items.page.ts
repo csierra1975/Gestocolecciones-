@@ -5,6 +5,7 @@ import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
 import { SkeletonModule } from 'primeng/skeleton';
 import type { ItemQuery } from '../../data-access/collections/collections-api.service';
+import { toneClass, toneFor } from '../../shared/ui/tone';
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
 import { CollectionItemsStore } from './collection-items.store';
 import { errorKey, isNotFound } from './feedback';
@@ -51,7 +52,7 @@ import { ItemListComponent } from './ui/item-list.component';
                 'collections.backToList' | transloco
               }}</a>
             </nav>
-            <header class="page-header">
+            <header [class]="'page-header tone-hero gc-rise ' + toneOf(collection.id)">
               <div class="page-header__text">
                 <h1 class="page-title">{{ collection.name }}</h1>
                 @if (collection.description) {
@@ -59,9 +60,13 @@ import { ItemListComponent } from './ui/item-list.component';
                 }
               </div>
               <div class="page-actions">
-                <a pButton [text]="true" [routerLink]="['/collections', collection.id, 'edit']">{{
-                  'collections.items.editCollection' | transloco
-                }}</a>
+                <a
+                  pButton
+                  [text]="true"
+                  severity="contrast"
+                  [routerLink]="['/collections', collection.id, 'edit']"
+                  >{{ 'collections.items.editCollection' | transloco }}</a
+                >
                 <a pButton [routerLink]="['/collections', collection.id, 'items', 'new']">{{
                   'collections.items.addItem' | transloco
                 }}</a>
@@ -69,13 +74,14 @@ import { ItemListComponent } from './ui/item-list.component';
             </header>
 
             <app-item-filters
+              class="panel"
               [kinds]="store.type()?.kinds ?? []"
               [platforms]="store.platforms()"
               [query]="store.query()"
               (queryChange)="search($event)"
             />
 
-            <div class="sr-status visually-hidden" aria-live="polite">
+            <div class="visually-hidden" aria-live="polite">
               @if (store.itemsStatus() === 'ready') {
                 {{ 'collections.items.count' | transloco: { count: store.items().length } }}
               }
@@ -101,7 +107,7 @@ import { ItemListComponent } from './ui/item-list.component';
               }
               @case ('ready') {
                 @if (store.isEmpty()) {
-                  <div class="empty-state">
+                  <div class="empty-state panel">
                     @if (store.filtered()) {
                       <p>{{ 'collections.items.noResults' | transloco }}</p>
                       <p-button
@@ -150,25 +156,11 @@ import { ItemListComponent } from './ui/item-list.component';
       max-width: 72rem;
       margin-inline: auto;
     }
-    .page-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 1rem;
-    }
     .page-header__text {
       min-width: 0;
     }
-    .page-title {
-      margin: 0;
-      font-size: 1.75rem;
-      font-weight: 500;
-      overflow-wrap: break-word;
-    }
     .page-description {
       margin: 0.5rem 0 0;
-      color: var(--p-text-muted-color);
       overflow-wrap: break-word;
     }
     .page-actions {
@@ -198,13 +190,8 @@ import { ItemListComponent } from './ui/item-list.component';
     .load-more {
       align-self: center;
     }
-    .visually-hidden {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
+    app-item-filters {
+      display: block;
     }
   `,
 })
@@ -213,6 +200,7 @@ export class CollectionItemsPage implements OnInit {
 
   protected readonly store = inject(CollectionItemsStore);
   protected readonly errorKey = errorKey;
+  protected readonly toneOf = (id: string): string => toneClass(toneFor(id));
   protected readonly isNotFound = isNotFound;
 
   ngOnInit(): void {

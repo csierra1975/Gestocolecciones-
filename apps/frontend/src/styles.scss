@@ -1,4 +1,236 @@
-/* Estilos globales. Solo utilidades de maquetación: los colores salen de los tokens del tema. */
+/*
+ * Estilos globales: tokens propios del proyecto (DESIGN.md) y utilidades de maquetación.
+ * Los colores de PrimeNG salen del preset (core/theme/gesto-preset.ts); aquí solo los que el
+ * preset no cubre, siempre con variante clara y oscura.
+ */
+
+/*
+ * Estilo «pegatina de coleccionista» (DESIGN.md): colores vivos rellenos, contorno de tinta,
+ * sombra desplazada sólida y un poco de movimiento. Solo se animan transform y opacity.
+ */
+:root {
+  color-scheme: light;
+
+  --gc-font-body: 'Nunito Variable', system-ui, sans-serif;
+  --gc-font-display: 'Bricolage Grotesque Variable', 'Nunito Variable', system-ui, sans-serif;
+
+  /* Tinta: contornos, sombras y texto sobre los colores vivos. */
+  --gc-ink: light-dark(#1f1633, #fffaf2);
+  /* Texto sobre los rellenos vivos: tinta oscura en los dos modos (los rellenos son claros). */
+  --gc-on-color: #1f1633;
+  --gc-ink-soft: light-dark(rgb(31 22 51 / 14%), rgb(255 250 242 / 14%));
+  --gc-paper: light-dark(#fffaf2, #140d24);
+  --gc-card: light-dark(#ffffff, #1f1633);
+  --gc-outline: 2px solid var(--gc-ink);
+  --gc-shadow-pop: 4px 4px 0 var(--gc-ink);
+  --gc-shadow-pop-lg: 6px 6px 0 var(--gc-ink);
+  --gc-radius-card: 22px;
+  --gc-radius-panel: 18px;
+
+  /* Movimiento: curvas con un pequeño rebote para lo que entra o se levanta. */
+  --gc-ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --gc-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /*
+   * Colores de colecciones y estados: relleno vivo con texto de tinta (≥ 7:1) y un tinte
+   * claro para fondos grandes.
+   */
+  --gc-grape: light-dark(#b69aff, #8a63ff);
+  --gc-grape-tint: light-dark(#efe7ff, #2c1f52);
+  --gc-mint: light-dark(#4cdfa4, #2fbf86);
+  --gc-mint-tint: light-dark(#dcfbee, #123a2c);
+  --gc-coral: light-dark(#ff8a6b, #f2704e);
+  --gc-coral-tint: light-dark(#ffe6de, #47211a);
+  --gc-sky: light-dark(#5cc8ff, #2fa8e8);
+  --gc-sky-tint: light-dark(#ddf3ff, #133449);
+  --gc-sun: light-dark(#ffcd3c, #e8b31f);
+  --gc-sun-tint: light-dark(#fff3cc, #3f3212);
+  --gc-bubblegum: light-dark(#ff86c3, #ef6aae);
+  --gc-bubblegum-tint: light-dark(#ffe3f1, #45192f);
+}
+
+.app-dark {
+  color-scheme: dark;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Papel con una trama de puntos muy suave: textura de álbum, no un degradado. */
+body {
+  margin: 0;
+  font-family: var(--gc-font-body);
+  color: var(--p-text-color);
+  background-color: var(--gc-paper);
+  background-image: radial-gradient(var(--gc-ink-soft) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--gc-font-display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+a {
+  color: var(--p-primary-color);
+  text-underline-offset: 0.2em;
+}
+
+/* Enlaces con aspecto de botón (pButton): sin subrayado, como el resto de botones. */
+a[pButton] {
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--p-primary-400);
+  outline-offset: 2px;
+}
+
+/*
+ * Botones rellenos como pegatinas: contorno de tinta y sombra sólida que se «pulsa» al
+ * hacer clic (se mueve el botón, la sombra no se anima).
+ */
+.p-button:not(.p-button-text):not(.p-button-link) {
+  border: var(--gc-outline);
+  box-shadow: 3px 3px 0 var(--gc-ink);
+  transition: transform 120ms var(--gc-ease-out);
+}
+.p-button:not(.p-button-text):not(.p-button-link):hover {
+  transform: translate(-1px, -1px);
+}
+.p-button:not(.p-button-text):not(.p-button-link):active {
+  transform: translate(2px, 2px);
+}
+
+/*
+ * Entrada escalonada: cada elemento lleva `style="--i: n"` con su posición. Relleno solo
+ * `backwards`: al terminar no queda contexto de apilamiento, así los desplegables de un panel
+ * no quedan tapados por el panel siguiente.
+ */
+@keyframes gc-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.gc-rise {
+  animation: gc-rise 420ms var(--gc-ease-pop) backwards;
+  animation-delay: calc(min(var(--i, 0), 12) * 45ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Colores aplicables a tarjetas, chips y cabeceras: `class="tone tone--mint"`. */
+.tone {
+  --tone: var(--gc-grape);
+  --tone-tint: var(--gc-grape-tint);
+}
+.tone--grape {
+  --tone: var(--gc-grape);
+  --tone-tint: var(--gc-grape-tint);
+}
+.tone--mint {
+  --tone: var(--gc-mint);
+  --tone-tint: var(--gc-mint-tint);
+}
+.tone--coral {
+  --tone: var(--gc-coral);
+  --tone-tint: var(--gc-coral-tint);
+}
+.tone--sky {
+  --tone: var(--gc-sky);
+  --tone-tint: var(--gc-sky-tint);
+}
+.tone--sun {
+  --tone: var(--gc-sun);
+  --tone-tint: var(--gc-sun-tint);
+}
+.tone--bubblegum {
+  --tone: var(--gc-bubblegum);
+  --tone-tint: var(--gc-bubblegum-tint);
+}
+
+/* Etiqueta-pegatina: relleno vivo, texto y contorno de tinta. Siempre con texto. */
+.tone-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border: 1.5px solid var(--gc-ink);
+  border-radius: 999px;
+  background: var(--tone);
+  color: var(--gc-on-color);
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+/*
+ * Cabecera de una colección o un ítem: relleno del color de la colección, con un círculo
+ * de su tinte asomando por la esquina.
+ */
+.tone-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  padding: 1.75rem 1.5rem 1.5rem;
+  border: var(--gc-outline);
+  border-radius: var(--gc-radius-card);
+  background: var(--tone);
+  color: var(--gc-on-color);
+  box-shadow: var(--gc-shadow-pop-lg);
+}
+.tone-hero::after {
+  content: '';
+  position: absolute;
+  top: -3.5rem;
+  right: -2.5rem;
+  z-index: -1;
+  width: 11rem;
+  height: 11rem;
+  border: var(--gc-outline);
+  border-radius: 999px;
+  background: var(--tone-tint);
+}
+.tone-hero h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  overflow-wrap: break-word;
+}
+
+/* Panel: cartulina blanca con contorno de tinta y sombra sólida. */
+.panel {
+  padding: 1.5rem;
+  border: var(--gc-outline);
+  border-radius: var(--gc-radius-panel);
+  background: var(--gc-card);
+  box-shadow: var(--gc-shadow-pop);
+}
 
 /* Formulario en columna: campos apilados con la escala de espaciado (DESIGN.md). */
 .form-stack {
@@ -30,4 +262,13 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

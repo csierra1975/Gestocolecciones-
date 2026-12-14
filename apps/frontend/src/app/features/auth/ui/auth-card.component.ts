@@ -23,7 +23,6 @@ import { CardModule } from 'primeng/card';
     .auth-card__title {
       margin: 0 0 1.5rem;
       font-size: 1.5rem;
-      font-weight: 500;
     }
   `,
 })
