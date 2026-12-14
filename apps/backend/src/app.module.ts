@@ -8,6 +8,7 @@ import { RateLimitModule } from './infrastructure/rate-limit/rate-limit.module.j
 import { RedisModule } from './infrastructure/redis/redis.module.js';
 import { HealthModule } from './modules/health/index.js';
 import { IdentityModule } from './modules/identity/index.js';
+import { TypeSystemModule } from './modules/type-system/index.js';
 import { SharedKernelModule } from './shared-kernel/shared-kernel.module.js';
 import { buildLoggerOptions } from './bootstrap/logger.options.js';
 
@@ -26,6 +27,7 @@ export class AppModule {
         RateLimitModule,
         HealthModule,
         IdentityModule,
+        TypeSystemModule,
       ],
     };
   }

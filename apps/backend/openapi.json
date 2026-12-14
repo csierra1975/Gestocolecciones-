@@ -412,6 +412,84 @@
         }
       }
     },
+    "/collection-types": {
+      "get": {
+        "operationId": "listCollectionTypes",
+        "tags": ["CollectionTypes"],
+        "summary": "Tipos de colección con sus clases de ítem y campos",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tipos disponibles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionTypeList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin autenticación válida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/collection-types/{typeId}": {
+      "get": {
+        "operationId": "getCollectionType",
+        "tags": ["CollectionTypes"],
+        "summary": "Esquema de un tipo de colección",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tipo de colección",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionType"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin autenticación válida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "operationId": "getLiveness",
@@ -519,6 +597,135 @@
   },
   "components": {
     "schemas": {
+      "CollectionType": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "labelKey": {
+            "type": "string"
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "labelKey": {
+                  "type": "string"
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "labelKey": {
+                        "type": "string"
+                      },
+                      "dataType": {
+                        "type": "string",
+                        "enum": [
+                          "text",
+                          "longText",
+                          "number",
+                          "money",
+                          "date",
+                          "boolean",
+                          "select",
+                          "multiselect",
+                          "url",
+                          "rating",
+                          "platform",
+                          "textList"
+                        ]
+                      },
+                      "required": {
+                        "type": "boolean"
+                      },
+                      "options": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "value": {
+                              "type": "string"
+                            },
+                            "labelKey": {
+                              "type": "string"
+                            }
+                          },
+                          "required": ["value", "labelKey"],
+                          "additionalProperties": false
+                        }
+                      },
+                      "constraints": {
+                        "type": "object",
+                        "properties": {
+                          "minLength": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "maxLength": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "min": {
+                            "type": "number"
+                          },
+                          "max": {
+                            "type": "number"
+                          },
+                          "integer": {
+                            "type": "boolean"
+                          },
+                          "maxItems": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": ["key", "labelKey", "dataType", "required"],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": ["kind", "labelKey", "fields"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["id", "version", "labelKey", "kinds"],
+        "additionalProperties": false
+      },
+      "CollectionTypeList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CollectionType"
+            }
+          }
+        },
+        "required": ["items"],
+        "additionalProperties": false
+      },
       "CurrentUser": {
         "type": "object",
         "properties": {
