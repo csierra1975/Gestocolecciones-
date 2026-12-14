@@ -58,3 +58,11 @@ export type SessionResponse = z.infer<typeof sessionResponseSchema>;
 /** Cookie y cabecera del token anti-CSRF de doble envío (los nombres que usa Angular). */
 export const XSRF_COOKIE = 'XSRF-TOKEN';
 export const XSRF_HEADER = 'X-XSRF-TOKEN';
+
+/** POST /auth/password/forgot: responde 202 sin cuerpo, exista o no la cuenta. */
+export const forgotPasswordRequestSchema = z.strictObject({ email });
+export type ForgotPasswordRequest = z.infer<typeof forgotPasswordRequestSchema>;
+
+/** POST /auth/password/reset: 204, o 400 con `invalid_token` o un error de contraseña. */
+export const resetPasswordRequestSchema = z.strictObject({ token, password });
+export type ResetPasswordRequest = z.infer<typeof resetPasswordRequestSchema>;

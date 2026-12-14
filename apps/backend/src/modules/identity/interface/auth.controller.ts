@@ -1,10 +1,14 @@
 import { Body, Controller, HttpCode, HttpStatus, Inject, Post, Req, Res } from '@nestjs/common';
 import {
+  forgotPasswordRequestSchema,
   loginRequestSchema,
+  resetPasswordRequestSchema,
   registerRequestSchema,
   resendVerificationRequestSchema,
   verifyEmailRequestSchema,
+  type ForgotPasswordRequest,
   type LoginRequest,
+  type ResetPasswordRequest,
   type ResendVerificationRequest,
   type SessionResponse,
   type VerifyEmailRequest,
@@ -18,6 +22,8 @@ import { LogIn } from '../application/log-in.use-case.js';
 import { LogOut } from '../application/log-out.use-case.js';
 import { RefreshUserSession } from '../application/refresh-session.use-case.js';
 import { RegisterUser } from '../application/register-user.use-case.js';
+import { RequestPasswordReset } from '../application/request-password-reset.use-case.js';
+import { ResetPassword } from '../application/reset-password.use-case.js';
 import { ResendEmailVerification } from '../application/resend-email-verification.use-case.js';
 import { VerifyEmail } from '../application/verify-email.use-case.js';
 import type { SessionClient } from '../domain/refresh-session.js';
@@ -43,6 +49,8 @@ export class AuthController {
     @Inject(LogIn) private readonly logIn: LogIn,
     @Inject(RefreshUserSession) private readonly refreshSession: RefreshUserSession,
     @Inject(LogOut) private readonly logOut: LogOut,
+    @Inject(RequestPasswordReset) private readonly requestPasswordReset: RequestPasswordReset,
+    @Inject(ResetPassword) private readonly resetPassword: ResetPassword,
     @Inject(COOKIE_SETTINGS) private readonly cookies: CookieSettings,
   ) {}
 
@@ -69,6 +77,22 @@ export class AuthController {
     @Body(new ZodValidationPipe(resendVerificationRequestSchema)) body: ResendVerificationRequest,
   ): Promise<void> {
     unwrapOrThrow(await this.resendVerification.execute(body));
+  }
+
+  @Post('password/forgot')
+  @HttpCode(HttpStatus.ACCEPTED)
+  async forgotPassword(
+    @Body(new ZodValidationPipe(forgotPasswordRequestSchema)) body: ForgotPasswordRequest,
+  ): Promise<void> {
+    unwrapOrThrow(await this.requestPasswordReset.execute(body));
+  }
+
+  @Post('password/reset')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async reset(
+    @Body(new ZodValidationPipe(resetPasswordRequestSchema)) body: ResetPasswordRequest,
+  ): Promise<void> {
+    unwrapOrThrow(await this.resetPassword.execute(body));
   }
 
   @Post('login')

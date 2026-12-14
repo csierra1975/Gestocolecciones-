@@ -39,6 +39,20 @@ export class TemplatedAccountMailer implements AccountMailer {
     await this.sender.send({ to: to.email.value, ...content });
   }
 
+  async sendPasswordReset(to: AccountEmailRecipient, token: string): Promise<void> {
+    const content = ACCOUNT_EMAIL_TEMPLATES[to.locale].passwordReset(
+      this.link(ACCOUNT_LINKS.resetPassword, token),
+    );
+    await this.sender.send({ to: to.email.value, ...content });
+  }
+
+  async sendPasswordChanged(to: AccountEmailRecipient): Promise<void> {
+    const content = ACCOUNT_EMAIL_TEMPLATES[to.locale].passwordChanged(
+      this.link(ACCOUNT_LINKS.forgotPassword),
+    );
+    await this.sender.send({ to: to.email.value, ...content });
+  }
+
   private link(path: string, token?: string): string {
     const query = token === undefined ? '' : `?token=${encodeURIComponent(token)}`;
     return `${this.baseUrl}${path}${query}`;
