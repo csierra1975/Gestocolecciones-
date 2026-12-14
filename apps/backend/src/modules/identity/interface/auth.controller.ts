@@ -17,6 +17,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { z } from 'zod';
 import { Public } from '../../../shared-kernel/interface/http/auth-context.js';
 import { unwrapOrThrow } from '../../../shared-kernel/interface/http/domain-exception.js';
+import { RateLimit } from '../../../shared-kernel/interface/http/rate-limit.js';
 import { ZodValidationPipe } from '../../../shared-kernel/interface/http/zod-validation.pipe.js';
 import { LogIn } from '../application/log-in.use-case.js';
 import { LogOut } from '../application/log-out.use-case.js';
@@ -55,6 +56,10 @@ export class AuthController {
   ) {}
 
   @Post('register')
+  @RateLimit(
+    { name: 'register', limit: 5, windowSeconds: 900 },
+    { name: 'register', by: 'email', limit: 3, windowSeconds: 3600 },
+  )
   @HttpCode(HttpStatus.ACCEPTED)
   async register(
     @Body(new ZodValidationPipe(registerRequestSchema))
@@ -64,6 +69,7 @@ export class AuthController {
   }
 
   @Post('verify-email')
+  @RateLimit({ name: 'verify-email', limit: 10, windowSeconds: 900 })
   @HttpCode(HttpStatus.NO_CONTENT)
   async verify(
     @Body(new ZodValidationPipe(verifyEmailRequestSchema)) body: VerifyEmailRequest,
@@ -72,6 +78,10 @@ export class AuthController {
   }
 
   @Post('verify-email/resend')
+  @RateLimit(
+    { name: 'resend-verification', limit: 5, windowSeconds: 900 },
+    { name: 'resend-verification', by: 'email', limit: 3, windowSeconds: 3600 },
+  )
   @HttpCode(HttpStatus.ACCEPTED)
   async resend(
     @Body(new ZodValidationPipe(resendVerificationRequestSchema)) body: ResendVerificationRequest,
@@ -80,6 +90,10 @@ export class AuthController {
   }
 
   @Post('password/forgot')
+  @RateLimit(
+    { name: 'forgot-password', limit: 5, windowSeconds: 900 },
+    { name: 'forgot-password', by: 'email', limit: 3, windowSeconds: 3600 },
+  )
   @HttpCode(HttpStatus.ACCEPTED)
   async forgotPassword(
     @Body(new ZodValidationPipe(forgotPasswordRequestSchema)) body: ForgotPasswordRequest,
@@ -88,6 +102,7 @@ export class AuthController {
   }
 
   @Post('password/reset')
+  @RateLimit({ name: 'reset-password', limit: 10, windowSeconds: 900 })
   @HttpCode(HttpStatus.NO_CONTENT)
   async reset(
     @Body(new ZodValidationPipe(resetPasswordRequestSchema)) body: ResetPasswordRequest,
@@ -96,6 +111,7 @@ export class AuthController {
   }
 
   @Post('login')
+  @RateLimit({ name: 'login', limit: 10, windowSeconds: 60 })
   @HttpCode(HttpStatus.OK)
   async login(
     @Body(new ZodValidationPipe(loginRequestSchema)) body: LoginRequest,
@@ -108,6 +124,7 @@ export class AuthController {
   }
 
   @Post('refresh')
+  @RateLimit({ name: 'refresh', limit: 30, windowSeconds: 60 })
   @HttpCode(HttpStatus.OK)
   async refresh(
     @Req() request: FastifyRequest,

@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import type { ProblemDetails } from '@gestocolecciones/contracts';
 import type { FastifyReply, FastifyRequest } from 'fastify';
+import { TooManyRequestsError } from '../../domain/domain-error.js';
 import { DomainException } from './domain-exception.js';
 import {
   INTERNAL_ERROR_PROBLEM,
@@ -30,6 +31,10 @@ export class ProblemDetailsFilter implements ExceptionFilter {
 
     const problem = this.toProblem(exception, instance);
     const body: ProblemDetails = { ...problem, correlationId: request.id };
+    const retryAfter = retryAfterSeconds(exception);
+    if (retryAfter !== undefined) {
+      void reply.header('retry-after', String(retryAfter));
+    }
 
     void reply.status(body.status).header('content-type', 'application/problem+json').send(body);
   }
@@ -53,6 +58,16 @@ export class ProblemDetailsFilter implements ExceptionFilter {
     this.logger.error(exception);
     return { ...INTERNAL_ERROR_PROBLEM, instance };
   }
+}
+
+function retryAfterSeconds(exception: unknown): number | undefined {
+  if (
+    exception instanceof DomainException &&
+    exception.domainError instanceof TooManyRequestsError
+  ) {
+    return exception.domainError.retryAfterSeconds;
+  }
+  return undefined;
 }
 
 /** Errores propios de Fastify (cuerpo demasiado grande, JSON mal formado...) traen statusCode. */

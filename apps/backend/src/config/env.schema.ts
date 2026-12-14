@@ -50,6 +50,8 @@ export const envSchema = z
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(30),
     // Cookies con el atributo Secure. Solo se desactiva en desarrollo sobre http (Safari).
     COOKIE_SECURE: z.stringbool().default(true),
+    // Límite global de peticiones por IP y minuto (los endpoints sensibles tienen el suyo).
+    RATE_LIMIT_GLOBAL_PER_MINUTE: z.coerce.number().int().min(1).default(300),
   })
   .refine((env) => env.NODE_ENV !== 'production' || env.SMTP_URL !== undefined, {
     path: ['SMTP_URL'],

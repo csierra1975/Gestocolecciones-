@@ -13,7 +13,7 @@ export interface TestDatabase {
   close(): Promise<void>;
 }
 
-/** Conexión a la base de datos de integración preparada por postgres.global-setup.ts. */
+/** Conexión a la base de datos de integración preparada por integration.global-setup.ts. */
 export function connectTestDatabase(): TestDatabase {
   const pool = new pg.Pool({ connectionString: inject('databaseUrl'), max: 4 });
   const db = drizzle(pool, { schema });

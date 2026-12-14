@@ -6,11 +6,15 @@ import { configureApp, createFastifyAdapter } from '../../src/bootstrap/create-a
 import { loadConfig } from '../../src/config/env.schema.js';
 import { PG_POOL } from '../../src/infrastructure/database/database.module.js';
 import { REDIS } from '../../src/infrastructure/redis/redis.module.js';
+import { RATE_LIMITER } from '../../src/shared-kernel/application/ports/rate-limiter.js';
+import { FixedClock } from '../../src/shared-kernel/testing/fixed-clock.js';
+import { InMemoryRateLimiter } from '../../src/shared-kernel/testing/in-memory-rate-limiter.js';
 import { HEALTH_INDICATORS, type HealthIndicator } from '../../src/modules/health/index.js';
 import {
   ACCOUNT_MAILER,
   ACCOUNT_TOKEN_REPOSITORY,
   BREACHED_PASSWORD_CHECKER,
+  LOGIN_ATTEMPT_STORE,
   PASSWORD_HASHER,
   REFRESH_SESSION_REPOSITORY,
   USER_REPOSITORY,
@@ -18,6 +22,7 @@ import {
 import { FakeHealthIndicator } from '../../src/modules/health/testing/fake-health-indicator.js';
 import { FakeAccountMailer } from '../../src/modules/identity/testing/fake-account-mailer.js';
 import { FakeBreachedPasswordChecker } from '../../src/modules/identity/testing/fake-breached-password-checker.js';
+import { InMemoryLoginAttemptStore } from '../../src/modules/identity/testing/in-memory-login-attempt-store.js';
 import { FakePasswordHasher } from '../../src/modules/identity/testing/fake-password-hasher.js';
 import { InMemoryRefreshSessionRepository } from '../../src/modules/identity/testing/in-memory-refresh-session-repository.js';
 import { InMemoryAccountTokenRepository } from '../../src/modules/identity/testing/in-memory-account-token-repository.js';
@@ -37,6 +42,9 @@ export interface TestAppOptions {
   readonly indicators?: HealthIndicator[];
 }
 
+/** Reloj de los fakes de rate limit y bloqueo: los tests lo avanzan para que caduquen. */
+export type TestClock = FixedClock;
+
 /** Aplicación de test y los fakes que sustituyen a sus dependencias externas. */
 export interface TestApp {
   readonly app: NestFastifyApplication;
@@ -44,6 +52,8 @@ export interface TestApp {
   readonly accountTokens: InMemoryAccountTokenRepository;
   readonly mailer: FakeAccountMailer;
   readonly sessions: InMemoryRefreshSessionRepository;
+  readonly rateLimiter: InMemoryRateLimiter;
+  readonly clock: TestClock;
   close(): Promise<void>;
 }
 
@@ -56,6 +66,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   const accountTokens = new InMemoryAccountTokenRepository();
   const mailer = new FakeAccountMailer();
   const sessions = new InMemoryRefreshSessionRepository();
+  const clock = new FixedClock();
+  const rateLimiter = new InMemoryRateLimiter(clock);
 
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule.forRoot(testConfig)],
@@ -70,6 +82,10 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(users)
     .overrideProvider(ACCOUNT_TOKEN_REPOSITORY)
     .useValue(accountTokens)
+    .overrideProvider(RATE_LIMITER)
+    .useValue(rateLimiter)
+    .overrideProvider(LOGIN_ATTEMPT_STORE)
+    .useValue(new InMemoryLoginAttemptStore(clock))
     .overrideProvider(REFRESH_SESSION_REPOSITORY)
     .useValue(sessions)
     .overrideProvider(ACCOUNT_MAILER)
@@ -87,5 +103,14 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   await configureApp(app, testConfig);
   await app.init();
   await app.getHttpAdapter().getInstance().ready();
-  return { app, users, accountTokens, mailer, sessions, close: () => app.close() };
+  return {
+    app,
+    users,
+    accountTokens,
+    mailer,
+    sessions,
+    rateLimiter,
+    clock,
+    close: () => app.close(),
+  };
 }

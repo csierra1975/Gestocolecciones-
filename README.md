@@ -92,7 +92,7 @@ La configuración del backend se valida con Zod al arrancar: si falta una variab
 
 - Dominio y casos de uso se prueban sin red ni base de datos, sustituyendo los puertos por fakes (`testing/`).
 - Los tests e2e del backend (`apps/backend/test`) arrancan la app completa con la configuración HTTP real y fakes en lugar de PostgreSQL y Redis.
-- Los repositorios se prueban con `*.int-spec.ts` contra PostgreSQL real: Testcontainers levanta un contenedor efímero (necesita Docker) o, si defines `TEST_DATABASE_URL`, se usa esa base de datos. La misma batería de contrato corre contra el fake en memoria y contra el repositorio Drizzle.
+- Los repositorios se prueban con `*.int-spec.ts` contra PostgreSQL real: Testcontainers levanta PostgreSQL y Redis efímeros (necesita Docker) o, si defines `TEST_DATABASE_URL` y `TEST_REDIS_URL`, se usan esos servicios. La misma batería de contrato corre contra el fake en memoria y contra el repositorio Drizzle.
 - El reloj y los ids se inyectan (`FixedClock`, `SequentialIdGenerator`) para que los tests sean deterministas.
 
 ## Seguridad incluida
