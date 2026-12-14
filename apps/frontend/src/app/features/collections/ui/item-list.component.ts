@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { ItemKindDefinition } from '@gestocolecciones/contracts';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { statusToneClass } from './status-tone';
+import { statusTone, statusToneClass } from './status-tone';
 import type { Item } from '../../../data-access/api/generated/models/item';
 
 /** Lista de ítems de una colección: título, clase, plataforma, estado y conservación. */
@@ -12,8 +12,8 @@ import type { Item } from '../../../data-access/api/generated/models/item';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ul class="item-list">
-      @for (item of items(); track item.id) {
-        <li class="item-row">
+      @for (item of items(); track item.id; let i = $index) {
+        <li [class]="'item-row gc-rise ' + spineClass(item.status)" [style.--i]="i % 24">
           <div class="item-row__main">
             <a
               class="item-row__title"
@@ -48,21 +48,41 @@ import type { Item } from '../../../data-access/api/generated/models/item';
     .item-list {
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
+      gap: 0.75rem;
       margin: 0;
-      padding: 0;
+      padding: 0 0.25rem 0.25rem 0;
       list-style: none;
     }
+    /*
+     * Cada ítem como el lomo de una caja en la estantería: franja del color de su estado a
+     * la izquierda y la fila entera como enlace. Al pasar por encima, se adelanta un poco.
+     */
     .item-row {
+      position: relative;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 0.5rem 1rem;
-      padding: 0.5rem 1rem 0.75rem 1.25rem;
+      padding: 0.5rem 1rem 0.75rem 1.75rem;
+      border: var(--gc-outline);
       border-radius: var(--gc-radius-panel);
-      background: var(--p-content-background);
-      box-shadow: var(--gc-shadow-soft);
+      background: var(--gc-card);
+      box-shadow: var(--gc-shadow-pop);
+      overflow: hidden;
+      transition: translate 180ms var(--gc-ease-pop);
+    }
+    .item-row::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0.625rem;
+      border-right: var(--gc-outline);
+      background: var(--tone);
+    }
+    .item-row:hover,
+    .item-row:focus-within {
+      translate: -2px -2px;
     }
     .item-row__main {
       display: flex;
@@ -73,21 +93,29 @@ import type { Item } from '../../../data-access/api/generated/models/item';
       display: inline-flex;
       align-items: center;
       min-height: 44px;
-      font-size: 1.125rem;
-      font-weight: 700;
+      font-family: var(--gc-font-display);
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
       overflow-wrap: anywhere;
       color: inherit;
       text-decoration: none;
     }
+    .item-row__title::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
     .item-row__title:hover {
-      color: var(--p-primary-color);
       text-decoration: underline;
+      text-decoration-thickness: 2px;
     }
     .item-row__meta {
       display: flex;
       flex-wrap: wrap;
       gap: 0.25rem 1rem;
       color: var(--p-text-muted-color);
+      font-weight: 600;
     }
     .item-row__tags {
       display: flex;
@@ -96,10 +124,11 @@ import type { Item } from '../../../data-access/api/generated/models/item';
     }
     .grade-chip {
       padding: 0.25rem 0.75rem;
+      border: 1.5px dashed var(--gc-ink);
       border-radius: 999px;
-      background: var(--p-content-hover-background);
       font-size: 0.875rem;
-      font-weight: 700;
+      font-weight: 800;
+      white-space: nowrap;
     }
   `,
 })
@@ -109,6 +138,7 @@ export class ItemListComponent {
   readonly platformNames = input.required<ReadonlyMap<string, string>>();
 
   protected readonly statusClass = statusToneClass;
+  protected readonly spineClass = statusTone;
 
   protected kindLabelKey(kind: string): string {
     return this.kinds().find((k) => k.kind === kind)?.labelKey ?? kind;

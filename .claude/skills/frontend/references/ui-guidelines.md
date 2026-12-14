@@ -7,7 +7,7 @@ Los valores concretos (paleta, fuentes, radios) están en [`DESIGN.md`](../../..
 ## 1. Tema y tokens
 
 - El tema se define una vez en `core/theme/gesto-preset.ts` con `definePreset` sobre el preset **Aura** de `@primeuix/themes`, y se registra con `providePrimeNG` en `app.config.ts`. Modo oscuro con `darkModeSelector: '.app-dark'`; todos los tokens llevan variante clara y oscura con `light-dark()`.
-- **Estilo del producto** (decisión de la persona): moderno, colorido y amable; ni de oficina ni «profesional». Contrastes suaves (pasteles con texto oscuro del mismo tono, fondo lavanda, nada de blanco y negro puros) y minimalismo moderado: aire y orden, con color y formas redondeadas. Los tonos (`tone tone--mint|coral|sky|sun|lilac|rose`) dan color a tarjetas de colección, cabeceras y etiquetas de estado; `toneFor(id)` da a cada colección su color estable. Paneles blancos (`.panel`) con sombra suave sobre el fondo de página, botones y etiquetas en píldora, tipografía Nunito con títulos en 800.
+- **Estilo del producto** (decisión de la persona): álbum de pegatinas de coleccionista; ni de oficina, ni «profesional», ni con aspecto de plantilla. Colores vivos y saturados rellenando tarjetas y cabeceras, siempre con texto de tinta (`--gc-on-color`), sin choques de contraste. Los tonos (`tone tone--grape|mint|coral|sky|sun|bubblegum`, que definen `--tone` y `--tone-tint`) dan color a tarjetas, cabeceras (`.tone-hero`), lomos y etiquetas (`.tone-chip`); `toneFor(id)` da a cada colección su color estable y `statusTone()` a cada estado. Paneles (`.panel`) blancos con contorno de tinta (`--gc-outline`) y sombra sólida desplazada (`--gc-shadow-pop`), botones y etiquetas en píldora, títulos en Bricolage Grotesque 800 y cuerpo en Nunito.
 - Se personaliza en este orden: **tokens semánticos** del preset (`primary`, `colorScheme.light/dark.surface`, `focusRing`...) → tokens de componente en el preset → como último recurso, `pt` (pass-through) o clases. Nunca CSS que pise clases internas `.p-*` con `!important`.
 - En los estilos propios, solo variables CSS del tema (`var(--p-primary-color)`, `var(--p-surface-100)`, `var(--p-content-border-radius)`...) o las variables del proyecto (`--gc-*`, `--tone-*`) definidas en `src/styles.scss`. **Ningún color, fuente, sombra ni radio literal** fuera de esos ficheros.
 - Espaciado en una escala de 4 px (4, 8, 12, 16, 24, 32, 48, 64). Nada de valores sueltos como 13 px.
@@ -16,15 +16,15 @@ Los valores concretos (paleta, fuentes, radios) están en [`DESIGN.md`](../../..
 
 **Color por roles, no por tono.** Piensa en `primary`, `on-primary`, `primary-container`, `secondary`, `tertiary`, `error`, `surface` y sus niveles de contenedor, `outline`. En PrimeNG eso se traduce a los tokens `primary.*`, `surface.*`, `highlight.*`, `content.*`, `formField.*`. Un solo color de acento domina; el resto son superficies neutras.
 
-**Elevación tonal.** La jerarquía de superficies se expresa con el tono de la superficie (surface, surface-container-low/high), no con sombras. Sombra solo para lo que flota de verdad: menús, diálogos, toasts.
+**Elevación.** En este proyecto la elevación es de pegatina: contorno de tinta y sombra sólida desplazada (`--gc-shadow-pop`, `--gc-shadow-pop-lg`) para tarjetas, cabeceras, paneles y botones con relleno. Nunca sombras difusas ni una tarjeta dentro de otra.
 
-**Tipografía en escala M3**: display, headline, title, body, label, cada uno en tamaños L/M/S. Body a 16 px como mínimo. Una familia para todo (dos como máximo). Los títulos en un peso y un color.
+**Tipografía en escala M3**: display, headline, title, body, label, cada uno en tamaños L/M/S. Body a 16 px como mínimo. Dos familias: `--gc-font-display` (Bricolage Grotesque) para títulos y `--gc-font-body` (Nunito) para el resto. Los títulos en un peso y un color.
 
 **Forma.** Escala de radios: extra-small 4, small 8, medium 12, large 16, extra-large 28, full. Un radio por nivel de anidamiento: un botón dentro de una tarjeta no comparte radio con la tarjeta.
 
 **Capas de estado.** Todo control tiene estados hover, focus, pressed, disabled, y si aplica selected, loading y error, expresados como capa de opacidad sobre el color base (aprox. hover 8 %, focus y pressed 10–12 %). Los componentes PrimeNG ya los traen: no los anules.
 
-**Movimiento.** Transiciones cortas (100–300 ms) con curvas de M3 (_standard_ para lo cotidiano, _emphasized_ para entradas importantes). Solo se animan `transform` y `opacity`. Todo movimiento tiene alternativa con `prefers-reduced-motion: reduce`. Expresividad con mesura: un momento destacado por pantalla (añadir un ítem, completar un set), no animación decorativa por todas partes.
+**Movimiento.** Transiciones cortas (150–360 ms) con `--gc-ease-out` para entradas y `--gc-ease-pop` (rebote leve) para hover y pulsación. Listas y tarjetas entran con `.gc-rise` y `[style.--i]="$index"` (escalonado de 45 ms). Solo se animan `transform`, `translate`, `rotate` y `opacity`; para hover usa las propiedades `translate`/`rotate` y deja `transform` a la animación de entrada. Todo movimiento tiene alternativa con `prefers-reduced-motion: reduce`. Expresividad con mesura: un momento destacado por pantalla (añadir un ítem, completar un set), no animación decorativa por todas partes.
 
 **Layout adaptativo por clase de ventana**:
 

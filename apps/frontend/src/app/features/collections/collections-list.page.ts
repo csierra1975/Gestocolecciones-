@@ -61,7 +61,7 @@ import { errorKey } from './feedback';
         }
         @case ('ready') {
           @if (store.isEmpty()) {
-            <div class="empty-state panel">
+            <div class="empty-state panel gc-rise">
               <p>{{ 'collections.list.empty' | transloco }}</p>
               <a pButton routerLink="/collections/new">{{
                 'collections.list.createFirst' | transloco
@@ -69,8 +69,8 @@ import { errorKey } from './feedback';
             </div>
           } @else {
             <ul class="collection-grid">
-              @for (collection of store.collections(); track collection.id) {
-                <li [class]="'collection-card ' + toneOf(collection.id)">
+              @for (collection of store.collections(); track collection.id; let i = $index) {
+                <li [class]="'collection-card gc-rise ' + toneOf(collection.id)" [style.--i]="i">
                   <div class="collection-card__head">
                     <span class="collection-card__monogram" aria-hidden="true">{{
                       collection.name.charAt(0)
@@ -89,6 +89,7 @@ import { errorKey } from './feedback';
                     <a
                       pButton
                       [text]="true"
+                      severity="contrast"
                       [routerLink]="['/collections', collection.id, 'edit']"
                       [attr.aria-label]="
                         'collections.list.editNamed' | transloco: { name: collection.name }
@@ -97,7 +98,7 @@ import { errorKey } from './feedback';
                     >
                     <p-button
                       [label]="'common.delete' | transloco"
-                      severity="secondary"
+                      severity="contrast"
                       [text]="true"
                       [ariaLabel]="
                         'collections.list.deleteNamed' | transloco: { name: collection.name }
@@ -131,29 +132,63 @@ import { errorKey } from './feedback';
     }
     .page-title {
       margin: 0;
-      font-size: 2rem;
+      font-size: clamp(2rem, 5vw, 2.75rem);
     }
     .collection-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
-      gap: 1rem;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+      gap: 1.75rem 1.5rem;
       margin: 0;
-      padding: 0;
+      padding: 0.5rem 0.5rem 0 0;
       list-style: none;
     }
+    /*
+     * Tarjeta de colección como una pila de cromos: la del frente en el color de la
+     * colección y otra asomando detrás, girada. Al pasar por encima, la pila se abre.
+     */
     .collection-card {
+      position: relative;
+      isolation: isolate;
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
       min-width: 0;
+      min-height: 13rem;
       padding: 1.25rem 1.25rem 0.75rem;
+      border: var(--gc-outline);
       border-radius: var(--gc-radius-card);
-      background: var(--tone-bg);
-      color: var(--tone-fg);
-      transition: transform 150ms ease-out;
+      background: var(--tone);
+      color: var(--gc-on-color);
+      box-shadow: var(--gc-shadow-pop-lg);
     }
-    .collection-card:hover {
-      transform: translateY(-2px);
+    .collection-card::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      z-index: -1;
+      border: var(--gc-outline);
+      border-radius: inherit;
+      background: var(--tone-tint);
+      transform: rotate(3deg) translate(6px, 2px);
+      transition: transform 260ms var(--gc-ease-pop);
+    }
+    /* translate y rotate son independientes de transform: no chocan con la entrada. */
+    .collection-card {
+      transition:
+        translate 220ms var(--gc-ease-pop),
+        rotate 220ms var(--gc-ease-pop);
+    }
+    .collection-card:hover,
+    .collection-card:focus-within {
+      translate: 0 -4px;
+      rotate: -0.75deg;
+    }
+    .collection-card:hover::before,
+    .collection-card:focus-within::before {
+      transform: rotate(6deg) translate(12px, 4px);
+    }
+    .collection-card--placeholder {
+      background: var(--gc-card);
     }
     .collection-card__head {
       display: flex;
@@ -164,25 +199,33 @@ import { errorKey } from './feedback';
     .collection-card__monogram {
       display: inline-grid;
       place-items: center;
-      width: 2.75rem;
-      height: 2.75rem;
-      border: 3px solid var(--tone-accent);
-      border-radius: 999px;
-      background: var(--p-content-background);
-      font-size: 1.25rem;
+      width: 3rem;
+      height: 3rem;
+      border: var(--gc-outline);
+      border-radius: 14px;
+      background: var(--gc-card);
+      color: var(--p-text-color);
+      font-family: var(--gc-font-display);
+      font-size: 1.5rem;
       font-weight: 800;
       text-transform: uppercase;
+      transform: rotate(-6deg);
+      transition: transform 260ms var(--gc-ease-pop);
+    }
+    .collection-card:hover .collection-card__monogram {
+      transform: rotate(4deg) scale(1.06);
     }
     .collection-card__type {
       padding: 0.25rem 0.75rem;
+      border: 1.5px solid var(--gc-on-color);
       border-radius: 999px;
-      background: color-mix(in srgb, var(--p-content-background) 65%, transparent);
-      font-size: 0.875rem;
-      font-weight: 700;
+      background: rgb(255 255 255 / 55%);
+      font-size: 0.8125rem;
+      font-weight: 800;
     }
     .collection-card__title {
-      margin: 0.25rem 0 0;
-      font-size: 1.375rem;
+      margin: 0.5rem 0 0;
+      font-size: 1.625rem;
       overflow-wrap: break-word;
     }
     .collection-card__title a {
@@ -192,22 +235,26 @@ import { errorKey } from './feedback';
       color: inherit;
       text-decoration: none;
     }
-    .collection-card__title a:hover {
-      text-decoration: underline;
+    /* Toda la tarjeta es el enlace a la colección; las acciones quedan por encima. */
+    .collection-card__title a::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
     }
     .collection-card__description {
       margin: 0;
+      font-weight: 600;
       overflow-wrap: break-word;
     }
     .collection-card__actions {
+      position: relative;
+      z-index: 1;
       display: flex;
       flex-wrap: wrap;
       gap: 0.25rem;
       margin-top: auto;
       padding-top: 0.5rem;
-    }
-    .collection-card--placeholder {
-      background: var(--p-content-background);
     }
     .empty-state {
       display: flex;
@@ -217,12 +264,8 @@ import { errorKey } from './feedback';
     }
     .empty-state p {
       margin: 0;
-      font-size: 1.125rem;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .collection-card:hover {
-        transform: none;
-      }
+      font-size: 1.25rem;
+      font-weight: 700;
     }
   `,
 })
