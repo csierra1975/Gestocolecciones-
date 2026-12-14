@@ -84,6 +84,7 @@ La configuración del backend se valida con Zod al arrancar: si falta una variab
 | `npm test`                                         | Tests unitarios y e2e (Vitest)                                                   |
 | `npm run api:generate`                             | Regenera `openapi.json` y el cliente Angular (la CI falla si no están al día)    |
 | `npm run test:int`                                 | Tests de integración contra PostgreSQL real (Testcontainers)                     |
+| `npm run e2e`                                      | Playwright: registro, verificación y login en Chromium (con `npm run infra:up`)  |
 | `npm run test:cov`                                 | Unitarios e integración con umbrales: dominio y aplicación ≥ 90 %, global ≥ 80 % |
 | `npm run build`                                    | Compila contratos, backend y frontend                                            |
 | `npm run db:generate -w @gestocolecciones/backend` | Genera migraciones de Drizzle                                                    |

@@ -27,7 +27,8 @@
     "infra:down": "docker compose down",
     "build:contracts": "npm run build -w @gestocolecciones/contracts",
     "api:generate": "npm run build:contracts && npm run openapi:generate -w @gestocolecciones/backend && npm run api:generate -w @gestocolecciones/frontend",
-    "api:check": "npm run api:generate && git diff --exit-code -- apps/backend/openapi.json apps/frontend/src/app/data-access/api && test -z \"$(git status --porcelain -- apps/backend/openapi.json apps/frontend/src/app/data-access/api)\""
+    "api:check": "npm run api:generate && git diff --exit-code -- apps/backend/openapi.json apps/frontend/src/app/data-access/api && test -z \"$(git status --porcelain -- apps/backend/openapi.json apps/frontend/src/app/data-access/api)\"",
+    "e2e": "npm run build:contracts && npm run build -w @gestocolecciones/backend && npm run e2e -w @gestocolecciones/frontend"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
