@@ -44,4 +44,19 @@ describe('TemplatedAccountMailer', () => {
     expect(sender.messages[0]?.text).toContain('https://app.example.com/base/auth/forgot-password');
     expect(sender.messages[0]?.text).not.toContain('token=');
   });
+
+  it('envía el enlace de restablecimiento y el aviso de cambio', async () => {
+    const sender = new RecordingSender();
+    const mailer = new TemplatedAccountMailer(sender, 'https://app.example.com');
+
+    await mailer.sendPasswordReset(to('en'), 'reset-token');
+    await mailer.sendPasswordChanged(to('es'));
+
+    expect(sender.messages[0]?.subject).toBe('Reset your Gestocolecciones password');
+    expect(sender.messages[0]?.text).toContain(
+      'https://app.example.com/auth/reset-password?token=reset-token',
+    );
+    expect(sender.messages[1]?.subject).toBe('Tu contraseña de Gestocolecciones ha cambiado');
+    expect(sender.messages[1]?.text).not.toContain('token=');
+  });
 });

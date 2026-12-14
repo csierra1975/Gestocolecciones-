@@ -11,6 +11,9 @@ export interface AccountMailer {
   sendEmailVerification(to: AccountEmailRecipient, token: string): Promise<void>;
   /** Se envía cuando alguien intenta registrarse con un email que ya tiene cuenta. */
   sendAlreadyRegistered(to: AccountEmailRecipient): Promise<void>;
+  sendPasswordReset(to: AccountEmailRecipient, token: string): Promise<void>;
+  /** Aviso de seguridad tras cambiar la contraseña. */
+  sendPasswordChanged(to: AccountEmailRecipient): Promise<void>;
 }
 
 export const ACCOUNT_MAILER = Symbol('AccountMailer');

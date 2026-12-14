@@ -1,7 +1,8 @@
 import type { AccountEmailRecipient, AccountMailer } from '../application/ports/account-mailer.js';
 
 export interface SentAccountEmail {
-  readonly kind: 'email_verification' | 'already_registered' | 'password_reset';
+  readonly kind:
+    'email_verification' | 'already_registered' | 'password_reset' | 'password_changed';
   readonly to: string;
   readonly locale: string;
   readonly token?: string;
@@ -18,6 +19,16 @@ export class FakeAccountMailer implements AccountMailer {
 
   sendAlreadyRegistered(to: AccountEmailRecipient): Promise<void> {
     this.sent.push({ kind: 'already_registered', to: to.email.value, locale: to.locale });
+    return Promise.resolve();
+  }
+
+  sendPasswordReset(to: AccountEmailRecipient, token: string): Promise<void> {
+    this.sent.push({ kind: 'password_reset', to: to.email.value, locale: to.locale, token });
+    return Promise.resolve();
+  }
+
+  sendPasswordChanged(to: AccountEmailRecipient): Promise<void> {
+    this.sent.push({ kind: 'password_changed', to: to.email.value, locale: to.locale });
     return Promise.resolve();
   }
 

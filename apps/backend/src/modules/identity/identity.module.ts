@@ -43,6 +43,8 @@ import {
 import { PASSWORD_HASHER, type PasswordHasher } from './application/ports/password-hasher.js';
 import { USER_REPOSITORY, type UserRepository } from './application/ports/user-repository.js';
 import { RegisterUser } from './application/register-user.use-case.js';
+import { RequestPasswordReset } from './application/request-password-reset.use-case.js';
+import { ResetPassword } from './application/reset-password.use-case.js';
 import { ResendEmailVerification } from './application/resend-email-verification.use-case.js';
 import { VerifyEmail } from './application/verify-email.use-case.js';
 import { Argon2PasswordHasher } from './infrastructure/argon2-password-hasher.js';
@@ -249,6 +251,48 @@ async function createAccessTokens(config: AppConfig): Promise<JoseAccessTokens> 
       provide: GetCurrentUser,
       inject: [USER_REPOSITORY],
       useFactory: (users: UserRepository) => new GetCurrentUser(users),
+    },
+    {
+      provide: RequestPasswordReset,
+      inject: [
+        USER_REPOSITORY,
+        ACCOUNT_TOKEN_REPOSITORY,
+        OPAQUE_TOKEN_GENERATOR,
+        ACCOUNT_MAILER,
+        ID_GENERATOR,
+        CLOCK,
+      ],
+      useFactory: (
+        users: UserRepository,
+        tokens: AccountTokenRepository,
+        generator: OpaqueTokenGenerator,
+        mailer: AccountMailer,
+        ids: IdGenerator,
+        clock: Clock,
+      ) => new RequestPasswordReset(users, tokens, generator, mailer, ids, clock),
+    },
+    {
+      provide: ResetPassword,
+      inject: [
+        ACCOUNT_TOKEN_REPOSITORY,
+        USER_REPOSITORY,
+        REFRESH_SESSION_REPOSITORY,
+        NewPasswordValidator,
+        PASSWORD_HASHER,
+        OPAQUE_TOKEN_GENERATOR,
+        ACCOUNT_MAILER,
+        CLOCK,
+      ],
+      useFactory: (
+        tokens: AccountTokenRepository,
+        users: UserRepository,
+        sessions: RefreshSessionRepository,
+        passwords: NewPasswordValidator,
+        hasher: PasswordHasher,
+        generator: OpaqueTokenGenerator,
+        mailer: AccountMailer,
+        clock: Clock,
+      ) => new ResetPassword(tokens, users, sessions, passwords, hasher, generator, mailer, clock),
     },
     // Guards globales: todo exige token salvo @Public(), y @Roles() restringe por rol.
     { provide: APP_GUARD, useClass: AccessTokenGuard },
