@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
@@ -11,13 +11,28 @@ import { AuthSessionService } from './data-access/auth/auth-session.service';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, TranslocoPipe, ButtonModule, SelectButtonModule, FormsModule],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    TranslocoPipe,
+    ButtonModule,
+    SelectButtonModule,
+    FormsModule,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="app-header">
       <a class="app-brand" routerLink="/">{{ 'app.name' | transloco }}</a>
       <nav class="app-nav" [attr.aria-label]="'app.accountNav' | transloco">
         @if (session.isAuthenticated()) {
+          <a
+            class="app-nav__link"
+            routerLink="/collections"
+            routerLinkActive="app-nav__link--active"
+            ariaCurrentWhenActive="page"
+            >{{ 'app.collections' | transloco }}</a
+          >
           <a class="app-nav__link" routerLink="/account">{{ session.email() }}</a>
           <p-button
             [label]="'app.logout' | transloco"
@@ -68,6 +83,9 @@ import { AuthSessionService } from './data-access/auth/auth-session.service';
       align-items: center;
       min-height: 44px;
       overflow-wrap: anywhere;
+    }
+    .app-nav__link--active {
+      font-weight: 500;
     }
     .app-main {
       padding: 0 1.5rem 1.5rem;

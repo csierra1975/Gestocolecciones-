@@ -21,6 +21,7 @@ import {
   UrlFieldComponent,
 } from './fields/text-fields';
 import type { DynamicFormLookups, FieldTypeStrategy } from './field-type';
+import { toMajorUnits, toMinorMoney, type MinorMoney } from '../format/money';
 
 /** Mismos límites por defecto que el backend (FieldTypeStrategy de type-system). */
 const DEFAULT_TEXT_MAX = 300;
@@ -73,10 +74,6 @@ const fromText = (value: unknown): string | undefined => {
 };
 const orNull = (value: unknown): unknown => value ?? null;
 const nullToUndefined = (value: unknown): unknown => value ?? undefined;
-
-const fractionDigits = (currency: string): number =>
-  new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions()
-    .maximumFractionDigits ?? 2;
 
 const textStrategy = (
   dataType: FieldDataType,
@@ -131,16 +128,10 @@ export const DEFAULT_FIELD_TYPES: readonly FieldTypeStrategy[] = [
     validators: (field) => [...requiredIf(field), range(0, undefined)],
     toFormValue: (value) => {
       if (typeof value !== 'object' || value === null) return null;
-      const { amountMinor, currency } = value as { amountMinor: number; currency: string };
-      return amountMinor / 10 ** fractionDigits(currency);
+      return toMajorUnits(value as MinorMoney);
     },
     fromFormValue: (value, lookups: DynamicFormLookups) =>
-      typeof value === 'number'
-        ? {
-            amountMinor: Math.round(value * 10 ** fractionDigits(lookups.currency)),
-            currency: lookups.currency,
-          }
-        : undefined,
+      typeof value === 'number' ? toMinorMoney(value, lookups.currency) : undefined,
   },
   {
     dataType: 'boolean',

@@ -5,7 +5,8 @@
     "accountNav": "Account",
     "login": "Log in",
     "register": "Sign up",
-    "logout": "Log out"
+    "logout": "Log out",
+    "collections": "My collections"
   },
   "home": {
     "title": "Welcome",
@@ -31,7 +32,12 @@
     "email_not_verified": "You need to verify your email before logging in.",
     "login_locked": "Too many failed attempts. Wait a few minutes and try again.",
     "too_many_requests": "Too many requests. Wait a moment and try again.",
-    "invalid_token": "The link is invalid or has expired."
+    "invalid_token": "The link is invalid or has expired.",
+    "collection_not_found": "This collection does not exist or is not yours.",
+    "item_not_found": "This item does not exist or is not yours.",
+    "collection_type_not_found": "This collection type does not exist.",
+    "collection_version_conflict": "The collection changed since you opened it. Reload and try again.",
+    "item_version_conflict": "The item changed since you opened it. Reload and try again."
   },
   "auth": {
     "links": "More options",
@@ -238,5 +244,142 @@
     "choosePlatform": "Choose a platform",
     "required": "(required)",
     "ratingValue": "{{value}} out of 5"
+  },
+  "common": {
+    "retry": "Try again",
+    "loading": "Loading",
+    "edit": "Edit",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "save": "Save",
+    "back": "Back",
+    "yes": "Yes",
+    "no": "No",
+    "breadcrumb": "Breadcrumb"
+  },
+  "currencies": {
+    "EUR": "Euro (EUR)",
+    "USD": "US dollar (USD)",
+    "GBP": "Pound sterling (GBP)",
+    "JPY": "Japanese yen (JPY)",
+    "CHF": "Swiss franc (CHF)",
+    "CAD": "Canadian dollar (CAD)",
+    "AUD": "Australian dollar (AUD)",
+    "MXN": "Mexican peso (MXN)",
+    "ARS": "Argentine peso (ARS)",
+    "CLP": "Chilean peso (CLP)",
+    "COP": "Colombian peso (COP)",
+    "BRL": "Brazilian real (BRL)"
+  },
+  "collections": {
+    "backToList": "Back to my collections",
+    "list": {
+      "title": "My collections",
+      "create": "New collection",
+      "createFirst": "Create my first collection",
+      "empty": "You have no collections yet.",
+      "loading": "Loading your collections",
+      "editNamed": "Edit {{name}}",
+      "deleteNamed": "Delete {{name}}"
+    },
+    "delete": {
+      "title": "Delete collection",
+      "message": "“{{name}}” and all its items will be deleted. This cannot be undone."
+    },
+    "form": {
+      "createTitle": "New collection",
+      "editTitle": "Edit collection"
+    },
+    "fields": {
+      "type": "Type",
+      "name": "Name",
+      "currency": "Currency",
+      "description": "Description"
+    },
+    "items": {
+      "editCollection": "Edit collection",
+      "addItem": "Add item",
+      "addFirst": "Add the first item",
+      "empty": "This collection has no items yet.",
+      "noResults": "No items match the filters.",
+      "loadMore": "Load more",
+      "count": "{{count}} items shown",
+      "back": "Back to the collection"
+    }
+  },
+  "items": {
+    "fields": {
+      "kind": "Kind",
+      "title": "Title",
+      "status": "Status",
+      "quantity": "Quantity",
+      "platform": "Platform",
+      "purchasePrice": "Purchase price",
+      "acquiredAt": "Purchase date",
+      "purchasePlace": "Purchase place",
+      "description": "Description",
+      "tags": "Tags (one per line)"
+    },
+    "status": {
+      "owned": "In collection",
+      "wishlist": "Wishlist",
+      "sold": "Sold",
+      "lent": "Lent",
+      "ordered": "Ordered"
+    },
+    "grades": {
+      "sealed": "Sealed",
+      "like_new": "Like new",
+      "very_good": "Very good",
+      "good": "Good",
+      "fair": "Fair",
+      "poor": "Poor",
+      "for_parts": "For parts",
+      "missing": "Missing"
+    },
+    "seals": {
+      "factory": "Factory",
+      "resealed": "Resealed",
+      "unknown": "Unknown"
+    },
+    "condition": {
+      "grade": "Overall condition",
+      "seal": "Seal",
+      "defects": "Defects",
+      "notes": "Condition notes",
+      "professionalGrading": "Professional grading"
+    },
+    "form": {
+      "createTitle": "Add item",
+      "editTitle": "Edit item",
+      "general": "General",
+      "details": "{{kind}} details",
+      "attributes": "Details",
+      "condition": "Condition",
+      "purchase": "Purchase",
+      "notes": "Notes"
+    },
+    "filters": {
+      "search": "Search by title",
+      "all": "All",
+      "sort": "Sort by",
+      "clear": "Clear filters"
+    },
+    "sort": {
+      "newest": "Newest",
+      "oldest": "Oldest",
+      "title": "Title (A-Z)",
+      "updated": "Recently updated"
+    },
+    "list": {
+      "quantity": "{{count}} units"
+    },
+    "detail": {
+      "nothing": "No data."
+    },
+    "delete": {
+      "title": "Delete item",
+      "message": "“{{title}}” will be deleted. This cannot be undone."
+    }
   }
 }

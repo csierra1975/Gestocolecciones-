@@ -5,7 +5,8 @@
     "accountNav": "Cuenta",
     "login": "Iniciar sesión",
     "register": "Crear cuenta",
-    "logout": "Cerrar sesión"
+    "logout": "Cerrar sesión",
+    "collections": "Mis colecciones"
   },
   "home": {
     "title": "Bienvenido",
@@ -31,7 +32,12 @@
     "email_not_verified": "Tienes que verificar tu email antes de entrar.",
     "login_locked": "Demasiados intentos fallidos. Espera unos minutos y vuelve a probar.",
     "too_many_requests": "Demasiadas peticiones. Espera un poco y vuelve a probar.",
-    "invalid_token": "El enlace no es válido o ha caducado."
+    "invalid_token": "El enlace no es válido o ha caducado.",
+    "collection_not_found": "Esta colección no existe o no es tuya.",
+    "item_not_found": "Este ítem no existe o no es tuyo.",
+    "collection_type_not_found": "Este tipo de colección no existe.",
+    "collection_version_conflict": "La colección ha cambiado desde que la abriste. Recarga e inténtalo de nuevo.",
+    "item_version_conflict": "El ítem ha cambiado desde que lo abriste. Recarga e inténtalo de nuevo."
   },
   "auth": {
     "links": "Otras opciones",
@@ -238,5 +244,142 @@
     "choosePlatform": "Elige una plataforma",
     "required": "(obligatorio)",
     "ratingValue": "{{value}} de 5"
+  },
+  "common": {
+    "retry": "Reintentar",
+    "loading": "Cargando",
+    "edit": "Editar",
+    "delete": "Borrar",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "back": "Volver",
+    "yes": "Sí",
+    "no": "No",
+    "breadcrumb": "Ruta de navegación"
+  },
+  "currencies": {
+    "EUR": "Euro (EUR)",
+    "USD": "Dólar estadounidense (USD)",
+    "GBP": "Libra esterlina (GBP)",
+    "JPY": "Yen japonés (JPY)",
+    "CHF": "Franco suizo (CHF)",
+    "CAD": "Dólar canadiense (CAD)",
+    "AUD": "Dólar australiano (AUD)",
+    "MXN": "Peso mexicano (MXN)",
+    "ARS": "Peso argentino (ARS)",
+    "CLP": "Peso chileno (CLP)",
+    "COP": "Peso colombiano (COP)",
+    "BRL": "Real brasileño (BRL)"
+  },
+  "collections": {
+    "backToList": "Volver a mis colecciones",
+    "list": {
+      "title": "Mis colecciones",
+      "create": "Nueva colección",
+      "createFirst": "Crear mi primera colección",
+      "empty": "Aún no tienes colecciones.",
+      "loading": "Cargando tus colecciones",
+      "editNamed": "Editar {{name}}",
+      "deleteNamed": "Borrar {{name}}"
+    },
+    "delete": {
+      "title": "Borrar colección",
+      "message": "Se borrará «{{name}}» con todos sus ítems. No se puede deshacer."
+    },
+    "form": {
+      "createTitle": "Nueva colección",
+      "editTitle": "Editar colección"
+    },
+    "fields": {
+      "type": "Tipo",
+      "name": "Nombre",
+      "currency": "Moneda",
+      "description": "Descripción"
+    },
+    "items": {
+      "editCollection": "Editar colección",
+      "addItem": "Añadir ítem",
+      "addFirst": "Añadir el primer ítem",
+      "empty": "Esta colección aún no tiene ítems.",
+      "noResults": "Ningún ítem coincide con los filtros.",
+      "loadMore": "Cargar más",
+      "count": "{{count}} ítems en pantalla",
+      "back": "Volver a la colección"
+    }
+  },
+  "items": {
+    "fields": {
+      "kind": "Clase",
+      "title": "Título",
+      "status": "Estado",
+      "quantity": "Cantidad",
+      "platform": "Plataforma",
+      "purchasePrice": "Precio de compra",
+      "acquiredAt": "Fecha de compra",
+      "purchasePlace": "Lugar de compra",
+      "description": "Descripción",
+      "tags": "Etiquetas (una por línea)"
+    },
+    "status": {
+      "owned": "En la colección",
+      "wishlist": "Lo quiero",
+      "sold": "Vendido",
+      "lent": "Prestado",
+      "ordered": "Pedido"
+    },
+    "grades": {
+      "sealed": "Precintado",
+      "like_new": "Como nuevo",
+      "very_good": "Muy bueno",
+      "good": "Bueno",
+      "fair": "Aceptable",
+      "poor": "Malo",
+      "for_parts": "Para piezas",
+      "missing": "Falta"
+    },
+    "seals": {
+      "factory": "De fábrica",
+      "resealed": "Reprecintado",
+      "unknown": "Desconocido"
+    },
+    "condition": {
+      "grade": "Estado general",
+      "seal": "Precinto",
+      "defects": "Defectos",
+      "notes": "Notas sobre el estado",
+      "professionalGrading": "Gradación profesional"
+    },
+    "form": {
+      "createTitle": "Añadir ítem",
+      "editTitle": "Editar ítem",
+      "general": "Datos generales",
+      "details": "Datos de {{kind}}",
+      "attributes": "Detalles",
+      "condition": "Estado de conservación",
+      "purchase": "Compra",
+      "notes": "Notas"
+    },
+    "filters": {
+      "search": "Buscar por título",
+      "all": "Todos",
+      "sort": "Ordenar por",
+      "clear": "Quitar filtros"
+    },
+    "sort": {
+      "newest": "Más recientes",
+      "oldest": "Más antiguos",
+      "title": "Título (A-Z)",
+      "updated": "Modificados hace menos"
+    },
+    "list": {
+      "quantity": "{{count}} unidades"
+    },
+    "detail": {
+      "nothing": "Sin datos."
+    },
+    "delete": {
+      "title": "Borrar ítem",
+      "message": "Se borrará «{{title}}». No se puede deshacer."
+    }
   }
 }
