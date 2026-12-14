@@ -1,6 +1,6 @@
 # 006. IGDB como proveedor principal y RAWG como respaldo
 
-- Estado: Propuesta
+- Estado: Aceptada (términos revisados en el [ADR 028](028-terminos-igdb-rawg.md))
 - Fecha: 2026-12-13
 
 ## Contexto
@@ -18,4 +18,4 @@ IGDB es el proveedor principal y RAWG el de respaldo, ambos detrás del puerto `
 ## Consecuencias
 
 - Positivas: datos ricos y un respaldo si IGDB falla.
-- Negativas: dos adaptadores que mantener; términos de uso por revisar antes de abrir la app.
+- Negativas: dos adaptadores que mantener. IGDB es gratis solo para uso no comercial (ADR 028).
