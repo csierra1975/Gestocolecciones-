@@ -136,7 +136,7 @@
     },
     "/auth/password/forgot": {
       "post": {
-        "operationId": "forgotPassword",
+        "operationId": "requestResetLink",
         "tags": ["Auth"],
         "summary": "Envía un enlace para restablecer la contraseña",
         "security": [],
@@ -179,7 +179,7 @@
     },
     "/auth/password/reset": {
       "post": {
-        "operationId": "resetPassword",
+        "operationId": "completeReset",
         "tags": ["Auth"],
         "summary": "Fija una contraseña nueva con el token del enlace",
         "security": [],
@@ -464,7 +464,7 @@
     },
     "/me": {
       "get": {
-        "operationId": "getCurrentUser",
+        "operationId": "getMe",
         "tags": ["Me"],
         "summary": "La cuenta autenticada",
         "security": [
