@@ -9,15 +9,15 @@ import { RequestBuilder } from '../../request-builder';
 
 import { CurrentUser } from '../../models/current-user';
 
-export interface GetCurrentUser$Params {}
+export interface GetMe$Params {}
 
-export function getCurrentUser(
+export function getMe(
   http: HttpClient,
   rootUrl: string,
-  params?: GetCurrentUser$Params,
+  params?: GetMe$Params,
   context?: HttpContext,
 ): Observable<StrictHttpResponse<CurrentUser>> {
-  const rb = new RequestBuilder(rootUrl, getCurrentUser.PATH, 'get');
+  const rb = new RequestBuilder(rootUrl, getMe.PATH, 'get');
   if (params) {
   }
 
@@ -29,4 +29,4 @@ export function getCurrentUser(
   );
 }
 
-getCurrentUser.PATH = '/me';
+getMe.PATH = '/me';
