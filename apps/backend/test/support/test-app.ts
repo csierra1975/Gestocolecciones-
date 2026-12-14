@@ -54,6 +54,8 @@ export interface TestApp {
   readonly sessions: InMemoryRefreshSessionRepository;
   readonly rateLimiter: InMemoryRateLimiter;
   readonly clock: TestClock;
+  /** Rutas registradas en Fastify (método y URL), para comprobar el contrato OpenAPI. */
+  readonly routes: readonly { method: string; url: string }[];
   close(): Promise<void>;
 }
 
@@ -100,6 +102,15 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     createFastifyAdapter(testConfig),
     { bufferLogs: true },
   );
+  const routes: { method: string; url: string }[] = [];
+  app
+    .getHttpAdapter()
+    .getInstance()
+    .addHook('onRoute', (route) => {
+      for (const method of [route.method].flat()) {
+        routes.push({ method, url: route.url });
+      }
+    });
   await configureApp(app, testConfig);
   await app.init();
   await app.getHttpAdapter().getInstance().ready();
@@ -111,6 +122,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     sessions,
     rateLimiter,
     clock,
+    routes,
     close: () => app.close(),
   };
 }

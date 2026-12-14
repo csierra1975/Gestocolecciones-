@@ -26,6 +26,8 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
+      # El contrato OpenAPI y el cliente Angular generado deben estar al día con el código.
+      - run: npm run api:check
 
   test:
     name: Tests y cobertura
