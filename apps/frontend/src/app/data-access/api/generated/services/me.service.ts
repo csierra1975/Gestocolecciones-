@@ -11,8 +11,8 @@ import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
 import { CurrentUser } from '../models/current-user';
-import { getCurrentUser } from '../fn/me/get-current-user';
-import { GetCurrentUser$Params } from '../fn/me/get-current-user';
+import { getMe } from '../fn/me/get-me';
+import { GetMe$Params } from '../fn/me/get-me';
 
 @Injectable({ providedIn: 'root' })
 export class MeService extends BaseService {
@@ -20,8 +20,8 @@ export class MeService extends BaseService {
     super(config, http);
   }
 
-  /** Path part for operation `getCurrentUser()` */
-  static readonly GetCurrentUserPath = '/me';
+  /** Path part for operation `getMe()` */
+  static readonly GetMePath = '/me';
 
   /**
    * La cuenta autenticada.
@@ -29,15 +29,15 @@ export class MeService extends BaseService {
    *
    *
    * This method provides access to the full `HttpResponse`, allowing access to response headers.
-   * To access only the response body, use `getCurrentUser()` instead.
+   * To access only the response body, use `getMe()` instead.
    *
    * This method doesn't expect any request body.
    */
-  getCurrentUser$Response(
-    params?: GetCurrentUser$Params,
+  getMe$Response(
+    params?: GetMe$Params,
     context?: HttpContext,
   ): Observable<StrictHttpResponse<CurrentUser>> {
-    const obs = getCurrentUser(this.http, this.rootUrl, params, context);
+    const obs = getMe(this.http, this.rootUrl, params, context);
     return obs;
   }
 
@@ -47,12 +47,12 @@ export class MeService extends BaseService {
    *
    *
    * This method provides access only to the response body.
-   * To access the full response (for headers, for example), `getCurrentUser$Response()` instead.
+   * To access the full response (for headers, for example), `getMe$Response()` instead.
    *
    * This method doesn't expect any request body.
    */
-  getCurrentUser(params?: GetCurrentUser$Params, context?: HttpContext): Observable<CurrentUser> {
-    const resp = this.getCurrentUser$Response(params, context);
+  getMe(params?: GetMe$Params, context?: HttpContext): Observable<CurrentUser> {
+    const resp = this.getMe$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<CurrentUser>): CurrentUser => r.body));
   }
 }

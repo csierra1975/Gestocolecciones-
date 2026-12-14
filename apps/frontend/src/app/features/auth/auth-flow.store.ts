@@ -58,8 +58,8 @@ export const AuthFlowStore = signalStore(
       requestVerificationEmail: (body: ResendVerificationRequest) =>
         run(() => api.resendVerification({ body })),
       requestPasswordReset: (body: ForgotPasswordRequest) =>
-        run(() => api.forgotPassword({ body })),
-      resetPassword: (body: ResetPasswordRequest) => run(() => api.resetPassword({ body })),
+        run(() => api.requestResetLink({ body })),
+      resetPassword: (body: ResetPasswordRequest) => run(() => api.completeReset({ body })),
       /** Reenvío desde el login cuando la cuenta no está verificada: conserva el error. */
       async resendVerification(body: ResendVerificationRequest): Promise<void> {
         try {

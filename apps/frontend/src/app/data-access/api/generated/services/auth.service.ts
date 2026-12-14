@@ -10,8 +10,8 @@ import { BaseService } from '../base-service';
 import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
-import { forgotPassword } from '../fn/auth/forgot-password';
-import { ForgotPassword$Params } from '../fn/auth/forgot-password';
+import { completeReset } from '../fn/auth/complete-reset';
+import { CompleteReset$Params } from '../fn/auth/complete-reset';
 import { login } from '../fn/auth/login';
 import { Login$Params } from '../fn/auth/login';
 import { logout } from '../fn/auth/logout';
@@ -20,10 +20,10 @@ import { refreshSession } from '../fn/auth/refresh-session';
 import { RefreshSession$Params } from '../fn/auth/refresh-session';
 import { register } from '../fn/auth/register';
 import { Register$Params } from '../fn/auth/register';
+import { requestResetLink } from '../fn/auth/request-reset-link';
+import { RequestResetLink$Params } from '../fn/auth/request-reset-link';
 import { resendVerification } from '../fn/auth/resend-verification';
 import { ResendVerification$Params } from '../fn/auth/resend-verification';
-import { resetPassword } from '../fn/auth/reset-password';
-import { ResetPassword$Params } from '../fn/auth/reset-password';
 import { SessionResponse } from '../models/session-response';
 import { verifyEmail } from '../fn/auth/verify-email';
 import { VerifyEmail$Params } from '../fn/auth/verify-email';
@@ -106,8 +106,8 @@ export class AuthService extends BaseService {
     return resp.pipe(map((r: StrictHttpResponse<void>): void => r.body));
   }
 
-  /** Path part for operation `forgotPassword()` */
-  static readonly ForgotPasswordPath = '/auth/password/forgot';
+  /** Path part for operation `requestResetLink()` */
+  static readonly RequestResetLinkPath = '/auth/password/forgot';
 
   /**
    * Envía un enlace para restablecer la contraseña.
@@ -115,15 +115,15 @@ export class AuthService extends BaseService {
    *
    *
    * This method provides access to the full `HttpResponse`, allowing access to response headers.
-   * To access only the response body, use `forgotPassword()` instead.
+   * To access only the response body, use `requestResetLink()` instead.
    *
    * This method sends `application/json` and handles request body of type `application/json`.
    */
-  forgotPassword$Response(
-    params: ForgotPassword$Params,
+  requestResetLink$Response(
+    params: RequestResetLink$Params,
     context?: HttpContext,
   ): Observable<StrictHttpResponse<void>> {
-    const obs = forgotPassword(this.http, this.rootUrl, params, context);
+    const obs = requestResetLink(this.http, this.rootUrl, params, context);
     return obs;
   }
 
@@ -133,17 +133,17 @@ export class AuthService extends BaseService {
    *
    *
    * This method provides access only to the response body.
-   * To access the full response (for headers, for example), `forgotPassword$Response()` instead.
+   * To access the full response (for headers, for example), `requestResetLink$Response()` instead.
    *
    * This method sends `application/json` and handles request body of type `application/json`.
    */
-  forgotPassword(params: ForgotPassword$Params, context?: HttpContext): Observable<void> {
-    const resp = this.forgotPassword$Response(params, context);
+  requestResetLink(params: RequestResetLink$Params, context?: HttpContext): Observable<void> {
+    const resp = this.requestResetLink$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<void>): void => r.body));
   }
 
-  /** Path part for operation `resetPassword()` */
-  static readonly ResetPasswordPath = '/auth/password/reset';
+  /** Path part for operation `completeReset()` */
+  static readonly CompleteResetPath = '/auth/password/reset';
 
   /**
    * Fija una contraseña nueva con el token del enlace.
@@ -151,15 +151,15 @@ export class AuthService extends BaseService {
    *
    *
    * This method provides access to the full `HttpResponse`, allowing access to response headers.
-   * To access only the response body, use `resetPassword()` instead.
+   * To access only the response body, use `completeReset()` instead.
    *
    * This method sends `application/json` and handles request body of type `application/json`.
    */
-  resetPassword$Response(
-    params: ResetPassword$Params,
+  completeReset$Response(
+    params: CompleteReset$Params,
     context?: HttpContext,
   ): Observable<StrictHttpResponse<void>> {
-    const obs = resetPassword(this.http, this.rootUrl, params, context);
+    const obs = completeReset(this.http, this.rootUrl, params, context);
     return obs;
   }
 
@@ -169,12 +169,12 @@ export class AuthService extends BaseService {
    *
    *
    * This method provides access only to the response body.
-   * To access the full response (for headers, for example), `resetPassword$Response()` instead.
+   * To access the full response (for headers, for example), `completeReset$Response()` instead.
    *
    * This method sends `application/json` and handles request body of type `application/json`.
    */
-  resetPassword(params: ResetPassword$Params, context?: HttpContext): Observable<void> {
-    const resp = this.resetPassword$Response(params, context);
+  completeReset(params: CompleteReset$Params, context?: HttpContext): Observable<void> {
+    const resp = this.completeReset$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<void>): void => r.body));
   }
 

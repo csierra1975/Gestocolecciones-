@@ -4,3 +4,7 @@ coverage
 .angular
 apps/api/drizzle
 package-lock.json
+
+# Resultados de Playwright
+**/test-results
+**/playwright-report
