@@ -334,7 +334,8 @@
       "loadMore": "Load more",
       "count": "{{count}} items shown",
       "back": "Back to the collection",
-      "customFields": "Your own fields"
+      "customFields": "Your own fields",
+      "stats": "Statistics"
     }
   },
   "items": {
@@ -507,5 +508,25 @@
       "delete": "The photo couldn't be deleted. Try again.",
       "generic": "The photo couldn't be uploaded. Try again."
     }
+  },
+  "stats": {
+    "title": "Statistics",
+    "summary": "Summary",
+    "items": "Items",
+    "units": "Units",
+    "spent": "Spent",
+    "currencyNote": "Each currency is added up separately: they aren't converted.",
+    "byStatus": "By status",
+    "byKind": "By kind",
+    "byPlatform": "By platform",
+    "byGrade": "By condition",
+    "noPlatform": "No platform",
+    "noCondition": "No condition given",
+    "unknown": "Other",
+    "addedByMonth": "Added in the last 12 months",
+    "showTable": "Show as table",
+    "month": "Month",
+    "added": "Items added",
+    "empty": "Nothing to count yet: add items and you'll see the summary here."
   }
 }

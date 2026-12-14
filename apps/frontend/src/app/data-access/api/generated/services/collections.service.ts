@@ -12,12 +12,15 @@ import { StrictHttpResponse } from '../strict-http-response';
 
 import { Collection } from '../models/collection';
 import { CollectionList } from '../models/collection-list';
+import { CollectionStats } from '../models/collection-stats';
 import { createCollection } from '../fn/collections/create-collection';
 import { CreateCollection$Params } from '../fn/collections/create-collection';
 import { deleteCollection } from '../fn/collections/delete-collection';
 import { DeleteCollection$Params } from '../fn/collections/delete-collection';
 import { getCollection } from '../fn/collections/get-collection';
 import { GetCollection$Params } from '../fn/collections/get-collection';
+import { getCollectionStats } from '../fn/collections/get-collection-stats';
+import { GetCollectionStats$Params } from '../fn/collections/get-collection-stats';
 import { listCollections } from '../fn/collections/list-collections';
 import { ListCollections$Params } from '../fn/collections/list-collections';
 import { updateCollection } from '../fn/collections/update-collection';
@@ -251,5 +254,44 @@ export class CollectionsService extends BaseService {
   ): Observable<Collection> {
     const resp = this.updateCustomFields$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<Collection>): Collection => r.body));
+  }
+
+  /** Path part for operation `getCollectionStats()` */
+  static readonly GetCollectionStatsPath = '/collections/{collectionId}/stats';
+
+  /**
+   * Resumen de una colección propia: recuentos, importes por moneda y altas por mes.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `getCollectionStats()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getCollectionStats$Response(
+    params: GetCollectionStats$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<CollectionStats>> {
+    const obs = getCollectionStats(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Resumen de una colección propia: recuentos, importes por moneda y altas por mes.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `getCollectionStats$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getCollectionStats(
+    params: GetCollectionStats$Params,
+    context?: HttpContext,
+  ): Observable<CollectionStats> {
+    const resp = this.getCollectionStats$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<CollectionStats>): CollectionStats => r.body));
   }
 }

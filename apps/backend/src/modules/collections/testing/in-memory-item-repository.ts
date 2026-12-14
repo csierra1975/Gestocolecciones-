@@ -1,11 +1,16 @@
 import type { ItemPage, ItemPageRequest, ItemReader } from '../application/ports/item-reader.js';
 import type { ItemRepository } from '../application/ports/item-repository.js';
-import { Item } from '../domain/item.js';
+import { Item, type ItemProps } from '../domain/item.js';
 import { isSatisfiedBy, sortValueOf, type ItemSpec } from '../domain/item-specification.js';
 
 /** Repositorio de ítems en memoria con la misma semántica que el de PostgreSQL. */
 export class InMemoryItemRepository implements ItemRepository, ItemReader {
   private readonly rows = new Map<string, Item>();
+
+  /** Datos de todos los ítems, para el lado de lectura de estadísticas en memoria. */
+  allProps(): ItemProps[] {
+    return [...this.rows.values()].map((item) => item.toProps());
+  }
 
   findOwned(collectionId: string, itemId: string, ownerId: string): Promise<Item | null> {
     const item = this.rows.get(itemId);

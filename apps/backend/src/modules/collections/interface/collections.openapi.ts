@@ -1,4 +1,5 @@
 import {
+  collectionStatsSchema,
   collectionListSchema,
   collectionSchema,
   createCollectionRequestSchema,
@@ -59,6 +60,21 @@ export const COLLECTIONS_OPERATIONS: readonly ApiOperation[] = [
     requestHeaders: [{ name: 'If-Match', description: 'ETag de la versión editada (W/"n")' }],
     responses: { 200: { description: 'Editada; ETag con la nueva versión', body: collection } },
     errors: [400, 401, 404, 409],
+  },
+  {
+    method: 'get',
+    path: '/collections/{collectionId}/stats',
+    operationId: 'getCollectionStats',
+    tag,
+    summary: 'Resumen de una colección propia: recuentos, importes por moneda y altas por mes',
+    auth: 'bearer',
+    responses: {
+      200: {
+        description: 'Estadísticas de la colección',
+        body: { name: 'CollectionStats', schema: collectionStatsSchema },
+      },
+    },
+    errors: [401, 404],
   },
   {
     method: 'put',

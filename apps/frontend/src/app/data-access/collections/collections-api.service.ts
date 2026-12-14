@@ -11,6 +11,7 @@ import { catchError, map, shareReplay, throwError, type Observable } from 'rxjs'
 import { ApiConfiguration } from '../api/generated/api-configuration';
 import { listItems } from '../api/generated/fn/items/list-items';
 import type { Collection } from '../api/generated/models/collection';
+import type { CollectionStats } from '../api/generated/models/collection-stats';
 import type { CreateCollectionRequest } from '../api/generated/models/create-collection-request';
 import type { CreateItemRequest } from '../api/generated/models/create-item-request';
 import type { Item } from '../api/generated/models/item';
@@ -93,6 +94,11 @@ export class CollectionsApi {
       'If-Match': etagOf(collection.version),
       body,
     });
+  }
+
+  /** Resumen de la colección: recuentos, gasto por moneda y altas de los últimos 12 meses. */
+  getCollectionStats(collectionId: string): Observable<CollectionStats> {
+    return this.collections.getCollectionStats({ collectionId });
   }
 
   deleteCollection(collectionId: string): Observable<void> {

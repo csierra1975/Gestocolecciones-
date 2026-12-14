@@ -62,6 +62,12 @@ const CASES: readonly IsolationCase[] = [
   },
   {
     method: 'get',
+    path: '/collections/{collectionId}/stats',
+    url: (o) => `/collections/${o.collectionId}/stats`,
+    expectedCode: 'collection_not_found',
+  },
+  {
+    method: 'get',
     path: '/collections/{collectionId}/items',
     url: (o) => `/collections/${o.collectionId}/items?status=owned&attr.region=pal`,
     expectedCode: 'collection_not_found',

@@ -19,7 +19,12 @@ import {
   REFRESH_SESSION_REPOSITORY,
   USER_REPOSITORY,
 } from '../../src/modules/identity/index.js';
-import { COLLECTION_REPOSITORY, ITEM_REPOSITORY } from '../../src/modules/collections/index.js';
+import {
+  COLLECTION_REPOSITORY,
+  COLLECTION_STATS_READER,
+  ITEM_REPOSITORY,
+} from '../../src/modules/collections/index.js';
+import { InMemoryCollectionStatsReader } from '../../src/modules/collections/testing/in-memory-collection-stats-reader.js';
 import { InMemoryCollectionRepository } from '../../src/modules/collections/testing/in-memory-collection-repository.js';
 import { InMemoryItemRepository } from '../../src/modules/collections/testing/in-memory-item-repository.js';
 import { CATALOG_ENTRY_REPOSITORY, PLATFORM_CATALOG } from '../../src/modules/catalog/index.js';
@@ -136,6 +141,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(collections)
     .overrideProvider(ITEM_REPOSITORY)
     .useValue(items)
+    .overrideProvider(COLLECTION_STATS_READER)
+    .useValue(new InMemoryCollectionStatsReader(() => items.allProps()))
     .overrideProvider(PLATFORM_CATALOG)
     .useValue(platforms)
     .overrideProvider(CATALOG_ENTRY_REPOSITORY)
