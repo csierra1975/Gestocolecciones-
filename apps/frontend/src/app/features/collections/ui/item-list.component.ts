@@ -2,13 +2,13 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { ItemKindDefinition } from '@gestocolecciones/contracts';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { TagModule } from 'primeng/tag';
+import { statusToneClass } from './status-tone';
 import type { Item } from '../../../data-access/api/generated/models/item';
 
 /** Lista de ítems de una colección: título, clase, plataforma, estado y conservación. */
 @Component({
   selector: 'app-item-list',
-  imports: [RouterLink, TranslocoPipe, TagModule],
+  imports: [RouterLink, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ul class="item-list">
@@ -31,9 +31,13 @@ import type { Item } from '../../../data-access/api/generated/models/item';
             </span>
           </div>
           <div class="item-row__tags">
-            <p-tag [value]="'items.status.' + item.status | transloco" severity="secondary" />
+            <span [class]="statusClass(item.status)">{{
+              'items.status.' + item.status | transloco
+            }}</span>
             @if (item.condition) {
-              <p-tag [value]="'items.grades.' + item.condition.grade | transloco" severity="info" />
+              <span class="grade-chip">{{
+                'items.grades.' + item.condition.grade | transloco
+              }}</span>
             }
           </div>
         </li>
@@ -44,6 +48,7 @@ import type { Item } from '../../../data-access/api/generated/models/item';
     .item-list {
       display: flex;
       flex-direction: column;
+      gap: 0.5rem;
       margin: 0;
       padding: 0;
       list-style: none;
@@ -54,13 +59,14 @@ import type { Item } from '../../../data-access/api/generated/models/item';
       justify-content: space-between;
       align-items: center;
       gap: 0.5rem 1rem;
-      padding: 0.75rem 0;
-      border-bottom: 1px solid var(--p-content-border-color);
+      padding: 0.5rem 1rem 0.75rem 1.25rem;
+      border-radius: var(--gc-radius-panel);
+      background: var(--p-content-background);
+      box-shadow: var(--gc-shadow-soft);
     }
     .item-row__main {
       display: flex;
       flex-direction: column;
-      gap: 0.25rem;
       min-width: 0;
     }
     .item-row__title {
@@ -68,8 +74,14 @@ import type { Item } from '../../../data-access/api/generated/models/item';
       align-items: center;
       min-height: 44px;
       font-size: 1.125rem;
+      font-weight: 700;
       overflow-wrap: anywhere;
       color: inherit;
+      text-decoration: none;
+    }
+    .item-row__title:hover {
+      color: var(--p-primary-color);
+      text-decoration: underline;
     }
     .item-row__meta {
       display: flex;
@@ -82,12 +94,21 @@ import type { Item } from '../../../data-access/api/generated/models/item';
       flex-wrap: wrap;
       gap: 0.5rem;
     }
+    .grade-chip {
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      background: var(--p-content-hover-background);
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
   `,
 })
 export class ItemListComponent {
   readonly items = input.required<readonly Item[]>();
   readonly kinds = input.required<readonly ItemKindDefinition[]>();
   readonly platformNames = input.required<ReadonlyMap<string, string>>();
+
+  protected readonly statusClass = statusToneClass;
 
   protected kindLabelKey(kind: string): string {
     return this.kinds().find((k) => k.kind === kind)?.labelKey ?? kind;

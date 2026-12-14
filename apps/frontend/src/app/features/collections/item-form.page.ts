@@ -202,8 +202,7 @@ interface KindSections {
     }
     .page-title {
       margin: 0;
-      font-size: 1.75rem;
-      font-weight: 500;
+      font-size: 2rem;
     }
     .item-form {
       display: flex;
@@ -216,14 +215,19 @@ interface KindSections {
       gap: 1rem;
       min-width: 0;
       margin: 0;
-      padding: 0;
+      padding: 1.25rem 1.5rem 1.5rem;
       border: 0;
+      border-radius: var(--gc-radius-panel);
+      background: var(--p-content-background);
+      box-shadow: var(--gc-shadow-soft);
     }
     .form-section__title {
-      margin-bottom: 1rem;
+      float: left;
+      width: 100%;
+      margin-bottom: 0.25rem;
       padding: 0;
       font-size: 1.25rem;
-      font-weight: 500;
+      font-weight: 800;
     }
     .form-skeleton {
       display: flex;

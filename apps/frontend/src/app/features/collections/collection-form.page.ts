@@ -117,7 +117,12 @@ function collectionFields(types: readonly CollectionType[], isEdit: boolean): Fi
         }
         @case ('ready') {
           @if (editor(); as editor) {
-            <form class="form-stack" [formGroup]="editor.form" (ngSubmit)="submit()" novalidate>
+            <form
+              class="form-stack panel"
+              [formGroup]="editor.form"
+              (ngSubmit)="submit()"
+              novalidate
+            >
               <div aria-live="polite">
                 @if (store.saveError(); as error) {
                   <p-message severity="error">{{ errorKey(error.code) | transloco }}</p-message>
@@ -156,8 +161,7 @@ function collectionFields(types: readonly CollectionType[], isEdit: boolean): Fi
     }
     .page-title {
       margin: 0;
-      font-size: 1.75rem;
-      font-weight: 500;
+      font-size: 2rem;
     }
     .form-skeleton {
       display: flex;

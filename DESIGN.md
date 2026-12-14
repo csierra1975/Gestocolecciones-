@@ -2,37 +2,41 @@
 
 Decisiones visuales del producto. Lo aplican la skill de frontend (`.claude/skills/frontend`) y cualquier herramienta de diseño que lea `DESIGN.md` (Hallmark lo trata como sistema bloqueado). Cambiar algo aquí es una decisión de producto: hazlo en un PR propio.
 
-Estado: **propuesta inicial**, pendiente de validar con pantallas reales.
+Estado: **en uso** desde la fase 2 (pantallas de colecciones e ítems).
 
 ## Carácter
 
-Una herramienta de coleccionista: ordenada, precisa y cálida. Las protagonistas son las portadas y las fotos de los ítems; la interfaz se aparta. Densidad media en escritorio (listados largos), cómoda en móvil.
+Una app de coleccionista para disfrutar, no una herramienta de oficina: **moderna, colorida y amable**. Color con contrastes suaves (pasteles con texto oscuro del mismo tono, nada de blanco y negro puros) y un minimalismo moderado: aire y orden, pero con color, formas redondeadas y algún detalle con personalidad. Las protagonistas siguen siendo las colecciones, las portadas y las fotos de los ítems.
 
 ## Base técnica
 
-- PrimeNG en modo con estilos, preset **Material** de `@primeuix/themes` extendido con `definePreset` en `apps/frontend/src/app/core/theme/gesto-preset.ts`.
-- Modo claro y oscuro (`.app-dark`), siguiendo el sistema por defecto y elegible en preferencias.
+- PrimeNG en modo con estilos, preset **Aura** de `@primeuix/themes` extendido con `definePreset` en `apps/frontend/src/app/core/theme/gesto-preset.ts`.
+- Tokens propios (tonos, radios de tarjeta, sombra suave, fondo de página) en `apps/frontend/src/styles.scss`, siempre con `light-dark()` para el modo oscuro (`.app-dark`).
 
 ## Color
 
-| Rol               | Valor de partida                                                                 | Uso                                              |
-| ----------------- | -------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Primary           | paleta **teal** (500 `#009688`, 700 `#00796B` en claro; 300 `#4DB6AC` en oscuro) | Acción principal, selección, foco                |
-| Tertiary / acento | paleta **amber** (500 `#FFC107`)                                                 | Solo valoraciones, logros y destacados puntuales |
-| Surface           | grises neutros ligeramente cálidos (paleta `stone` / `zinc`)                     | Fondos y contenedores por niveles tonales        |
-| Error             | paleta **red** del preset                                                        | Errores y acciones destructivas                  |
+| Rol     | Valor                                                                                   | Uso                                                    |
+| ------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Primary | paleta **violet** (600 `#7C3AED` en claro, 300 `#C4B5FD` en oscuro)                     | Acción principal, enlaces, foco, navegación activa     |
+| Surface | neutros con tinte **lavanda** (50 `#FAF8FD` fondo de página, 0 `#FFFFFF` paneles)       | Fondo de página y paneles; el texto es 800 `#322D42`   |
+| Tonos   | **lilac, mint, coral, sky, sun, rose**: fondo pastel, texto oscuro del tono y un acento | Tarjetas de colección, cabeceras y etiquetas de estado |
+| Error   | paleta **red** del preset                                                               | Errores                                                |
 
-Un solo acento dominante. Sin degradados.
+- Cada colección tiene un tono estable calculado a partir de su id (`shared/ui/tone.ts`). Su tarjeta y la cabecera de sus páginas usan ese tono.
+- Estados de un ítem: en la colección = mint, lo quiero = rose, pedido = lilac, prestado = sky, vendido = sun. El color siempre acompaña al texto, nunca lo sustituye.
+- Contraste: texto del tono sobre su fondo ≥ 6:1; texto normal ≥ 4,5:1; controles ≥ 3:1. Suave a la vista, pero siempre AA.
+- Sin degradados.
 
 ## Tipografía
 
-- Familia: **Roboto Flex** (variable, autoalojada), con respaldo `system-ui, sans-serif`.
-- Escala M3: display 57/45/36, headline 32/28/24, title 22/16/14, body 16/14/12, label 14/12/11 px.
-- Cuerpo a 16 px; títulos en peso 500; números tabulares (`font-variant-numeric: tabular-nums`) en tablas, precios y estadísticas.
+- Familia: **Nunito** (variable, autoalojada con `@fontsource-variable/nunito`), con respaldo `system-ui, sans-serif`. Redondeada y cercana.
+- Cuerpo a 16 px; títulos en peso 800; etiquetas y botones en 700.
+- Números tabulares (`font-variant-numeric: tabular-nums`) en tablas, precios y estadísticas.
 
 ## Forma
 
-Radios: 4 (chips, inputs), 8 (botones), 12 (tarjetas), 16 (diálogos), 28 (hojas inferiores), full (avatares, FAB).
+- Radios: 6 (chips pequeños), 10 (inputs), 14 (controles), 18 (paneles), 20 (tarjetas y cabeceras), 24 (diálogos), píldora (botones, etiquetas y enlaces de navegación).
+- Paneles blancos con una sombra muy suave sobre el fondo lavanda, en vez de bordes duros.
 
 ## Espaciado y layout
 

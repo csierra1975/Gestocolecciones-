@@ -169,7 +169,7 @@ const isFilterable = (field: FieldDefinition): boolean =>
   styles: `
     .filters {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
       gap: 1rem;
       align-items: end;
     }

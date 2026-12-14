@@ -6,9 +6,10 @@ Los valores concretos (paleta, fuentes, radios) están en [`DESIGN.md`](../../..
 
 ## 1. Tema y tokens
 
-- El tema se define una vez en `core/theme/gesto-preset.ts` con `definePreset` sobre el preset **Material** de `@primeuix/themes`, y se registra con `providePrimeNG` en `app.config.ts`. Modo oscuro con `darkModeSelector: '.app-dark'`, que respeta `prefers-color-scheme` y la preferencia del usuario.
+- El tema se define una vez en `core/theme/gesto-preset.ts` con `definePreset` sobre el preset **Aura** de `@primeuix/themes`, y se registra con `providePrimeNG` en `app.config.ts`. Modo oscuro con `darkModeSelector: '.app-dark'`; todos los tokens llevan variante clara y oscura con `light-dark()`.
+- **Estilo del producto** (decisión de la persona): moderno, colorido y amable; ni de oficina ni «profesional». Contrastes suaves (pasteles con texto oscuro del mismo tono, fondo lavanda, nada de blanco y negro puros) y minimalismo moderado: aire y orden, con color y formas redondeadas. Los tonos (`tone tone--mint|coral|sky|sun|lilac|rose`) dan color a tarjetas de colección, cabeceras y etiquetas de estado; `toneFor(id)` da a cada colección su color estable. Paneles blancos (`.panel`) con sombra suave sobre el fondo de página, botones y etiquetas en píldora, tipografía Nunito con títulos en 800.
 - Se personaliza en este orden: **tokens semánticos** del preset (`primary`, `colorScheme.light/dark.surface`, `focusRing`...) → tokens de componente en el preset → como último recurso, `pt` (pass-through) o clases. Nunca CSS que pise clases internas `.p-*` con `!important`.
-- En los estilos propios, solo variables CSS del tema (`var(--p-primary-color)`, `var(--p-surface-100)`, `var(--p-content-border-radius)`...) o las variables del proyecto definidas en `styles/tokens.css`. **Ningún color, fuente, sombra ni radio literal** fuera de esos ficheros.
+- En los estilos propios, solo variables CSS del tema (`var(--p-primary-color)`, `var(--p-surface-100)`, `var(--p-content-border-radius)`...) o las variables del proyecto (`--gc-*`, `--tone-*`) definidas en `src/styles.scss`. **Ningún color, fuente, sombra ni radio literal** fuera de esos ficheros.
 - Espaciado en una escala de 4 px (4, 8, 12, 16, 24, 32, 48, 64). Nada de valores sueltos como 13 px.
 
 ## 2. Material Design 3 aplicado

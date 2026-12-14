@@ -23,7 +23,12 @@ import { AuthSessionService } from './data-access/auth/auth-session.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="app-header">
-      <a class="app-brand" routerLink="/">{{ 'app.name' | transloco }}</a>
+      <a class="app-brand" routerLink="/">
+        <span class="app-brand__mark" aria-hidden="true"
+          ><span></span><span></span><span></span><span></span
+        ></span>
+        {{ 'app.name' | transloco }}
+      </a>
       <nav class="app-nav" [attr.aria-label]="'app.accountNav' | transloco">
         @if (session.isAuthenticated()) {
           <a
@@ -64,31 +69,75 @@ import { AuthSessionService } from './data-access/auth/auth-session.service';
       justify-content: space-between;
       align-items: center;
       gap: 0.5rem 1rem;
-      padding: 1rem 1.5rem;
+      margin: 0.75rem;
+      padding: 0.5rem 1rem 0.5rem 1.25rem;
+      border-radius: var(--gc-radius-card);
+      background: var(--p-content-background);
+      box-shadow: var(--gc-shadow-soft);
     }
     .app-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 44px;
       font-size: 1.375rem;
-      font-weight: 500;
-      color: inherit;
+      font-weight: 800;
+      color: var(--p-primary-color);
       text-decoration: none;
+    }
+    .app-brand__mark {
+      display: inline-grid;
+      grid-template-columns: repeat(2, 0.5rem);
+      gap: 0.1875rem;
+    }
+    .app-brand__mark span {
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 999px;
+    }
+    .app-brand__mark span:nth-child(1) {
+      background: var(--gc-lilac-accent);
+    }
+    .app-brand__mark span:nth-child(2) {
+      background: var(--gc-coral-accent);
+    }
+    .app-brand__mark span:nth-child(3) {
+      background: var(--gc-mint-accent);
+    }
+    .app-brand__mark span:nth-child(4) {
+      background: var(--gc-sun-accent);
     }
     .app-nav {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.5rem 1rem;
+      gap: 0.25rem 0.5rem;
     }
     .app-nav__link {
       display: inline-flex;
       align-items: center;
       min-height: 44px;
+      padding: 0 0.875rem;
+      border-radius: 999px;
+      color: var(--p-text-color);
+      font-weight: 600;
+      text-decoration: none;
       overflow-wrap: anywhere;
     }
+    .app-nav__link:hover {
+      background: var(--p-content-hover-background);
+    }
     .app-nav__link--active {
-      font-weight: 500;
+      background: var(--gc-lilac-bg);
+      color: var(--gc-lilac-fg);
     }
     .app-main {
-      padding: 0 1.5rem 1.5rem;
+      padding: 1rem 1rem 2rem;
+    }
+    @media (min-width: 600px) {
+      .app-main {
+        padding: 1.5rem 1.5rem 3rem;
+      }
     }
   `,
 })

@@ -14,13 +14,14 @@ import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MessageModule } from 'primeng/message';
 import { SkeletonModule } from 'primeng/skeleton';
-import { TagModule } from 'primeng/tag';
 import { injectActiveLang } from '../../core/i18n/active-lang';
 import type { Item } from '../../data-access/api/generated/models/item';
+import { toneClass, toneFor } from '../../shared/ui/tone';
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
 import { errorKey, isNotFound } from './feedback';
 import { ItemDetailStore } from './item-detail.store';
 import { itemValues, NOTES_FIELDS, PURCHASE_FIELDS } from './item-form-model';
+import { statusToneClass } from './ui/status-tone';
 import { displayValue, type DisplayContext, type DisplayValue } from './ui/attribute-value';
 
 interface DetailRow {
@@ -82,7 +83,6 @@ function conditionRows(item: Item, componentLabels: ReadonlyMap<string, string>)
     ConfirmDialogModule,
     MessageModule,
     SkeletonModule,
-    TagModule,
     LoadErrorComponent,
   ],
   providers: [ItemDetailStore, ConfirmationService],
@@ -115,14 +115,16 @@ function conditionRows(item: Item, componentLabels: ReadonlyMap<string, string>)
         }
         @case ('ready') {
           @if (store.item(); as item) {
-            <header class="page-header">
+            <header [class]="'page-header ' + toneOf(item.collectionId)">
               <div class="page-header__text">
                 <h1 class="page-title">{{ item.title }}</h1>
                 <div class="page-tags">
                   @if (store.kind(); as kind) {
                     <span class="page-kind">{{ kind.labelKey | transloco }}</span>
                   }
-                  <p-tag [value]="'items.status.' + item.status | transloco" severity="secondary" />
+                  <span [class]="statusClass(item.status)">{{
+                    'items.status.' + item.status | transloco
+                  }}</span>
                 </div>
               </div>
               <div class="page-actions">
@@ -147,7 +149,7 @@ function conditionRows(item: Item, componentLabels: ReadonlyMap<string, string>)
             </div>
 
             @for (section of sections(); track section.titleKey) {
-              <section class="detail-section">
+              <section class="detail-section panel">
                 <h2 class="detail-section__title">{{ section.titleKey | transloco }}</h2>
                 @if (section.rows.length === 0) {
                   <p class="detail-empty">{{ 'items.detail.nothing' | transloco }}</p>
@@ -195,8 +197,12 @@ function conditionRows(item: Item, componentLabels: ReadonlyMap<string, string>)
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: flex-end;
       gap: 1rem;
+      padding: 1.5rem;
+      border-radius: var(--gc-radius-card);
+      background: var(--tone-bg);
+      color: var(--tone-fg);
     }
     .page-header__text {
       display: flex;
@@ -206,8 +212,7 @@ function conditionRows(item: Item, componentLabels: ReadonlyMap<string, string>)
     }
     .page-title {
       margin: 0;
-      font-size: 1.75rem;
-      font-weight: 500;
+      font-size: 2rem;
       overflow-wrap: break-word;
     }
     .page-tags {
@@ -217,7 +222,7 @@ function conditionRows(item: Item, componentLabels: ReadonlyMap<string, string>)
       gap: 0.5rem 1rem;
     }
     .page-kind {
-      color: var(--p-text-muted-color);
+      font-weight: 700;
     }
     .page-actions {
       display: flex;
@@ -230,9 +235,8 @@ function conditionRows(item: Item, componentLabels: ReadonlyMap<string, string>)
       gap: 1rem;
     }
     .detail-section__title {
-      margin: 0 0 0.75rem;
+      margin: 0 0 1rem;
       font-size: 1.25rem;
-      font-weight: 500;
     }
     .detail-list {
       display: grid;
@@ -264,6 +268,8 @@ export class ItemDetailPage implements OnInit {
   private readonly router = inject(Router);
   private readonly lang = injectActiveLang();
   protected readonly errorKey = errorKey;
+  protected readonly statusClass = statusToneClass;
+  protected readonly toneOf = (id: string): string => toneClass(toneFor(id));
   protected readonly isNotFound = isNotFound;
 
   protected readonly sections = computed<DetailSection[]>(() => {
