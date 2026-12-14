@@ -41,6 +41,23 @@ describe('problemDetailsInterceptor', () => {
     expect((error as ApiError).translationKey).toBe('errors.not_found');
   });
 
+  it('lee el Problem Details también cuando la petición se hizo como texto', async () => {
+    const request = firstValueFrom(
+      http.post('/api/v1/auth/register', {}, { responseType: 'text' }),
+    );
+    backend.expectOne('/api/v1/auth/register').flush(
+      JSON.stringify({
+        type: 'about:blank',
+        title: 'Too Many Requests',
+        status: 429,
+        code: 'too_many_requests',
+      }),
+      { status: 429, statusText: 'Too Many Requests' },
+    );
+
+    await expect(request).rejects.toMatchObject({ status: 429, code: 'too_many_requests' });
+  });
+
   it('usa códigos genéricos si la respuesta no es Problem Details', async () => {
     const request = firstValueFrom(http.get('/x'));
     backend.expectOne('/x').flush('boom', { status: 502, statusText: 'Bad Gateway' });

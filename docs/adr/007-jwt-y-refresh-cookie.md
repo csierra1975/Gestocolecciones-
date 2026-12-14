@@ -20,6 +20,14 @@ Token de acceso JWT de 10 a 15 minutos, firmado con clave asimétrica y guardado
 - Errores de login genéricos (`401 invalid_credentials`) para email inexistente, contraseña incorrecta o cuenta desactivada, con un hash señuelo para igualar tiempos. Solo con la contraseña correcta se responde `403 email_not_verified`.
 - Dos pestañas que renuevan a la vez con el mismo refresh token disparan la detección de reutilización: el interceptor del frontend debe renovar una sola vez y en cola.
 
+### Implementación en el frontend (fase 1)
+
+- `SessionStore` (core) guarda token, caducidad y usuario solo en memoria. Al recargar la página se pierde y se recupera con `/auth/refresh`.
+- Restauración silenciosa al arrancar, sin bloquear el arranque, y solo si existe la cookie `XSRF-TOKEN`: sin ella no hay sesión y se evita un 401 seguro. Los guards esperan a esa misma renovación.
+- `authInterceptor` añade `Authorization` a la API salvo en `/auth/*`. Ante un 401 renueva una sola vez para todas las peticiones en vuelo (observable compartido) y las repite; si la renovación falla, la sesión queda cerrada y el 401 sigue su curso.
+- `core` define el puerto `SESSION_REFRESHER` y `data-access` lo implementa con el cliente generado, para respetar las fronteras entre capas.
+- El `returnUrl` del login solo acepta rutas internas, para evitar redirecciones abiertas.
+
 ## Alternativas
 
 - Sesiones de servidor puras: más estado compartido y peor encaje con la API.
