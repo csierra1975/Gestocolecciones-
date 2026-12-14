@@ -22,7 +22,7 @@ export const AccountStore = signalStore(
     async load(): Promise<void> {
       patchState(store, { status: 'loading', errorCode: null });
       try {
-        const user = await firstValueFrom(api.getCurrentUser());
+        const user = await firstValueFrom(api.getMe());
         patchState(store, { status: 'ready', user });
       } catch (error) {
         const errorCode = error instanceof ApiError ? error.code : 'unexpected_error';
