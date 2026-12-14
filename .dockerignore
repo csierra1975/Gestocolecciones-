@@ -1,0 +1,20 @@
+# Contexto de las imágenes de producción (se construyen desde la raíz del monorepo).
+**/node_modules
+**/dist
+**/coverage
+**/.angular
+**/test-results
+**/playwright-report
+**/*.tsbuildinfo
+.git
+.github
+.claude
+.vscode
+.idea
+docs
+deploy
+infra
+**/.env
+**/.env.*
+!**/.env.example
+dump.rdb

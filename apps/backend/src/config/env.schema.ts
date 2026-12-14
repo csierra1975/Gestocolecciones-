@@ -11,6 +11,28 @@ const csv = z
   .pipe(z.array(z.url()).min(1));
 
 /**
+ * Proxies de confianza delante de la API (para la IP real del cliente en logs y rate limiting):
+ * `false`, `true` (toda la cadena), un número de saltos o una lista de IPs/CIDR separadas por
+ * comas. Sin valor: un salto en producción (un balanceador o nginx delante) y ninguno fuera.
+ */
+const trustProxy = z
+  .string()
+  .trim()
+  .min(1)
+  .transform((value): boolean | number | string[] => {
+    if (value === 'true' || value === 'false') return value === 'true';
+    if (/^\d+$/.test(value)) return Number(value);
+    return value
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean);
+  })
+  .refine((value) => typeof value !== 'number' || value >= 1, {
+    error: 'Debe ser true, false, un número de saltos (≥ 1) o una lista de IPs/CIDR',
+  })
+  .optional();
+
+/**
  * Configuración validada al arrancar (doce factores: todo por variables de entorno).
  * Si falta una variable obligatoria la aplicación no arranca.
  */
@@ -23,6 +45,7 @@ export const envSchema = z
       .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
       .default('info'),
     CORS_ORIGINS: csv,
+    TRUST_PROXY: trustProxy,
     BODY_LIMIT_BYTES: z.coerce.number().int().positive().default(1_048_576),
     DATABASE_URL: z.url().refine((url) => /^postgres(ql)?:\/\//.test(url), {
       error: 'Debe ser una URL postgres://',
@@ -72,6 +95,11 @@ export const envSchema = z
   });
 
 export type AppConfig = z.infer<typeof envSchema>;
+
+/** Valor de `trustProxy` de Fastify según la configuración (ver `TRUST_PROXY`). */
+export function resolveTrustProxy(config: AppConfig): boolean | number | string[] {
+  return config.TRUST_PROXY ?? (config.NODE_ENV === 'production' ? 1 : false);
+}
 
 export const APP_CONFIG = Symbol('AppConfig');
 

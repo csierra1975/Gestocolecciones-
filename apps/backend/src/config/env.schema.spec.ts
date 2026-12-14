@@ -1,4 +1,4 @@
-import { InvalidConfigError, loadConfig } from './env.schema.js';
+import { InvalidConfigError, loadConfig, resolveTrustProxy } from './env.schema.js';
 
 const validEnv = {
   CORS_ORIGINS: 'http://localhost:4200, https://app.example.com',
@@ -53,5 +53,29 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ ...validEnv, SMTP_URL: 'http://mail.example.com' })).toThrow(
       /SMTP_URL/,
     );
+  });
+
+  it('interpreta TRUST_PROXY como booleano, saltos o lista de IPs', () => {
+    expect(loadConfig({ ...validEnv, TRUST_PROXY: 'true' }).TRUST_PROXY).toBe(true);
+    expect(loadConfig({ ...validEnv, TRUST_PROXY: 'false' }).TRUST_PROXY).toBe(false);
+    expect(loadConfig({ ...validEnv, TRUST_PROXY: '2' }).TRUST_PROXY).toBe(2);
+    expect(loadConfig({ ...validEnv, TRUST_PROXY: '10.0.0.0/8, 127.0.0.1' }).TRUST_PROXY).toEqual([
+      '10.0.0.0/8',
+      '127.0.0.1',
+    ]);
+    expect(() => loadConfig({ ...validEnv, TRUST_PROXY: '0' })).toThrow(/TRUST_PROXY/);
+  });
+
+  it('sin TRUST_PROXY confía en un salto en producción y en ninguno fuera', () => {
+    const production = {
+      ...validEnv,
+      NODE_ENV: 'production',
+      SMTP_URL: 'smtp://smtp.example.com:587',
+      JWT_PRIVATE_KEY: 'private',
+      JWT_PUBLIC_KEY: 'public',
+    };
+    expect(resolveTrustProxy(loadConfig(production))).toBe(1);
+    expect(resolveTrustProxy(loadConfig(validEnv))).toBe(false);
+    expect(resolveTrustProxy(loadConfig({ ...production, TRUST_PROXY: '3' }))).toBe(3);
   });
 });

@@ -8,7 +8,7 @@ import { trace } from '@opentelemetry/api';
 import { ATTR_HTTP_ROUTE } from '@opentelemetry/semantic-conventions';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Logger } from 'nestjs-pino';
-import type { AppConfig } from '../config/env.schema.js';
+import { resolveTrustProxy, type AppConfig } from '../config/env.schema.js';
 import { resolveCorrelationId } from '../shared-kernel/interface/http/correlation-id.js';
 import { ProblemDetailsFilter } from '../shared-kernel/interface/http/problem-details.filter.js';
 
@@ -20,9 +20,20 @@ export const CORRELATION_ID_SPAN_ATTRIBUTE = 'app.correlation_id';
 export function createFastifyAdapter(config: AppConfig): FastifyAdapter {
   return new FastifyAdapter({
     bodyLimit: config.BODY_LIMIT_BYTES,
-    trustProxy: config.NODE_ENV === 'production',
+    trustProxy: toFastifyTrustProxy(resolveTrustProxy(config)),
     genReqId: (req: IncomingMessage) => resolveCorrelationId(req),
   });
+}
+
+/**
+ * El adaptador de Nest no tipa el número de saltos de Fastify: se expresa con la función
+ * equivalente (confía en los `hops` saltos más cercanos).
+ */
+function toFastifyTrustProxy(
+  value: boolean | number | string[],
+): boolean | string[] | ((address: string, hop: number) => boolean) {
+  if (typeof value !== 'number') return value;
+  return (_address, hop) => hop < value;
 }
 
 /**

@@ -54,6 +54,14 @@ jobs:
       - run: npm ci
       - run: npm run build
 
+  docker:
+    name: Imágenes Docker y despliegue de prueba
+    runs-on: ubuntu-latest
+    # Construye las imágenes de producción y levanta el compose de deploy/ como en un servidor.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: deploy/smoke-test.sh
+
   e2e:
     name: E2E (Playwright)
     runs-on: ubuntu-latest

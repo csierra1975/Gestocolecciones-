@@ -34,6 +34,8 @@ export default defineConfig({
         'src/**/*.int-spec.ts',
         'src/**/testing/**',
         'src/main.ts',
+        // Punto de entrada del paso de migraciones: lo prueba la integración (runMigrations).
+        'src/migrate.ts',
         // Punto de entrada con efectos (--import): se prueba arrancando la API, no en unitarios.
         'src/telemetry/register.ts',
         'src/**/*.module.ts',

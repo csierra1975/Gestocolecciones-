@@ -35,3 +35,4 @@ Diseño completo: [documento de diseño](https://claude.ai/artifact/6DsUTr6A75bo
 | E2E navegador (Playwright)         | `npm run e2e` (necesita `npm run infra:up` y `db:migrate`; arranca la API y `ng serve`)                 |
 | Contrato OpenAPI y cliente Angular | `npm run api:generate` (tras cambiar la API; la CI lo comprueba con `npm run api:check`)                |
 | Migraciones                        | `npm run db:generate -w @gestocolecciones/backend`, `npm run db:migrate -w @gestocolecciones/backend`   |
+| Despliegue con Docker (prueba)     | `deploy/smoke-test.sh` (imágenes de producción y compose de `deploy/`; guía en `docs/despliegue.md`)    |

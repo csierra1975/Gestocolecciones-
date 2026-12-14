@@ -34,3 +34,16 @@ updates:
       default-days: 7
     schedule:
       interval: monthly
+  - package-ecosystem: docker-compose
+    directory: /deploy
+    cooldown:
+      default-days: 7
+    schedule:
+      interval: monthly
+  # Imágenes base de los Dockerfile de producción (Node y nginx).
+  - package-ecosystem: docker
+    directories: ['/apps/backend', '/apps/frontend']
+    cooldown:
+      default-days: 7
+    schedule:
+      interval: monthly

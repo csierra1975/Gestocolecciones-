@@ -17,6 +17,7 @@
     "test:int": "vitest run --project integration",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "migrate": "node dist/migrate.js",
     "openapi:generate": "tsx scripts/generate-openapi.ts && prettier --write openapi.json"
   },
   "dependencies": {
