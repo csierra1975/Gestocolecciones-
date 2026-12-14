@@ -1,4 +1,5 @@
 import { currentUserSchema } from '@gestocolecciones/contracts';
+import { CATALOG_OPERATIONS } from '../modules/catalog/index.js';
 import { HEALTH_OPERATIONS } from '../modules/health/index.js';
 import { IDENTITY_OPERATIONS } from '../modules/identity/index.js';
 import type { ApiOperation } from './api-operation.js';
@@ -8,6 +9,7 @@ import { buildOpenApiDocument } from './openapi-document.js';
 export const API_OPERATIONS: readonly ApiOperation[] = [
   ...HEALTH_OPERATIONS,
   ...IDENTITY_OPERATIONS,
+  ...CATALOG_OPERATIONS,
 ];
 
 export const buildApiDocument = (): Record<string, unknown> =>

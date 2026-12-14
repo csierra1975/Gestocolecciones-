@@ -12,6 +12,7 @@ export type { ForgotPasswordRequest } from './models/forgot-password-request';
 export type { HealthReport } from './models/health-report';
 export type { Liveness } from './models/liveness';
 export type { LoginRequest } from './models/login-request';
+export type { PlatformList } from './models/platform-list';
 export type { ProblemDetails } from './models/problem-details';
 export type { RegisterRequest } from './models/register-request';
 export type { ResendVerificationRequest } from './models/resend-verification-request';
@@ -22,6 +23,7 @@ export { BaseService } from './base-service';
 export { AuthService } from './services/auth.service';
 export { HealthService } from './services/health.service';
 export { MeService } from './services/me.service';
+export { PlatformsService } from './services/platforms.service';
 
 export type { Login$Params as Login$Params } from './fn/auth/login';
 export { login as login } from './fn/auth/login';
@@ -45,3 +47,5 @@ export type { GetReadiness$Params as GetReadiness$Params } from './fn/health/get
 export { getReadiness as getReadiness } from './fn/health/get-readiness';
 export type { GetMe$Params as GetMe$Params } from './fn/me/get-me';
 export { getMe as getMe } from './fn/me/get-me';
+export type { ListPlatforms$Params as ListPlatforms$Params } from './fn/platforms/list-platforms';
+export { listPlatforms as listPlatforms } from './fn/platforms/list-platforms';

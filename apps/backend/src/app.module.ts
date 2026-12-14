@@ -6,6 +6,7 @@ import { DatabaseModule } from './infrastructure/database/database.module.js';
 import { EmailModule } from './infrastructure/email/email.module.js';
 import { RateLimitModule } from './infrastructure/rate-limit/rate-limit.module.js';
 import { RedisModule } from './infrastructure/redis/redis.module.js';
+import { CatalogModule } from './modules/catalog/index.js';
 import { HealthModule } from './modules/health/index.js';
 import { IdentityModule } from './modules/identity/index.js';
 import { SharedKernelModule } from './shared-kernel/shared-kernel.module.js';
@@ -26,6 +27,7 @@ export class AppModule {
         RateLimitModule,
         HealthModule,
         IdentityModule,
+        CatalogModule,
       ],
     };
   }

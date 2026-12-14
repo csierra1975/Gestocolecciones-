@@ -5,10 +5,13 @@ import { inject } from 'vitest';
 import type { Database } from '../../src/infrastructure/database/database.types.js';
 import * as schema from '../../src/infrastructure/database/schema/index.js';
 
+/** Tablas de referencia con datos sembrados por las migraciones: no se vacían. */
+const REFERENCE_TABLES = new Set(['platforms', 'platform_external_refs']);
+
 export interface TestDatabase {
   readonly db: Database;
   readonly pool: pg.Pool;
-  /** Vacía todas las tablas de la aplicación (no la de migraciones). */
+  /** Vacía las tablas de la aplicación (no la de migraciones ni las de referencia). */
   truncate(): Promise<void>;
   close(): Promise<void>;
 }
@@ -24,8 +27,9 @@ export function connectTestDatabase(): TestDatabase {
       const { rows } = await pool.query<{ tablename: string }>(
         "select tablename from pg_tables where schemaname = 'public'",
       );
-      if (rows.length > 0) {
-        const tables = rows.map((row) => `"public"."${row.tablename}"`).join(', ');
+      const owned = rows.filter((row) => !REFERENCE_TABLES.has(row.tablename));
+      if (owned.length > 0) {
+        const tables = owned.map((row) => `"public"."${row.tablename}"`).join(', ');
         await db.execute(sql.raw(`truncate ${tables} restart identity cascade`));
       }
     },

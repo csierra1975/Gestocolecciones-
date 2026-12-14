@@ -19,6 +19,9 @@ import {
   REFRESH_SESSION_REPOSITORY,
   USER_REPOSITORY,
 } from '../../src/modules/identity/index.js';
+import { PLATFORM_CATALOG } from '../../src/modules/catalog/index.js';
+import { InMemoryPlatformCatalog } from '../../src/modules/catalog/testing/in-memory-platform-catalog.js';
+import { GAME_BOY, PS2, SWITCH } from '../../src/modules/catalog/testing/platform.fixtures.js';
 import { FakeHealthIndicator } from '../../src/modules/health/testing/fake-health-indicator.js';
 import { FakeAccountMailer } from '../../src/modules/identity/testing/fake-account-mailer.js';
 import { FakeBreachedPasswordChecker } from '../../src/modules/identity/testing/fake-breached-password-checker.js';
@@ -53,6 +56,7 @@ export interface TestApp {
   readonly mailer: FakeAccountMailer;
   readonly sessions: InMemoryRefreshSessionRepository;
   readonly rateLimiter: InMemoryRateLimiter;
+  readonly platforms: InMemoryPlatformCatalog;
   readonly clock: TestClock;
   /** Rutas registradas en Fastify (método y URL), para comprobar el contrato OpenAPI. */
   readonly routes: readonly { method: string; url: string }[];
@@ -70,6 +74,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   const sessions = new InMemoryRefreshSessionRepository();
   const clock = new FixedClock();
   const rateLimiter = new InMemoryRateLimiter(clock);
+  const platforms = new InMemoryPlatformCatalog([PS2, SWITCH, GAME_BOY]);
 
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule.forRoot(testConfig)],
@@ -94,6 +99,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(mailer)
     .overrideProvider(PASSWORD_HASHER)
     .useValue(new FakePasswordHasher())
+    .overrideProvider(PLATFORM_CATALOG)
+    .useValue(platforms)
     .overrideProvider(BREACHED_PASSWORD_CHECKER)
     .useValue(new FakeBreachedPasswordChecker())
     .compile();
@@ -121,6 +128,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     mailer,
     sessions,
     rateLimiter,
+    platforms,
     clock,
     routes,
     close: () => app.close(),

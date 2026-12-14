@@ -4,3 +4,4 @@
 export { AuthService } from './services/auth.service';
 export { HealthService } from './services/health.service';
 export { MeService } from './services/me.service';
+export { PlatformsService } from './services/platforms.service';
