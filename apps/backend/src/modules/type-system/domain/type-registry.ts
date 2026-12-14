@@ -1,7 +1,18 @@
 import type { CollectionTypeDefinition } from './collection-type-definition.js';
 import { isCustomFieldDataType, OPTION_TYPES, type FieldDefinition } from './field-definition.js';
 
-const SLUG = /^[a-z][a-zA-Z0-9_]*$/;
+/**
+ * Identificador de tipo, clase o campo: empieza por minúscula y sigue con letras, dígitos o
+ * guion bajo. Se comprueba carácter a carácter, sin expresiones regulares.
+ */
+function isSlug(text: string): boolean {
+  const isLower = (c: string) => c >= 'a' && c <= 'z';
+  const isWord = (c: string) =>
+    isLower(c) || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c === '_';
+  if (!isLower(text.charAt(0))) return false;
+  for (let i = 1; i < text.length; i++) if (!isWord(text.charAt(i))) return false;
+  return true;
+}
 
 /**
  * Registro de tipos de colección. Añadir un tipo es registrar su definición, sin tocar el
@@ -32,7 +43,7 @@ function assertValidDefinition(type: CollectionTypeDefinition): void {
   const fail = (reason: string): never => {
     throw new Error(`Definición de tipo ${type.id} no válida: ${reason}`);
   };
-  if (!SLUG.test(type.id)) fail('id');
+  if (!isSlug(type.id)) fail('id');
   if (!Number.isInteger(type.version) || type.version < 1) fail('version');
   if (type.kinds.length === 0) fail('sin clases de ítem');
   assertUnique(
@@ -40,7 +51,7 @@ function assertValidDefinition(type: CollectionTypeDefinition): void {
     fail,
   );
   for (const kind of type.kinds) {
-    if (!SLUG.test(kind.kind)) fail(`clase ${kind.kind}`);
+    if (!isSlug(kind.kind)) fail(`clase ${kind.kind}`);
     assertUnique(
       kind.fields.map((f) => f.key),
       fail,
@@ -67,7 +78,7 @@ function assertValidDefinition(type: CollectionTypeDefinition): void {
 }
 
 function assertValidField(field: FieldDefinition, fail: (reason: string) => never): void {
-  if (!SLUG.test(field.key)) fail(`campo ${field.key}`);
+  if (!isSlug(field.key)) fail(`campo ${field.key}`);
   const needsOptions = OPTION_TYPES.includes(field.dataType);
   if (needsOptions && !field.options?.length) fail(`campo ${field.key} sin opciones`);
   if (!needsOptions && field.options) fail(`campo ${field.key} con opciones`);
