@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { LoginAttemptStore } from '../application/ports/login-attempt-store.js';
 
 /** Contrato del puerto LoginAttemptStore (memoria y Redis). */
@@ -6,7 +7,7 @@ export function loginAttemptStoreContract(
   make: () => Promise<{ store: LoginAttemptStore; elapse: (ms: number) => Promise<void> }>,
 ): void {
   describe(`LoginAttemptStore contract: ${name}`, () => {
-    const key = () => `contract:${Math.random()}`;
+    const key = () => `contract:${randomUUID()}`;
 
     it('cuenta los fallos seguidos de cada clave', async () => {
       const { store } = await make();

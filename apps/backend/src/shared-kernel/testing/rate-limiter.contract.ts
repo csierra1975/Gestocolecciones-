@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { RateLimiter } from '../application/ports/rate-limiter.js';
 
 /** Contrato del puerto RateLimiter (memoria y Redis). */
@@ -8,7 +9,7 @@ export function rateLimiterContract(
   describe(`RateLimiter contract: ${name}`, () => {
     it('permite hasta el límite y después bloquea con tiempo de espera', async () => {
       const { limiter } = await make();
-      const key = `contract:${Math.random()}`;
+      const key = `contract:${randomUUID()}`;
 
       const decisions = [];
       for (let i = 0; i < 4; i++) {
@@ -23,7 +24,7 @@ export function rateLimiterContract(
 
     it('cada clave cuenta por separado', async () => {
       const { limiter } = await make();
-      const prefix = `contract:${Math.random()}`;
+      const prefix = `contract:${randomUUID()}`;
       await limiter.hit(`${prefix}:a`, 1, 60_000);
       expect((await limiter.hit(`${prefix}:b`, 1, 60_000)).allowed).toBe(true);
       expect((await limiter.hit(`${prefix}:a`, 1, 60_000)).allowed).toBe(false);
@@ -31,7 +32,7 @@ export function rateLimiterContract(
 
     it('la ventana se reinicia al caducar', async () => {
       const { limiter, elapse } = await make();
-      const key = `contract:${Math.random()}`;
+      const key = `contract:${randomUUID()}`;
       await limiter.hit(key, 1, 50);
       expect((await limiter.hit(key, 1, 50)).allowed).toBe(false);
 
