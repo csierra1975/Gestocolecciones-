@@ -21,6 +21,9 @@ import {
 } from '../../src/modules/identity/index.js';
 import { COLLECTION_REPOSITORY } from '../../src/modules/collections/index.js';
 import { InMemoryCollectionRepository } from '../../src/modules/collections/testing/in-memory-collection-repository.js';
+import { PLATFORM_CATALOG } from '../../src/modules/catalog/index.js';
+import { InMemoryPlatformCatalog } from '../../src/modules/catalog/testing/in-memory-platform-catalog.js';
+import { GAME_BOY, PS2, SWITCH } from '../../src/modules/catalog/testing/platform.fixtures.js';
 import { FakeHealthIndicator } from '../../src/modules/health/testing/fake-health-indicator.js';
 import { FakeAccountMailer } from '../../src/modules/identity/testing/fake-account-mailer.js';
 import { FakeBreachedPasswordChecker } from '../../src/modules/identity/testing/fake-breached-password-checker.js';
@@ -56,6 +59,7 @@ export interface TestApp {
   readonly sessions: InMemoryRefreshSessionRepository;
   readonly rateLimiter: InMemoryRateLimiter;
   readonly collections: InMemoryCollectionRepository;
+  readonly platforms: InMemoryPlatformCatalog;
   readonly clock: TestClock;
   /** Rutas registradas en Fastify (método y URL), para comprobar el contrato OpenAPI. */
   readonly routes: readonly { method: string; url: string }[];
@@ -74,6 +78,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   const clock = new FixedClock();
   const rateLimiter = new InMemoryRateLimiter(clock);
   const collections = new InMemoryCollectionRepository();
+  const platforms = new InMemoryPlatformCatalog([PS2, SWITCH, GAME_BOY]);
 
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule.forRoot(testConfig)],
@@ -100,6 +105,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(new FakePasswordHasher())
     .overrideProvider(COLLECTION_REPOSITORY)
     .useValue(collections)
+    .overrideProvider(PLATFORM_CATALOG)
+    .useValue(platforms)
     .overrideProvider(BREACHED_PASSWORD_CHECKER)
     .useValue(new FakeBreachedPasswordChecker())
     .compile();
@@ -128,6 +135,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     sessions,
     rateLimiter,
     collections,
+    platforms,
     clock,
     routes,
     close: () => app.close(),

@@ -7,6 +7,7 @@ import { EmailModule } from './infrastructure/email/email.module.js';
 import { RateLimitModule } from './infrastructure/rate-limit/rate-limit.module.js';
 import { RedisModule } from './infrastructure/redis/redis.module.js';
 import { CollectionsModule } from './modules/collections/index.js';
+import { CatalogModule } from './modules/catalog/index.js';
 import { HealthModule } from './modules/health/index.js';
 import { IdentityModule } from './modules/identity/index.js';
 import { TypeSystemModule } from './modules/type-system/index.js';
@@ -30,6 +31,7 @@ export class AppModule {
         IdentityModule,
         TypeSystemModule,
         CollectionsModule,
+        CatalogModule,
       ],
     };
   }
