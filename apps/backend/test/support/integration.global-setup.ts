@@ -1,9 +1,7 @@
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { GenericContainer, Wait, type StartedTestContainer } from 'testcontainers';
-import { drizzle } from 'drizzle-orm/node-postgres';
-import { migrate } from 'drizzle-orm/node-postgres/migrator';
-import pg from 'pg';
 import type { TestProject } from 'vitest/node';
+import { runMigrations } from '../../src/infrastructure/database/run-migrations.js';
 
 declare module 'vitest' {
   export interface ProvidedContext {
@@ -34,12 +32,8 @@ export default async function setup(project: TestProject): Promise<() => Promise
     redisUrl = `redis://${redisContainer.getHost()}:${redisContainer.getMappedPort(6379)}`;
   }
 
-  const pool = new pg.Pool({ connectionString: url, max: 1 });
-  try {
-    await migrate(drizzle(pool), { migrationsFolder: './drizzle' });
-  } finally {
-    await pool.end();
-  }
+  // El mismo migrador que usa el paso de despliegue (src/migrate.ts).
+  await runMigrations(url, './drizzle');
 
   project.provide('databaseUrl', url);
   project.provide('redisUrl', redisUrl);

@@ -1,0 +1,61 @@
+# Web de Gestocolecciones (plantilla: la imagen de nginx sustituye ${API_UPSTREAM} al arrancar).
+# Sirve la SPA y reenvía /api/ a la API para que web y API compartan origen (cookies
+# SameSite=Strict y cabecera XSRF sin CORS). Si la web se aloja en un CDN o almacenamiento
+# estático, esa regla de /api/ la hace el balanceador o el CDN (ver docs/despliegue.md).
+
+# La IP real llega del balanceador que haya delante; la API la lee de X-Forwarded-For.
+map $http_x_forwarded_proto $forwarded_proto {
+  default $http_x_forwarded_proto;
+  ''      $scheme;
+}
+
+server {
+  # Solo IPv4: hay hosts y orquestadores sin IPv6 en los contenedores.
+  listen 8080;
+  server_name _;
+  root /usr/share/nginx/html;
+  server_tokens off;
+  client_max_body_size 2m;
+
+  add_header X-Content-Type-Options "nosniff" always;
+  add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+  add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+  add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
+
+  gzip on;
+  gzip_types text/css application/javascript application/json image/svg+xml;
+
+  # Comprobación de vida del contenedor (sin registro en el log de accesos).
+  location = /healthz {
+    access_log off;
+    default_type text/plain;
+    return 200 "ok\n";
+  }
+
+  location /api/ {
+    proxy_pass ${API_UPSTREAM};
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $forwarded_proto;
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_read_timeout 60s;
+  }
+
+  # Ficheros con hash en el nombre: caché larga e inmutable.
+  location ~* \.(?:js|css|woff2?|ttf|svg|png|jpe?g|webp)$ {
+    add_header Cache-Control "public, max-age=31536000, immutable" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    try_files $uri =404;
+  }
+
+  # Rutas de la SPA: siempre index.html, sin caché para recoger cada versión nueva.
+  location / {
+    add_header Cache-Control "no-cache" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
+    try_files $uri $uri/ /index.html;
+  }
+}

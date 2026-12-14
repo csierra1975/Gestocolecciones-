@@ -106,6 +106,17 @@ La configuración del backend se valida con Zod al arrancar: si falta una variab
 - Trazas con OpenTelemetry (HTTP, PostgreSQL y Redis) al arrancar con `npm start`; cada log lleva su `trace_id`. Se exportan por OTLP solo si se define `OTEL_EXPORTER_OTLP_ENDPOINT` (ADR 013).
 - CI con gitleaks, `npm audit`, Semgrep (SAST) y Dependabot.
 
+## Despliegue
+
+La app se despliega igual en un servidor propio, con Docker, en AWS, en Azure o en otra nube: una imagen para la API y otra para la web, configuración solo por variables de entorno y migraciones como paso aparte (`node dist/migrate.js`). Guía completa en [docs/despliegue.md](docs/despliegue.md) y decisión en el [ADR 027](docs/adr/027-despliegue-portable.md).
+
+```sh
+cp deploy/.env.example deploy/.env   # rellénalo
+docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d --build
+```
+
+`deploy/smoke-test.sh` levanta todo con secretos de usar y tirar y comprueba que funciona; la CI lo ejecuta en cada PR.
+
 ## Integración continua
 
 Cada pull request ejecuta formato, lint, tipos, tests con cobertura, build y escaneo de seguridad (`.github/workflows`). Para que bloquee el merge, activa la protección de `main` en GitHub (Settings → Branches) exigiendo los checks de CI.

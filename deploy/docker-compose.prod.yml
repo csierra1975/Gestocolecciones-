@@ -1,0 +1,96 @@
+# Despliegue de ejemplo en un solo servidor con Docker Compose (guía: docs/despliegue.md).
+#   cp deploy/.env.example deploy/.env   # y rellénalo
+#   docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d --build
+# Cada pieza es independiente: para usar PostgreSQL o Redis gestionados (RDS, Azure Database,
+# ElastiCache, Azure Cache...), quita su servicio y apunta DATABASE_URL o REDIS_URL a ellos.
+name: gestocolecciones
+
+x-api-environment: &api-environment
+  NODE_ENV: production
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  APP_URL: ${APP_URL:?Define APP_URL}
+  CORS_ORIGINS: ${APP_URL}
+  DATABASE_URL: postgres://${POSTGRES_USER:-gesto}:${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-gestocolecciones}
+  REDIS_URL: redis://:${REDIS_PASSWORD:?Define REDIS_PASSWORD}@redis:6379
+  SMTP_URL: ${SMTP_URL:?Define SMTP_URL}
+  MAIL_FROM: ${MAIL_FROM:?Define MAIL_FROM}
+  JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY:?Define JWT_PRIVATE_KEY}
+  JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:?Define JWT_PUBLIC_KEY}
+  # Saltos de proxy delante de la API: el nginx de la web (1) más el balanceador que haya delante.
+  TRUST_PROXY: ${TRUST_PROXY:-1}
+  COOKIE_SECURE: ${COOKIE_SECURE:-true}
+  HIBP_ENABLED: ${HIBP_ENABLED:-true}
+  OTEL_SDK_DISABLED: ${OTEL_SDK_DISABLED:-true}
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-gestocolecciones}
+      POSTGRES_USER: ${POSTGRES_USER:-gesto}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Define REDIS_PASSWORD}
+    command: ['sh', '-c', 'exec redis-server --appendonly yes --requirepass "$${REDIS_PASSWORD}"']
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD-SHELL', 'redis-cli -a "$${REDIS_PASSWORD}" --no-auth-warning ping | grep -q PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Paso de despliegue: aplica las migraciones pendientes y termina. Misma imagen que la API.
+  migrate:
+    image: ${API_IMAGE:-gestocolecciones-api:latest}
+    build:
+      context: ..
+      dockerfile: apps/backend/Dockerfile
+    command: ['node', 'dist/migrate.js']
+    environment: *api-environment
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: 'no'
+
+  api:
+    image: ${API_IMAGE:-gestocolecciones-api:latest}
+    restart: unless-stopped
+    environment: *api-environment
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  web:
+    image: ${WEB_IMAGE:-gestocolecciones-web:latest}
+    build:
+      context: ..
+      dockerfile: apps/frontend/Dockerfile
+    restart: unless-stopped
+    environment:
+      API_UPSTREAM: http://api:3000
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      # Delante va un proxy con TLS (Caddy, Traefik, el balanceador de la nube...).
+      - '${WEB_PORT:-8080}:8080'
+
+volumes:
+  postgres-data:
+  redis-data:

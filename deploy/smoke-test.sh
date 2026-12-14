@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Prueba de humo del despliegue con Docker: construye las imágenes, levanta el compose de
+# producción (más Mailpit), aplica las migraciones y comprueba web, API, base de datos,
+# Redis y envío de email a través del nginx de la web. Lo usa la CI y se puede lanzar en local:
+#   deploy/smoke-test.sh
+# Genera secretos de usar y tirar; no toca deploy/.env. Con SKIP_BUILD=true usa las imágenes
+# ya construidas (gestocolecciones-api y gestocolecciones-web) en vez de construirlas.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+WEB=http://localhost:8080
+ENV_FILE=$(mktemp)
+KEY_DIR=$(mktemp -d)
+COMPOSE=(docker compose -f deploy/docker-compose.prod.yml -f deploy/docker-compose.smoke.yml --env-file "$ENV_FILE")
+
+cleanup() {
+  if [[ "${KEEP_RUNNING:-false}" != "true" ]]; then
+    "${COMPOSE[@]}" down --volumes --remove-orphans >/dev/null 2>&1 || true
+  fi
+  rm -f "$ENV_FILE" "$KEY_DIR/jwt.pem" "$KEY_DIR/jwt.pub"
+  rmdir "$KEY_DIR"
+}
+trap cleanup EXIT
+
+openssl genpkey -algorithm ed25519 -out "$KEY_DIR/jwt.pem"
+openssl pkey -in "$KEY_DIR/jwt.pem" -pubout -out "$KEY_DIR/jwt.pub"
+cat >"$ENV_FILE" <<EOF
+APP_URL=$WEB
+POSTGRES_PASSWORD=$(openssl rand -hex 24)
+REDIS_PASSWORD=$(openssl rand -hex 24)
+SMTP_URL=smtp://mailpit:1025
+MAIL_FROM=Gestocolecciones <no-reply@example.com>
+JWT_PRIVATE_KEY=$(base64 -w0 "$KEY_DIR/jwt.pem")
+JWT_PUBLIC_KEY=$(base64 -w0 "$KEY_DIR/jwt.pub")
+HIBP_ENABLED=false
+TRUST_PROXY=1
+EOF
+
+BUILD_FLAG=--build
+[[ "${SKIP_BUILD:-false}" == "true" ]] && BUILD_FLAG=--no-build
+"${COMPOSE[@]}" up --detach "$BUILD_FLAG" --wait --wait-timeout 180
+
+fail() {
+  echo "FALLO: $1" >&2
+  "${COMPOSE[@]}" logs --tail 50 >&2
+  exit 1
+}
+
+echo "Readiness de la API a través de la web"
+curl --fail --silent "$WEB/api/v1/health/ready" | grep -q '"status":"up"' || fail "readiness"
+
+echo "SPA: índice y ruta profunda"
+curl --fail --silent "$WEB/" | grep -q '<app-root>' || fail "index.html"
+curl --fail --silent "$WEB/collections" | grep -q '<app-root>' || fail "ruta de la SPA"
+
+echo "Cabeceras de seguridad"
+curl --silent --head "$WEB/" | grep -qi '^content-security-policy:' || fail "CSP"
+
+echo "Registro y email de verificación (PostgreSQL, Redis y SMTP)"
+EMAIL="humo-$(date +%s)@example.com"
+STATUS=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+  --header 'content-type: application/json' \
+  --data "{\"email\":\"$EMAIL\",\"password\":\"caballo correcto pila grapa\",\"locale\":\"es\"}" \
+  "$WEB/api/v1/auth/register")
+[[ "$STATUS" == "202" ]] || fail "registro devolvió $STATUS"
+for _ in $(seq 1 30); do
+  if curl --silent "http://localhost:8025/api/v1/search?query=to:$EMAIL" | grep -q '"messages_count":1'; then
+    echo "Despliegue correcto"
+    exit 0
+  fi
+  sleep 1
+done
+fail "no llegó el email de verificación"

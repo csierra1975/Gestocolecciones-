@@ -1,0 +1,128 @@
+# Despliegue
+
+Gestocolecciones se despliega igual en un servidor propio, en Docker, en AWS, en Azure o en cualquier otra nube. No depende de ningún proveedor: solo necesita **PostgreSQL 17**, **Redis 7**, un **servidor SMTP** y un sitio donde ejecutar Node.js o contenedores. La decisión y sus motivos están en el [ADR 027](adr/027-despliegue-portable.md).
+
+## Piezas
+
+| Pieza         | Qué es                                         | Cómo se despliega                                                                   |
+| ------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Web           | Estáticos de Angular                           | Imagen `apps/frontend/Dockerfile` (nginx sin root) o cualquier hosting estático     |
+| API           | Node.js (NestJS + Fastify), sin estado         | Imagen `apps/backend/Dockerfile` o `node` + `systemd`; se puede escalar en réplicas |
+| Migraciones   | Paso aparte que aplica `apps/backend/drizzle/` | `node dist/migrate.js` con la imagen de la API, antes de cada versión nueva         |
+| PostgreSQL 17 | Datos                                          | Propio, en contenedor o gestionado (RDS, Azure Database for PostgreSQL...)          |
+| Redis 7       | Rate limiting y bloqueos de login              | Propio, en contenedor o gestionado (ElastiCache, Azure Cache for Redis...)          |
+| SMTP          | Emails de verificación y de recuperación       | Cualquier proveedor: SES, Azure Communication Services, Mailgun, Postfix propio...  |
+
+**Regla de origen único.** La web llama a la API en la ruta relativa `/api/v1` y la sesión usa una cookie `SameSite=Strict`. Por eso la web y la API se publican bajo **el mismo dominio**: el nginx de la imagen web reenvía `/api/` a la API (`API_UPSTREAM`), y si la web va en un CDN, esa regla la pone el CDN o el balanceador.
+
+## Configuración
+
+Todo se configura con variables de entorno; no hay ficheros de configuración por entorno ni valores de un proveedor en el código. La API valida las variables al arrancar y no arranca si falta alguna (el error dice el nombre, nunca el valor). La lista completa, con sus valores por defecto, está en `apps/backend/src/config/env.schema.ts`.
+
+| Variable                                           | Obligatoria en producción | Para qué                                                                                   |
+| -------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------ |
+| `NODE_ENV=production`                              | Sí (la imagen ya la pone) | Activa las comprobaciones de producción                                                    |
+| `DATABASE_URL`                                     | Sí                        | `postgres://usuario:contraseña@host:5432/base` (añade `?sslmode=require` si hay TLS)       |
+| `REDIS_URL`                                        | Sí                        | `redis://:contraseña@host:6379` o `rediss://` con TLS                                      |
+| `APP_URL`                                          | Sí                        | URL pública de la web: base de los enlaces de los emails                                   |
+| `CORS_ORIGINS`                                     | Sí                        | Orígenes admitidos, separados por comas (normalmente el mismo `APP_URL`)                   |
+| `SMTP_URL`, `MAIL_FROM`                            | Sí                        | `smtps://usuario:contraseña@host:465` o `smtp://...:587` (STARTTLS)                        |
+| `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY`                | Sí                        | Claves Ed25519 en PEM o PEM en base64 (ver abajo)                                          |
+| `TRUST_PROXY`                                      | No (1 por defecto)        | Proxies delante de la API: `1` si solo está el nginx de la web, `2` con un balanceador más |
+| `PORT`, `HOST`                                     | No                        | 3000 y 0.0.0.0                                                                             |
+| `LOG_LEVEL`                                        | No                        | `info`; los logs salen en JSON por la salida estándar                                      |
+| `OTEL_SDK_DISABLED`, `OTEL_EXPORTER_OTLP_ENDPOINT` | No                        | Trazas OpenTelemetry hacia cualquier colector OTLP                                         |
+| `API_UPSTREAM` (imagen web)                        | Sí, en la imagen web      | URL interna de la API, por ejemplo `http://api:3000`                                       |
+
+Los secretos (`DATABASE_URL`, `REDIS_URL`, `SMTP_URL`, `JWT_PRIVATE_KEY`) se guardan en el gestor de secretos de cada plataforma (AWS Secrets Manager, Azure Key Vault, secretos de Docker o un `.env` con permisos `600` en un servidor propio) y llegan a la API como variables de entorno.
+
+### Claves JWT
+
+```sh
+openssl genpkey -algorithm ed25519 -out jwt.pem
+openssl pkey -in jwt.pem -pubout -out jwt.pub
+base64 -w0 jwt.pem   # valor de JWT_PRIVATE_KEY
+base64 -w0 jwt.pub   # valor de JWT_PUBLIC_KEY
+```
+
+Guarda `jwt.pem` solo en el gestor de secretos y bórralo del disco. Si cambias las claves, las sesiones abiertas se renuevan solas con el refresh token.
+
+## Base de datos y migraciones
+
+- El esquema usa las extensiones `citext`, `pg_trgm` y `unaccent`; la primera migración las crea. En **AWS RDS** el usuario principal puede crearlas. En **Azure Database for PostgreSQL (Flexible Server)** hay que permitirlas antes en el parámetro del servidor `azure.extensions`.
+- Las migraciones son un **paso aparte**: la API nunca migra al arrancar, así varias réplicas no compiten. En cada versión nueva:
+  1. `node dist/migrate.js` con la imagen nueva (o `npm run migrate -w @gestocolecciones/backend` sin Docker). Es idempotente y termina con código 0 si todo fue bien.
+  2. Después, se arranca o se actualiza la API.
+- Las migraciones se escriben compatibles hacia atrás (primero se añade y después se retira), para que la versión anterior de la API siga funcionando mientras se actualiza.
+- Copias de seguridad: `pg_dump` programado en un servidor propio, o las copias automáticas del servicio gestionado. Prueba la restauración de vez en cuando.
+
+## Comprobaciones de salud
+
+| Ruta                       | Qué comprueba                            | Uso                                        |
+| -------------------------- | ---------------------------------------- | ------------------------------------------ |
+| `GET /api/v1/health`       | El proceso de la API responde            | Liveness (reiniciar si falla)              |
+| `GET /api/v1/health/ready` | PostgreSQL y Redis responden (503 si no) | Readiness (sacar del balanceador si falla) |
+| `GET /healthz` (web)       | nginx responde                           | Liveness de la web                         |
+
+Las dos imágenes traen su `HEALTHCHECK`. La API cierra de forma ordenada al recibir `SIGTERM`.
+
+## Opción 1: un servidor con Docker Compose
+
+Válido para un servidor físico, un VPS o una máquina virtual de cualquier nube.
+
+```sh
+cp deploy/.env.example deploy/.env          # rellénalo (contraseñas, SMTP, claves JWT)
+chmod 600 deploy/.env
+docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d --build
+```
+
+El compose levanta PostgreSQL, Redis, el paso de migraciones, la API y la web en el puerto 8080. Delante pon un proxy con TLS (Caddy, Traefik, nginx con Let's Encrypt) que reenvíe todo a `:8080`, y deja `TRUST_PROXY=2`. Para usar una base de datos o un Redis gestionados, quita su servicio del compose y cambia `DATABASE_URL` o `REDIS_URL`.
+
+Para actualizar: `git pull` (o cambia `API_IMAGE` y `WEB_IMAGE` a la versión nueva) y repite el `up -d --build`; el paso `migrate` corre antes de que arranque la API nueva.
+
+`deploy/smoke-test.sh` hace todo esto con secretos de usar y tirar y comprueba que web, API, PostgreSQL, Redis y SMTP funcionan. Lo ejecuta la CI en cada PR.
+
+## Opción 2: un servidor sin Docker
+
+1. Instala Node.js 24, PostgreSQL 17, Redis 7 y nginx.
+2. `npm ci && npm run build` en la raíz del repositorio.
+3. Define las variables de entorno en un fichero de `systemd` (`EnvironmentFile=` con permisos `600`).
+4. `npm run migrate -w @gestocolecciones/backend`.
+5. Servicio `systemd` con `WorkingDirectory=apps/backend` y `ExecStart=node --import ./dist/telemetry/register.js dist/main.js`, con un usuario sin privilegios.
+6. nginx sirve `apps/frontend/dist/frontend/browser` con la configuración de `apps/frontend/nginx/default.conf.template`, cambiando `${API_UPSTREAM}` por `http://127.0.0.1:3000`.
+
+## Opción 3: AWS
+
+| Pieza       | Servicio                                                                                       |
+| ----------- | ---------------------------------------------------------------------------------------------- |
+| Imágenes    | Amazon ECR                                                                                     |
+| API y web   | ECS en Fargate (o App Runner), detrás de un Application Load Balancer con TLS (ACM)            |
+| Migraciones | Tarea de ECS de una sola ejecución con la imagen de la API y el comando `node dist/migrate.js` |
+| PostgreSQL  | Amazon RDS for PostgreSQL 17                                                                   |
+| Redis       | Amazon ElastiCache (Redis OSS o Valkey), con `rediss://` si activas TLS                        |
+| SMTP        | Amazon SES por su interfaz SMTP                                                                |
+| Secretos    | Secrets Manager o Parameter Store, inyectados en la definición de la tarea                     |
+
+Con el balanceador delante del nginx de la web, `TRUST_PROXY=2`. Si prefieres servir la web desde S3 y CloudFront, añade en CloudFront un comportamiento para `/api/*` hacia el balanceador de la API: tiene que ser el mismo dominio.
+
+## Opción 4: Azure
+
+| Pieza       | Servicio                                                                                   |
+| ----------- | ------------------------------------------------------------------------------------------ |
+| Imágenes    | Azure Container Registry                                                                   |
+| API y web   | Azure Container Apps (o App Service para contenedores), con ingress HTTPS                  |
+| Migraciones | Job de Container Apps con la imagen de la API y el comando `node dist/migrate.js`          |
+| PostgreSQL  | Azure Database for PostgreSQL (Flexible Server), con las extensiones en `azure.extensions` |
+| Redis       | Azure Cache for Redis o Azure Managed Redis, con `rediss://`                               |
+| SMTP        | Azure Communication Services Email por SMTP                                                |
+| Secretos    | Azure Key Vault, referenciado desde los secretos de Container Apps                         |
+
+El ingress de Container Apps es un proxy más delante del nginx de la web: `TRUST_PROXY=2`. Para servir la web desde Azure Static Web Apps, enlaza la API como backend en la ruta `/api` para mantener el mismo dominio.
+
+## Otras nubes y Kubernetes
+
+Cualquier plataforma que ejecute contenedores sirve (Google Cloud Run, DigitalOcean App Platform, Fly.io, Kubernetes...). Lo necesario es lo mismo: las dos imágenes, un trabajo de una sola ejecución para las migraciones, los health checks de arriba, las variables de entorno y la regla de origen único. En Kubernetes, las migraciones van en un `Job` (o un hook de Helm) antes de actualizar el `Deployment` de la API.
+
+## Ficheros de los usuarios
+
+Hasta la fase 4 la app no guarda ficheros. Las fotos de los ítems (#31) se guardarán detrás de un puerto de almacenamiento con adaptadores intercambiables (disco local o almacenamiento compatible con S3), elegidos por variables de entorno, como explica el [ADR 027](adr/027-despliegue-portable.md). Nunca en el sistema de ficheros del contenedor.
