@@ -17,6 +17,7 @@ export type { CurrentUser } from './models/current-user';
 export type { ForgotPasswordRequest } from './models/forgot-password-request';
 export type { HealthReport } from './models/health-report';
 export type { Item } from './models/item';
+export type { ItemPage } from './models/item-page';
 export type { Liveness } from './models/liveness';
 export type { LoginRequest } from './models/login-request';
 export type { PlatformList } from './models/platform-list';
@@ -67,6 +68,8 @@ export type { DeleteCollection$Params as DeleteCollection$Params } from './fn/co
 export { deleteCollection as deleteCollection } from './fn/collections/delete-collection';
 export type { UpdateCollection$Params as UpdateCollection$Params } from './fn/collections/update-collection';
 export { updateCollection as updateCollection } from './fn/collections/update-collection';
+export type { ListItems$Params as ListItems$Params } from './fn/items/list-items';
+export { listItems as listItems } from './fn/items/list-items';
 export type { CreateItem$Params as CreateItem$Params } from './fn/items/create-item';
 export { createItem as createItem } from './fn/items/create-item';
 export type { GetItem$Params as GetItem$Params } from './fn/items/get-item';

@@ -9,16 +9,21 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   Res,
 } from '@nestjs/common';
 import {
+  ATTRIBUTE_FILTER_PREFIX,
   createItemRequestSchema,
+  listItemsQuerySchema,
+  type ItemPage,
   updateItemRequestSchema,
   type CreateItemRequest,
   type Item as ItemDto,
   type UpdateItemRequest,
 } from '@gestocolecciones/contracts';
 import type { FastifyReply } from 'fastify';
+import * as z from 'zod';
 import {
   CurrentUser,
   type AuthenticatedUser,
@@ -30,22 +35,65 @@ import { ZodValidationPipe } from '../../../shared-kernel/interface/http/zod-val
 import { AddItem } from '../application/add-item.use-case.js';
 import { DeleteItem } from '../application/delete-item.use-case.js';
 import { GetItem } from '../application/get-item.use-case.js';
+import { ListItems } from '../application/list-items.use-case.js';
 import { UpdateItem } from '../application/update-item.use-case.js';
 import type { Item } from '../domain/item.js';
+import { decodeCursor, encodeCursor } from './item-cursor.js';
 import { toItemDto } from './item.mapper.js';
 
 const collectionIdPipe = new UuidParamPipe('collection_not_found');
 const itemIdPipe = new UuidParamPipe('item_not_found');
+const listQueryPipe = new ZodValidationPipe(listItemsQuerySchema);
+const attributeValuePipe = new ZodValidationPipe(z.string().max(100));
 
 /** Ítems de una colección propia. El propietario sale siempre del token. */
 @Controller('collections/:collectionId/items')
 export class ItemsController {
   constructor(
     @Inject(AddItem) private readonly addItem: AddItem,
+    @Inject(ListItems) private readonly listItems: ListItems,
     @Inject(GetItem) private readonly getItem: GetItem,
     @Inject(UpdateItem) private readonly updateItem: UpdateItem,
     @Inject(DeleteItem) private readonly deleteItem: DeleteItem,
   ) {}
+
+  @Get()
+  async list(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('collectionId', collectionIdPipe) collectionId: string,
+    @Query() rawQuery: Record<string, unknown>,
+  ): Promise<ItemPage> {
+    const attributes: Record<string, string> = {};
+    const rest: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(rawQuery)) {
+      if (key.startsWith(ATTRIBUTE_FILTER_PREFIX)) {
+        attributes[key.slice(ATTRIBUTE_FILTER_PREFIX.length)] = attributeValuePipe.transform(value);
+      } else {
+        rest[key] = value;
+      }
+    }
+    const query = listQueryPipe.transform(rest);
+    const page = unwrapOrThrow(
+      await this.listItems.execute({
+        userId: user.userId,
+        collectionId,
+        filters: {
+          ...(query.kind ? { kind: query.kind } : {}),
+          ...(query.platform ? { platformId: query.platform } : {}),
+          ...(query.status ? { status: query.status } : {}),
+          ...(query.q ? { q: query.q } : {}),
+          attributes,
+        },
+        sort: { field: query.sort, direction: query.order },
+        limit: query.limit,
+        ...(query.cursor ? { after: decodeCursor(query.cursor) } : {}),
+      }),
+    );
+    return {
+      items: page.items.map(toItemDto),
+      nextCursor: page.next ? encodeCursor(page.next) : null,
+    };
+  }
 
   @Post()
   async create(

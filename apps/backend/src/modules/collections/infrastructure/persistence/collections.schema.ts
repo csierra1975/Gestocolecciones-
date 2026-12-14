@@ -80,6 +80,10 @@ export const items = pgTable(
   (table) => [
     index('items_collection_kind_idx').on(table.collectionId, table.kind),
     index('items_owner_idx').on(table.ownerId),
+    index('items_attributes_gin_idx').using('gin', sql`${table.attributes} jsonb_path_ops`),
+    index('items_custom_values_gin_idx').using('gin', sql`${table.customValues} jsonb_path_ops`),
+    // f_unaccent es un envoltorio IMMUTABLE de unaccent creado en la migración.
+    index('items_title_trgm_idx').using('gin', sql`f_unaccent(lower(${table.title})) gin_trgm_ops`),
     check('items_quantity_check', sql`${table.quantity} >= 1`),
     check(
       'items_status_check',

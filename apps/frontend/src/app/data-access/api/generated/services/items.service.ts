@@ -17,6 +17,9 @@ import { DeleteItem$Params } from '../fn/items/delete-item';
 import { getItem } from '../fn/items/get-item';
 import { GetItem$Params } from '../fn/items/get-item';
 import { Item } from '../models/item';
+import { ItemPage } from '../models/item-page';
+import { listItems } from '../fn/items/list-items';
+import { ListItems$Params } from '../fn/items/list-items';
 import { updateItem } from '../fn/items/update-item';
 import { UpdateItem$Params } from '../fn/items/update-item';
 
@@ -24,6 +27,42 @@ import { UpdateItem$Params } from '../fn/items/update-item';
 export class ItemsService extends BaseService {
   constructor(config: ApiConfiguration, http: HttpClient) {
     super(config, http);
+  }
+
+  /** Path part for operation `listItems()` */
+  static readonly ListItemsPath = '/collections/{collectionId}/items';
+
+  /**
+   * Ítems de una colección propia con filtros, orden y paginación por cursor.
+   *
+   * Filtros por campos específicos del tipo con el prefijo `attr.` (p. ej. `attr.region=pal`, `attr.hasManual=true`, `attr.languages=es`). Las claves se validan contra el esquema: una clave desconocida da 400 `unknown_field`.
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listItems()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listItems$Response(
+    params: ListItems$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<ItemPage>> {
+    const obs = listItems(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Ítems de una colección propia con filtros, orden y paginación por cursor.
+   *
+   * Filtros por campos específicos del tipo con el prefijo `attr.` (p. ej. `attr.region=pal`, `attr.hasManual=true`, `attr.languages=es`). Las claves se validan contra el esquema: una clave desconocida da 400 `unknown_field`.
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listItems$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listItems(params: ListItems$Params, context?: HttpContext): Observable<ItemPage> {
+    const resp = this.listItems$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<ItemPage>): ItemPage => r.body));
   }
 
   /** Path part for operation `createItem()` */

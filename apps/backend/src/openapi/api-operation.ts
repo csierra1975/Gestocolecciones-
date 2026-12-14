@@ -31,6 +31,10 @@ export interface ApiOperation {
   /** `bearer` exige token de acceso; `refreshCookie`, la cookie de refresco y el anti-CSRF. */
   readonly auth: 'none' | 'bearer' | 'refreshCookie';
   readonly requestBody?: NamedSchema;
+  /** Parámetros de consulta: cada propiedad del objeto Zod es un parámetro `in: query`. */
+  readonly query?: ZodType;
+  /** Nota sobre parámetros de consulta dinámicos que el esquema no puede describir. */
+  readonly queryNote?: string;
   /** Cabeceras opcionales de la petición (p. ej. If-Match para el bloqueo optimista). */
   readonly requestHeaders?: readonly { readonly name: string; readonly description: string }[];
   /** Respuestas de éxito por código. Los errores se describen como Problem Details. */

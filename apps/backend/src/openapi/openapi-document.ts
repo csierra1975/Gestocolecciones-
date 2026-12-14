@@ -71,6 +71,7 @@ export function buildOpenApiDocument(
 
     const parameters = [
       ...pathParametersOf(operation.path),
+      ...(operation.query ? queryParametersOf(operation.query) : []),
       ...(operation.requestHeaders ?? []).map(({ name, description }) => ({
         name,
         in: 'header',
@@ -83,6 +84,7 @@ export function buildOpenApiDocument(
       operationId: operation.operationId,
       tags: [operation.tag],
       summary: operation.summary,
+      ...(operation.queryNote ? { description: operation.queryNote } : {}),
       security: securityOf(operation),
       ...(parameters.length > 0 ? { parameters } : {}),
       ...(operation.requestBody
@@ -113,6 +115,20 @@ export function buildOpenApiDocument(
       },
     },
   };
+}
+
+/** Parámetros de consulta a partir de un esquema Zod de objeto. */
+function queryParametersOf(schema: z.ZodType): JsonObject[] {
+  const json = z.toJSONSchema(schema, { target: 'draft-2020-12', io: 'input' }) as {
+    properties?: Record<string, JsonObject>;
+    required?: string[];
+  };
+  return Object.entries(json.properties ?? {}).map(([name, property]) => ({
+    name,
+    in: 'query',
+    required: json.required?.includes(name) ?? false,
+    schema: property,
+  }));
 }
 
 /** Parámetros de ruta a partir de la plantilla (`/collections/{collectionId}`). */

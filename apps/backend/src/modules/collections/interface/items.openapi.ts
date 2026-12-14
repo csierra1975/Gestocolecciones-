@@ -1,6 +1,8 @@
 import {
   createItemRequestSchema,
+  itemPageSchema,
   itemSchema,
+  listItemsQuerySchema,
   updateItemRequestSchema,
 } from '@gestocolecciones/contracts';
 import type { ApiOperation } from '../../../openapi/api-operation.js';
@@ -11,6 +13,21 @@ const base = '/collections/{collectionId}/items';
 
 /** Contrato OpenAPI de ItemsController. */
 export const ITEMS_OPERATIONS: readonly ApiOperation[] = [
+  {
+    method: 'get',
+    path: base,
+    operationId: 'listItems',
+    tag,
+    summary: 'Ítems de una colección propia con filtros, orden y paginación por cursor',
+    queryNote:
+      'Filtros por campos específicos del tipo con el prefijo `attr.` (p. ej. `attr.region=pal`, `attr.hasManual=true`, `attr.languages=es`). Las claves se validan contra el esquema: una clave desconocida da 400 `unknown_field`.',
+    auth: 'bearer',
+    query: listItemsQuerySchema,
+    responses: {
+      200: { description: 'Página de ítems', body: { name: 'ItemPage', schema: itemPageSchema } },
+    },
+    errors: [400, 401, 404],
+  },
   {
     method: 'post',
     path: base,

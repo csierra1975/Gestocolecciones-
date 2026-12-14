@@ -1,8 +1,10 @@
+import type { ItemPage, ItemPageRequest, ItemReader } from '../application/ports/item-reader.js';
 import type { ItemRepository } from '../application/ports/item-repository.js';
 import { Item } from '../domain/item.js';
+import { isSatisfiedBy, sortValueOf, type ItemSpec } from '../domain/item-specification.js';
 
 /** Repositorio de ítems en memoria con la misma semántica que el de PostgreSQL. */
-export class InMemoryItemRepository implements ItemRepository {
+export class InMemoryItemRepository implements ItemRepository, ItemReader {
   private readonly rows = new Map<string, Item>();
 
   findOwned(collectionId: string, itemId: string, ownerId: string): Promise<Item | null> {
@@ -31,6 +33,26 @@ export class InMemoryItemRepository implements ItemRepository {
     if (!found) return false;
     this.rows.delete(itemId);
     return true;
+  }
+
+  list(spec: ItemSpec, page: ItemPageRequest): Promise<ItemPage> {
+    const { field, direction } = page.sort;
+    const sign = direction === 'asc' ? 1 : -1;
+    const key = (item: Item) => [sortValueOf(item, field), item.id] as const;
+    const compare = (a: readonly [string, string], b: readonly [string, string]) =>
+      sign * (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0);
+    const after = page.after ? ([page.after.value, page.after.id] as const) : null;
+    const matching = this.all()
+      .filter((item) => isSatisfiedBy(spec, item))
+      .sort((a, b) => compare(key(a), key(b)))
+      .filter((item) => !after || compare(key(item), after) > 0);
+    const items = matching.slice(0, page.limit);
+    const last = items.at(-1);
+    const next =
+      matching.length > page.limit && last
+        ? { value: sortValueOf(last, field), id: last.id }
+        : null;
+    return Promise.resolve({ items, next });
   }
 
   /** Borra los ítems de una colección (lo que hace la cascada de la base de datos). */

@@ -1,6 +1,19 @@
+import type { ItemReader } from '../application/ports/item-reader.js';
 import type { ItemRepository } from '../application/ports/item-repository.js';
 import { Money } from '../../../shared-kernel/domain/money.js';
-import { anItem } from './item.builder.js';
+import {
+  and,
+  attributeContains,
+  inCollection,
+  ofKind,
+  onPlatform,
+  ownedBy,
+  titleMatches,
+  withStatus,
+  type ItemCursor,
+  type ItemSpec,
+} from '../domain/item-specification.js';
+import { anItem, PS2_ID } from './item.builder.js';
 
 export const CONTRACT_ADA = '00000000-0000-7000-8000-000000000001';
 export const CONTRACT_BOB = '00000000-0000-7000-8000-000000000002';
@@ -83,3 +96,125 @@ export function itemRepositoryContract(name: string, setup: () => Promise<ItemRe
     });
   });
 }
+
+/** Contrato del listado (ItemReader) sobre el mismo almacenamiento que ItemRepository. */
+export function itemReaderContract(
+  name: string,
+  setup: () => Promise<{ repo: ItemRepository; reader: ItemReader }>,
+) {
+  describe(`ItemReader (${name})`, () => {
+    const [adaCollection, bobCollection] = CONTRACT_COLLECTIONS;
+    const SWITCH_ID = '01940000-0000-7000-8000-000000000307';
+    let reader: ItemReader;
+    const base = and(ownedBy(CONTRACT_ADA), inCollection(adaCollection));
+    const byDate = { field: 'createdAt', direction: 'desc' } as const;
+    const ids = async (spec: ItemSpec) =>
+      (await reader.list(spec, { sort: byDate, limit: 50 })).items.map((i) => i.id);
+
+    beforeEach(async () => {
+      const ctx = await setup();
+      reader = ctx.reader;
+      const day = (n: number) => new Date(Date.UTC(2026, 0, n));
+      const seeds = [
+        anItem()
+          .withId(itemId(1))
+          .titled('Final Fantasy X')
+          .with({
+            createdAt: day(1),
+            updatedAt: day(1),
+            attributes: {
+              platform: PS2_ID,
+              format: 'physical',
+              region: 'pal',
+              languages: ['es', 'en'],
+            },
+          }),
+        anItem()
+          .withId(itemId(2))
+          .titled('Pokémon Rojo')
+          .with({
+            createdAt: day(2),
+            updatedAt: day(2),
+            status: 'wishlist',
+            attributes: { platform: PS2_ID, format: 'digital', languages: ['ja'] },
+          }),
+        anItem()
+          .withId(itemId(3))
+          .titled('Zelda: Tears of the Kingdom')
+          .with({
+            createdAt: day(3),
+            updatedAt: day(3),
+            platformId: SWITCH_ID,
+            attributes: { platform: SWITCH_ID, format: 'physical', region: 'pal' },
+          }),
+        anItem()
+          .withId(itemId(4))
+          .titled('PlayStation 2 Slim')
+          .with({
+            kind: 'hardware',
+            createdAt: day(4),
+            updatedAt: day(4),
+            attributes: { platform: PS2_ID, modded: true },
+          }),
+      ];
+      for (const seed of seeds) {
+        await ctx.repo.insert(seed.inCollection(adaCollection).ownedBy(CONTRACT_ADA).build());
+      }
+      await ctx.repo.insert(
+        anItem().withId(itemId(9)).inCollection(bobCollection).ownedBy(CONTRACT_BOB).build(),
+      );
+    });
+
+    it('lista solo los ítems del usuario en la colección, del más reciente al más antiguo', async () => {
+      expect(await ids(base)).toEqual([itemId(4), itemId(3), itemId(2), itemId(1)]);
+      expect(await ids(and(ownedBy(CONTRACT_BOB), inCollection(adaCollection)))).toEqual([]);
+    });
+
+    it('combina filtros por clase, plataforma, estado y título sin acentos', async () => {
+      expect(await ids(and(base, ofKind('hardware')))).toEqual([itemId(4)]);
+      expect(await ids(and(base, onPlatform(SWITCH_ID)))).toEqual([itemId(3)]);
+      expect(await ids(and(base, withStatus('wishlist')))).toEqual([itemId(2)]);
+      expect(await ids(and(base, titleMatches('POKEMON')))).toEqual([itemId(2)]);
+      expect(await ids(and(base, titleMatches('100%_')))).toEqual([]);
+    });
+
+    it('filtra por atributos JSONB: igualdad, booleanos y listas', async () => {
+      expect(await ids(and(base, attributeContains('region', 'pal')))).toEqual([
+        itemId(3),
+        itemId(1),
+      ]);
+      expect(await ids(and(base, attributeContains('modded', true)))).toEqual([itemId(4)]);
+      expect(await ids(and(base, attributeContains('languages', 'en')))).toEqual([itemId(1)]);
+      expect(await ids(and(base, attributeContains('format', 'physical'), ofKind('game')))).toEqual(
+        [itemId(3), itemId(1)],
+      );
+    });
+
+    it('pagina por cursor sin saltos ni repeticiones, en cualquier orden', async () => {
+      for (const sort of [
+        { field: 'title', direction: 'asc' },
+        { field: 'createdAt', direction: 'asc' },
+        { field: 'updatedAt', direction: 'desc' },
+      ] as const) {
+        const seen: string[] = [];
+        let after: ItemCursor | undefined;
+        for (let guard = 0; guard < 10; guard++) {
+          const page = await reader.list(base, { sort, limit: 3, ...(after ? { after } : {}) });
+          seen.push(...page.items.map((i) => i.id));
+          if (!page.next) break;
+          after = page.next;
+        }
+        expect(seen).toHaveLength(4);
+        expect(new Set(seen).size).toBe(4);
+      }
+      const byTitle = await reader.list(base, {
+        sort: { field: 'title', direction: 'asc' },
+        limit: 2,
+      });
+      expect(byTitle.items.map((i) => i.id)).toEqual([itemId(1), itemId(4)]);
+      expect(byTitle.next).toEqual({ value: 'playstation 2 slim', id: itemId(4) });
+    });
+  });
+}
+
+const itemId = (n: number) => `00000000-0000-7000-8000-0000000a000${String(n)}`;
