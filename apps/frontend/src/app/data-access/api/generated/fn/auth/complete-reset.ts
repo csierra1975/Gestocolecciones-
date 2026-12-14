@@ -7,19 +7,19 @@ import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
-import { ForgotPasswordRequest } from '../../models/forgot-password-request';
+import { ResetPasswordRequest } from '../../models/reset-password-request';
 
-export interface ForgotPassword$Params {
-  body: ForgotPasswordRequest;
+export interface CompleteReset$Params {
+  body: ResetPasswordRequest;
 }
 
-export function forgotPassword(
+export function completeReset(
   http: HttpClient,
   rootUrl: string,
-  params: ForgotPassword$Params,
+  params: CompleteReset$Params,
   context?: HttpContext,
 ): Observable<StrictHttpResponse<void>> {
-  const rb = new RequestBuilder(rootUrl, forgotPassword.PATH, 'post');
+  const rb = new RequestBuilder(rootUrl, completeReset.PATH, 'post');
   if (params) {
     rb.body(params.body, 'application/json');
   }
@@ -32,4 +32,4 @@ export function forgotPassword(
   );
 }
 
-forgotPassword.PATH = '/auth/password/forgot';
+completeReset.PATH = '/auth/password/reset';

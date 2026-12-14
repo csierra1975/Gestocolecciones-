@@ -53,7 +53,7 @@ export const IDENTITY_OPERATIONS: readonly ApiOperation[] = [
   {
     method: 'post',
     path: '/auth/password/forgot',
-    operationId: 'forgotPassword',
+    operationId: 'requestResetLink',
     tag: 'Auth',
     summary: 'Envía un enlace para restablecer la contraseña',
     auth: 'none',
@@ -64,7 +64,7 @@ export const IDENTITY_OPERATIONS: readonly ApiOperation[] = [
   {
     method: 'post',
     path: '/auth/password/reset',
-    operationId: 'resetPassword',
+    operationId: 'completeReset',
     tag: 'Auth',
     summary: 'Fija una contraseña nueva con el token del enlace',
     auth: 'none',
@@ -110,7 +110,7 @@ export const IDENTITY_OPERATIONS: readonly ApiOperation[] = [
   {
     method: 'get',
     path: '/me',
-    operationId: 'getCurrentUser',
+    operationId: 'getMe',
     tag: 'Me',
     summary: 'La cuenta autenticada',
     auth: 'bearer',
