@@ -5,3 +5,4 @@ export { AuthService } from './services/auth.service';
 export { CollectionTypesService } from './services/collection-types.service';
 export { HealthService } from './services/health.service';
 export { MeService } from './services/me.service';
+export { PlatformsService } from './services/platforms.service';

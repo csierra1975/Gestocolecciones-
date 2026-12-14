@@ -8,6 +8,7 @@ export type { ForgotPasswordRequest } from './models/forgot-password-request';
 export type { HealthReport } from './models/health-report';
 export type { Liveness } from './models/liveness';
 export type { LoginRequest } from './models/login-request';
+export type { PlatformList } from './models/platform-list';
 export type { ProblemDetails } from './models/problem-details';
 export type { RegisterRequest } from './models/register-request';
 export type { ResendVerificationRequest } from './models/resend-verification-request';

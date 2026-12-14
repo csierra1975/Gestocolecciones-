@@ -2,3 +2,4 @@ export * from './auth.js';
 export * from './collection-types.js';
 export * from './health.js';
 export * from './problem-details.js';
+export * from './platforms.js';

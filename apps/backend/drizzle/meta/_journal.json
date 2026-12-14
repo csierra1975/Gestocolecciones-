@@ -29,6 +29,20 @@
       "when": 1797206117734,
       "tag": "0003_identity_refresh_tokens",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797273046975,
+      "tag": "0004_catalog_platforms",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797273067358,
+      "tag": "0005_catalog_platforms_seed",
+      "breakpoints": true
     }
   ]
 }
