@@ -76,21 +76,23 @@ La configuración del backend se valida con Zod al arrancar: si falta una variab
 
 ## Comandos
 
-| Comando                                            | Qué hace                                                                    |
-| -------------------------------------------------- | --------------------------------------------------------------------------- |
-| `npm run lint`                                     | ESLint en todo el repo y fronteras de capas con dependency-cruiser          |
-| `npm run format` / `format:check`                  | Prettier                                                                    |
-| `npm run typecheck`                                | `tsc --noEmit` en los tres paquetes                                         |
-| `npm test`                                         | Tests unitarios y e2e (Vitest)                                              |
-| `npm run test:cov`                                 | Tests con umbrales de cobertura: dominio y aplicación ≥ 90 %, global ≥ 80 % |
-| `npm run build`                                    | Compila contratos, backend y frontend                                       |
-| `npm run db:generate -w @gestocolecciones/backend` | Genera migraciones de Drizzle                                               |
-| `npm run db:migrate -w @gestocolecciones/backend`  | Aplica migraciones                                                          |
+| Comando                                            | Qué hace                                                                         |
+| -------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `npm run lint`                                     | ESLint en todo el repo y fronteras de capas con dependency-cruiser               |
+| `npm run format` / `format:check`                  | Prettier                                                                         |
+| `npm run typecheck`                                | `tsc --noEmit` en los tres paquetes                                              |
+| `npm test`                                         | Tests unitarios y e2e (Vitest)                                                   |
+| `npm run test:int`                                 | Tests de integración contra PostgreSQL real (Testcontainers)                     |
+| `npm run test:cov`                                 | Unitarios e integración con umbrales: dominio y aplicación ≥ 90 %, global ≥ 80 % |
+| `npm run build`                                    | Compila contratos, backend y frontend                                            |
+| `npm run db:generate -w @gestocolecciones/backend` | Genera migraciones de Drizzle                                                    |
+| `npm run db:migrate -w @gestocolecciones/backend`  | Aplica migraciones                                                               |
 
 ## Tests
 
 - Dominio y casos de uso se prueban sin red ni base de datos, sustituyendo los puertos por fakes (`testing/`).
 - Los tests e2e del backend (`apps/backend/test`) arrancan la app completa con la configuración HTTP real y fakes en lugar de PostgreSQL y Redis.
+- Los repositorios se prueban con `*.int-spec.ts` contra PostgreSQL real: Testcontainers levanta un contenedor efímero (necesita Docker) o, si defines `TEST_DATABASE_URL`, se usa esa base de datos. La misma batería de contrato corre contra el fake en memoria y contra el repositorio Drizzle.
 - El reloj y los ids se inyectan (`FixedClock`, `SequentialIdGenerator`) para que los tests sean deterministas.
 
 ## Seguridad incluida

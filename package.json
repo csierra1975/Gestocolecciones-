@@ -2,7 +2,7 @@
   "name": "gestocolecciones",
   "version": "0.0.0",
   "private": true,
-  "description": "Gesti\u00f3n de colecciones personales: monorepo con API (NestJS) y web (Angular).",
+  "description": "Gestión de colecciones personales: monorepo con API (NestJS) y web (Angular).",
   "license": "UNLICENSED",
   "engines": {
     "node": ">=22.12"
@@ -22,6 +22,7 @@
     "test": "npm run build:contracts && npm run test --workspaces --if-present",
     "test:cov": "npm run build:contracts && npm run test:cov --workspaces --if-present",
     "test:e2e": "npm run build:contracts && npm run test:e2e --workspaces --if-present",
+    "test:int": "npm run build:contracts && npm run test:int --workspaces --if-present",
     "infra:up": "docker compose up -d",
     "infra:down": "docker compose down",
     "build:contracts": "npm run build -w @gestocolecciones/contracts"
