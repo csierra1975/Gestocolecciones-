@@ -25,7 +25,9 @@
     "test:int": "npm run build:contracts && npm run test:int --workspaces --if-present",
     "infra:up": "docker compose up -d",
     "infra:down": "docker compose down",
-    "build:contracts": "npm run build -w @gestocolecciones/contracts"
+    "build:contracts": "npm run build -w @gestocolecciones/contracts",
+    "api:generate": "npm run build:contracts && npm run openapi:generate -w @gestocolecciones/backend && npm run api:generate -w @gestocolecciones/frontend",
+    "api:check": "npm run api:generate && git diff --exit-code -- apps/backend/openapi.json apps/frontend/src/app/data-access/api && test -z \"$(git status --porcelain -- apps/backend/openapi.json apps/frontend/src/app/data-access/api)\""
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

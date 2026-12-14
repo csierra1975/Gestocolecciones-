@@ -1,0 +1,16 @@
+import { currentUserSchema } from '@gestocolecciones/contracts';
+import { HEALTH_OPERATIONS } from '../modules/health/index.js';
+import { IDENTITY_OPERATIONS } from '../modules/identity/index.js';
+import type { ApiOperation } from './api-operation.js';
+import { buildOpenApiDocument } from './openapi-document.js';
+
+/** Todas las operaciones de la API. Al añadir un módulo con endpoints, añádelo aquí. */
+export const API_OPERATIONS: readonly ApiOperation[] = [
+  ...HEALTH_OPERATIONS,
+  ...IDENTITY_OPERATIONS,
+];
+
+export const buildApiDocument = (): Record<string, unknown> =>
+  buildOpenApiDocument(API_OPERATIONS, { title: 'Gestocolecciones API', version: '1.0.0' }, [
+    { name: 'CurrentUser', schema: currentUserSchema },
+  ]);

@@ -14,6 +14,8 @@ export default tseslint.config(
       '**/.angular/**',
       '**/node_modules/**',
       'apps/backend/drizzle/**',
+      // Cliente generado desde OpenAPI (npm run api:generate): no se edita a mano.
+      'apps/frontend/src/app/data-access/api/generated/**',
     ],
   },
 

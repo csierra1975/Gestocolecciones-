@@ -32,4 +32,5 @@ Diseño completo: [documento de diseño](https://claude.ai/artifact/6DsUTr6A75bo
 | Formato                            | `npm run format:check`                                                                                  |
 | Build                              | `npm run build`                                                                                         |
 | E2E backend                        | `npm run test:e2e -w @gestocolecciones/backend`                                                         |
+| Contrato OpenAPI y cliente Angular | `npm run api:generate` (tras cambiar la API; la CI lo comprueba con `npm run api:check`)                |
 | Migraciones                        | `npm run db:generate -w @gestocolecciones/backend`, `npm run db:migrate -w @gestocolecciones/backend`   |

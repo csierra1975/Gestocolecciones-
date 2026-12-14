@@ -1,0 +1,38 @@
+import type { ZodType } from 'zod';
+
+export type HttpMethod = 'get' | 'post' | 'put' | 'patch' | 'delete';
+
+/** Esquema con nombre: se publica en `components.schemas` y se referencia con `$ref`. */
+export interface NamedSchema {
+  readonly name: string;
+  readonly schema: ZodType;
+}
+
+export interface ApiResponse {
+  readonly description: string;
+  /** Sin esquema, la respuesta no tiene cuerpo. */
+  readonly body?: NamedSchema;
+  /** Cookies que fija la respuesta (documentación). */
+  readonly setsCookies?: readonly string[];
+}
+
+/**
+ * Descripción de una operación de la API, escrita junto a su controlador con los mismos
+ * esquemas Zod de `@gestocolecciones/contracts` que valida el backend. Un test e2e comprueba
+ * que cada operación existe en la app y que no hay rutas sin documentar.
+ */
+export interface ApiOperation {
+  readonly method: HttpMethod;
+  /** Ruta relativa a /api/v1, con parámetros como `{id}`. */
+  readonly path: string;
+  readonly operationId: string;
+  readonly tag: string;
+  readonly summary: string;
+  /** `bearer` exige token de acceso; `refreshCookie`, la cookie de refresco y el anti-CSRF. */
+  readonly auth: 'none' | 'bearer' | 'refreshCookie';
+  readonly requestBody?: NamedSchema;
+  /** Respuestas de éxito por código. Los errores se describen como Problem Details. */
+  readonly responses: Readonly<Record<number, ApiResponse>>;
+  /** Códigos de error posibles (Problem Details). */
+  readonly errors?: readonly number[];
+}

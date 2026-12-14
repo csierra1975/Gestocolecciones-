@@ -1,0 +1,122 @@
+import {
+  currentUserSchema,
+  forgotPasswordRequestSchema,
+  loginRequestSchema,
+  registerRequestSchema,
+  resendVerificationRequestSchema,
+  resetPasswordRequestSchema,
+  sessionResponseSchema,
+  verifyEmailRequestSchema,
+  XSRF_COOKIE,
+} from '@gestocolecciones/contracts';
+import type { ApiOperation } from '../../../openapi/api-operation.js';
+import { REFRESH_COOKIE } from './session-cookies.js';
+
+const session = { name: 'SessionResponse', schema: sessionResponseSchema };
+const sessionCookies = [REFRESH_COOKIE, XSRF_COOKIE];
+
+/** Contrato OpenAPI de AuthController y MeController. */
+export const IDENTITY_OPERATIONS: readonly ApiOperation[] = [
+  {
+    method: 'post',
+    path: '/auth/register',
+    operationId: 'register',
+    tag: 'Auth',
+    summary: 'Registro. Responde igual exista o no la cuenta y envía un email.',
+    auth: 'none',
+    requestBody: { name: 'RegisterRequest', schema: registerRequestSchema },
+    responses: { 202: { description: 'Aceptado: revisa tu correo' } },
+    errors: [400, 429],
+  },
+  {
+    method: 'post',
+    path: '/auth/verify-email',
+    operationId: 'verifyEmail',
+    tag: 'Auth',
+    summary: 'Confirma el email con el token del enlace',
+    auth: 'none',
+    requestBody: { name: 'VerifyEmailRequest', schema: verifyEmailRequestSchema },
+    responses: { 204: { description: 'Email verificado' } },
+    errors: [400, 429],
+  },
+  {
+    method: 'post',
+    path: '/auth/verify-email/resend',
+    operationId: 'resendVerification',
+    tag: 'Auth',
+    summary: 'Reenvía el enlace de verificación',
+    auth: 'none',
+    requestBody: { name: 'ResendVerificationRequest', schema: resendVerificationRequestSchema },
+    responses: { 202: { description: 'Aceptado: revisa tu correo' } },
+    errors: [400, 429],
+  },
+  {
+    method: 'post',
+    path: '/auth/password/forgot',
+    operationId: 'forgotPassword',
+    tag: 'Auth',
+    summary: 'Envía un enlace para restablecer la contraseña',
+    auth: 'none',
+    requestBody: { name: 'ForgotPasswordRequest', schema: forgotPasswordRequestSchema },
+    responses: { 202: { description: 'Aceptado: revisa tu correo' } },
+    errors: [400, 429],
+  },
+  {
+    method: 'post',
+    path: '/auth/password/reset',
+    operationId: 'resetPassword',
+    tag: 'Auth',
+    summary: 'Fija una contraseña nueva con el token del enlace',
+    auth: 'none',
+    requestBody: { name: 'ResetPasswordRequest', schema: resetPasswordRequestSchema },
+    responses: { 204: { description: 'Contraseña cambiada y sesiones cerradas' } },
+    errors: [400, 429],
+  },
+  {
+    method: 'post',
+    path: '/auth/login',
+    operationId: 'login',
+    tag: 'Auth',
+    summary: 'Inicia sesión: token de acceso en el cuerpo y refresco en cookie',
+    auth: 'none',
+    requestBody: { name: 'LoginRequest', schema: loginRequestSchema },
+    responses: {
+      200: { description: 'Sesión iniciada', body: session, setsCookies: sessionCookies },
+    },
+    errors: [400, 401, 403, 429],
+  },
+  {
+    method: 'post',
+    path: '/auth/refresh',
+    operationId: 'refreshSession',
+    tag: 'Auth',
+    summary: 'Renueva la sesión rotando la cookie de refresco',
+    auth: 'refreshCookie',
+    responses: {
+      200: { description: 'Sesión renovada', body: session, setsCookies: sessionCookies },
+    },
+    errors: [401, 403, 429],
+  },
+  {
+    method: 'post',
+    path: '/auth/logout',
+    operationId: 'logout',
+    tag: 'Auth',
+    summary: 'Cierra la sesión actual',
+    auth: 'refreshCookie',
+    responses: { 204: { description: 'Sesión cerrada', setsCookies: sessionCookies } },
+    errors: [403, 429],
+  },
+  {
+    method: 'get',
+    path: '/me',
+    operationId: 'getCurrentUser',
+    tag: 'Me',
+    summary: 'La cuenta autenticada',
+    auth: 'bearer',
+    responses: {
+      200: { description: 'Cuenta', body: { name: 'CurrentUser', schema: currentUserSchema } },
+    },
+    errors: [401, 404, 429],
+  },
+];

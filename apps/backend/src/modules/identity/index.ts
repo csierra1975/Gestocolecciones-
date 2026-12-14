@@ -9,3 +9,4 @@ export { REFRESH_SESSION_REPOSITORY } from './application/ports/refresh-session-
 export { LOGIN_ATTEMPT_STORE } from './application/ports/login-attempt-store.js';
 export { PASSWORD_HASHER } from './application/ports/password-hasher.js';
 export { USER_REPOSITORY } from './application/ports/user-repository.js';
+export { IDENTITY_OPERATIONS } from './interface/identity.openapi.js';

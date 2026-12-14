@@ -2,7 +2,7 @@ import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { firstValueFrom } from 'rxjs';
 import { ApiError } from '../../core/http/api-error';
-import { HealthApi } from './health.api';
+import { HealthService } from '../api/generated/services/health.service';
 
 export type BackendStatus = 'idle' | 'loading' | 'up' | 'down';
 
@@ -21,11 +21,11 @@ export const HealthStore = signalStore(
   withComputed(({ status }) => ({
     isUp: computed(() => status() === 'up'),
   })),
-  withMethods((store, api = inject(HealthApi)) => ({
+  withMethods((store, api = inject(HealthService)) => ({
     async check(): Promise<void> {
       patchState(store, { status: 'loading', errorCode: null });
       try {
-        const liveness = await firstValueFrom(api.liveness());
+        const liveness = await firstValueFrom(api.getLiveness());
         patchState(store, { status: 'up', version: liveness.version });
       } catch (error) {
         const errorCode = error instanceof ApiError ? error.code : 'unexpected_error';

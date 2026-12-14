@@ -10,5 +10,5 @@
     "removeComments": true,
     "types": ["node", "vitest/globals"]
   },
-  "include": ["src", "test", "*.config.ts", "*.config.*.ts"]
+  "include": ["src", "test", "scripts", "*.config.ts", "*.config.*.ts"]
 }

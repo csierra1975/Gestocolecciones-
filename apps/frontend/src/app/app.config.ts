@@ -7,9 +7,11 @@ import {
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import Aura from '@primeuix/themes/aura';
 import { providePrimeNG } from 'primeng/config';
+import { API_PREFIX } from '@gestocolecciones/contracts';
 import { routes } from './app.routes';
 import { problemDetailsInterceptor } from './core/http/problem-details.interceptor';
 import { provideI18n } from './core/i18n/i18n';
+import { provideApiConfiguration } from './data-access/api/generated/api-configuration';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -19,5 +21,7 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withInterceptors([problemDetailsInterceptor])),
     providePrimeNG({ theme: { preset: Aura }, ripple: false }),
     provideI18n(),
+    // Cliente generado desde OpenAPI: mismas rutas que API_BASE_URL.
+    provideApiConfiguration(API_PREFIX),
   ],
 };
