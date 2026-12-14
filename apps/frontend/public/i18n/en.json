@@ -1,5 +1,12 @@
 {
-  "app": { "name": "Gestocolecciones", "language": "Language" },
+  "app": {
+    "name": "Gestocolecciones",
+    "language": "Language",
+    "accountNav": "Account",
+    "login": "Log in",
+    "register": "Sign up",
+    "logout": "Log out"
+  },
   "home": {
     "title": "Welcome",
     "intro": "Manage your video game collections and much more.",
@@ -19,6 +26,83 @@
     "conflict": "Someone else changed this data. Reload and try again.",
     "validation_failed": "Check the highlighted fields.",
     "internal_error": "Something went wrong. Try again later.",
-    "unexpected_error": "Unexpected error."
+    "unexpected_error": "Unexpected error.",
+    "invalid_credentials": "The email or password is incorrect.",
+    "email_not_verified": "You need to verify your email before logging in.",
+    "login_locked": "Too many failed attempts. Wait a few minutes and try again.",
+    "too_many_requests": "Too many requests. Wait a moment and try again.",
+    "invalid_token": "The link is invalid or has expired."
+  },
+  "auth": {
+    "links": "More options",
+    "fields": {
+      "email": "Email",
+      "password": "Password",
+      "newPassword": "New password",
+      "confirmPassword": "Repeat the password",
+      "passwordHint": "At least {{min}} characters. A long phrase is easier to remember."
+    },
+    "login": {
+      "title": "Log in",
+      "submit": "Log in",
+      "forgot": "Forgot your password?",
+      "register": "Create an account",
+      "resendVerification": "Send the verification email again",
+      "verificationResent": "We've sent it again."
+    },
+    "register": {
+      "title": "Create account",
+      "submit": "Create account",
+      "checkEmail": "Check your inbox: if {{email}} didn't have an account, we've sent you a link to verify it.",
+      "login": "I already have an account"
+    },
+    "verifyEmail": {
+      "title": "Verify email",
+      "pending": "Verifying your email…",
+      "done": "Email verified. You can log in now.",
+      "login": "Log in",
+      "resendIntro": "Need a new link? Enter your email and we'll send it.",
+      "resend": "Send new link",
+      "resent": "If the account exists and wasn't verified, we've sent you a new link."
+    },
+    "forgotPassword": {
+      "title": "Reset password",
+      "intro": "Enter your account email and we'll send you a link to choose a new password.",
+      "submit": "Send link",
+      "done": "If {{email}} has an account, we've sent you a link. It expires in 30 minutes.",
+      "login": "Back to log in"
+    },
+    "resetPassword": {
+      "title": "New password",
+      "submit": "Save password",
+      "done": "Password changed. We've signed you out everywhere else.",
+      "login": "Log in",
+      "requestNew": "Request a new link"
+    }
+  },
+  "account": {
+    "title": "My account",
+    "loading": "Loading your account",
+    "error": "We couldn't load your account.",
+    "retry": "Try again",
+    "role": "Role",
+    "locale": "Language",
+    "roles": {
+      "user": "User",
+      "admin": "Administrator"
+    },
+    "locales": {
+      "es": "Spanish",
+      "en": "English"
+    }
+  },
+  "fieldErrors": {
+    "required": "This field is required.",
+    "invalid": "Check this field.",
+    "invalid_email": "Enter a valid email.",
+    "password_too_short": "The password is too short.",
+    "password_too_long": "The password is too long.",
+    "password_breached": "This password appears in known data breaches. Choose another one.",
+    "passwords_mismatch": "The passwords don't match."
   }
 }

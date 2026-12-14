@@ -14,7 +14,7 @@ export function toApiError(error: unknown): ApiError {
   if (error.status === 0) {
     return new ApiError(0, 'network_error');
   }
-  const parsed = problemDetailsSchema.safeParse(error.error);
+  const parsed = problemDetailsSchema.safeParse(parseBody(error.error));
   if (parsed.success) {
     return new ApiError(
       parsed.data.status,
@@ -24,4 +24,17 @@ export function toApiError(error: unknown): ApiError {
     );
   }
   return new ApiError(error.status, error.status >= 500 ? 'internal_error' : 'http_error');
+}
+
+/**
+ * Las operaciones sin cuerpo de respuesta se piden como texto, y entonces el cuerpo del error
+ * llega sin parsear.
+ */
+function parseBody(body: unknown): unknown {
+  if (typeof body !== 'string') return body;
+  try {
+    return JSON.parse(body) as unknown;
+  } catch {
+    return body;
+  }
 }

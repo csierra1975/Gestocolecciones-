@@ -1,5 +1,12 @@
 {
-  "app": { "name": "Gestocolecciones", "language": "Idioma" },
+  "app": {
+    "name": "Gestocolecciones",
+    "language": "Idioma",
+    "accountNav": "Cuenta",
+    "login": "Iniciar sesión",
+    "register": "Crear cuenta",
+    "logout": "Cerrar sesión"
+  },
   "home": {
     "title": "Bienvenido",
     "intro": "Gestiona tus colecciones de videojuegos y mucho más.",
@@ -19,6 +26,83 @@
     "conflict": "Otra persona ha cambiado estos datos. Recarga e inténtalo de nuevo.",
     "validation_failed": "Revisa los campos marcados.",
     "internal_error": "Algo ha fallado. Inténtalo más tarde.",
-    "unexpected_error": "Error inesperado."
+    "unexpected_error": "Error inesperado.",
+    "invalid_credentials": "El email o la contraseña no son correctos.",
+    "email_not_verified": "Tienes que verificar tu email antes de entrar.",
+    "login_locked": "Demasiados intentos fallidos. Espera unos minutos y vuelve a probar.",
+    "too_many_requests": "Demasiadas peticiones. Espera un poco y vuelve a probar.",
+    "invalid_token": "El enlace no es válido o ha caducado."
+  },
+  "auth": {
+    "links": "Otras opciones",
+    "fields": {
+      "email": "Email",
+      "password": "Contraseña",
+      "newPassword": "Contraseña nueva",
+      "confirmPassword": "Repite la contraseña",
+      "passwordHint": "Al menos {{min}} caracteres. Una frase larga es más fácil de recordar."
+    },
+    "login": {
+      "title": "Iniciar sesión",
+      "submit": "Entrar",
+      "forgot": "¿Has olvidado la contraseña?",
+      "register": "Crear una cuenta",
+      "resendVerification": "Enviar el email de verificación otra vez",
+      "verificationResent": "Te lo hemos enviado de nuevo."
+    },
+    "register": {
+      "title": "Crear cuenta",
+      "submit": "Crear cuenta",
+      "checkEmail": "Revisa tu correo: si {{email}} no tenía cuenta, te hemos enviado un enlace para verificarla.",
+      "login": "Ya tengo cuenta"
+    },
+    "verifyEmail": {
+      "title": "Verificar email",
+      "pending": "Verificando tu email…",
+      "done": "Email verificado. Ya puedes iniciar sesión.",
+      "login": "Iniciar sesión",
+      "resendIntro": "¿Necesitas un enlace nuevo? Escribe tu email y te lo enviamos.",
+      "resend": "Enviar enlace nuevo",
+      "resent": "Si la cuenta existe y no estaba verificada, te hemos enviado un enlace nuevo."
+    },
+    "forgotPassword": {
+      "title": "Recuperar contraseña",
+      "intro": "Escribe el email de tu cuenta y te enviaremos un enlace para elegir una contraseña nueva.",
+      "submit": "Enviar enlace",
+      "done": "Si {{email}} tiene cuenta, te hemos enviado un enlace. Caduca en 30 minutos.",
+      "login": "Volver a iniciar sesión"
+    },
+    "resetPassword": {
+      "title": "Nueva contraseña",
+      "submit": "Guardar contraseña",
+      "done": "Contraseña cambiada. Hemos cerrado tus otras sesiones.",
+      "login": "Iniciar sesión",
+      "requestNew": "Pedir un enlace nuevo"
+    }
+  },
+  "account": {
+    "title": "Mi cuenta",
+    "loading": "Cargando tu cuenta",
+    "error": "No hemos podido cargar tu cuenta.",
+    "retry": "Reintentar",
+    "role": "Rol",
+    "locale": "Idioma",
+    "roles": {
+      "user": "Usuario",
+      "admin": "Administración"
+    },
+    "locales": {
+      "es": "Español",
+      "en": "Inglés"
+    }
+  },
+  "fieldErrors": {
+    "required": "Este campo es obligatorio.",
+    "invalid": "Revisa este campo.",
+    "invalid_email": "Escribe un email válido.",
+    "password_too_short": "La contraseña es demasiado corta.",
+    "password_too_long": "La contraseña es demasiado larga.",
+    "password_breached": "Esta contraseña aparece en filtraciones conocidas. Elige otra.",
+    "passwords_mismatch": "Las contraseñas no coinciden."
   }
 }
