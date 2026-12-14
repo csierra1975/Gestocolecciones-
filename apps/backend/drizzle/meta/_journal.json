@@ -29,6 +29,13 @@
       "when": 1797206117734,
       "tag": "0003_identity_refresh_tokens",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797273441235,
+      "tag": "0004_collections",
+      "breakpoints": true
     }
   ]
 }

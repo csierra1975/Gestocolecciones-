@@ -31,6 +31,8 @@ export interface ApiOperation {
   /** `bearer` exige token de acceso; `refreshCookie`, la cookie de refresco y el anti-CSRF. */
   readonly auth: 'none' | 'bearer' | 'refreshCookie';
   readonly requestBody?: NamedSchema;
+  /** Cabeceras opcionales de la petición (p. ej. If-Match para el bloqueo optimista). */
+  readonly requestHeaders?: readonly { readonly name: string; readonly description: string }[];
   /** Respuestas de éxito por código. Los errores se describen como Problem Details. */
   readonly responses: Readonly<Record<number, ApiResponse>>;
   /** Códigos de error posibles (Problem Details). */

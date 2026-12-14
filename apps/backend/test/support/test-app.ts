@@ -19,6 +19,8 @@ import {
   REFRESH_SESSION_REPOSITORY,
   USER_REPOSITORY,
 } from '../../src/modules/identity/index.js';
+import { COLLECTION_REPOSITORY } from '../../src/modules/collections/index.js';
+import { InMemoryCollectionRepository } from '../../src/modules/collections/testing/in-memory-collection-repository.js';
 import { FakeHealthIndicator } from '../../src/modules/health/testing/fake-health-indicator.js';
 import { FakeAccountMailer } from '../../src/modules/identity/testing/fake-account-mailer.js';
 import { FakeBreachedPasswordChecker } from '../../src/modules/identity/testing/fake-breached-password-checker.js';
@@ -53,6 +55,7 @@ export interface TestApp {
   readonly mailer: FakeAccountMailer;
   readonly sessions: InMemoryRefreshSessionRepository;
   readonly rateLimiter: InMemoryRateLimiter;
+  readonly collections: InMemoryCollectionRepository;
   readonly clock: TestClock;
   /** Rutas registradas en Fastify (método y URL), para comprobar el contrato OpenAPI. */
   readonly routes: readonly { method: string; url: string }[];
@@ -70,6 +73,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   const sessions = new InMemoryRefreshSessionRepository();
   const clock = new FixedClock();
   const rateLimiter = new InMemoryRateLimiter(clock);
+  const collections = new InMemoryCollectionRepository();
 
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule.forRoot(testConfig)],
@@ -94,6 +98,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(mailer)
     .overrideProvider(PASSWORD_HASHER)
     .useValue(new FakePasswordHasher())
+    .overrideProvider(COLLECTION_REPOSITORY)
+    .useValue(collections)
     .overrideProvider(BREACHED_PASSWORD_CHECKER)
     .useValue(new FakeBreachedPasswordChecker())
     .compile();
@@ -121,6 +127,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     mailer,
     sessions,
     rateLimiter,
+    collections,
     clock,
     routes,
     close: () => app.close(),

@@ -69,7 +69,16 @@ export function buildOpenApiDocument(
       };
     }
 
-    const parameters = pathParametersOf(operation.path);
+    const parameters = [
+      ...pathParametersOf(operation.path),
+      ...(operation.requestHeaders ?? []).map(({ name, description }) => ({
+        name,
+        in: 'header',
+        required: false,
+        description,
+        schema: { type: 'string' },
+      })),
+    ];
     (paths[operation.path] ??= {})[operation.method] = {
       operationId: operation.operationId,
       tags: [operation.tag],
