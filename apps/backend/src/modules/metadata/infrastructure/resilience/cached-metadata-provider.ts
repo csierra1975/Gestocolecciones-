@@ -1,0 +1,55 @@
+import type { ExternalServiceUnavailableError } from '../../../../shared-kernel/domain/domain-error.js';
+import { ok, type Result } from '../../../../shared-kernel/domain/result.js';
+import type { MetadataProvider } from '../../application/ports/metadata-provider.js';
+import type { GameCandidate, GameDetails } from '../../domain/game-metadata.js';
+import type { GameQuery } from '../../domain/game-query.js';
+import type { KeyValueCache } from './key-value-cache.js';
+
+export interface CacheTtl {
+  readonly searchSeconds: number;
+  readonly detailsSeconds: number;
+}
+
+/**
+ * Decorador de caché (ADR 028: caché acotada). Guarda solo respuestas correctas, también las
+ * vacías, para no repetir llamadas con cuota; los errores nunca se cachean.
+ */
+export class CachedMetadataProvider implements MetadataProvider {
+  constructor(
+    private readonly inner: MetadataProvider,
+    private readonly cache: KeyValueCache,
+    private readonly ttl: CacheTtl,
+  ) {}
+
+  get id(): string {
+    return this.inner.id;
+  }
+
+  search(
+    query: GameQuery,
+  ): Promise<Result<readonly GameCandidate[], ExternalServiceUnavailableError>> {
+    return this.cached(`${this.id}:search:${query.cacheKey}`, this.ttl.searchSeconds, () =>
+      this.inner.search(query),
+    );
+  }
+
+  getDetails(
+    externalId: string,
+  ): Promise<Result<GameDetails | null, ExternalServiceUnavailableError>> {
+    return this.cached(`${this.id}:details:${externalId}`, this.ttl.detailsSeconds, () =>
+      this.inner.getDetails(externalId),
+    );
+  }
+
+  private async cached<T>(
+    key: string,
+    ttlSeconds: number,
+    load: () => Promise<Result<T, ExternalServiceUnavailableError>>,
+  ): Promise<Result<T, ExternalServiceUnavailableError>> {
+    const hit = await this.cache.get(key);
+    if (hit !== null) return ok(JSON.parse(hit) as T);
+    const result = await load();
+    if (result.ok) await this.cache.set(key, JSON.stringify(result.value), ttlSeconds);
+    return result;
+  }
+}

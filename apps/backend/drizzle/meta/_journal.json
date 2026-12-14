@@ -64,6 +64,13 @@
       "when": 1797274450322,
       "tag": "0008_items_listing_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797281218684,
+      "tag": "0009_catalog_platforms_igdb_refs",
+      "breakpoints": true
     }
   ]
 }

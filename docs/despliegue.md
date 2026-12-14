@@ -19,20 +19,21 @@ Gestocolecciones se despliega igual en un servidor propio, en Docker, en AWS, en
 
 Todo se configura con variables de entorno; no hay ficheros de configuración por entorno ni valores de un proveedor en el código. La API valida las variables al arrancar y no arranca si falta alguna (el error dice el nombre, nunca el valor). La lista completa, con sus valores por defecto, está en `apps/backend/src/config/env.schema.ts`.
 
-| Variable                                           | Obligatoria en producción | Para qué                                                                                   |
-| -------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------ |
-| `NODE_ENV=production`                              | Sí (la imagen ya la pone) | Activa las comprobaciones de producción                                                    |
-| `DATABASE_URL`                                     | Sí                        | `postgres://usuario:contraseña@host:5432/base` (añade `?sslmode=require` si hay TLS)       |
-| `REDIS_URL`                                        | Sí                        | `redis://:contraseña@host:6379` o `rediss://` con TLS                                      |
-| `APP_URL`                                          | Sí                        | URL pública de la web: base de los enlaces de los emails                                   |
-| `CORS_ORIGINS`                                     | Sí                        | Orígenes admitidos, separados por comas (normalmente el mismo `APP_URL`)                   |
-| `SMTP_URL`, `MAIL_FROM`                            | Sí                        | `smtps://usuario:contraseña@host:465` o `smtp://...:587` (STARTTLS)                        |
-| `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY`                | Sí                        | Claves Ed25519 en PEM o PEM en base64 (ver abajo)                                          |
-| `TRUST_PROXY`                                      | No (1 por defecto)        | Proxies delante de la API: `1` si solo está el nginx de la web, `2` con un balanceador más |
-| `PORT`, `HOST`                                     | No                        | 3000 y 0.0.0.0                                                                             |
-| `LOG_LEVEL`                                        | No                        | `info`; los logs salen en JSON por la salida estándar                                      |
-| `OTEL_SDK_DISABLED`, `OTEL_EXPORTER_OTLP_ENDPOINT` | No                        | Trazas OpenTelemetry hacia cualquier colector OTLP                                         |
-| `API_UPSTREAM` (imagen web)                        | Sí, en la imagen web      | URL interna de la API, por ejemplo `http://api:3000`                                       |
+| Variable                                           | Obligatoria en producción | Para qué                                                                                              |
+| -------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `NODE_ENV=production`                              | Sí (la imagen ya la pone) | Activa las comprobaciones de producción                                                               |
+| `DATABASE_URL`                                     | Sí                        | `postgres://usuario:contraseña@host:5432/base` (añade `?sslmode=require` si hay TLS)                  |
+| `REDIS_URL`                                        | Sí                        | `redis://:contraseña@host:6379` o `rediss://` con TLS                                                 |
+| `APP_URL`                                          | Sí                        | URL pública de la web: base de los enlaces de los emails                                              |
+| `CORS_ORIGINS`                                     | Sí                        | Orígenes admitidos, separados por comas (normalmente el mismo `APP_URL`)                              |
+| `SMTP_URL`, `MAIL_FROM`                            | Sí                        | `smtps://usuario:contraseña@host:465` o `smtp://...:587` (STARTTLS)                                   |
+| `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY`                | Sí                        | Claves Ed25519 en PEM o PEM en base64 (ver abajo)                                                     |
+| `IGDB_CLIENT_ID`, `IGDB_CLIENT_SECRET`             | No                        | Alta asistida con IGDB (aplicación de Twitch, uso no comercial, ADR 028); sin ellas, solo alta manual |
+| `TRUST_PROXY`                                      | No (1 por defecto)        | Proxies delante de la API: `1` si solo está el nginx de la web, `2` con un balanceador más            |
+| `PORT`, `HOST`                                     | No                        | 3000 y 0.0.0.0                                                                                        |
+| `LOG_LEVEL`                                        | No                        | `info`; los logs salen en JSON por la salida estándar                                                 |
+| `OTEL_SDK_DISABLED`, `OTEL_EXPORTER_OTLP_ENDPOINT` | No                        | Trazas OpenTelemetry hacia cualquier colector OTLP                                                    |
+| `API_UPSTREAM` (imagen web)                        | Sí, en la imagen web      | URL interna de la API, por ejemplo `http://api:3000`                                                  |
 
 Los secretos (`DATABASE_URL`, `REDIS_URL`, `SMTP_URL`, `JWT_PRIVATE_KEY`) se guardan en el gestor de secretos de cada plataforma (AWS Secrets Manager, Azure Key Vault, secretos de Docker o un `.env` con permisos `600` en un servidor propio) y llegan a la API como variables de entorno.
 

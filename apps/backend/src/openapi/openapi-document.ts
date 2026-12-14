@@ -11,6 +11,7 @@ const ERROR_DESCRIPTIONS: Record<number, string> = {
   404: 'No encontrado',
   409: 'Conflicto',
   429: 'Demasiadas peticiones (ver Retry-After)',
+  503: 'Servicio externo no disponible',
 };
 
 export interface OpenApiInfo {

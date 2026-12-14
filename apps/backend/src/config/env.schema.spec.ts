@@ -78,4 +78,16 @@ describe('loadConfig', () => {
     expect(resolveTrustProxy(loadConfig(validEnv))).toBe(false);
     expect(resolveTrustProxy(loadConfig({ ...production, TRUST_PROXY: '3' }))).toBe(3);
   });
+
+  it('exige las dos credenciales de IGDB o ninguna', () => {
+    expect(loadConfig(validEnv).IGDB_CLIENT_ID).toBeUndefined();
+    expect(
+      loadConfig({ ...validEnv, IGDB_CLIENT_ID: 'id', IGDB_CLIENT_SECRET: 'secret' })
+        .IGDB_CLIENT_ID,
+    ).toBe('id');
+    expect(() => loadConfig({ ...validEnv, IGDB_CLIENT_ID: 'id' })).toThrow(/IGDB_CLIENT_ID/);
+    expect(
+      loadConfig({ ...validEnv, IGDB_CLIENT_ID: '', IGDB_CLIENT_SECRET: ' ' }).IGDB_CLIENT_ID,
+    ).toBeUndefined();
+  });
 });

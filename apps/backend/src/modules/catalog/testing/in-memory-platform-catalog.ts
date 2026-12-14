@@ -6,7 +6,13 @@ import { comparePlatforms } from '../domain/platform-order.js';
 export class InMemoryPlatformCatalog implements PlatformCatalog {
   private readonly platforms: Platform[];
 
-  constructor(platforms: readonly Platform[] = []) {
+  /**
+   * @param externalRefs ids por proveedor: `{ igdb: { [platformId]: externalId } }`.
+   */
+  constructor(
+    platforms: readonly Platform[] = [],
+    private readonly externalRefs: Readonly<Record<string, Readonly<Record<string, string>>>> = {},
+  ) {
     this.platforms = [...platforms];
   }
 
@@ -16,5 +22,18 @@ export class InMemoryPlatformCatalog implements PlatformCatalog {
 
   findById(id: string): Promise<Platform | null> {
     return Promise.resolve(this.platforms.find((p) => p.id === id) ?? null);
+  }
+
+  externalIdOf(provider: string, platformId: string): Promise<string | null> {
+    return Promise.resolve(this.externalRefs[provider]?.[platformId] ?? null);
+  }
+
+  idsFromExternal(provider: string, externalIds: readonly string[]): Promise<readonly string[]> {
+    const refs = Object.entries(this.externalRefs[provider] ?? {});
+    return Promise.resolve(
+      externalIds.flatMap((externalId) =>
+        refs.filter(([, id]) => id === externalId).map(([platformId]) => platformId),
+      ),
+    );
   }
 }

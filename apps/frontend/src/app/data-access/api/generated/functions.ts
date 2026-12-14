@@ -47,5 +47,9 @@ export type { GetReadiness$Params as GetReadiness$Params } from './fn/health/get
 export { getReadiness as getReadiness } from './fn/health/get-readiness';
 export type { GetMe$Params as GetMe$Params } from './fn/me/get-me';
 export { getMe as getMe } from './fn/me/get-me';
+export type { GetGameDetails$Params as GetGameDetails$Params } from './fn/metadata/get-game-details';
+export { getGameDetails as getGameDetails } from './fn/metadata/get-game-details';
+export type { SearchGames$Params as SearchGames$Params } from './fn/metadata/search-games';
+export { searchGames as searchGames } from './fn/metadata/search-games';
 export type { ListPlatforms$Params as ListPlatforms$Params } from './fn/platforms/list-platforms';
 export { listPlatforms as listPlatforms } from './fn/platforms/list-platforms';
