@@ -19,12 +19,72 @@ import {
   REFRESH_SESSION_REPOSITORY,
   USER_REPOSITORY,
 } from '../../src/modules/identity/index.js';
-import { COLLECTION_REPOSITORY, ITEM_REPOSITORY } from '../../src/modules/collections/index.js';
+import {
+  COLLECTION_REPOSITORY,
+  COLLECTION_STATS_READER,
+  ITEM_REPOSITORY,
+} from '../../src/modules/collections/index.js';
+import { InMemoryCollectionStatsReader } from '../../src/modules/collections/testing/in-memory-collection-stats-reader.js';
 import { InMemoryCollectionRepository } from '../../src/modules/collections/testing/in-memory-collection-repository.js';
 import { InMemoryItemRepository } from '../../src/modules/collections/testing/in-memory-item-repository.js';
-import { PLATFORM_CATALOG } from '../../src/modules/catalog/index.js';
+import { CATALOG_ENTRY_REPOSITORY, PLATFORM_CATALOG } from '../../src/modules/catalog/index.js';
+import { InMemoryCatalogEntryRepository } from '../../src/modules/catalog/testing/in-memory-catalog-entry-repository.js';
 import { InMemoryPlatformCatalog } from '../../src/modules/catalog/testing/in-memory-platform-catalog.js';
 import { GAME_BOY, PS2, SWITCH } from '../../src/modules/catalog/testing/platform.fixtures.js';
+import {
+  METADATA_PROVIDER_CHAIN,
+  MetadataProviderChain,
+} from '../../src/modules/metadata/index.js';
+import { PHOTO_REPOSITORY, PHOTO_STORAGE } from '../../src/modules/media/index.js';
+import {
+  BARCODE_INDEX,
+  EXPORT_JOB_REPOSITORY,
+  IMPORT_JOB_REPOSITORY,
+  IMPORT_QUEUE,
+  IdentifyImport,
+  RunExport,
+  RunImport,
+} from '../../src/modules/import-export/index.js';
+import { ACTIVITY_REPOSITORY } from '../../src/modules/activity/index.js';
+import {
+  DispatchOutbox,
+  NOTIFICATION_REPOSITORY,
+  OUTBOX_REPOSITORY,
+  OUTBOX_SCHEDULER,
+} from '../../src/modules/notifications/index.js';
+import { InMemoryNotificationStore } from '../../src/modules/notifications/testing/in-memory-notification-store.js';
+import {
+  COMMENT_REPOSITORY,
+  LIKE_REPOSITORY,
+  RATING_REPOSITORY,
+} from '../../src/modules/social/index.js';
+import {
+  AUDIT_LOG,
+  BLOCK_REPOSITORY,
+  REPORT_REPOSITORY,
+} from '../../src/modules/moderation/index.js';
+import {
+  InMemoryAuditLog,
+  InMemoryBlockRepository,
+  InMemoryReportRepository,
+} from '../../src/modules/moderation/testing/in-memory-moderation.js';
+import { MESSAGING_REPOSITORY } from '../../src/modules/messaging/index.js';
+import { InMemoryMessagingRepository } from '../../src/modules/messaging/testing/in-memory-messaging-repository.js';
+import { InMemoryCommentRepository } from '../../src/modules/social/testing/in-memory-comment-repository.js';
+import { InMemoryRatingRepository } from '../../src/modules/social/testing/in-memory-rating-repository.js';
+import { InMemoryLikeRepository } from '../../src/modules/social/testing/in-memory-like-repository.js';
+import { InMemoryActivityRepository } from '../../src/modules/activity/testing/in-memory-activity-repository.js';
+import { FOLLOW_REPOSITORY, PROFILE_REPOSITORY } from '../../src/modules/profiles/index.js';
+import { InMemoryFollowRepository } from '../../src/modules/profiles/testing/in-memory-follow-repository.js';
+import { InMemoryProfileRepository } from '../../src/modules/profiles/testing/in-memory-profile-repository.js';
+import { InMemoryExportJobRepository } from '../../src/modules/import-export/testing/in-memory-export-job-repository.js';
+import { InMemoryBarcodeIndex } from '../../src/modules/import-export/testing/in-memory-barcode-index.js';
+import { InMemoryImportJobRepository } from '../../src/modules/import-export/testing/in-memory-import-job-repository.js';
+import { InlineImportQueue } from '../../src/modules/import-export/testing/inline-import-queue.js';
+import type { PhotoStorage } from '../../src/modules/media/application/ports/photo-storage.js';
+import { InMemoryPhotoRepository } from '../../src/modules/media/testing/in-memory-photo-repository.js';
+import { InMemoryPhotoStorage } from '../../src/modules/media/testing/in-memory-photo-storage.js';
+import { FakeMetadataProvider } from '../../src/modules/metadata/testing/fake-metadata-provider.js';
 import { FakeHealthIndicator } from '../../src/modules/health/testing/fake-health-indicator.js';
 import { FakeAccountMailer } from '../../src/modules/identity/testing/fake-account-mailer.js';
 import { FakeBreachedPasswordChecker } from '../../src/modules/identity/testing/fake-breached-password-checker.js';
@@ -42,10 +102,14 @@ export const testConfig = loadConfig({
   DATABASE_URL: 'postgres://test:test@localhost:5432/test',
   REDIS_URL: 'redis://localhost:6379',
   HIBP_ENABLED: 'false',
+  METADATA_REFRESH_ENABLED: 'false',
+  MEDIA_PURGE_ENABLED: 'false',
 });
 
 export interface TestAppOptions {
   readonly indicators?: HealthIndicator[];
+  /** Almacenamiento de fotos real (p. ej. en disco); por defecto, uno en memoria. */
+  readonly photoStorage?: PhotoStorage;
 }
 
 /** Reloj de los fakes de rate limit y bloqueo: los tests lo avanzan para que caduquen. */
@@ -62,6 +126,25 @@ export interface TestApp {
   readonly collections: InMemoryCollectionRepository;
   readonly items: InMemoryItemRepository;
   readonly platforms: InMemoryPlatformCatalog;
+  /** Proveedor principal (IGDB) y respaldo (RAWG) de la cadena de metadatos. */
+  readonly metadata: FakeMetadataProvider;
+  readonly rawg: FakeMetadataProvider;
+  readonly catalogEntries: InMemoryCatalogEntryRepository;
+  readonly photos: InMemoryPhotoRepository;
+  readonly photoStorage: InMemoryPhotoStorage;
+  readonly importJobs: InMemoryImportJobRepository;
+  /** Cola de importaciones sin Redis: ejecuta cada paso al momento (o en pausa, con drain). */
+  readonly importQueue: InlineImportQueue;
+  readonly exportJobs: InMemoryExportJobRepository;
+  readonly profiles: InMemoryProfileRepository;
+  readonly follows: InMemoryFollowRepository;
+  readonly activity: InMemoryActivityRepository;
+  readonly comments: InMemoryCommentRepository;
+  readonly likes: InMemoryLikeRepository;
+  readonly ratings: InMemoryRatingRepository;
+  /** Outbox y avisos en memoria; el procesador no corre solo: `drainOutbox()` lo ejecuta. */
+  readonly notifications: InMemoryNotificationStore;
+  drainOutbox(): Promise<{ delivered: number; failed: number }>;
   readonly clock: TestClock;
   /** Rutas registradas en Fastify (método y URL), para comprobar el contrato OpenAPI. */
   readonly routes: readonly { method: string; url: string }[];
@@ -82,6 +165,22 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   const collections = new InMemoryCollectionRepository();
   const items = new InMemoryItemRepository();
   const platforms = new InMemoryPlatformCatalog([PS2, SWITCH, GAME_BOY]);
+  // Se presenta como IGDB para que el alta asistida guarde un origen válido.
+  const metadata = new FakeMetadataProvider(undefined, 'igdb');
+  const rawg = new FakeMetadataProvider(undefined, 'rawg');
+  const catalogEntries = new InMemoryCatalogEntryRepository();
+  const photos = new InMemoryPhotoRepository();
+  const photoStorage = new InMemoryPhotoStorage();
+  const importJobs = new InMemoryImportJobRepository();
+  const importQueue = new InlineImportQueue();
+  const exportJobs = new InMemoryExportJobRepository();
+  const profiles = new InMemoryProfileRepository();
+  const follows = new InMemoryFollowRepository(profiles);
+  const activity = new InMemoryActivityRepository();
+  const comments = new InMemoryCommentRepository();
+  const likes = new InMemoryLikeRepository();
+  const ratings = new InMemoryRatingRepository();
+  const notifications = new InMemoryNotificationStore();
 
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule.forRoot(testConfig)],
@@ -110,11 +209,64 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(collections)
     .overrideProvider(ITEM_REPOSITORY)
     .useValue(items)
+    .overrideProvider(COLLECTION_STATS_READER)
+    .useValue(new InMemoryCollectionStatsReader(() => items.allProps()))
     .overrideProvider(PLATFORM_CATALOG)
     .useValue(platforms)
+    .overrideProvider(CATALOG_ENTRY_REPOSITORY)
+    .useValue(catalogEntries)
+    .overrideProvider(METADATA_PROVIDER_CHAIN)
+    .useValue(new MetadataProviderChain([metadata, rawg]))
+    .overrideProvider(PHOTO_REPOSITORY)
+    .useValue(photos)
+    .overrideProvider(PHOTO_STORAGE)
+    .useValue(options.photoStorage ?? photoStorage)
+    .overrideProvider(IMPORT_JOB_REPOSITORY)
+    .useValue(importJobs)
+    .overrideProvider(BARCODE_INDEX)
+    .useValue(new InMemoryBarcodeIndex())
+    .overrideProvider(IMPORT_QUEUE)
+    .useValue(importQueue)
+    .overrideProvider(EXPORT_JOB_REPOSITORY)
+    .useValue(exportJobs)
+    .overrideProvider(PROFILE_REPOSITORY)
+    .useValue(profiles)
+    .overrideProvider(FOLLOW_REPOSITORY)
+    .useValue(follows)
+    .overrideProvider(ACTIVITY_REPOSITORY)
+    .useValue(activity)
+    .overrideProvider(COMMENT_REPOSITORY)
+    .useValue(comments)
+    .overrideProvider(LIKE_REPOSITORY)
+    .useValue(likes)
+    .overrideProvider(RATING_REPOSITORY)
+    .useValue(ratings)
+    .overrideProvider(REPORT_REPOSITORY)
+    .useValue(new InMemoryReportRepository())
+    .overrideProvider(BLOCK_REPOSITORY)
+    .useValue(new InMemoryBlockRepository())
+    .overrideProvider(AUDIT_LOG)
+    .useValue(new InMemoryAuditLog())
+    .overrideProvider(MESSAGING_REPOSITORY)
+    .useValue(new InMemoryMessagingRepository())
+    .overrideProvider(OUTBOX_REPOSITORY)
+    .useValue(notifications)
+    .overrideProvider(NOTIFICATION_REPOSITORY)
+    .useValue(notifications)
+    .overrideProvider(OUTBOX_SCHEDULER)
+    .useValue({ kick: () => undefined })
     .overrideProvider(BREACHED_PASSWORD_CHECKER)
     .useValue(new FakeBreachedPasswordChecker())
     .compile();
+
+  const identifyImport = moduleRef.get(IdentifyImport);
+  const runImport = moduleRef.get(RunImport);
+  const runExport = moduleRef.get(RunExport);
+  importQueue.bind({
+    identify: (id) => identifyImport.execute(id),
+    run: (id) => runImport.execute(id),
+    export: (id) => runExport.execute(id),
+  });
 
   const app = moduleRef.createNestApplication<NestFastifyApplication>(
     createFastifyAdapter(testConfig),
@@ -142,6 +294,22 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     collections,
     items,
     platforms,
+    metadata,
+    rawg,
+    catalogEntries,
+    photos,
+    photoStorage,
+    importJobs,
+    importQueue,
+    exportJobs,
+    profiles,
+    follows,
+    activity,
+    comments,
+    likes,
+    ratings,
+    notifications,
+    drainOutbox: () => moduleRef.get(DispatchOutbox).drain(),
     clock,
     routes,
     close: () => app.close(),

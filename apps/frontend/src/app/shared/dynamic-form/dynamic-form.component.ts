@@ -25,7 +25,7 @@ interface FieldView {
 /**
  * Pinta los campos de un esquema sobre un grupo creado con DynamicFormBuilder. Cada campo se
  * dibuja con el componente registrado para su tipo de dato; la etiqueta es una clave de
- * traducción y el error combina la validación local con la del backend.
+ * traducción (o texto literal si `lookups.literalLabels`) y el error combina la validación local con la del backend.
  */
 @Component({
   selector: 'app-dynamic-form',
@@ -40,7 +40,7 @@ interface FieldView {
             [id]="view.inputId + '-label'"
             [attr.for]="view.inputId"
           >
-            {{ view.field.labelKey | transloco }}
+            {{ lookups().literalLabels ? view.field.labelKey : (view.field.labelKey | transloco) }}
             @if (view.field.required) {
               <span class="dynamic-field__required">
                 <span aria-hidden="true">*</span>

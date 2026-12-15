@@ -47,6 +47,8 @@ TypeRegistry con el tipo Videojuegos, colecciones, ítems con alta manual, formu
 
 Puerto MetadataProvider, adaptador IGDB, alta asistida, refresco de ficha y atribución; después RAWG como respaldo. Parte del MVP.
 
+IGDB es gratis solo para uso no comercial: antes de monetizar la app hace falta su acuerdo de partner ([ADR 028](adr/028-terminos-igdb-rawg.md)).
+
 - [#23 Revisar términos de uso de IGDB y RAWG](https://github.com/csierra1975/Gestocolecciones-/issues/23) (decisión)
 - [#24 Puerto MetadataProvider y contract tests](https://github.com/csierra1975/Gestocolecciones-/issues/24) (backend, testing)
 - [#25 Adaptador IGDB con caché, rate limit y circuit breaker](https://github.com/csierra1975/Gestocolecciones-/issues/25) (backend)

@@ -37,6 +37,29 @@ export const PLATFORMS: Platform[] = [
   },
 ];
 
+/** Campos propios de ejemplo: un número y una lista con opciones escritas por la persona. */
+export const CUSTOM_FIELDS: Collection['customFields'] = [
+  {
+    key: 'cf_hours001',
+    label: 'Horas',
+    dataType: 'number',
+    required: false,
+    public: true,
+    constraints: { integer: true, min: 0 },
+  },
+  {
+    key: 'cf_shelf001',
+    label: 'Balda',
+    dataType: 'select',
+    required: false,
+    public: true,
+    options: [
+      { value: 'o_top00001', label: 'Arriba' },
+      { value: 'o_down0001', label: 'Abajo' },
+    ],
+  },
+];
+
 export function aCollection(overrides: Partial<Collection> = {}): Collection {
   return {
     id: COLLECTION_ID,
@@ -45,6 +68,9 @@ export function aCollection(overrides: Partial<Collection> = {}): Collection {
     name: 'Mis juegos',
     description: null,
     currency: 'EUR',
+    customFields: [],
+    visibility: 'private',
+    publishedAt: null,
     version: 1,
     createdAt: '2026-12-01T10:00:00.000Z',
     updatedAt: '2026-12-01T10:00:00.000Z',
@@ -67,9 +93,11 @@ export function anItem(overrides: Partial<Item> = {}): Item {
     purchasePrice: null,
     purchasePlace: null,
     attributes: { platform: PS2, format: 'physical', region: 'pal' },
+    customValues: {},
     platformId: PS2,
     catalogEntryId: null,
     source: 'manual',
+    hidden: false,
     version: 1,
     createdAt: '2026-12-01T10:00:00.000Z',
     updatedAt: '2026-12-01T10:00:00.000Z',

@@ -13,9 +13,9 @@ describe('Catálogo de plataformas (e2e)', () => {
     await t.close();
   });
 
-  it('exige autenticación', async () => {
+  it('es público: las vistas públicas lo usan sin cuenta', async () => {
     const res = await t.app.inject({ method: 'GET', url: '/api/v1/platforms' });
-    expect(res.statusCode).toBe(401);
+    expect(res.statusCode).toBe(200);
   });
 
   it('lista las plataformas ordenadas y cacheables por el navegador', async () => {
@@ -25,7 +25,7 @@ describe('Catálogo de plataformas (e2e)', () => {
     });
     const res = await t.app.inject({ method: 'GET', url: '/api/v1/platforms', headers });
     expect(res.statusCode).toBe(200);
-    expect(res.headers['cache-control']).toBe('private, max-age=3600');
+    expect(res.headers['cache-control']).toBe('public, max-age=3600');
     const body = platformListSchema.parse(res.json());
     expect(body.items.map((p) => p.slug)).toEqual(['gb', 'switch', 'ps2']);
     expect(body.items[2]).toEqual({

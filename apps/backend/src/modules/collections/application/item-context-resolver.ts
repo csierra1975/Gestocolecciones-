@@ -1,8 +1,13 @@
 import { ValidationError, type NotFoundError } from '../../../shared-kernel/domain/domain-error.js';
 import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
-import type { FieldValues, ValidateItemAttributes } from '../../type-system/index.js';
+import type {
+  FieldValues,
+  ValidateFieldValues,
+  ValidateItemAttributes,
+} from '../../type-system/index.js';
 import type { Collection } from '../domain/collection.js';
 import type { ItemContext } from '../domain/item.js';
+import { customFieldDefinition } from './custom-field-definitions.js';
 
 /** Búsqueda de plataformas del catálogo (la implementa FindPlatform del módulo catalog). */
 export interface PlatformLookup {
@@ -11,17 +16,20 @@ export interface PlatformLookup {
 
 export interface ResolvedItemContext {
   readonly attributes: FieldValues;
+  readonly customValues: FieldValues;
   readonly context: ItemContext;
 }
 
 /**
- * Valida los campos específicos contra el tipo de la colección y resuelve lo que el ítem
+ * Valida los campos específicos contra el tipo de la colección y los personalizados contra
+ * las definiciones de la colección (mismo motor, ADR 014), y resuelve lo que el ítem
  * necesita de otros módulos: la plataforma promovida (que debe existir en el catálogo) y el
  * catálogo del estado de conservación de su clase.
  */
 export class ItemContextResolver {
   constructor(
     private readonly validateAttributes: ValidateItemAttributes,
+    private readonly validateCustomValues: ValidateFieldValues,
     private readonly findPlatform: PlatformLookup,
   ) {}
 
@@ -29,13 +37,26 @@ export class ItemContextResolver {
     collection: Collection,
     kind: string,
     attributes: unknown,
+    customValues: unknown = {},
   ): Promise<Result<ResolvedItemContext, ValidationError>> {
     const validated = this.validateAttributes.execute({
       typeId: collection.typeId,
       kind,
       attributes,
     });
-    if (!validated.ok) return validated;
+    const custom = this.validateCustomValues.execute({
+      fields: collection.customFields.map(customFieldDefinition),
+      values: customValues,
+      path: 'customValues',
+    });
+    if (!validated.ok || !custom.ok) {
+      return err(
+        new ValidationError([
+          ...(validated.ok ? [] : validated.error.issues),
+          ...(custom.ok ? [] : custom.error.issues),
+        ]),
+      );
+    }
     const platformField = validated.value.kind.fields.find(
       (field) => field.dataType === 'platform' && field.promoted,
     );
@@ -55,6 +76,7 @@ export class ItemContextResolver {
     const { components, defects } = validated.value.kind.condition;
     return ok({
       attributes: validated.value.attributes,
+      customValues: custom.value,
       context: {
         platformId,
         conditionCatalog: {

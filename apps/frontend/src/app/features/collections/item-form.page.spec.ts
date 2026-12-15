@@ -4,11 +4,13 @@ import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { provideTestingI18n } from '../../shared/testing/i18n.testing';
 import {
+  aCollection,
   anItem,
   API,
   backend,
   COLLECTION_ID,
   collectionsTestingProviders,
+  CUSTOM_FIELDS,
   flushCollectionContext,
   ITEM_ID,
   problem,
@@ -17,6 +19,26 @@ import {
 import { ItemFormPage } from './item-form.page';
 
 const ITEM_URL = `${API}/collections/${COLLECTION_ID}/items/${ITEM_ID}`;
+const SEARCH_URL = `${API}/metadata/search`;
+const DETAILS_URL = `${API}/metadata/games/igdb/1001`;
+
+const SHADOW = {
+  provider: 'igdb',
+  externalId: '1001',
+  title: 'Shadow of the Colossus',
+  releaseYear: 2005,
+  platformIds: [PS2],
+  coverUrl: 'https://images.igdb.com/igdb/image/upload/t_cover_big/co1.jpg',
+  sourceUrl: 'https://www.igdb.com/games/shadow-of-the-colossus',
+};
+const SHADOW_DETAILS = {
+  ...SHADOW,
+  summary: null,
+  releaseDate: '2005-10-18',
+  genres: [],
+  developers: ['Team Ico'],
+  publishers: [],
+};
 
 async function setup(itemId?: string) {
   await render(ItemFormPage, {
@@ -120,5 +142,185 @@ describe('ItemFormPage', () => {
       );
 
     expect(await screen.findByText('Esa plataforma no está en el catálogo.')).toBeTruthy();
+  });
+
+  describe('alta asistida', () => {
+    async function searchFor(text: string, http: ReturnType<typeof backend>) {
+      await userEvent.type(
+        await screen.findByRole('searchbox', { name: 'Título del juego' }),
+        text,
+      );
+      await vi.waitFor(() => {
+        expect(http.match((req) => req.url === SEARCH_URL)).toHaveLength(0);
+      });
+    }
+
+    it('elige un juego del buscador, precarga el formulario y lo enlaza al guardar', async () => {
+      const user = userEvent.setup();
+      const { http, navigate } = await setup();
+
+      await user.type(await screen.findByRole('searchbox', { name: 'Título del juego' }), 'shadow');
+      const search = await vi.waitFor(() => http.expectOne((req) => req.url === SEARCH_URL));
+      expect(search.request.params.get('text')).toBe('shadow');
+      search.flush({ provider: 'igdb', items: [SHADOW] });
+
+      expect(await screen.findByText('Datos de IGDB')).toBeTruthy();
+      const source = screen.getByRole('link', { name: 'Ver en IGDB' });
+      expect(source.getAttribute('href')).toBe(SHADOW.sourceUrl);
+
+      await user.click(
+        screen.getByRole('button', { name: 'Usar este juego: Shadow of the Colossus' }),
+      );
+      http.expectOne(DETAILS_URL).flush(SHADOW_DETAILS);
+
+      expect(await screen.findByText(/Juego elegido: Shadow of the Colossus/)).toBeTruthy();
+      expect(screen.queryByRole('searchbox', { name: 'Título del juego' })).toBeNull();
+      const title = await screen.findByRole('textbox', { name: /Título/ });
+      expect((title as HTMLInputElement).value).toBe('Shadow of the Colossus');
+
+      await choose(/Formato/, 'Físico');
+      await choose(/Estado general/, 'Muy bueno');
+      await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+      const request = http.expectOne(`${API}/collections/${COLLECTION_ID}/items`);
+      expect(request.request.body).toMatchObject({
+        kind: 'game',
+        title: 'Shadow of the Colossus',
+        attributes: { platform: PS2, format: 'physical' },
+        metadata: { provider: 'igdb', externalId: '1001' },
+      });
+      request.flush(anItem());
+      await vi.waitFor(() => {
+        expect(navigate).toHaveBeenCalled();
+      });
+    });
+
+    it('al quitar el juego elegido el alta vuelve a ser manual', async () => {
+      const user = userEvent.setup();
+      const { http } = await setup();
+      await user.type(await screen.findByRole('searchbox', { name: 'Título del juego' }), 'shadow');
+      const search = await vi.waitFor(() => http.expectOne((req) => req.url === SEARCH_URL));
+      search.flush({ provider: 'igdb', items: [SHADOW] });
+      await user.click(
+        await screen.findByRole('button', { name: 'Usar este juego: Shadow of the Colossus' }),
+      );
+      http.expectOne(DETAILS_URL).flush(SHADOW_DETAILS);
+
+      await user.click(await screen.findByRole('button', { name: 'Quitar' }));
+      expect(await screen.findByRole('searchbox', { name: 'Título del juego' })).toBeTruthy();
+
+      await choose(/Formato/, 'Físico');
+      await choose(/Estado general/, 'Muy bueno');
+      await user.click(screen.getByRole('button', { name: 'Guardar' }));
+      const request = http.expectOne(`${API}/collections/${COLLECTION_ID}/items`);
+      expect(request.request.body).not.toHaveProperty('metadata');
+    });
+
+    it('si el buscador no está configurado lo avisa y deja el alta manual', async () => {
+      const user = userEvent.setup();
+      const { http } = await setup();
+      await user.type(await screen.findByRole('searchbox', { name: 'Título del juego' }), 'shadow');
+      const search = await vi.waitFor(() => http.expectOne((req) => req.url === SEARCH_URL));
+      search.flush(problem(503, 'metadata.not_configured'), {
+        status: 503,
+        statusText: 'Service Unavailable',
+      });
+
+      expect(
+        await screen.findByText(
+          'El buscador de juegos no está disponible en este servidor. Rellena el formulario a mano.',
+        ),
+      ).toBeTruthy();
+      expect(screen.getByRole('combobox', { name: /Clase/ })).toBeTruthy();
+    });
+
+    it('no busca con menos de dos letras', async () => {
+      const { http } = await setup();
+      await searchFor('s', http);
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      http.expectNone((req) => req.url === SEARCH_URL);
+    });
+
+    it('en la edición no ofrece el buscador', async () => {
+      await setup(ITEM_ID);
+      await screen.findByRole('textbox', { name: /Título/ });
+      expect(screen.queryByRole('searchbox', { name: 'Título del juego' })).toBeNull();
+    });
+  });
+
+  describe('campos propios de la colección', () => {
+    async function setupCustom(itemId?: string) {
+      await render(ItemFormPage, {
+        imports: [provideTestingI18n()],
+        providers: collectionsTestingProviders(),
+        inputs: { collectionId: COLLECTION_ID, ...(itemId ? { itemId } : {}) },
+      });
+      vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      const http = backend();
+      if (itemId) {
+        http.expectOne(ITEM_URL).flush(
+          anItem({
+            version: 2,
+            // `cf_gone0001` es de un campo que ya se borró: no se muestra ni se envía.
+            customValues: { cf_hours001: 40, cf_gone0001: 'x' },
+          }),
+        );
+      }
+      await flushCollectionContext(http, aCollection({ customFields: CUSTOM_FIELDS }));
+      return http;
+    }
+
+    it('pinta los campos con sus etiquetas literales y envía customValues en el alta', async () => {
+      const user = userEvent.setup();
+      const http = await setupCustom();
+
+      expect(await screen.findByRole('group', { name: 'Campos propios' })).toBeTruthy();
+      await choose(/Clase/, 'Juego');
+      await user.type(await screen.findByRole('textbox', { name: /Título/ }), 'Ico');
+      await choose(/Plataforma/, 'PlayStation 2');
+      await choose(/Formato/, 'Físico');
+      expect(screen.getByRole('spinbutton', { name: 'Horas' })).toBeTruthy();
+      await choose('Balda', 'Arriba');
+      await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+      const request = http.expectOne(`${API}/collections/${COLLECTION_ID}/items`);
+      expect(request.request.body).toMatchObject({
+        customValues: { cf_shelf001: 'o_top00001' },
+      });
+    });
+
+    it('edición: parte de los valores definidos y vacía con null los que se borran', async () => {
+      const user = userEvent.setup();
+      const http = await setupCustom(ITEM_ID);
+
+      const hours = await screen.findByRole('spinbutton', { name: 'Horas' });
+      expect((hours as HTMLInputElement).value).toBe('40');
+      await user.clear(hours);
+      await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+      const request = http.expectOne(ITEM_URL);
+      expect(request.request.body.customValues).toEqual({
+        cf_hours001: null,
+        cf_shelf001: null,
+      });
+    });
+
+    it('muestra bajo el campo propio el error que da el servidor', async () => {
+      const user = userEvent.setup();
+      const http = await setupCustom(ITEM_ID);
+      await screen.findByRole('spinbutton', { name: 'Horas' });
+      await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+      http
+        .expectOne(ITEM_URL)
+        .flush(
+          problem(400, 'validation_failed', [
+            { path: 'customValues.cf_hours001', code: 'too_small' },
+          ]),
+          { status: 400, statusText: 'Bad Request' },
+        );
+
+      expect(await screen.findByText('El valor está fuera del rango permitido.')).toBeTruthy();
+    });
   });
 });

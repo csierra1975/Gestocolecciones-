@@ -5,4 +5,5 @@ export interface UpdateCollectionRequest {
   currency?: string;
   description?: string | null;
   name?: string;
+  visibility?: 'private' | 'unlisted' | 'public';
 }

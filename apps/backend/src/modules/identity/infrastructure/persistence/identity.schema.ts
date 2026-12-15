@@ -18,7 +18,7 @@ export const users = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull(),
   },
   (table) => [
-    check('users_role_check', sql`${table.role} in ('user', 'admin')`),
+    check('users_role_check', sql`${table.role} in ('user', 'moderator', 'admin')`),
     check('users_status_check', sql`${table.status} in ('active', 'disabled')`),
     check('users_locale_check', sql`${table.locale} in ('es', 'en')`),
   ],

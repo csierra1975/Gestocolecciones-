@@ -97,6 +97,46 @@ describe('Listado de ítems (e2e)', () => {
     expect(problemDetailsSchema.parse(cursor.res.json()).errors?.[0]?.code).toBe('invalid_cursor');
   });
 
+  it('filtra por campos propios con el prefijo cf. y sus claves generadas', async () => {
+    const collectionUrl = itemsUrl.replace(/\/items$/, '');
+    const fields = await t.app.inject({
+      method: 'PUT',
+      url: `${collectionUrl}/custom-fields`,
+      headers: { ...ada, 'if-match': 'W/"1"' },
+      payload: {
+        fields: [
+          {
+            label: 'Balda',
+            dataType: 'select',
+            options: [{ label: 'Arriba' }, { label: 'Abajo' }],
+          },
+        ],
+      },
+    });
+    const field = collectionSchema.parse(fields.json()).customFields[0];
+    const top = field?.options?.[0]?.value ?? '';
+    const created = await t.app.inject({
+      method: 'POST',
+      url: itemsUrl,
+      headers: ada,
+      payload: {
+        kind: 'game',
+        title: 'Okami',
+        attributes: { platform: PS2.id, format: 'physical' },
+        customValues: { [field?.key ?? '']: top },
+      },
+    });
+    expect(created.statusCode).toBe(201);
+
+    expect(await titles(`cf.${field?.key ?? ''}=${top}`)).toEqual(['Okami']);
+    const invalid = await list(`cf.${field?.key ?? ''}=o_zzzzzzzz&cf.region=pal`);
+    expect(invalid.res.statusCode).toBe(400);
+    expect(problemDetailsSchema.parse(invalid.res.json()).errors).toEqual([
+      { path: `cf.${field?.key ?? ''}`, code: 'invalid_value' },
+      { path: 'cf.region', code: 'unknown_field' },
+    ]);
+  });
+
   it('aislamiento: otro usuario no puede listar mi colección', async () => {
     const bob = await signInAs(t, {
       id: '00000000-0000-7000-8000-000000000002',

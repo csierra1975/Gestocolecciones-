@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import {
   ATTRIBUTE_FILTER_PREFIX,
+  CUSTOM_FIELD_FILTER_PREFIX,
   type CollectionType,
   type ItemSortField,
   type ItemStatus,
@@ -10,12 +11,14 @@ import { catchError, map, shareReplay, throwError, type Observable } from 'rxjs'
 import { ApiConfiguration } from '../api/generated/api-configuration';
 import { listItems } from '../api/generated/fn/items/list-items';
 import type { Collection } from '../api/generated/models/collection';
+import type { CollectionStats } from '../api/generated/models/collection-stats';
 import type { CreateCollectionRequest } from '../api/generated/models/create-collection-request';
 import type { CreateItemRequest } from '../api/generated/models/create-item-request';
 import type { Item } from '../api/generated/models/item';
 import type { ItemPage } from '../api/generated/models/item-page';
 import type { PlatformList } from '../api/generated/models/platform-list';
 import type { UpdateCollectionRequest } from '../api/generated/models/update-collection-request';
+import type { UpdateCustomFieldsRequest } from '../api/generated/models/update-custom-fields-request';
 import type { UpdateItemRequest } from '../api/generated/models/update-item-request';
 import { CollectionTypesService } from '../api/generated/services/collection-types.service';
 import { CollectionsService } from '../api/generated/services/collections.service';
@@ -33,6 +36,8 @@ export interface ItemQuery {
   readonly sort?: ItemSortField;
   readonly order?: 'asc' | 'desc';
   readonly attributes?: Readonly<Record<string, string>>;
+  /** Filtros por campos propios de la colección, por su clave. */
+  readonly customValues?: Readonly<Record<string, string>>;
 }
 
 export const ITEMS_PAGE_SIZE = 24;
@@ -79,6 +84,23 @@ export class CollectionsApi {
     });
   }
 
+  /** Sustituye la lista de campos propios de la colección (los que no se envían se borran). */
+  updateCustomFields(
+    collection: Pick<Collection, 'id' | 'version'>,
+    body: UpdateCustomFieldsRequest,
+  ): Observable<Collection> {
+    return this.collections.updateCustomFields({
+      collectionId: collection.id,
+      'If-Match': etagOf(collection.version),
+      body,
+    });
+  }
+
+  /** Resumen de la colección: recuentos, gasto por moneda y altas de los últimos 12 meses. */
+  getCollectionStats(collectionId: string): Observable<CollectionStats> {
+    return this.collections.getCollectionStats({ collectionId });
+  }
+
   deleteCollection(collectionId: string): Observable<void> {
     return this.collections.deleteCollection({ collectionId });
   }
@@ -114,7 +136,8 @@ export class CollectionsApi {
   }
 
   /**
-   * El cliente generado no conoce los filtros `attr.*` (dependen del tipo), así que la
+   * El cliente generado no conoce los filtros `attr.*` ni `cf.*` (dependen del tipo y de la
+   * colección), así que la
    * petición se monta aquí con la misma ruta que publica el contrato.
    */
   listItems(collectionId: string, query: ItemQuery, cursor?: string): Observable<ItemPage> {
@@ -133,6 +156,9 @@ export class CollectionsApi {
     }
     for (const [key, value] of Object.entries(query.attributes ?? {})) {
       if (value) params = params.set(`${ATTRIBUTE_FILTER_PREFIX}${key}`, value);
+    }
+    for (const [key, value] of Object.entries(query.customValues ?? {})) {
+      if (value) params = params.set(`${CUSTOM_FIELD_FILTER_PREFIX}${key}`, value);
     }
     const path = listItems.PATH.replace('{collectionId}', encodeURIComponent(collectionId));
     return this.http.get<ItemPage>(`${this.config.rootUrl}${path}`, { params });

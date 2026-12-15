@@ -1,6 +1,7 @@
 import {
   collectionListSchema,
   collectionSchema,
+  itemSchema,
   problemDetailsSchema,
 } from '@gestocolecciones/contracts';
 import { signInAs } from './support/auth.js';
@@ -110,6 +111,79 @@ describe('Colecciones (e2e)', () => {
     expect(deleted.statusCode).toBe(204);
     const gone = await t.app.inject({ method: 'GET', url, headers: ada });
     expect(gone.statusCode).toBe(404);
+  });
+
+  it('define campos personalizados con If-Match y los ítems guardan sus valores', async () => {
+    const { id } = collectionSchema.parse((await create(ada)).json());
+    const url = `${BASE}/${id}/custom-fields`;
+    const fields = [
+      { label: 'Horas jugadas', dataType: 'number', constraints: { min: 0, integer: true } },
+      { label: 'Estado', dataType: 'select', options: [{ label: 'Terminado' }] },
+    ];
+
+    const saved = await t.app.inject({
+      method: 'PUT',
+      url,
+      headers: { ...ada, 'if-match': 'W/"1"' },
+      payload: { fields },
+    });
+    const stale = await t.app.inject({
+      method: 'PUT',
+      url,
+      headers: { ...ada, 'if-match': 'W/"1"' },
+      payload: { fields },
+    });
+    const invalid = await t.app.inject({
+      method: 'PUT',
+      url,
+      headers: ada,
+      payload: { fields: [{ label: 'Plataforma', dataType: 'platform' }] },
+    });
+    const foreign = await t.app.inject({ method: 'PUT', url, headers: bob, payload: { fields } });
+
+    expect(saved.statusCode).toBe(200);
+    expect(saved.headers.etag).toBe('W/"2"');
+    const collection = collectionSchema.parse(saved.json());
+    const [hours, state] = collection.customFields;
+    expect(hours).toMatchObject({ label: 'Horas jugadas', dataType: 'number', required: false });
+    expect(hours?.key).toMatch(/^cf_[a-z0-9]{8}$/);
+    expect(stale.statusCode).toBe(409);
+    expect(problemDetailsSchema.parse(invalid.json()).errors).toEqual([
+      { path: 'customFields.0.dataType', code: 'invalid_data_type' },
+    ]);
+    expect(foreign.statusCode).toBe(404);
+
+    const item = await t.app.inject({
+      method: 'POST',
+      url: `${BASE}/${id}/items`,
+      headers: ada,
+      payload: {
+        kind: 'game',
+        title: 'Ico',
+        attributes: { platform: '01940000-0000-7000-8000-000000000202', format: 'physical' },
+        customValues: { [hours?.key ?? '']: 12, [state?.key ?? '']: state?.options?.[0]?.value },
+      },
+    });
+    expect(item.statusCode).toBe(201);
+    expect(itemSchema.parse(item.json()).customValues).toEqual({
+      [hours?.key ?? '']: 12,
+      [state?.key ?? '']: state?.options?.[0]?.value,
+    });
+
+    const wrong = await t.app.inject({
+      method: 'POST',
+      url: `${BASE}/${id}/items`,
+      headers: ada,
+      payload: {
+        kind: 'game',
+        title: 'Ico',
+        attributes: { platform: '01940000-0000-7000-8000-000000000202', format: 'physical' },
+        customValues: { [hours?.key ?? '']: -1 },
+      },
+    });
+    expect(problemDetailsSchema.parse(wrong.json()).errors?.map((e) => e.path)).toEqual([
+      `customValues.${hours?.key ?? ''}`,
+    ]);
   });
 
   it('aislamiento: otro usuario no puede leer, editar ni borrar mi colección', async () => {

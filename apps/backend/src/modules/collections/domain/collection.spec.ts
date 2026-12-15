@@ -25,6 +25,9 @@ describe('Collection', () => {
       name: 'Mis juegos',
       description: null,
       currency: 'EUR',
+      customFields: [],
+      visibility: 'private',
+      publishedAt: null,
       version: 1,
       createdAt: now,
       updatedAt: now,
@@ -63,6 +66,37 @@ describe('Collection', () => {
     expect(cleared.ok && [cleared.value.description, cleared.value.currency]).toEqual([
       null,
       'JPY',
+    ]);
+  });
+
+  it('cambia la visibilidad y recuerda cuándo se publicó por primera vez', () => {
+    const original = create();
+    if (!original.ok) throw new Error('fixture');
+    expect(original.value.isViewableByOthers()).toBe(false);
+
+    const unlisted = original.value.edit({ visibility: 'unlisted' }, later);
+    expect(
+      unlisted.ok && [unlisted.value.isViewableByOthers(), unlisted.value.publishedAt],
+    ).toEqual([true, null]);
+    if (!unlisted.ok) throw new Error('fixture');
+
+    const published = unlisted.value.edit({ visibility: 'public' }, later);
+    if (!published.ok) throw new Error('fixture');
+    expect([published.value.visibility, published.value.publishedAt]).toEqual(['public', later]);
+
+    const muchLater = new Date(later.getTime() + 60_000);
+    const hidden = published.value.edit({ visibility: 'private' }, muchLater);
+    if (!hidden.ok) throw new Error('fixture');
+    const again = hidden.value.edit({ visibility: 'public' }, muchLater);
+    expect(again.ok && again.value.publishedAt).toEqual(later);
+  });
+
+  it('rechaza una visibilidad desconocida', () => {
+    const original = create();
+    if (!original.ok) throw new Error('fixture');
+    const edited = original.value.edit({ visibility: 'friends' }, later);
+    expect(!edited.ok && edited.error.issues).toEqual([
+      { path: 'visibility', code: 'invalid_value' },
     ]);
   });
 

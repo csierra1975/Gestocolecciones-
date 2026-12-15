@@ -32,3 +32,50 @@ describe('CatalogEntry', () => {
     ]);
   });
 });
+
+describe('CatalogEntry.refreshed', () => {
+  const entry = CatalogEntry.restore({
+    id: 'e1',
+    typeId: 'videogames',
+    kind: 'game',
+    title: 'Shadow of the Colosus',
+    data: { summary: 'Vieja.', coverUrl: 'https://images.example.com/old.jpg' },
+    externalRefs: [
+      { provider: 'igdb', externalId: '1', url: null },
+      { provider: 'rawg', externalId: 'sotc', url: 'https://rawg.io/games/sotc' },
+    ],
+    fetchedAt: new Date('2026-01-01T00:00:00.000Z'),
+  });
+  const at = new Date('2026-12-20T00:00:00.000Z');
+
+  it('aplica los datos del proveedor y solo toca su referencia', () => {
+    const refreshed = entry.refreshed(
+      {
+        provider: 'igdb',
+        title: 'Shadow of the Colossus',
+        url: 'https://www.igdb.com/games/sotc',
+        data: { summary: 'Nueva.' },
+      },
+      at,
+    );
+
+    expect(refreshed.title).toBe('Shadow of the Colossus');
+    expect(refreshed.data).toEqual({
+      summary: 'Nueva.',
+      coverUrl: 'https://images.example.com/old.jpg',
+    });
+    expect(refreshed.externalRefs.map((ref) => ref.url)).toEqual([
+      'https://www.igdb.com/games/sotc',
+      'https://rawg.io/games/sotc',
+    ]);
+    expect(refreshed.fetchedAt).toEqual(at);
+    expect(entry.title).toBe('Shadow of the Colosus');
+  });
+
+  it('sin datos conserva la ficha y anota la consulta', () => {
+    const refreshed = entry.refreshed(null, at);
+    expect(refreshed.title).toBe(entry.title);
+    expect(refreshed.data).toEqual(entry.data);
+    expect(refreshed.fetchedAt).toEqual(at);
+  });
+});

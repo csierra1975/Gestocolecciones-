@@ -38,6 +38,8 @@ export const fieldDefinitionSchema = z.object({
   required: z.boolean(),
   options: z.array(fieldOptionSchema).optional(),
   constraints: fieldConstraintsSchema.optional(),
+  /** Dato sensible (números de serie): nunca sale en las vistas públicas. */
+  private: z.boolean().optional(),
 });
 export type FieldDefinition = z.infer<typeof fieldDefinitionSchema>;
 
@@ -62,6 +64,8 @@ export const collectionTypeSchema = z.object({
   version: z.number().int(),
   labelKey: z.string(),
   kinds: z.array(itemKindDefinitionSchema),
+  /** Campos personalizados sugeridos para las colecciones de este tipo. */
+  customFieldTemplates: z.array(fieldDefinitionSchema),
 });
 export type CollectionType = z.infer<typeof collectionTypeSchema>;
 

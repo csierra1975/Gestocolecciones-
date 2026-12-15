@@ -1,4 +1,5 @@
-import { and, asc, desc, eq, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
+import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import type { Database } from '../../../../infrastructure/database/database.types.js';
 import { Money } from '../../../../shared-kernel/domain/money.js';
 import type { ItemPage, ItemPageRequest, ItemReader } from '../../application/ports/item-reader.js';
@@ -13,7 +14,10 @@ import {
 } from '../../domain/item.js';
 import { items, type ItemRow } from './collections.schema.js';
 
-/** Ítems en PostgreSQL. Todas las consultas filtran por colección y propietario. */
+/**
+ * Ítems en PostgreSQL. Todas las consultas filtran por colección y propietario, salvo las de
+ * las vistas públicas, que solo devuelven ítems no ocultos.
+ */
 export class DrizzleItemRepository implements ItemRepository, ItemReader {
   constructor(private readonly db: Database) {}
 
@@ -74,6 +78,36 @@ export class DrizzleItemRepository implements ItemRepository, ItemReader {
     };
   }
 
+  async findVisible(collectionId: string, itemId: string): Promise<Item | null> {
+    const [row] = await this.db
+      .select()
+      .from(items)
+      .where(
+        and(eq(items.id, itemId), eq(items.collectionId, collectionId), eq(items.hidden, false)),
+      )
+      .limit(1);
+    return row ? toItem(row) : null;
+  }
+
+  async findVisibleByIds(ids: readonly string[]): Promise<readonly Item[]> {
+    if (ids.length === 0) return [];
+    const rows = await this.db
+      .select()
+      .from(items)
+      .where(and(inArray(items.id, [...ids]), eq(items.hidden, false)));
+    return rows.map(toItem);
+  }
+
+  async countVisible(collectionIds: readonly string[]): Promise<ReadonlyMap<string, number>> {
+    if (collectionIds.length === 0) return new Map();
+    const rows = await this.db
+      .select({ collectionId: items.collectionId, total: count() })
+      .from(items)
+      .where(and(inArray(items.collectionId, [...collectionIds]), eq(items.hidden, false)))
+      .groupBy(items.collectionId);
+    return new Map(rows.map((row) => [row.collectionId, row.total]));
+  }
+
   async deleteOwned(collectionId: string, itemId: string, ownerId: string): Promise<boolean> {
     const deleted = await this.db
       .delete(items)
@@ -111,22 +145,32 @@ function toSql(spec: ItemSpec): SQL {
       return eq(items.platformId, spec.platformId);
     case 'withStatus':
       return eq(items.status, spec.status);
+    case 'notHidden':
+      return eq(items.hidden, false);
     case 'titleMatches':
       return sql`f_unaccent(lower(${items.title})) like '%' || f_unaccent(lower(${escapeLike(spec.text)})) || '%'`;
-    case 'attributeContains': {
-      // Contención JSONB (usa el índice GIN): igualdad para valores y pertenencia para listas.
-      const scalar = JSON.stringify({ [spec.key]: spec.value });
-      const list = JSON.stringify({ [spec.key]: [spec.value] });
-      return sql`(${items.attributes} @> ${scalar}::jsonb or ${items.attributes} @> ${list}::jsonb)`;
-    }
+    case 'attributeContains':
+      return jsonbContains(items.attributes, spec.key, spec.value);
+    case 'customValueContains':
+      return jsonbContains(items.customValues, spec.key, spec.value);
   }
+}
+
+/**
+ * Contención JSONB (usa el índice GIN): igualdad para valores y pertenencia para listas. La
+ * clave y el valor van como parámetro JSON, nunca concatenados en el SQL.
+ */
+function jsonbContains(column: AnyPgColumn, key: string, value: unknown): SQL {
+  const scalar = JSON.stringify({ [key]: value });
+  const list = JSON.stringify({ [key]: [value] });
+  return sql`(${column} @> ${scalar}::jsonb or ${column} @> ${list}::jsonb)`;
 }
 
 function escapeLike(text: string): string {
   return text.replace(/[\\%_]/g, (c) => `\\${c}`);
 }
 
-type ItemInsert = Omit<ItemRow, 'customValues' | 'overrides'>;
+type ItemInsert = Omit<ItemRow, 'overrides'>;
 
 function toRow(item: Item): ItemInsert {
   const p = item.toProps();
@@ -147,9 +191,11 @@ function toRow(item: Item): ItemInsert {
     platformId: p.platformId,
     source: p.source,
     attributes: { ...p.attributes },
+    customValues: { ...p.customValues },
     purchasePriceMinor: p.purchasePrice?.amountMinor ?? null,
     purchaseCurrency: p.purchasePrice?.currency ?? null,
     purchasePlace: p.purchasePlace,
+    hidden: p.hidden,
     version: p.version,
     createdAt: p.createdAt,
     updatedAt: p.updatedAt,
@@ -171,7 +217,9 @@ function toItem(row: ItemRow): Item {
     tags: row.tags,
     purchasePrice: toMoney(row.purchasePriceMinor, row.purchaseCurrency),
     purchasePlace: row.purchasePlace,
+    hidden: row.hidden,
     attributes: row.attributes,
+    customValues: row.customValues,
     platformId: row.platformId,
     catalogEntryId: row.catalogEntryId,
     source: oneOf(ITEM_SOURCES, row.source, 'manual') as ItemSource,

@@ -26,7 +26,7 @@ export type VerifyEmailRequest = z.infer<typeof verifyEmailRequestSchema>;
 export const resendVerificationRequestSchema = z.strictObject({ email });
 export type ResendVerificationRequest = z.infer<typeof resendVerificationRequestSchema>;
 
-export const userRoleSchema = z.enum(['user', 'admin']);
+export const userRoleSchema = z.enum(['user', 'moderator', 'admin']);
 export type UserRole = z.infer<typeof userRoleSchema>;
 
 /** POST /auth/login. */

@@ -33,6 +33,7 @@ describe('loadConfig', () => {
       SMTP_URL: 'smtps://user:pass@smtp.example.com:465',
       JWT_PRIVATE_KEY: 'private',
       JWT_PUBLIC_KEY: 'public',
+      MEDIA_SIGNING_SECRET: 'm'.repeat(32),
     };
     expect(loadConfig(production).SMTP_URL).toBe('smtps://user:pass@smtp.example.com:465');
     expect(() => loadConfig({ ...production, SMTP_URL: undefined })).toThrow(/SMTP_URL/);
@@ -73,9 +74,59 @@ describe('loadConfig', () => {
       SMTP_URL: 'smtp://smtp.example.com:587',
       JWT_PRIVATE_KEY: 'private',
       JWT_PUBLIC_KEY: 'public',
+      MEDIA_SIGNING_SECRET: 'm'.repeat(32),
     };
     expect(resolveTrustProxy(loadConfig(production))).toBe(1);
     expect(resolveTrustProxy(loadConfig(validEnv))).toBe(false);
     expect(resolveTrustProxy(loadConfig({ ...production, TRUST_PROXY: '3' }))).toBe(3);
+  });
+
+  it('exige las dos credenciales de IGDB o ninguna', () => {
+    expect(loadConfig(validEnv).IGDB_CLIENT_ID).toBeUndefined();
+    expect(
+      loadConfig({ ...validEnv, IGDB_CLIENT_ID: 'id', IGDB_CLIENT_SECRET: 'secret' })
+        .IGDB_CLIENT_ID,
+    ).toBe('id');
+    expect(() => loadConfig({ ...validEnv, IGDB_CLIENT_ID: 'id' })).toThrow(/IGDB_CLIENT_ID/);
+    expect(
+      loadConfig({ ...validEnv, IGDB_CLIENT_ID: '', IGDB_CLIENT_SECRET: ' ' }).IGDB_CLIENT_ID,
+    ).toBeUndefined();
+  });
+
+  it('fotos: disco local por defecto; en producción pide la clave de firma; S3 pide el bucket', () => {
+    expect(loadConfig(validEnv)).toMatchObject({
+      MEDIA_STORAGE: 'local',
+      MEDIA_URL_TTL_SECONDS: 300,
+    });
+    const production = {
+      ...validEnv,
+      NODE_ENV: 'production',
+      SMTP_URL: 'smtp://smtp.example.com:587',
+      JWT_PRIVATE_KEY: 'private',
+      JWT_PUBLIC_KEY: 'public',
+    };
+    expect(() => loadConfig(production)).toThrow(/MEDIA_SIGNING_SECRET/);
+    expect(() => loadConfig({ ...production, MEDIA_SIGNING_SECRET: 'corta' })).toThrow(
+      /MEDIA_SIGNING_SECRET/,
+    );
+    expect(() => loadConfig({ ...production, MEDIA_STORAGE: 's3' })).toThrow(/S3_BUCKET/);
+    expect(loadConfig({ ...production, MEDIA_STORAGE: 's3', S3_BUCKET: 'fotos' }).S3_BUCKET).toBe(
+      'fotos',
+    );
+    expect(() =>
+      loadConfig({ ...validEnv, MEDIA_STORAGE: 's3', S3_BUCKET: 'f', S3_ACCESS_KEY_ID: 'k' }),
+    ).toThrow(/S3_ACCESS_KEY_ID/);
+  });
+
+  it('las variables de S3 vacías (como las deja Docker Compose) cuentan como ausentes', () => {
+    const config = loadConfig({
+      ...validEnv,
+      S3_BUCKET: '',
+      S3_ENDPOINT: '',
+      S3_ACCESS_KEY_ID: '',
+      S3_SECRET_ACCESS_KEY: '',
+    });
+    expect(config.S3_ENDPOINT).toBeUndefined();
+    expect(() => loadConfig({ ...validEnv, S3_ENDPOINT: 'no es una url' })).toThrow(/S3_ENDPOINT/);
   });
 });

@@ -6,7 +6,12 @@
     "login": "Log in",
     "register": "Sign up",
     "logout": "Log out",
-    "collections": "My collections"
+    "collections": "My collections",
+    "portal": "What's new",
+    "feed": "Your feed",
+    "notifications": "Notifications",
+    "messages": "Messages",
+    "moderation": "Moderation"
   },
   "home": {
     "title": "Welcome",
@@ -37,7 +42,15 @@
     "item_not_found": "This item does not exist or is not yours.",
     "collection_type_not_found": "This collection type does not exist.",
     "collection_version_conflict": "The collection changed since you opened it. Reload and try again.",
-    "item_version_conflict": "The item changed since you opened it. Reload and try again."
+    "item_version_conflict": "The item changed since you opened it. Reload and try again.",
+    "import_not_found": "That import doesn't exist.",
+    "import_wrong_status": "The import is no longer at that step. Reload the page.",
+    "import_undo_expired": "More than 24 hours have passed: the import can't be undone.",
+    "import_row_invalid": "That row has errors and can't be imported.",
+    "export_not_found": "That export no longer exists or has expired. Prepare a new one.",
+    "export_not_ready": "The export isn't ready yet.",
+    "profile_not_found": "There's no collector with that handle.",
+    "handle_taken": "Someone else already uses that handle."
   },
   "auth": {
     "links": "More options",
@@ -100,7 +113,8 @@
     "locales": {
       "es": "Spanish",
       "en": "English"
-    }
+    },
+    "publicProfile": "Your public profile"
   },
   "fieldErrors": {
     "required": "This field is required.",
@@ -119,7 +133,11 @@
     "unknown_platform": "That platform is not in the catalogue.",
     "invalid_date": "Enter a valid date.",
     "invalid_currency": "Choose a valid currency.",
-    "invalid_amount": "Enter a valid amount."
+    "invalid_amount": "Enter a valid amount.",
+    "handle_too_short": "The handle is too short (at least 3 characters).",
+    "invalid_handle": "Use lowercase letters, numbers and underscores, starting with a letter.",
+    "handle_reserved": "That handle is reserved. Pick another one.",
+    "handle_taken": "Someone else already uses that handle."
   },
   "collectionTypes": {
     "videogames": {
@@ -236,6 +254,35 @@
           "missing_parts": "Missing parts",
           "label_damaged": "Damaged label"
         }
+      },
+      "templates": {
+        "hoursPlayed": {
+          "label": "Hours played"
+        },
+        "favorite": {
+          "label": "Favourite"
+        },
+        "difficultyPlayed": {
+          "label": "Difficulty played",
+          "options": {
+            "easy": "Easy",
+            "normal": "Normal",
+            "hard": "Hard",
+            "extreme": "Extreme"
+          }
+        },
+        "personalRating": {
+          "label": "My rating"
+        },
+        "estimatedValue": {
+          "label": "Estimated value"
+        },
+        "shelfLocation": {
+          "label": "Shelf location"
+        },
+        "lentTo": {
+          "label": "Lent to"
+        }
       }
     }
   },
@@ -294,7 +341,8 @@
       "type": "Type",
       "name": "Name",
       "currency": "Currency",
-      "description": "Description"
+      "description": "Description",
+      "visibility": "Who can see it"
     },
     "items": {
       "editCollection": "Edit collection",
@@ -304,7 +352,18 @@
       "noResults": "No items match the filters.",
       "loadMore": "Load more",
       "count": "{{count}} items shown",
-      "back": "Back to the collection"
+      "back": "Back to the collection",
+      "customFields": "Your own fields",
+      "stats": "Statistics",
+      "import": "Import CSV",
+      "export": "Export"
+    },
+    "visibility": {
+      "private": "Private",
+      "unlisted": "Link only",
+      "public": "Public",
+      "hint": "Private: only you. Link only: anyone with the link, without showing on your profile. Public: anyone, and it shows on your profile. Purchase prices, places and dates, and serial numbers, are never shared.",
+      "viewPublic": "View public page"
     }
   },
   "items": {
@@ -318,7 +377,8 @@
       "acquiredAt": "Purchase date",
       "purchasePlace": "Purchase place",
       "description": "Description",
-      "tags": "Tags (one per line)"
+      "tags": "Tags (one per line)",
+      "hidden": "Hide when I share the collection"
     },
     "status": {
       "owned": "In collection",
@@ -357,13 +417,15 @@
       "attributes": "Details",
       "condition": "Condition",
       "purchase": "Purchase",
-      "notes": "Notes"
+      "notes": "Notes",
+      "customFields": "Your own fields"
     },
     "filters": {
       "search": "Search by title",
       "all": "All",
       "sort": "Sort by",
-      "clear": "Clear filters"
+      "clear": "Clear filters",
+      "exact": "Exact value"
     },
     "sort": {
       "newest": "Newest",
@@ -380,6 +442,464 @@
     "delete": {
       "title": "Delete item",
       "message": "“{{title}}” will be deleted. This cannot be undone."
+    },
+    "search": {
+      "title": "Find the game",
+      "hint": "Search for the game and pick yours to fill in the title and platform. The rest is about your copy.",
+      "text": "Game title",
+      "platform": "Search on platform",
+      "empty": "No games match. Try another title or fill in the form by hand.",
+      "use": "Use this game",
+      "viewAt": "View on {{provider}}",
+      "attribution": "Data from {{provider}}",
+      "picked": "Picked game: {{title}}.",
+      "unlink": "Remove",
+      "unavailable": "The game search isn't responding right now. You can fill in the form by hand.",
+      "notConfigured": "Game search isn't available on this server. Fill in the form by hand.",
+      "busy": "There are a lot of searches right now. Wait a few seconds and try again."
+    },
+    "catalog": {
+      "title": "About the game",
+      "releaseDate": "Released",
+      "developers": "Developer",
+      "publishers": "Publisher",
+      "genres": "Genres",
+      "attribution": "Data from {{provider}}",
+      "updated": "updated on {{date}}"
+    },
+    "hiddenBadge": "Hidden when shared"
+  },
+  "customFields": {
+    "title": "Your own fields",
+    "intro": "Add the details you want to keep for the items in this collection. They will show up in each item's form and page.",
+    "fromTemplate": "Start from a suggestion",
+    "templatePlaceholder": "Pick a suggestion",
+    "addTemplate": "Add suggestion",
+    "fieldNumber": "Field {{n}}",
+    "label": "Field name",
+    "dataType": "Data type",
+    "typeLocked": "The type can't be changed once saved.",
+    "required": "Required",
+    "options": "Options",
+    "optionNumber": "Option {{n}}",
+    "noOptions": "Add at least one option.",
+    "addOption": "Add option",
+    "removeOption": "Remove option {{n}}",
+    "moveUp": "Move field {{n}} up",
+    "moveDown": "Move field {{n}} down",
+    "remove": "Remove",
+    "add": "Add field",
+    "empty": "This collection has no fields of its own yet.",
+    "removalWarning": "When you save, the values of the fields you removed will no longer show on your items.",
+    "dataTypes": {
+      "text": "Short text",
+      "longText": "Long text",
+      "number": "Number",
+      "money": "Amount",
+      "date": "Date",
+      "boolean": "Yes or no",
+      "select": "One option from a list",
+      "multiselect": "Several options from a list",
+      "url": "Link",
+      "rating": "Rating (1 to 5)"
+    },
+    "errors": {
+      "required": "This field is required.",
+      "too_long": "The text is too long.",
+      "optionLabel": "Each option needs a name of up to 60 characters.",
+      "duplicate_label": "Another field or option already has that name.",
+      "too_many_fields": "A collection can have at most 30 fields of its own.",
+      "too_many_options": "A field can have at most 50 options.",
+      "data_type_change": "The type of a saved field can't be changed.",
+      "unexpected_options": "This data type doesn't take options.",
+      "unknown_option": "That option no longer exists. Reload the page.",
+      "unknown_field": "That field no longer exists. Reload the page.",
+      "invalid_constraints": "This field's limits aren't valid for its type.",
+      "invalid_data_type": "Pick a data type from the list.",
+      "invalid": "Check this field."
+    },
+    "public": "Shown when shared"
+  },
+  "photos": {
+    "title": "Photos",
+    "add": "Add photos",
+    "uploading": "Uploading photos…",
+    "empty": "There are no photos of this item yet.",
+    "loadError": "The photos couldn't be loaded.",
+    "alt": "Photo {{n}} of {{title}}",
+    "remove": "Delete photo {{n}}",
+    "deleteTitle": "Delete photo",
+    "deleteMessage": "The photo will be deleted for good.",
+    "hint": "JPEG, PNG or WebP up to 5 MB, at most {{max}} per item. They're stored without camera or location data.",
+    "errors": {
+      "unsupported_type": "That file isn't a JPEG, PNG or WebP image.",
+      "too_large": "The photo is larger than 5 MB.",
+      "invalid_image": "The image is damaged and can't be opened.",
+      "too_many_photos": "An item can have at most {{max}} photos.",
+      "delete": "The photo couldn't be deleted. Try again.",
+      "generic": "The photo couldn't be uploaded. Try again."
     }
+  },
+  "stats": {
+    "title": "Statistics",
+    "summary": "Summary",
+    "items": "Items",
+    "units": "Units",
+    "spent": "Spent",
+    "currencyNote": "Each currency is added up separately: they aren't converted.",
+    "byStatus": "By status",
+    "byKind": "By kind",
+    "byPlatform": "By platform",
+    "byGrade": "By condition",
+    "noPlatform": "No platform",
+    "noCondition": "No condition given",
+    "unknown": "Other",
+    "addedByMonth": "Added in the last 12 months",
+    "showTable": "Show as table",
+    "month": "Month",
+    "added": "Items added",
+    "empty": "Nothing to count yet: add items and you'll see the summary here."
+  },
+  "import": {
+    "title": "Import from CSV",
+    "intro": "Upload a spreadsheet saved as CSV (up to {{max}} rows). We look up each game in the catalogs and you decide before anything is saved.",
+    "step1": "Download the template or use your own sheet: a title (or barcode) column is enough, and a platform column helps.",
+    "step2": "Save it as CSV (UTF-8). Commas or semicolons both work.",
+    "step3": "Upload it and review what we found.",
+    "template": "Download template",
+    "templateFile": "import-template",
+    "choose": "Choose CSV file",
+    "identifying": "Looking up your games in the catalogs…",
+    "identifyingHint": "You can leave this page: the import keeps going and you can come back from the same link.",
+    "progress": "{{done}} of {{total}} rows",
+    "ignoredColumns": "These columns aren't recognised and won't be imported: {{columns}}.",
+    "filters": {
+      "label": "Show rows",
+      "all": "All",
+      "matched": "Found",
+      "ambiguous": "To choose",
+      "unmatched": "No match",
+      "invalid": "With errors"
+    },
+    "line": "Row {{line}}",
+    "noTitle": "No title",
+    "match": {
+      "pending": "Pending",
+      "matched": "Found",
+      "ambiguous": "Pick one",
+      "unmatched": "No match",
+      "invalid": "With errors"
+    },
+    "unmatched": {
+      "not_found": "We couldn't find it in the catalogs.",
+      "unavailable": "The catalogs weren't responding; you can add it manually.",
+      "not_searchable": "Consoles and accessories are added manually."
+    },
+    "manual": "Add manually (no catalog entry)",
+    "skip": "Don't import",
+    "showMore": "Show {{count}} more",
+    "unresolved": "{{count}} rows are still undecided. What should we do with them?",
+    "unresolvedManual": "Add them manually",
+    "unresolvedSkip": "Don't import them",
+    "confirm": "Import {{count}} items",
+    "importing": "Creating your items…",
+    "completed": "Done! {{count}} items imported",
+    "failedRows": "{{count}} rows couldn't be imported:",
+    "seeCollection": "See the collection",
+    "undo": "Undo import",
+    "undoTitle": "Undo the import?",
+    "undoMessage": "The {{count}} items it created will be deleted.",
+    "undone": "Import undone: none of its items remain.",
+    "again": "Import another file",
+    "issues": {
+      "required": "missing",
+      "invalid_value": "invalid value",
+      "unknown_platform": "unknown platform",
+      "barcode_not_found": "barcode not identified and no title",
+      "external_service_unavailable": "the catalog wasn't responding",
+      "not_found": "not found",
+      "other": "invalid"
+    },
+    "fileErrors": {
+      "empty_file": "The file is empty.",
+      "too_many_rows": "The file has too many rows. Split it into several.",
+      "missing_title_column": "A title or barcode column is missing.",
+      "invalid_encoding": "The file isn't UTF-8. Save it as \"CSV UTF-8\".",
+      "malformed_csv": "The file isn't valid CSV (check the quotes).",
+      "too_large": "The file is larger than 5 MB.",
+      "not_csv": "Choose a .csv file."
+    }
+  },
+  "export": {
+    "title": "Export the collection",
+    "intro": "Download all your items. We prepare it in the background and let you know here when it's ready.",
+    "format": "Format",
+    "formats": {
+      "csv": "Spreadsheet (CSV)",
+      "csvHint": "To open in Excel or LibreOffice. It has the same columns as the import, so you can import it again.",
+      "json": "Full copy (JSON)",
+      "jsonHint": "All the data as is, to keep a backup or take it to another tool."
+    },
+    "start": "Prepare export",
+    "preparing": "Preparing your export…",
+    "ready": "Ready! {{count}} items exported",
+    "expires": "You can download it for {{hours}} hours: until {{time}}.",
+    "download": "Download {{file}}",
+    "failed": "We couldn't prepare the export",
+    "failedHint": "Try again in a while."
+  },
+  "profile": {
+    "createTitle": "Create your public profile",
+    "editTitle": "Your public profile",
+    "intro": "This is what other collectors will see. Your email never shows up.",
+    "backToAccount": "Back to your account",
+    "fields": {
+      "handle": "Handle",
+      "displayName": "Display name",
+      "bio": "About you",
+      "country": "Country"
+    },
+    "handleHint": "It will be your address: /u/your_handle. Lowercase letters, numbers and underscores.",
+    "bioCount": "{{count}} of {{max}} characters",
+    "noCountry": "Not specified",
+    "saved": "Profile saved.",
+    "viewPublic": "See how others see it",
+    "memberSince": "Collector since",
+    "publicCollections": "Public collections",
+    "publicItems": "Items on show",
+    "collectionsTitle": "Collections",
+    "noPublicCollections": "No shared collections yet.",
+    "followers": "Followers",
+    "following": "Following",
+    "follow": "Follow",
+    "unfollow": "Unfollow",
+    "signInToFollow": "Sign in to follow",
+    "editOwn": "Edit your profile",
+    "followNeedsProfile": "You need your own public profile to follow someone.",
+    "createOwn": "Create my profile",
+    "lists": {
+      "followers": "Followers",
+      "following": "Following",
+      "empty": {
+        "followers": "No followers yet.",
+        "following": "Not following anyone yet."
+      }
+    },
+    "message": "Send message"
+  },
+  "showcase": {
+    "sharedBy": "Collection by {{name}}",
+    "sharedAnonymously": "Shared collection",
+    "itemCount": "{{count}} items",
+    "empty": "This collection has no items on show.",
+    "collectionNotFound": "This collection does not exist or is not shared.",
+    "itemNotFound": "This item does not exist or is not on show.",
+    "customFields": "More details",
+    "tags": "Tags"
+  },
+  "activity": {
+    "tabs": "What's new",
+    "portal": {
+      "title": "What's new",
+      "tab": "Everyone",
+      "intro": "The latest from collectors.",
+      "empty": "Nothing yet. Share a collection and you'll be the first one here."
+    },
+    "feed": {
+      "title": "Your feed",
+      "tab": "People you follow",
+      "intro": "What the people you follow are sharing.",
+      "empty": "What the people you follow share will show up here.",
+      "discover": "Find collectors in What's new"
+    },
+    "entry": {
+      "item_added": "added {{count}} items to",
+      "item_added_one": "added an item to",
+      "collection_published": "shared the collection",
+      "more": "and {{count}} more"
+    }
+  },
+  "social": {
+    "title": "Likes and comments",
+    "like": {
+      "on": "Liked",
+      "off": "Like",
+      "login": "Log in to like",
+      "count": "{{count}} likes"
+    },
+    "comments": {
+      "title": "Comments",
+      "empty": "No comments yet. Be the first.",
+      "label": "Write a comment",
+      "placeholder": "What do you think…",
+      "hint": "You can use **bold**, *italic*, `code` and [links](https://…).",
+      "send": "Comment",
+      "remove": "Remove",
+      "login": "Log in to comment",
+      "needProfile": "Create your public profile to comment"
+    },
+    "errors": {
+      "comment_empty": "Write something before sending.",
+      "comment_too_long": "The comment is too long.",
+      "profile_required": "Create your public profile to comment.",
+      "target_not_found": "This is no longer public."
+    },
+    "ratings": {
+      "title": "Ratings",
+      "median": "Median {{median}} of 5 · {{votes}} votes",
+      "missing": "No score yet: {{votes}} of {{min}} votes",
+      "stars": "{{count}} out of 5",
+      "clear": "Remove my vote",
+      "login": "Log in to rate",
+      "own": "You can't rate your own.",
+      "dimensions": {
+        "curation": "Curation",
+        "presentation": "Presentation",
+        "variety": "Variety",
+        "appeal": "Appeal",
+        "rarity": "Rarity",
+        "condition": "Condition"
+      }
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "intro": "What is happening around your collections and profile.",
+    "empty": "You have no notifications yet.",
+    "markAll": "Mark all as read",
+    "markRead": "Mark as read",
+    "unread": "Unread",
+    "bell": "Notifications, {{count}} unread",
+    "bellNone": "Notifications",
+    "new_follower": "started following you",
+    "new_comment_collection": "commented on your collection",
+    "new_comment_item": "commented on your item",
+    "open": "View"
+  },
+  "messages": {
+    "title": "Messages",
+    "list": "Conversations",
+    "empty": "You have no conversations yet. Message someone from their profile.",
+    "pick": "Pick a conversation.",
+    "newTo": "New message to @{{handle}}",
+    "back": "Back",
+    "you": "You:",
+    "unread": "Unread",
+    "older": "Earlier messages",
+    "label": "Message",
+    "placeholder": "Write a message…",
+    "send": "Send",
+    "hint": "Text only. Links open in a new tab and are never previewed: only open the ones you trust.",
+    "externalLink": "external link to {{host}}",
+    "errors": {
+      "profile_required": "You need a profile to send messages.",
+      "recipient_not_found": "Nobody has that handle.",
+      "recipient_unavailable": "That person is no longer available.",
+      "conversation_not_found": "We could not find that conversation.",
+      "cannot_message_self": "You cannot message yourself.",
+      "message_empty": "The message is empty.",
+      "message_too_long": "The message is too long.",
+      "links_not_allowed_yet": "New accounts cannot send links yet.",
+      "too_many_links": "A message can carry at most two links.",
+      "message_flagged_as_spam": "This message looks like spam and was not sent.",
+      "too_many_requests": "You have reached today’s message limit. Try again later."
+    }
+  },
+  "moderation": {
+    "title": "Moderation",
+    "intro": "Community reports, oldest first. Every access is logged.",
+    "tabs": "Status",
+    "empty": "There are no reports here.",
+    "view": "View in context",
+    "note": "Note (optional)",
+    "dismiss": "Dismiss",
+    "action": "Violation found",
+    "actionComment": "Violation found: remove comment",
+    "reporter": "Reported by",
+    "owner": "Responsible",
+    "resolvedBy": "Resolved by",
+    "block": "Block",
+    "unblock": "Unblock",
+    "tab": {
+      "open": "Open",
+      "dismissed": "Dismissed",
+      "actioned": "Violations",
+      "audit": "Log"
+    },
+    "kinds": {
+      "comment": "Comment",
+      "collection": "Collection",
+      "item": "Item",
+      "user": "Person"
+    },
+    "reasons": {
+      "spam": "Spam",
+      "harassment": "Harassment or insults",
+      "inappropriate": "Inappropriate content",
+      "illegal": "Illegal content",
+      "other": "Something else"
+    },
+    "audit": {
+      "list_reports": "Opened the queue",
+      "view_report": "Opened a report",
+      "resolve_report": "Closed a report",
+      "view_audit": "Read the log"
+    },
+    "report": {
+      "button": "Report",
+      "collection": "Report the collection",
+      "item": "Report the item",
+      "user": "Report",
+      "title": "Report",
+      "reason": "What is happening?",
+      "details": "Tell us more (optional)",
+      "send": "Send report",
+      "close": "Close",
+      "thanks": "Thank you, we will review it.",
+      "rules": "Community rules"
+    },
+    "errors": {
+      "already_reported": "You already reported this and it is still under review.",
+      "cannot_report_own": "You cannot report your own content.",
+      "target_not_found": "That is no longer available.",
+      "text_too_long": "The text is too long.",
+      "too_many_requests": "You have sent too many reports. Try again later."
+    },
+    "blocks": {
+      "title": "Blocked people",
+      "intro": "Blocked people cannot message you and you cannot message them.",
+      "empty": "You have not blocked anyone.",
+      "link": "Blocked people"
+    }
+  },
+  "rules": {
+    "title": "Community rules",
+    "intro": "Gestocolecciones is a place to share collections and talk about them. These rules apply to everything that is posted.",
+    "items": {
+      "respect": {
+        "title": "Respect.",
+        "text": "No insults, harassment, threats or discrimination."
+      },
+      "spam": {
+        "title": "No spam.",
+        "text": "No commercial links, repeated offers or mass messages."
+      },
+      "legal": {
+        "title": "Your own, legal content.",
+        "text": "Nothing illegal or that infringes the rights of others."
+      },
+      "impersonation": {
+        "title": "No impersonation.",
+        "text": "Nobody pretends to be another person or project."
+      },
+      "privacy": {
+        "title": "Privacy.",
+        "text": "No personal data of other people."
+      }
+    },
+    "reportTitle": "How to report",
+    "reportText": "From a comment, collection, item or profile you can report it by choosing a reason. You can also block someone from their profile.",
+    "removalTitle": "What happens next",
+    "removalText": "Moderators review every report. If there is a violation, comments are removed right away; for anything else the person responsible is asked to fix it and, if they do not, administrators handle it. Moderators never read private messages."
   }
 }

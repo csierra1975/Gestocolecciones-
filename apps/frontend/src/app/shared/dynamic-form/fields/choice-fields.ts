@@ -6,7 +6,7 @@ import { MultiSelectModule } from 'primeng/multiselect';
 import { SelectModule } from 'primeng/select';
 import { DynamicFieldBase } from './dynamic-field-base';
 
-/** Una opción de una lista cerrada; las etiquetas son claves de traducción. */
+/** Una opción de una lista cerrada; las etiquetas son claves de traducción o texto literal. */
 @Component({
   selector: 'app-select-field',
   imports: [ReactiveFormsModule, TranslocoPipe, SelectModule],
@@ -23,8 +23,12 @@ import { DynamicFieldBase } from './dynamic-field-base';
     [invalid]="invalid()"
     [fluid]="true"
   >
-    <ng-template #selectedItem let-option>{{ option.labelKey | transloco }}</ng-template>
-    <ng-template #item let-option>{{ option.labelKey | transloco }}</ng-template>
+    <ng-template #selectedItem let-option>{{
+      lookups().literalLabels ? option.labelKey : (option.labelKey | transloco)
+    }}</ng-template>
+    <ng-template #item let-option>{{
+      lookups().literalLabels ? option.labelKey : (option.labelKey | transloco)
+    }}</ng-template>
   </p-select>`,
 })
 export class SelectFieldComponent extends DynamicFieldBase<string | null> {}
@@ -48,10 +52,13 @@ export class SelectFieldComponent extends DynamicFieldBase<string | null> {}
     [invalid]="invalid()"
     [fluid]="true"
   >
-    <ng-template #item let-option>{{ option.labelKey | transloco }}</ng-template>
+    <ng-template #item let-option>{{
+      lookups().literalLabels ? option.labelKey : (option.labelKey | transloco)
+    }}</ng-template>
     <ng-template #selecteditems let-values>
       @for (value of values; track value; let last = $last) {
-        {{ labelKeyOf(value) | transloco }}{{ last ? '' : ', ' }}
+        {{ lookups().literalLabels ? labelKeyOf(value) : (labelKeyOf(value) | transloco)
+        }}{{ last ? '' : ', ' }}
       }
     </ng-template>
   </p-multiselect>`,

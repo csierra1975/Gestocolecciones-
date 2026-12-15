@@ -15,4 +15,18 @@ describe('seed de plataformas', () => {
     expect(all.length).toBeGreaterThanOrEqual(30);
     expect(new Set(all.map((p) => p.slug)).size).toBe(all.length);
   });
+
+  it('cada proveedor tiene un id distinto por plataforma (IGDB y RAWG)', async () => {
+    const catalog = new DrizzlePlatformCatalog(database.db);
+    const all = await catalog.list();
+    for (const provider of ['igdb', 'rawg']) {
+      const ids = (await Promise.all(all.map((p) => catalog.externalIdOf(provider, p.id)))).filter(
+        (id): id is string => id !== null,
+      );
+      expect(ids.length).toBeGreaterThanOrEqual(30);
+      expect(new Set(ids).size).toBe(ids.length);
+    }
+    const ps2 = all.find((p) => p.slug === 'ps2');
+    expect(await catalog.externalIdOf('rawg', ps2?.id ?? '')).toBe('15');
+  });
 });

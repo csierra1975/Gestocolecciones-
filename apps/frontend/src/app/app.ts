@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -8,6 +8,8 @@ import { SelectButtonModule } from 'primeng/selectbutton';
 import { SessionStore } from './core/auth/session.store';
 import { AVAILABLE_LANGS } from './core/i18n/i18n';
 import { AuthSessionService } from './data-access/auth/auth-session.service';
+import { MessagingStore } from './data-access/messaging/messaging.store';
+import { NotificationsStore } from './data-access/notifications/notifications.store';
 
 @Component({
   selector: 'app-root',
@@ -30,7 +32,21 @@ import { AuthSessionService } from './data-access/auth/auth-session.service';
         {{ 'app.name' | transloco }}
       </a>
       <nav class="app-nav" [attr.aria-label]="'app.accountNav' | transloco">
+        <a
+          class="app-nav__link"
+          routerLink="/portal"
+          routerLinkActive="app-nav__link--active"
+          ariaCurrentWhenActive="page"
+          >{{ 'app.portal' | transloco }}</a
+        >
         @if (session.isAuthenticated()) {
+          <a
+            class="app-nav__link"
+            routerLink="/feed"
+            routerLinkActive="app-nav__link--active"
+            ariaCurrentWhenActive="page"
+            >{{ 'app.feed' | transloco }}</a
+          >
           <a
             class="app-nav__link"
             routerLink="/collections"
@@ -38,6 +54,40 @@ import { AuthSessionService } from './data-access/auth/auth-session.service';
             ariaCurrentWhenActive="page"
             >{{ 'app.collections' | transloco }}</a
           >
+          <a
+            class="app-nav__link"
+            routerLink="/messages"
+            routerLinkActive="app-nav__link--active"
+            ariaCurrentWhenActive="page"
+            >{{ 'app.messages' | transloco }}</a
+          >
+          @if (session.isModerator()) {
+            <a
+              class="app-nav__link"
+              routerLink="/moderation"
+              routerLinkActive="app-nav__link--active"
+              ariaCurrentWhenActive="page"
+              >{{ 'app.moderation' | transloco }}</a
+            >
+          }
+          <a
+            class="app-nav__link app-nav__bell"
+            routerLink="/notifications"
+            routerLinkActive="app-nav__link--active"
+            ariaCurrentWhenActive="page"
+            [attr.aria-label]="
+              notifications.unread() > 0
+                ? ('notifications.bell' | transloco: { count: notifications.unread() })
+                : ('notifications.bellNone' | transloco)
+            "
+          >
+            <i class="pi pi-bell" aria-hidden="true"></i>
+            @if (notifications.unread() > 0) {
+              <span class="app-nav__badge" aria-hidden="true">{{
+                notifications.unread() > 99 ? '99+' : notifications.unread()
+              }}</span>
+            }
+          </a>
           <a class="app-nav__link" routerLink="/account">{{ session.email() }}</a>
           <p-button
             [label]="'app.logout' | transloco"
@@ -154,6 +204,23 @@ import { AuthSessionService } from './data-access/auth/auth-session.service';
     .app-nav__link--active:hover {
       background: var(--gc-grape);
     }
+    .app-nav__bell {
+      position: relative;
+    }
+    .app-nav__badge {
+      position: absolute;
+      top: 2px;
+      right: 0;
+      min-width: 1.25rem;
+      padding: 0 0.25rem;
+      border: 2px solid var(--gc-ink);
+      border-radius: 999px;
+      background: var(--gc-coral);
+      color: var(--gc-on-color);
+      font-size: 0.75rem;
+      line-height: 1rem;
+      text-align: center;
+    }
     .app-main {
       max-width: 75rem;
       margin-inline: auto;
@@ -171,7 +238,23 @@ export class App {
   protected readonly session = inject(SessionStore);
   private readonly auth = inject(AuthSessionService);
   private readonly router = inject(Router);
+  protected readonly notifications = inject(NotificationsStore);
+  private readonly messaging = inject(MessagingStore);
   protected readonly langs = [...AVAILABLE_LANGS];
+
+  constructor() {
+    // El flujo de avisos vive mientras haya sesión.
+    effect(() => {
+      const signedIn = this.session.isAuthenticated();
+      untracked(() => {
+        if (signedIn) this.notifications.connect();
+        else {
+          this.notifications.disconnect();
+          this.messaging.clear();
+        }
+      });
+    });
+  }
 
   async logOut(): Promise<void> {
     await firstValueFrom(this.auth.logOut());

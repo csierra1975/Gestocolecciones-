@@ -15,6 +15,10 @@ export type ItemStatus = (typeof ITEM_STATUSES)[number];
 export const ITEM_SOURCES = ['manual', 'igdb', 'rawg'] as const;
 export type ItemSource = (typeof ITEM_SOURCES)[number];
 
+export function isItemSource(value: string): value is ItemSource {
+  return (ITEM_SOURCES as readonly string[]).includes(value);
+}
+
 export const TITLE_MAX = 300;
 export const ITEM_DESCRIPTION_MAX = 10_000;
 export const TAGS_MAX = 20;
@@ -35,6 +39,10 @@ export interface ItemDetails {
   readonly purchasePrice: Money | null;
   readonly purchasePlace: string | null;
   readonly attributes: Readonly<Record<string, unknown>>;
+  /** Campos personalizados de la colección; llegan ya validados contra sus definiciones. */
+  readonly customValues: Readonly<Record<string, unknown>>;
+  /** Oculto en las vistas públicas aunque la colección sea pública o tenga enlace. */
+  readonly hidden: boolean;
 }
 
 /** Entrada sin validar de una alta o edición; los opcionales toman su valor por defecto. */
@@ -49,6 +57,8 @@ export interface ItemDetailsInput {
   readonly purchasePrice?: { readonly amountMinor: number; readonly currency: string } | null;
   readonly purchasePlace?: string | null;
   readonly attributes: Readonly<Record<string, unknown>>;
+  readonly customValues?: Readonly<Record<string, unknown>>;
+  readonly hidden?: boolean;
 }
 
 /** Contexto que viene del tipo de colección y del catálogo, ya resuelto por el caso de uso. */
@@ -79,6 +89,8 @@ export interface AddItemProps {
   readonly details: ItemDetailsInput;
   readonly context: ItemContext;
   readonly now: Date;
+  /** Ficha del catálogo y proveedor de origen en el alta asistida; sin ella, alta manual. */
+  readonly origin?: { readonly catalogEntryId: string; readonly source: ItemSource };
 }
 
 /**
@@ -101,8 +113,8 @@ export class Item {
       kind: input.kind,
       ...details.value,
       platformId: input.context.platformId,
-      catalogEntryId: null,
-      source: 'manual',
+      catalogEntryId: input.origin?.catalogEntryId ?? null,
+      source: input.origin?.source ?? 'manual',
       version: 1,
       createdAt: input.now,
       updatedAt: input.now,
@@ -116,6 +128,7 @@ export class Item {
       kind: item.kind,
       platformId: item.platformId,
       catalogEntryId: item.catalogEntryId,
+      hidden: item.hidden,
     };
     item.events.push(added);
     return ok(item);
@@ -148,7 +161,7 @@ export class Item {
   /** Datos editables actuales, como base de una edición parcial. */
   details(): ItemDetails {
     const { title, description, status, quantity, condition, acquiredAt, tags } = this.props;
-    const { purchasePrice, purchasePlace, attributes } = this.props;
+    const { purchasePrice, purchasePlace, attributes, customValues, hidden } = this.props;
     return {
       title,
       description,
@@ -160,6 +173,8 @@ export class Item {
       purchasePrice,
       purchasePlace,
       attributes,
+      customValues,
+      hidden,
     };
   }
 
@@ -183,6 +198,9 @@ export class Item {
   }
   get version(): number {
     return this.props.version;
+  }
+  get hidden(): boolean {
+    return this.props.hidden;
   }
 
   toProps(): ItemProps {
@@ -253,6 +271,8 @@ function validateDetails(
     purchasePrice,
     purchasePlace,
     attributes: input.attributes,
+    customValues: input.customValues ?? {},
+    hidden: input.hidden ?? false,
   });
 }
 

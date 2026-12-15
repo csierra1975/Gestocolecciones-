@@ -1,11 +1,16 @@
 import type { ItemPage, ItemPageRequest, ItemReader } from '../application/ports/item-reader.js';
 import type { ItemRepository } from '../application/ports/item-repository.js';
-import { Item } from '../domain/item.js';
+import { Item, type ItemProps } from '../domain/item.js';
 import { isSatisfiedBy, sortValueOf, type ItemSpec } from '../domain/item-specification.js';
 
 /** Repositorio de ítems en memoria con la misma semántica que el de PostgreSQL. */
 export class InMemoryItemRepository implements ItemRepository, ItemReader {
   private readonly rows = new Map<string, Item>();
+
+  /** Datos de todos los ítems, para el lado de lectura de estadísticas en memoria. */
+  allProps(): ItemProps[] {
+    return [...this.rows.values()].map((item) => item.toProps());
+  }
 
   findOwned(collectionId: string, itemId: string, ownerId: string): Promise<Item | null> {
     const item = this.rows.get(itemId);
@@ -53,6 +58,32 @@ export class InMemoryItemRepository implements ItemRepository, ItemReader {
         ? { value: sortValueOf(last, field), id: last.id }
         : null;
     return Promise.resolve({ items, next });
+  }
+
+  findVisible(collectionId: string, itemId: string): Promise<Item | null> {
+    const item = this.rows.get(itemId);
+    return Promise.resolve(
+      item && item.collectionId === collectionId && !item.hidden ? item : null,
+    );
+  }
+
+  findVisibleByIds(ids: readonly string[]): Promise<readonly Item[]> {
+    return Promise.resolve(
+      ids.flatMap((id) => {
+        const item = this.rows.get(id);
+        return item && !item.hidden ? [item] : [];
+      }),
+    );
+  }
+
+  countVisible(collectionIds: readonly string[]): Promise<ReadonlyMap<string, number>> {
+    const counts = new Map<string, number>();
+    for (const item of this.rows.values()) {
+      if (collectionIds.includes(item.collectionId) && !item.hidden) {
+        counts.set(item.collectionId, (counts.get(item.collectionId) ?? 0) + 1);
+      }
+    }
+    return Promise.resolve(counts);
   }
 
   /** Borra los ítems de una colección (lo que hace la cascada de la base de datos). */

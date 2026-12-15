@@ -1,4 +1,5 @@
 import { FixedClock } from '../../../shared-kernel/testing/fixed-clock.js';
+import { RecordingEventPublisher } from '../../../shared-kernel/testing/recording-event-publisher.js';
 import { SequentialIdGenerator } from '../../../shared-kernel/testing/sequential-id-generator.js';
 import { createTypeRegistry, GetCollectionType } from '../../type-system/index.js';
 import { aCollection } from '../testing/collection.builder.js';
@@ -16,13 +17,15 @@ function fixture() {
   const clock = new FixedClock(new Date('2026-05-01T10:00:00.000Z'));
   const repo = new InMemoryCollectionRepository();
   const types = new GetCollectionType(createTypeRegistry());
+  const events = new RecordingEventPublisher();
   return {
     clock,
     repo,
+    events,
     create: new CreateCollection(types, repo, new SequentialIdGenerator('col'), clock),
     list: new ListCollections(repo),
     get: new GetCollection(repo),
-    update: new UpdateCollection(repo, clock),
+    update: new UpdateCollection(repo, clock, events),
     remove: new DeleteCollection(repo),
   };
 }
@@ -90,6 +93,26 @@ describe('casos de uso de colecciones', () => {
     expect(edited.ok && [edited.value.name, edited.value.version]).toEqual(['X', 2]);
     const invalid = await f.update.execute({ ...base, changes: { currency: 'XXX1' } });
     expect(!invalid.ok && invalid.error.code).toBe('validation_failed');
+  });
+
+  it('anuncia solo la primera vez que la colección se hace pública', async () => {
+    const f = fixture();
+    const collection = aCollection().ownedBy(ADA).build();
+    await f.repo.insert(collection);
+    const base = { userId: ADA, collectionId: collection.id };
+    await f.update.execute({ ...base, changes: { visibility: 'unlisted' } });
+    expect(f.events.published).toEqual([]);
+    await f.update.execute({ ...base, changes: { visibility: 'public' } });
+    await f.update.execute({ ...base, changes: { visibility: 'private' } });
+    await f.update.execute({ ...base, changes: { visibility: 'public' } });
+    expect(f.events.published).toEqual([
+      {
+        type: 'CollectionPublished',
+        occurredAt: f.clock.now(),
+        collectionId: collection.id,
+        ownerId: ADA,
+      },
+    ]);
   });
 
   it('detecta una edición concurrente al guardar', async () => {

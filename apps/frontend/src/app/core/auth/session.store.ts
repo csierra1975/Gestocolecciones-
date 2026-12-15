@@ -27,6 +27,8 @@ export const SessionStore = signalStore(
   withComputed(({ status, user }) => ({
     isAuthenticated: computed(() => status() === 'authenticated'),
     email: computed(() => user()?.email ?? null),
+    isModerator: computed(() => user()?.role === 'moderator' || user()?.role === 'admin'),
+    isAdmin: computed(() => user()?.role === 'admin'),
   })),
   withMethods((store) => ({
     start(session: SessionResponse): void {

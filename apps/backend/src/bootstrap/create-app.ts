@@ -2,7 +2,13 @@ import cookie from '@fastify/cookie';
 import helmet from '@fastify/helmet';
 import cors from '@fastify/cors';
 import type { IncomingMessage } from 'node:http';
-import { CORRELATION_ID_HEADER, XSRF_HEADER } from '@gestocolecciones/contracts';
+import {
+  CORRELATION_ID_HEADER,
+  PHOTO_ACCEPTED_TYPES,
+  IMPORT_MAX_BYTES,
+  PHOTO_MAX_BYTES,
+  XSRF_HEADER,
+} from '@gestocolecciones/contracts';
 import { NestFactory } from '@nestjs/core';
 import { trace } from '@opentelemetry/api';
 import { ATTR_HTTP_ROUTE } from '@opentelemetry/semantic-conventions';
@@ -73,6 +79,23 @@ export async function configureApp(app: NestFastifyApplication, config: AppConfi
   });
 
   const fastify = app.getHttpAdapter().getInstance();
+  // Subida de fotos: el cuerpo es el fichero tal cual (sin multipart) y tiene su propio
+  // límite. El tipo real se comprueba después por su firma, no por esta cabecera.
+  fastify.addContentTypeParser(
+    ['application/octet-stream', ...PHOTO_ACCEPTED_TYPES],
+    { parseAs: 'buffer', bodyLimit: PHOTO_MAX_BYTES },
+    (_request, body, done) => {
+      done(null, body);
+    },
+  );
+  // Importación de CSV: el fichero tal cual, con su propio límite.
+  fastify.addContentTypeParser(
+    ['text/csv'],
+    { parseAs: 'buffer', bodyLimit: IMPORT_MAX_BYTES },
+    (_request, body, done) => {
+      done(null, body);
+    },
+  );
   // Si OpenTelemetry está activo: enlaza la traza HTTP con el id de correlación de los logs
   // y le pone la ruta (plantilla, sin ids) para poder agrupar.
   fastify.addHook('onRequest', (request, _reply, done) => {

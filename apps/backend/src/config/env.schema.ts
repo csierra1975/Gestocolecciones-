@@ -10,6 +10,18 @@ const csv = z
   )
   .pipe(z.array(z.url()).min(1));
 
+/** Valor opcional; vacío cuenta como ausente (`VAR=` en un .env o en Docker Compose). */
+const optionalSecret = z.preprocess(
+  (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+  z.string().trim().min(1).optional(),
+);
+
+/** URL opcional; vacía cuenta como ausente, igual que `optionalSecret`. */
+const optionalUrl = z.preprocess(
+  (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+  z.url().optional(),
+);
+
 /**
  * Proxies de confianza delante de la API (para la IP real del cliente en logs y rate limiting):
  * `false`, `true` (toda la cadena), un número de saltos o una lista de IPs/CIDR separadas por
@@ -73,6 +85,44 @@ export const envSchema = z
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(30),
     // Cookies con el atributo Secure. Solo se desactiva en desarrollo sobre http (Safari).
     COOKIE_SECURE: z.stringbool().default(true),
+    // Credenciales de una aplicación de Twitch para IGDB (ADR 028). Sin ellas, el alta
+    // asistida queda desactivada y la app sigue con el alta manual.
+    IGDB_CLIENT_ID: optionalSecret,
+    IGDB_CLIENT_SECRET: optionalSecret,
+    // Clave de RAWG (respaldo de IGDB, ADR 028): plan gratuito de 20.000 peticiones al mes.
+    // El presupuesto mensual se queda por debajo para no pasarse nunca.
+    RAWG_API_KEY: optionalSecret,
+    RAWG_MONTHLY_BUDGET: z.coerce.number().int().min(1).max(20_000).default(15_000),
+    // Refresco en segundo plano de las fichas del catálogo (BullMQ sobre REDIS_URL). Solo se
+    // activa si hay proveedor configurado. Cada pasada pide como mucho BATCH_SIZE fichas.
+    METADATA_REFRESH_ENABLED: z.stringbool().default(true),
+    METADATA_REFRESH_INTERVAL_HOURS: z.coerce.number().int().min(1).max(168).default(24),
+    METADATA_REFRESH_MAX_AGE_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+    METADATA_REFRESH_BATCH_SIZE: z.coerce.number().int().min(1).max(500).default(50),
+    // Fotos de los ítems (ADR 031). `local`: disco (un volumen montado, nunca el sistema de
+    // ficheros efímero del contenedor). `s3`: AWS S3 o cualquier almacenamiento compatible
+    // (MinIO, Cloudflare R2, Backblaze B2...).
+    MEDIA_STORAGE: z.enum(['local', 's3']).default('local'),
+    MEDIA_LOCAL_DIR: z.string().trim().min(1).default('./var/media'),
+    // Clave para firmar las URLs del almacenamiento local (≥ 32 caracteres). Fuera de
+    // producción, si falta, se genera una efímera al arrancar.
+    MEDIA_SIGNING_SECRET: z.preprocess(
+      (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+      z.string().min(32).optional(),
+    ),
+    // Vida de las URLs firmadas de las fotos: de 1 a 60 minutos (5 por defecto).
+    MEDIA_URL_TTL_SECONDS: z.coerce.number().int().min(60).max(3600).default(300),
+    // Purga de fotos de ítems borrados (BullMQ sobre REDIS_URL).
+    MEDIA_PURGE_ENABLED: z.stringbool().default(true),
+    MEDIA_PURGE_INTERVAL_MINUTES: z.coerce.number().int().min(1).max(1440).default(60),
+    S3_BUCKET: optionalSecret,
+    S3_REGION: z.string().trim().min(1).default('us-east-1'),
+    // Solo para servicios compatibles con S3 (p. ej. http://minio:9000).
+    S3_ENDPOINT: optionalUrl,
+    S3_FORCE_PATH_STYLE: z.stringbool().default(false),
+    // Sin claves se usa la cadena de credenciales estándar de AWS (rol de IAM, variables...).
+    S3_ACCESS_KEY_ID: optionalSecret,
+    S3_SECRET_ACCESS_KEY: optionalSecret,
     // Límite global de peticiones por IP y minuto (los endpoints sensibles tienen el suyo).
     RATE_LIMIT_GLOBAL_PER_MINUTE: z.coerce.number().int().min(1).default(300),
   })
@@ -87,6 +137,28 @@ export const envSchema = z
     {
       path: ['JWT_PRIVATE_KEY'],
       error: 'JWT_PRIVATE_KEY y JWT_PUBLIC_KEY obligatorias en producción',
+    },
+  )
+  .refine((env) => (env.IGDB_CLIENT_ID === undefined) === (env.IGDB_CLIENT_SECRET === undefined), {
+    path: ['IGDB_CLIENT_ID'],
+    error: 'IGDB_CLIENT_ID e IGDB_CLIENT_SECRET van juntas',
+  })
+  .refine((env) => env.MEDIA_STORAGE !== 's3' || env.S3_BUCKET !== undefined, {
+    path: ['S3_BUCKET'],
+    error: 'Obligatoria con MEDIA_STORAGE=s3',
+  })
+  .refine(
+    (env) =>
+      env.NODE_ENV !== 'production' ||
+      env.MEDIA_STORAGE !== 'local' ||
+      env.MEDIA_SIGNING_SECRET !== undefined,
+    { path: ['MEDIA_SIGNING_SECRET'], error: 'Obligatoria en producción con MEDIA_STORAGE=local' },
+  )
+  .refine(
+    (env) => (env.S3_ACCESS_KEY_ID === undefined) === (env.S3_SECRET_ACCESS_KEY === undefined),
+    {
+      path: ['S3_ACCESS_KEY_ID'],
+      error: 'S3_ACCESS_KEY_ID y S3_SECRET_ACCESS_KEY van juntas',
     },
   )
   .refine((env) => env.NODE_ENV !== 'production' || env.COOKIE_SECURE, {

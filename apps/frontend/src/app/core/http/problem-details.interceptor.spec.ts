@@ -58,6 +58,19 @@ describe('problemDetailsInterceptor', () => {
     await expect(request).rejects.toMatchObject({ status: 429, code: 'too_many_requests' });
   });
 
+  it('lee el Problem Details también en las descargas de ficheros (Blob)', async () => {
+    const request = firstValueFrom(http.get('/api/v1/file', { responseType: 'blob' }));
+    const body = { type: 'about:blank', title: 'Gone', status: 404, code: 'export_not_found' };
+    backend
+      .expectOne('/api/v1/file')
+      .flush(new Blob([JSON.stringify(body)], { type: 'application/problem+json' }), {
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+    await expect(request).rejects.toMatchObject({ status: 404, code: 'export_not_found' });
+  });
+
   it('usa códigos genéricos si la respuesta no es Problem Details', async () => {
     const request = firstValueFrom(http.get('/x'));
     backend.expectOne('/x').flush('boom', { status: 502, statusText: 'Bad Gateway' });

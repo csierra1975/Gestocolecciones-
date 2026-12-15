@@ -1,6 +1,6 @@
 import type { Email } from './email.js';
 
-export const USER_ROLES = ['user', 'admin'] as const;
+export const USER_ROLES = ['user', 'moderator', 'admin'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
 export const USER_STATUSES = ['active', 'disabled'] as const;
@@ -102,6 +102,14 @@ export class User {
 
   hasRole(role: UserRole): boolean {
     return this.props.role === role;
+  }
+
+  /** Cambia el rol. Es idempotente: si ya lo tiene, no cambia nada ni la fecha. */
+  changeRole(role: UserRole, now: Date): void {
+    if (this.props.role === role) {
+      return;
+    }
+    this.props = { ...this.props, role, updatedAt: now };
   }
 
   /** Marca el email como verificado. Es idempotente: conserva la primera fecha. */

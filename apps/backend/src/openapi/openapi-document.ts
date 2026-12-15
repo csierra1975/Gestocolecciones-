@@ -10,7 +10,9 @@ const ERROR_DESCRIPTIONS: Record<number, string> = {
   403: 'Prohibido',
   404: 'No encontrado',
   409: 'Conflicto',
+  413: 'Cuerpo demasiado grande',
   429: 'Demasiadas peticiones (ver Retry-After)',
+  503: 'Servicio externo no disponible',
 };
 
 export interface OpenApiInfo {
@@ -58,6 +60,13 @@ export function buildOpenApiDocument(
         ...(response.body
           ? { content: { 'application/json': { schema: register(response.body, 'output') } } }
           : {}),
+        ...(response.binaryContentType
+          ? {
+              content: {
+                [response.binaryContentType]: { schema: { type: 'string', format: 'binary' } },
+              },
+            }
+          : {}),
       };
     }
     for (const status of [...(operation.errors ?? [])].sort()) {
@@ -94,6 +103,19 @@ export function buildOpenApiDocument(
               content: {
                 'application/json': { schema: register(operation.requestBody, 'input') },
               },
+            },
+          }
+        : {}),
+      ...(operation.binaryRequestBody
+        ? {
+            requestBody: {
+              required: true,
+              content: Object.fromEntries(
+                operation.binaryRequestBody.map((type) => [
+                  type,
+                  { schema: { type: 'string', format: 'binary' } },
+                ]),
+              ),
             },
           }
         : {}),

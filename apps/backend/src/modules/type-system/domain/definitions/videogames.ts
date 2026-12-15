@@ -27,8 +27,35 @@ const choice = (
   options: values.map((value) => ({ value, labelKey: `${PREFIX}.options.${list}.${value}` })),
 });
 
+/** Plantilla de campo personalizado sugerida (etiqueta y opciones en `templates.<clave>`). */
+const template = (
+  key: string,
+  dataType: DataType,
+  extra: { constraints?: FieldConstraints; options?: readonly string[] } = {},
+): FieldDefinition => ({
+  key,
+  labelKey: `${PREFIX}.templates.${key}.label`,
+  dataType,
+  required: false,
+  ...(extra.constraints ? { constraints: extra.constraints } : {}),
+  ...(extra.options
+    ? {
+        options: extra.options.map((value) => ({
+          value,
+          labelKey: `${PREFIX}.templates.${key}.options.${value}`,
+        })),
+      }
+    : {}),
+});
+
 const shortText = (key: string, maxLength = 100): FieldDefinition =>
   field(key, 'text', { constraints: { maxLength } });
+
+/** Texto sensible: identifica la unidad concreta y no se comparte nunca. */
+const privateText = (key: string, maxLength = 100): FieldDefinition => ({
+  ...shortText(key, maxLength),
+  private: true,
+});
 
 const conditionOptions = (list: string, values: readonly string[]) =>
   values.map((value) => ({ value, labelKey: `${PREFIX}.condition.${list}.${value}` }));
@@ -79,7 +106,7 @@ export const VIDEOGAMES_TYPE: CollectionTypeDefinition = {
         field('hasManual', 'boolean'),
         field('hasBox', 'boolean'),
         shortText('barcode', 32),
-        shortText('serialCode', 50),
+        privateText('serialCode', 50),
         choice(
           'languages',
           'language',
@@ -123,7 +150,7 @@ export const VIDEOGAMES_TYPE: CollectionTypeDefinition = {
         shortText('hardwareRevision'),
         shortText('edition'),
         region,
-        shortText('serialNumber'),
+        privateText('serialNumber'),
         shortText('storage', 50),
         field('includedItems', 'textList', { constraints: { maxItems: 30, maxLength: 100 } }),
         field('modded', 'boolean'),
@@ -152,5 +179,14 @@ export const VIDEOGAMES_TYPE: CollectionTypeDefinition = {
         workingStatus,
       ],
     },
+  ],
+  customFieldTemplates: [
+    template('hoursPlayed', 'number', { constraints: { integer: true, min: 0, max: 100_000 } }),
+    template('favorite', 'boolean'),
+    template('difficultyPlayed', 'select', { options: ['easy', 'normal', 'hard', 'extreme'] }),
+    template('personalRating', 'rating'),
+    template('estimatedValue', 'money'),
+    template('shelfLocation', 'text', { constraints: { maxLength: 100 } }),
+    template('lentTo', 'text', { constraints: { maxLength: 100 } }),
   ],
 };

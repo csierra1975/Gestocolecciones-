@@ -6,6 +6,7 @@ import {
   type FieldDefinition,
   type ItemKindDefinition,
 } from '@gestocolecciones/contracts';
+import type { Collection } from '../../data-access/api/generated/models/collection';
 import type { Item } from '../../data-access/api/generated/models/item';
 
 /*
@@ -78,6 +79,11 @@ export const NOTES_FIELDS: readonly FieldDefinition[] = [
     required: false,
     constraints: { maxItems: 20, maxLength: 50 },
   },
+];
+
+/** Ocultar el ítem cuando la colección se comparte (solo en el formulario). */
+export const SHARING_FIELDS: readonly FieldDefinition[] = [
+  { key: 'hidden', labelKey: 'items.fields.hidden', dataType: 'boolean', required: false },
 ];
 
 /** Selector de clase en el alta: la clase decide qué campos específicos hay. */
@@ -193,3 +199,29 @@ export function conditionFromForm(
 /** Los valores de un ítem por clave, para construir los bloques comunes del formulario. */
 export const itemValues = (item: Item): Readonly<Record<string, unknown>> =>
   Object.fromEntries(Object.entries(item));
+
+/**
+ * Campos propios de la colección con la forma del esquema del formulario dinámico. Sus
+ * etiquetas son texto escrito por la persona, así que se pintan con `literalLabels`.
+ */
+export function customFieldDefinitions(collection: Collection | null): FieldDefinition[] {
+  return (collection?.customFields ?? []).map((field) => ({
+    key: field.key,
+    labelKey: field.label,
+    dataType: field.dataType,
+    required: field.required,
+    ...(field.options
+      ? { options: field.options.map(({ value, label }) => ({ value, labelKey: label })) }
+      : {}),
+    ...(field.constraints ? { constraints: field.constraints } : {}),
+  }));
+}
+
+/** Valores propios guardados que la colección sigue definiendo (los de campos borrados no). */
+export function definedCustomValues(
+  fields: readonly FieldDefinition[],
+  values: Readonly<Record<string, unknown>> | undefined,
+): Record<string, unknown> {
+  const keys = new Set(fields.map((f) => f.key));
+  return Object.fromEntries(Object.entries(values ?? {}).filter(([key]) => keys.has(key)));
+}

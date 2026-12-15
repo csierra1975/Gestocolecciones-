@@ -3,6 +3,16 @@ import { COLLECTIONS_OPERATIONS, ITEMS_OPERATIONS } from '../modules/collections
 import { CATALOG_OPERATIONS } from '../modules/catalog/index.js';
 import { HEALTH_OPERATIONS } from '../modules/health/index.js';
 import { IDENTITY_OPERATIONS } from '../modules/identity/index.js';
+import { IMPORT_EXPORT_OPERATIONS } from '../modules/import-export/index.js';
+import { PROFILES_OPERATIONS } from '../modules/profiles/index.js';
+import { SHOWCASE_OPERATIONS } from '../modules/showcase/index.js';
+import { ACTIVITY_OPERATIONS } from '../modules/activity/index.js';
+import { MESSAGING_OPERATIONS } from '../modules/messaging/index.js';
+import { MODERATION_OPERATIONS } from '../modules/moderation/index.js';
+import { NOTIFICATIONS_OPERATIONS } from '../modules/notifications/index.js';
+import { SOCIAL_OPERATIONS } from '../modules/social/index.js';
+import { MEDIA_OPERATIONS } from '../modules/media/index.js';
+import { METADATA_OPERATIONS } from '../modules/metadata/index.js';
 import { TYPE_SYSTEM_OPERATIONS } from '../modules/type-system/index.js';
 import type { ApiOperation } from './api-operation.js';
 import { buildOpenApiDocument } from './openapi-document.js';
@@ -15,6 +25,16 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
   ...COLLECTIONS_OPERATIONS,
   ...ITEMS_OPERATIONS,
   ...CATALOG_OPERATIONS,
+  ...METADATA_OPERATIONS,
+  ...MEDIA_OPERATIONS,
+  ...IMPORT_EXPORT_OPERATIONS,
+  ...PROFILES_OPERATIONS,
+  ...SHOWCASE_OPERATIONS,
+  ...ACTIVITY_OPERATIONS,
+  ...SOCIAL_OPERATIONS,
+  ...NOTIFICATIONS_OPERATIONS,
+  ...MESSAGING_OPERATIONS,
+  ...MODERATION_OPERATIONS,
 ];
 
 export const buildApiDocument = (): Record<string, unknown> =>

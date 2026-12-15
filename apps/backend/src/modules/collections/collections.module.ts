@@ -9,20 +9,39 @@ import {
   DOMAIN_EVENT_PUBLISHER,
   type DomainEventPublisher,
 } from '../../shared-kernel/application/ports/domain-event-publisher.js';
-import { CatalogModule, FindPlatform } from '../catalog/index.js';
+import { CatalogModule, FindPlatform, ImportCatalogEntry } from '../catalog/index.js';
+import { GetGameDetails, MetadataModule } from '../metadata/index.js';
+import { CATALOG_LINKER, type CatalogLinker } from './application/ports/catalog-linker.js';
+import { MetadataCatalogLinker } from './infrastructure/metadata-catalog-linker.js';
 import {
   GetCollectionType,
   TypeSystemModule,
+  ValidateFieldValues,
   ValidateItemAttributes,
 } from '../type-system/index.js';
 import { AddItem } from './application/add-item.use-case.js';
 import { DeleteItem } from './application/delete-item.use-case.js';
 import { GetItem } from './application/get-item.use-case.js';
+import { GetCollectionStats } from './application/get-collection-stats.use-case.js';
+import {
+  COLLECTION_STATS_READER,
+  type CollectionStatsReader,
+} from './application/ports/collection-stats-reader.js';
+import { DrizzleCollectionStatsReader } from './infrastructure/persistence/drizzle-collection-stats-reader.js';
 import { ListItems } from './application/list-items.use-case.js';
+import { FindPublicContent } from './application/public-content.use-case.js';
+import {
+  GetSharedCollection,
+  GetSharedItem,
+  ListPublicCollections,
+  ListSharedItems,
+} from './application/shared-collections.use-cases.js';
 import { ITEM_READER, type ItemReader } from './application/ports/item-reader.js';
 import { ItemContextResolver } from './application/item-context-resolver.js';
 import { ITEM_REPOSITORY, type ItemRepository } from './application/ports/item-repository.js';
+import { UpdateCustomFields } from './application/update-custom-fields.use-case.js';
 import { UpdateItem } from './application/update-item.use-case.js';
+import { randomKeyGenerator } from './infrastructure/random-key-generator.js';
 import { DrizzleItemRepository } from './infrastructure/persistence/drizzle-item-repository.js';
 import { ItemsController } from './interface/items.controller.js';
 import { CreateCollection } from './application/create-collection.use-case.js';
@@ -38,7 +57,7 @@ import { DrizzleCollectionRepository } from './infrastructure/persistence/drizzl
 import { CollectionsController } from './interface/collections.controller.js';
 
 @Module({
-  imports: [TypeSystemModule, CatalogModule],
+  imports: [TypeSystemModule, CatalogModule, MetadataModule],
   controllers: [CollectionsController, ItemsController],
   providers: [
     {
@@ -68,8 +87,26 @@ import { CollectionsController } from './interface/collections.controller.js';
     },
     {
       provide: UpdateCollection,
+      inject: [COLLECTION_REPOSITORY, CLOCK, DOMAIN_EVENT_PUBLISHER],
+      useFactory: (repo: CollectionRepository, clock: Clock, events: DomainEventPublisher) =>
+        new UpdateCollection(repo, clock, events),
+    },
+    {
+      provide: UpdateCustomFields,
       inject: [COLLECTION_REPOSITORY, CLOCK],
-      useFactory: (repo: CollectionRepository, clock: Clock) => new UpdateCollection(repo, clock),
+      useFactory: (repo: CollectionRepository, clock: Clock) =>
+        new UpdateCustomFields(repo, randomKeyGenerator, clock),
+    },
+    {
+      provide: COLLECTION_STATS_READER,
+      inject: [DRIZZLE],
+      useFactory: (db: Database) => new DrizzleCollectionStatsReader(db),
+    },
+    {
+      provide: GetCollectionStats,
+      inject: [COLLECTION_REPOSITORY, COLLECTION_STATS_READER, CLOCK],
+      useFactory: (repo: CollectionRepository, reader: CollectionStatsReader, clock: Clock) =>
+        new GetCollectionStats(repo, reader, clock),
     },
     {
       provide: DeleteCollection,
@@ -94,9 +131,18 @@ import { CollectionsController } from './interface/collections.controller.js';
     },
     {
       provide: ItemContextResolver,
-      inject: [ValidateItemAttributes, FindPlatform],
-      useFactory: (validate: ValidateItemAttributes, platforms: FindPlatform) =>
-        new ItemContextResolver(validate, platforms),
+      inject: [ValidateItemAttributes, ValidateFieldValues, FindPlatform],
+      useFactory: (
+        validate: ValidateItemAttributes,
+        validateCustom: ValidateFieldValues,
+        platforms: FindPlatform,
+      ) => new ItemContextResolver(validate, validateCustom, platforms),
+    },
+    {
+      provide: CATALOG_LINKER,
+      inject: [GetGameDetails, ImportCatalogEntry],
+      useFactory: (details: GetGameDetails, importEntry: ImportCatalogEntry) =>
+        new MetadataCatalogLinker(details, importEntry),
     },
     {
       provide: AddItem,
@@ -107,6 +153,7 @@ import { CollectionsController } from './interface/collections.controller.js';
         ID_GENERATOR,
         CLOCK,
         DOMAIN_EVENT_PUBLISHER,
+        CATALOG_LINKER,
       ],
       useFactory: (
         collections: CollectionRepository,
@@ -115,7 +162,8 @@ import { CollectionsController } from './interface/collections.controller.js';
         ids: IdGenerator,
         clock: Clock,
         events: DomainEventPublisher,
-      ) => new AddItem(collections, items, contexts, ids, clock, events),
+        catalog: CatalogLinker,
+      ) => new AddItem(collections, items, contexts, ids, clock, events, catalog),
     },
     {
       provide: GetItem,
@@ -137,6 +185,54 @@ import { CollectionsController } from './interface/collections.controller.js';
       inject: [ITEM_REPOSITORY],
       useFactory: (items: ItemRepository) => new DeleteItem(items),
     },
+    {
+      provide: FindPublicContent,
+      inject: [COLLECTION_REPOSITORY, ITEM_READER],
+      useFactory: (collections: CollectionRepository, items: ItemReader) =>
+        new FindPublicContent(collections, items),
+    },
+    {
+      provide: GetSharedCollection,
+      inject: [COLLECTION_REPOSITORY, ITEM_READER],
+      useFactory: (collections: CollectionRepository, items: ItemReader) =>
+        new GetSharedCollection(collections, items),
+    },
+    {
+      provide: ListPublicCollections,
+      inject: [COLLECTION_REPOSITORY, ITEM_READER],
+      useFactory: (collections: CollectionRepository, items: ItemReader) =>
+        new ListPublicCollections(collections, items),
+    },
+    {
+      provide: ListSharedItems,
+      inject: [COLLECTION_REPOSITORY, ITEM_READER, GetCollectionType],
+      useFactory: (
+        collections: CollectionRepository,
+        items: ItemReader,
+        types: GetCollectionType,
+      ) => new ListSharedItems(collections, items, types),
+    },
+    {
+      provide: GetSharedItem,
+      inject: [COLLECTION_REPOSITORY, ITEM_READER, GetCollectionType],
+      useFactory: (
+        collections: CollectionRepository,
+        items: ItemReader,
+        types: GetCollectionType,
+      ) => new GetSharedItem(collections, items, types),
+    },
+  ],
+  exports: [
+    GetItem,
+    GetCollection,
+    AddItem,
+    DeleteItem,
+    ListItems,
+    GetSharedCollection,
+    ListPublicCollections,
+    ListSharedItems,
+    GetSharedItem,
+    FindPublicContent,
   ],
 })
 export class CollectionsModule {}

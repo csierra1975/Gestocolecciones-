@@ -1,11 +1,37 @@
 import { HttpErrorResponse, type HttpInterceptorFn } from '@angular/common/http';
 import { problemDetailsSchema } from '@gestocolecciones/contracts';
-import { catchError, throwError } from 'rxjs';
+import { catchError, from, mergeMap, throwError, type Observable } from 'rxjs';
 import { ApiError } from './api-error';
 
 /** Traduce cualquier error HTTP a ApiError, leyendo Problem Details (RFC 9457) si viene. */
 export const problemDetailsInterceptor: HttpInterceptorFn = (req, next) =>
-  next(req).pipe(catchError((error: unknown) => throwError(() => toApiError(error))));
+  next(req).pipe(catchError((error: unknown) => rethrow(error)));
+
+/**
+ * Las descargas de ficheros piden la respuesta como Blob, y entonces el cuerpo del error
+ * también llega como Blob: se lee antes de traducirlo.
+ */
+function rethrow(error: unknown): Observable<never> {
+  if (error instanceof HttpErrorResponse && error.error instanceof Blob) {
+    const blob = error.error;
+    return from(blob.text()).pipe(
+      catchError(() => from([''])),
+      mergeMap((text) =>
+        throwError(() =>
+          toApiError(
+            new HttpErrorResponse({
+              error: text,
+              headers: error.headers,
+              status: error.status,
+              url: error.url ?? undefined,
+            }),
+          ),
+        ),
+      ),
+    );
+  }
+  return throwError(() => toApiError(error));
+}
 
 export function toApiError(error: unknown): ApiError {
   if (!(error instanceof HttpErrorResponse)) {

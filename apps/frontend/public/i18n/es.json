@@ -6,7 +6,12 @@
     "login": "Iniciar sesión",
     "register": "Crear cuenta",
     "logout": "Cerrar sesión",
-    "collections": "Mis colecciones"
+    "collections": "Mis colecciones",
+    "portal": "Novedades",
+    "feed": "Tu feed",
+    "notifications": "Avisos",
+    "messages": "Mensajes",
+    "moderation": "Moderación"
   },
   "home": {
     "title": "Bienvenido",
@@ -37,7 +42,15 @@
     "item_not_found": "Este ítem no existe o no es tuyo.",
     "collection_type_not_found": "Este tipo de colección no existe.",
     "collection_version_conflict": "La colección ha cambiado desde que la abriste. Recarga e inténtalo de nuevo.",
-    "item_version_conflict": "El ítem ha cambiado desde que lo abriste. Recarga e inténtalo de nuevo."
+    "item_version_conflict": "El ítem ha cambiado desde que lo abriste. Recarga e inténtalo de nuevo.",
+    "import_not_found": "Esa importación no existe.",
+    "import_wrong_status": "La importación ya no está en ese paso. Recarga la página.",
+    "import_undo_expired": "Ya han pasado 24 horas: la importación no se puede deshacer.",
+    "import_row_invalid": "Esa fila tiene errores y no se puede importar.",
+    "export_not_found": "Esa exportación ya no existe o ha caducado. Prepara otra.",
+    "export_not_ready": "La exportación aún no está lista.",
+    "profile_not_found": "No hay ningún coleccionista con ese alias.",
+    "handle_taken": "Ese alias ya lo usa otra persona."
   },
   "auth": {
     "links": "Otras opciones",
@@ -100,7 +113,8 @@
     "locales": {
       "es": "Español",
       "en": "Inglés"
-    }
+    },
+    "publicProfile": "Tu perfil público"
   },
   "fieldErrors": {
     "required": "Este campo es obligatorio.",
@@ -119,7 +133,11 @@
     "unknown_platform": "Esa plataforma no está en el catálogo.",
     "invalid_date": "Escribe una fecha válida.",
     "invalid_currency": "Elige una moneda válida.",
-    "invalid_amount": "Escribe un importe válido."
+    "invalid_amount": "Escribe un importe válido.",
+    "handle_too_short": "El alias es demasiado corto (mínimo 3 caracteres).",
+    "invalid_handle": "Usa minúsculas, números y guion bajo, empezando por una letra.",
+    "handle_reserved": "Ese alias está reservado. Elige otro.",
+    "handle_taken": "Ese alias ya lo usa otra persona."
   },
   "collectionTypes": {
     "videogames": {
@@ -236,6 +254,35 @@
           "missing_parts": "Faltan piezas",
           "label_damaged": "Etiqueta dañada"
         }
+      },
+      "templates": {
+        "hoursPlayed": {
+          "label": "Horas jugadas"
+        },
+        "favorite": {
+          "label": "Favorito"
+        },
+        "difficultyPlayed": {
+          "label": "Dificultad jugada",
+          "options": {
+            "easy": "Fácil",
+            "normal": "Normal",
+            "hard": "Difícil",
+            "extreme": "Extrema"
+          }
+        },
+        "personalRating": {
+          "label": "Mi valoración"
+        },
+        "estimatedValue": {
+          "label": "Valor estimado"
+        },
+        "shelfLocation": {
+          "label": "Ubicación en la estantería"
+        },
+        "lentTo": {
+          "label": "Prestado a"
+        }
       }
     }
   },
@@ -294,7 +341,8 @@
       "type": "Tipo",
       "name": "Nombre",
       "currency": "Moneda",
-      "description": "Descripción"
+      "description": "Descripción",
+      "visibility": "Quién la ve"
     },
     "items": {
       "editCollection": "Editar colección",
@@ -304,7 +352,18 @@
       "noResults": "Ningún ítem coincide con los filtros.",
       "loadMore": "Cargar más",
       "count": "{{count}} ítems en pantalla",
-      "back": "Volver a la colección"
+      "back": "Volver a la colección",
+      "customFields": "Campos propios",
+      "stats": "Estadísticas",
+      "import": "Importar CSV",
+      "export": "Exportar"
+    },
+    "visibility": {
+      "private": "Privada",
+      "unlisted": "Con enlace",
+      "public": "Pública",
+      "hint": "Privada: solo tú. Con enlace: quien tenga el enlace, sin aparecer en tu perfil. Pública: cualquiera, y sale en tu perfil. Nunca se comparten precios, lugares ni fechas de compra, ni números de serie.",
+      "viewPublic": "Ver la página pública"
     }
   },
   "items": {
@@ -318,7 +377,8 @@
       "acquiredAt": "Fecha de compra",
       "purchasePlace": "Lugar de compra",
       "description": "Descripción",
-      "tags": "Etiquetas (una por línea)"
+      "tags": "Etiquetas (una por línea)",
+      "hidden": "Ocultar cuando comparta la colección"
     },
     "status": {
       "owned": "En la colección",
@@ -357,13 +417,15 @@
       "attributes": "Detalles",
       "condition": "Estado de conservación",
       "purchase": "Compra",
-      "notes": "Notas"
+      "notes": "Notas",
+      "customFields": "Campos propios"
     },
     "filters": {
       "search": "Buscar por título",
       "all": "Todos",
       "sort": "Ordenar por",
-      "clear": "Quitar filtros"
+      "clear": "Quitar filtros",
+      "exact": "Valor exacto"
     },
     "sort": {
       "newest": "Más recientes",
@@ -380,6 +442,464 @@
     "delete": {
       "title": "Borrar ítem",
       "message": "Se borrará «{{title}}». No se puede deshacer."
+    },
+    "search": {
+      "title": "Buscar el juego",
+      "hint": "Busca el juego y elige el tuyo para rellenar el título y la plataforma. Lo demás es de tu copia.",
+      "text": "Título del juego",
+      "platform": "Buscar en la plataforma",
+      "empty": "Ningún juego coincide. Prueba con otro título o rellena el formulario a mano.",
+      "use": "Usar este juego",
+      "viewAt": "Ver en {{provider}}",
+      "attribution": "Datos de {{provider}}",
+      "picked": "Juego elegido: {{title}}.",
+      "unlink": "Quitar",
+      "unavailable": "El buscador de juegos no responde ahora mismo. Puedes rellenar el formulario a mano.",
+      "notConfigured": "El buscador de juegos no está disponible en este servidor. Rellena el formulario a mano.",
+      "busy": "Hay muchas búsquedas ahora mismo. Espera unos segundos y vuelve a probar."
+    },
+    "catalog": {
+      "title": "Sobre el juego",
+      "releaseDate": "Lanzamiento",
+      "developers": "Desarrollo",
+      "publishers": "Distribución",
+      "genres": "Géneros",
+      "attribution": "Datos de {{provider}}",
+      "updated": "actualizados el {{date}}"
+    },
+    "hiddenBadge": "Oculto al compartir"
+  },
+  "customFields": {
+    "title": "Campos propios",
+    "intro": "Añade los datos que quieras guardar en los ítems de esta colección. Aparecerán en el formulario y en la ficha de cada ítem.",
+    "fromTemplate": "Empieza desde una sugerencia",
+    "templatePlaceholder": "Elige una sugerencia",
+    "addTemplate": "Añadir sugerencia",
+    "fieldNumber": "Campo {{n}}",
+    "label": "Nombre del campo",
+    "dataType": "Tipo de dato",
+    "typeLocked": "El tipo no se puede cambiar una vez guardado.",
+    "required": "Obligatorio",
+    "options": "Opciones",
+    "optionNumber": "Opción {{n}}",
+    "noOptions": "Añade al menos una opción.",
+    "addOption": "Añadir opción",
+    "removeOption": "Quitar opción {{n}}",
+    "moveUp": "Subir campo {{n}}",
+    "moveDown": "Bajar campo {{n}}",
+    "remove": "Quitar",
+    "add": "Añadir campo",
+    "empty": "Esta colección aún no tiene campos propios.",
+    "removalWarning": "Al guardar, los valores de los campos que has quitado dejarán de verse en los ítems.",
+    "dataTypes": {
+      "text": "Texto corto",
+      "longText": "Texto largo",
+      "number": "Número",
+      "money": "Importe",
+      "date": "Fecha",
+      "boolean": "Sí o no",
+      "select": "Una opción de una lista",
+      "multiselect": "Varias opciones de una lista",
+      "url": "Enlace",
+      "rating": "Valoración (1 a 5)"
+    },
+    "errors": {
+      "required": "Este campo es obligatorio.",
+      "too_long": "El texto es demasiado largo.",
+      "optionLabel": "Cada opción necesita un nombre de hasta 60 caracteres.",
+      "duplicate_label": "Ya hay otro campo o una opción con ese nombre.",
+      "too_many_fields": "Una colección puede tener como mucho 30 campos propios.",
+      "too_many_options": "Un campo puede tener como mucho 50 opciones.",
+      "data_type_change": "El tipo de un campo guardado no se puede cambiar.",
+      "unexpected_options": "Este tipo de dato no lleva opciones.",
+      "unknown_option": "Esa opción ya no existe. Recarga la página.",
+      "unknown_field": "Ese campo ya no existe. Recarga la página.",
+      "invalid_constraints": "Los límites de este campo no son válidos para su tipo.",
+      "invalid_data_type": "Elige un tipo de dato de la lista.",
+      "invalid": "Revisa este campo."
+    },
+    "public": "Se ve al compartir"
+  },
+  "photos": {
+    "title": "Fotos",
+    "add": "Añadir fotos",
+    "uploading": "Subiendo fotos…",
+    "empty": "Aún no hay fotos de este ítem.",
+    "loadError": "No se han podido cargar las fotos.",
+    "alt": "Foto {{n}} de {{title}}",
+    "remove": "Borrar la foto {{n}}",
+    "deleteTitle": "Borrar foto",
+    "deleteMessage": "La foto se borrará para siempre.",
+    "hint": "JPEG, PNG o WebP de hasta 5 MB, como mucho {{max}} por ítem. Se guardan sin datos de cámara ni ubicación.",
+    "errors": {
+      "unsupported_type": "Ese fichero no es una imagen JPEG, PNG o WebP.",
+      "too_large": "La foto pesa más de 5 MB.",
+      "invalid_image": "La imagen está dañada y no se puede abrir.",
+      "too_many_photos": "Un ítem puede tener como mucho {{max}} fotos.",
+      "delete": "No se ha podido borrar la foto. Inténtalo de nuevo.",
+      "generic": "No se ha podido subir la foto. Inténtalo de nuevo."
     }
+  },
+  "stats": {
+    "title": "Estadísticas",
+    "summary": "Resumen",
+    "items": "Ítems",
+    "units": "Unidades",
+    "spent": "Gastado",
+    "currencyNote": "Cada moneda se suma por separado: no se convierten entre sí.",
+    "byStatus": "Por estado",
+    "byKind": "Por clase",
+    "byPlatform": "Por plataforma",
+    "byGrade": "Por estado de conservación",
+    "noPlatform": "Sin plataforma",
+    "noCondition": "Sin estado indicado",
+    "unknown": "Otro",
+    "addedByMonth": "Altas en los últimos 12 meses",
+    "showTable": "Ver como tabla",
+    "month": "Mes",
+    "added": "Ítems añadidos",
+    "empty": "Aún no hay nada que contar: añade ítems y aquí verás el resumen."
+  },
+  "import": {
+    "title": "Importar desde CSV",
+    "intro": "Sube una hoja de cálculo guardada como CSV (hasta {{max}} filas). Buscamos cada juego en los catálogos y tú decides antes de guardar nada.",
+    "step1": "Descarga la plantilla o usa tu propia hoja: basta con una columna de título (o de código de barras) y, mejor aún, otra de plataforma.",
+    "step2": "Guárdala como CSV (UTF-8). Vale con comas o con punto y coma.",
+    "step3": "Súbela y revisa lo que hemos encontrado.",
+    "template": "Descargar plantilla",
+    "templateFile": "plantilla-importacion",
+    "choose": "Elegir fichero CSV",
+    "identifying": "Buscando tus juegos en los catálogos…",
+    "identifyingHint": "Puedes salir de esta página: la importación sigue y podrás volver desde el mismo enlace.",
+    "progress": "{{done}} de {{total}} filas",
+    "ignoredColumns": "Estas columnas no se reconocen y no se importarán: {{columns}}.",
+    "filters": {
+      "label": "Mostrar filas",
+      "all": "Todas",
+      "matched": "Encontradas",
+      "ambiguous": "Para elegir",
+      "unmatched": "Sin coincidencia",
+      "invalid": "Con errores"
+    },
+    "line": "Fila {{line}}",
+    "noTitle": "Sin título",
+    "match": {
+      "pending": "Pendiente",
+      "matched": "Encontrado",
+      "ambiguous": "Elige uno",
+      "unmatched": "Sin coincidencia",
+      "invalid": "Con errores"
+    },
+    "unmatched": {
+      "not_found": "No lo hemos encontrado en los catálogos.",
+      "unavailable": "Los catálogos no respondían; puedes darlo de alta a mano.",
+      "not_searchable": "Las consolas y accesorios se dan de alta a mano."
+    },
+    "manual": "Alta manual (sin ficha)",
+    "skip": "No importar",
+    "showMore": "Mostrar {{count}} más",
+    "unresolved": "Quedan {{count}} filas sin decidir. ¿Qué hacemos con ellas?",
+    "unresolvedManual": "Darlas de alta a mano",
+    "unresolvedSkip": "No importarlas",
+    "confirm": "Importar {{count}} ítems",
+    "importing": "Creando tus ítems…",
+    "completed": "¡Listo! {{count}} ítems importados",
+    "failedRows": "{{count}} filas no se pudieron importar:",
+    "seeCollection": "Ver la colección",
+    "undo": "Deshacer importación",
+    "undoTitle": "¿Deshacer la importación?",
+    "undoMessage": "Se borrarán los {{count}} ítems que se crearon con ella.",
+    "undone": "Importación deshecha: no queda ningún ítem de ella.",
+    "again": "Importar otro fichero",
+    "issues": {
+      "required": "falta",
+      "invalid_value": "valor no válido",
+      "unknown_platform": "plataforma desconocida",
+      "barcode_not_found": "código sin identificar y sin título",
+      "external_service_unavailable": "el catálogo no respondía",
+      "not_found": "no encontrado",
+      "other": "no válido"
+    },
+    "fileErrors": {
+      "empty_file": "El fichero está vacío.",
+      "too_many_rows": "El fichero tiene demasiadas filas. Divídelo en varios.",
+      "missing_title_column": "Falta una columna de título o de código de barras.",
+      "invalid_encoding": "El fichero no está en UTF-8. Guárdalo como «CSV UTF-8».",
+      "malformed_csv": "El fichero no es un CSV válido (revisa las comillas).",
+      "too_large": "El fichero pasa de 5 MB.",
+      "not_csv": "Elige un fichero .csv."
+    }
+  },
+  "export": {
+    "title": "Exportar la colección",
+    "intro": "Descarga todos tus ítems. Lo preparamos en segundo plano y te avisamos aquí cuando esté listo.",
+    "format": "Formato",
+    "formats": {
+      "csv": "Hoja de cálculo (CSV)",
+      "csvHint": "Para abrirla en Excel o LibreOffice. Tiene las mismas columnas que la importación, así que puedes volver a importarla.",
+      "json": "Copia completa (JSON)",
+      "jsonHint": "Todos los datos tal cual, para guardar una copia o llevarlos a otra herramienta."
+    },
+    "start": "Preparar exportación",
+    "preparing": "Preparando tu exportación…",
+    "ready": "¡Lista! {{count}} ítems exportados",
+    "expires": "Puedes descargarla durante {{hours}} horas: hasta el {{time}}.",
+    "download": "Descargar {{file}}",
+    "failed": "No hemos podido preparar la exportación",
+    "failedHint": "Vuelve a intentarlo dentro de un rato."
+  },
+  "profile": {
+    "createTitle": "Crea tu perfil público",
+    "editTitle": "Tu perfil público",
+    "intro": "Es lo que verán otros coleccionistas. Tu email nunca aparece.",
+    "backToAccount": "Volver a tu cuenta",
+    "fields": {
+      "handle": "Alias",
+      "displayName": "Nombre visible",
+      "bio": "Sobre ti",
+      "country": "País"
+    },
+    "handleHint": "Será tu dirección: /u/tu_alias. Minúsculas, números y guion bajo.",
+    "bioCount": "{{count}} de {{max}} caracteres",
+    "noCountry": "Sin indicar",
+    "saved": "Perfil guardado.",
+    "viewPublic": "Ver cómo lo ven los demás",
+    "memberSince": "Coleccionista desde",
+    "publicCollections": "Colecciones públicas",
+    "publicItems": "Ítems a la vista",
+    "collectionsTitle": "Sus colecciones",
+    "noPublicCollections": "Todavía no ha compartido ninguna colección.",
+    "followers": "Seguidores",
+    "following": "Siguiendo",
+    "follow": "Seguir",
+    "unfollow": "Dejar de seguir",
+    "signInToFollow": "Entra para seguir",
+    "editOwn": "Editar tu perfil",
+    "followNeedsProfile": "Para seguir a alguien necesitas tu propio perfil público.",
+    "createOwn": "Crear mi perfil",
+    "lists": {
+      "followers": "Seguidores",
+      "following": "Siguiendo",
+      "empty": {
+        "followers": "Todavía no le sigue nadie.",
+        "following": "Todavía no sigue a nadie."
+      }
+    },
+    "message": "Enviar mensaje"
+  },
+  "showcase": {
+    "sharedBy": "Colección de {{name}}",
+    "sharedAnonymously": "Colección compartida",
+    "itemCount": "{{count}} ítems",
+    "empty": "Esta colección no tiene ítems a la vista.",
+    "collectionNotFound": "Esta colección no existe o no está compartida.",
+    "itemNotFound": "Este ítem no existe o no está a la vista.",
+    "customFields": "Más datos",
+    "tags": "Etiquetas"
+  },
+  "activity": {
+    "tabs": "Novedades",
+    "portal": {
+      "title": "Novedades",
+      "tab": "Todo",
+      "intro": "Lo último que comparten los coleccionistas.",
+      "empty": "Todavía no hay novedades. Comparte una colección y serás la primera persona en aparecer."
+    },
+    "feed": {
+      "title": "Tu feed",
+      "tab": "A quien sigues",
+      "intro": "Las novedades de la gente que sigues.",
+      "empty": "Aquí verás lo que comparte la gente que sigues.",
+      "discover": "Descubre coleccionistas en las novedades"
+    },
+    "entry": {
+      "item_added": "ha añadido {{count}} ítems a",
+      "item_added_one": "ha añadido un ítem a",
+      "collection_published": "ha compartido la colección",
+      "more": "y {{count}} más"
+    }
+  },
+  "social": {
+    "title": "Me gusta y comentarios",
+    "like": {
+      "on": "Te gusta",
+      "off": "Me gusta",
+      "login": "Entra para dar me gusta",
+      "count": "{{count}} me gusta"
+    },
+    "comments": {
+      "title": "Comentarios",
+      "empty": "Todavía no hay comentarios. Sé la primera persona.",
+      "label": "Escribe un comentario",
+      "placeholder": "Qué te parece…",
+      "hint": "Puedes usar **negrita**, *cursiva*, `código` y [enlaces](https://…).",
+      "send": "Comentar",
+      "remove": "Retirar",
+      "login": "Entra para comentar",
+      "needProfile": "Crea tu perfil público para poder comentar"
+    },
+    "errors": {
+      "comment_empty": "Escribe algo antes de enviar.",
+      "comment_too_long": "El comentario es demasiado largo.",
+      "profile_required": "Crea tu perfil público para poder comentar.",
+      "target_not_found": "Esto ya no es público."
+    },
+    "ratings": {
+      "title": "Valoraciones",
+      "median": "Mediana {{median}} de 5 · {{votes}} votos",
+      "missing": "Aún sin nota: {{votes}} de {{min}} votos",
+      "stars": "{{count}} de 5",
+      "clear": "Quitar mi voto",
+      "login": "Entra para valorar",
+      "own": "No puedes valorar lo tuyo.",
+      "dimensions": {
+        "curation": "Selección",
+        "presentation": "Presentación",
+        "variety": "Variedad",
+        "appeal": "Atractivo",
+        "rarity": "Rareza",
+        "condition": "Estado"
+      }
+    }
+  },
+  "notifications": {
+    "title": "Avisos",
+    "intro": "Lo que pasa alrededor de tus colecciones y tu perfil.",
+    "empty": "Todavía no tienes avisos.",
+    "markAll": "Marcar todo como leído",
+    "markRead": "Marcar como leído",
+    "unread": "Sin leer",
+    "bell": "Avisos, {{count}} sin leer",
+    "bellNone": "Avisos",
+    "new_follower": "ha empezado a seguirte",
+    "new_comment_collection": "ha comentado en tu colección",
+    "new_comment_item": "ha comentado en tu ítem",
+    "open": "Ver"
+  },
+  "messages": {
+    "title": "Mensajes",
+    "list": "Conversaciones",
+    "empty": "Todavía no tienes conversaciones. Escribe a alguien desde su perfil.",
+    "pick": "Elige una conversación.",
+    "newTo": "Nuevo mensaje para @{{handle}}",
+    "back": "Volver",
+    "you": "Tú:",
+    "unread": "Sin leer",
+    "older": "Mensajes anteriores",
+    "label": "Mensaje",
+    "placeholder": "Escribe un mensaje…",
+    "send": "Enviar",
+    "hint": "Solo texto. Los enlaces se abren en otra pestaña y no se previsualizan: abre solo los que te fíes.",
+    "externalLink": "enlace externo a {{host}}",
+    "errors": {
+      "profile_required": "Necesitas un perfil para escribir mensajes.",
+      "recipient_not_found": "No existe nadie con ese alias.",
+      "recipient_unavailable": "Esa persona ya no está disponible.",
+      "conversation_not_found": "No encontramos esa conversación.",
+      "cannot_message_self": "No puedes escribirte a ti mismo.",
+      "message_empty": "El mensaje está vacío.",
+      "message_too_long": "El mensaje es demasiado largo.",
+      "links_not_allowed_yet": "Las cuentas nuevas todavía no pueden enviar enlaces.",
+      "too_many_links": "Un mensaje puede llevar como mucho dos enlaces.",
+      "message_flagged_as_spam": "Este mensaje parece spam y no se ha enviado.",
+      "too_many_requests": "Has llegado al límite de mensajes de hoy. Inténtalo más tarde."
+    }
+  },
+  "moderation": {
+    "title": "Moderación",
+    "intro": "Denuncias de la comunidad, las más antiguas primero. Cada acceso queda registrado.",
+    "tabs": "Estado",
+    "empty": "No hay denuncias aquí.",
+    "view": "Ver en contexto",
+    "note": "Nota (opcional)",
+    "dismiss": "Descartar",
+    "action": "Hay infracción",
+    "actionComment": "Hay infracción: retirar comentario",
+    "reporter": "Denuncia",
+    "owner": "Responsable",
+    "resolvedBy": "Resuelta por",
+    "block": "Bloquear",
+    "unblock": "Desbloquear",
+    "tab": {
+      "open": "Abiertas",
+      "dismissed": "Descartadas",
+      "actioned": "Con infracción",
+      "audit": "Diario"
+    },
+    "kinds": {
+      "comment": "Comentario",
+      "collection": "Colección",
+      "item": "Ítem",
+      "user": "Persona"
+    },
+    "reasons": {
+      "spam": "Spam",
+      "harassment": "Acoso o insultos",
+      "inappropriate": "Contenido inapropiado",
+      "illegal": "Contenido ilegal",
+      "other": "Otro motivo"
+    },
+    "audit": {
+      "list_reports": "Abrió la cola",
+      "view_report": "Abrió una denuncia",
+      "resolve_report": "Cerró una denuncia",
+      "view_audit": "Leyó el diario"
+    },
+    "report": {
+      "button": "Denunciar",
+      "collection": "Denunciar la colección",
+      "item": "Denunciar el ítem",
+      "user": "Denunciar",
+      "title": "Denunciar",
+      "reason": "¿Qué ocurre?",
+      "details": "Cuéntanos más (opcional)",
+      "send": "Enviar denuncia",
+      "close": "Cerrar",
+      "thanks": "Gracias, la revisaremos.",
+      "rules": "Normas de la comunidad"
+    },
+    "errors": {
+      "already_reported": "Ya has denunciado esto y sigue en revisión.",
+      "cannot_report_own": "No puedes denunciar tu propio contenido.",
+      "target_not_found": "Eso ya no está disponible.",
+      "text_too_long": "El texto es demasiado largo.",
+      "too_many_requests": "Has enviado demasiadas denuncias. Inténtalo más tarde."
+    },
+    "blocks": {
+      "title": "Personas bloqueadas",
+      "intro": "Las personas bloqueadas no pueden escribirte ni tú a ellas.",
+      "empty": "No has bloqueado a nadie.",
+      "link": "Personas bloqueadas"
+    }
+  },
+  "rules": {
+    "title": "Normas de la comunidad",
+    "intro": "Gestocolecciones es un sitio para compartir colecciones y hablar de ellas. Estas normas valen para todo lo que se publica.",
+    "items": {
+      "respect": {
+        "title": "Respeto.",
+        "text": "Nada de insultos, acoso, amenazas ni discriminación."
+      },
+      "spam": {
+        "title": "Sin spam.",
+        "text": "No se envían enlaces comerciales, ofertas repetidas ni mensajes masivos."
+      },
+      "legal": {
+        "title": "Contenido propio y legal.",
+        "text": "No se publica nada ilegal ni que vulnere derechos de terceros."
+      },
+      "impersonation": {
+        "title": "Sin suplantaciones.",
+        "text": "Nadie se hace pasar por otra persona o proyecto."
+      },
+      "privacy": {
+        "title": "Privacidad.",
+        "text": "No se publican datos personales de otras personas."
+      }
+    },
+    "reportTitle": "Cómo denunciar",
+    "reportText": "Desde un comentario, una colección, un ítem o un perfil puedes denunciar eligiendo un motivo. También puedes bloquear a alguien desde su perfil.",
+    "removalTitle": "Qué pasa después",
+    "removalText": "Quien modera revisa cada denuncia. Si hay infracción, los comentarios se retiran al momento; en lo demás se pide a la persona responsable que lo corrija y, si no lo hace, lo gestiona la administración. Quien modera nunca lee mensajes privados."
   }
 }

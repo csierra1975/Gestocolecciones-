@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject, input, type OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  type OnInit,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
@@ -9,8 +16,9 @@ import { toneClass, toneFor } from '../../shared/ui/tone';
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
 import { CollectionItemsStore } from './collection-items.store';
 import { errorKey, isNotFound } from './feedback';
+import { customFieldDefinitions } from './item-form-model';
 import { ItemFiltersComponent } from './ui/item-filters.component';
-import { ItemListComponent } from './ui/item-list.component';
+import { ItemListComponent } from '../../shared/ui/item-list.component';
 
 /** Una colección y sus ítems, con filtros y paginación por cursor («Cargar más»). */
 @Component({
@@ -58,6 +66,16 @@ import { ItemListComponent } from './ui/item-list.component';
                 @if (collection.description) {
                   <p class="page-description">{{ collection.description }}</p>
                 }
+                @if (collection.visibility !== 'private') {
+                  <p class="share">
+                    <span class="share__badge">{{
+                      'collections.visibility.' + collection.visibility | transloco
+                    }}</span>
+                    <a [routerLink]="['/c', collection.id]">{{
+                      'collections.visibility.viewPublic' | transloco
+                    }}</a>
+                  </p>
+                }
               </div>
               <div class="page-actions">
                 <a
@@ -66,6 +84,34 @@ import { ItemListComponent } from './ui/item-list.component';
                   severity="contrast"
                   [routerLink]="['/collections', collection.id, 'edit']"
                   >{{ 'collections.items.editCollection' | transloco }}</a
+                >
+                <a
+                  pButton
+                  [text]="true"
+                  severity="contrast"
+                  [routerLink]="['/collections', collection.id, 'import']"
+                  >{{ 'collections.items.import' | transloco }}</a
+                >
+                <a
+                  pButton
+                  [text]="true"
+                  severity="contrast"
+                  [routerLink]="['/collections', collection.id, 'export']"
+                  >{{ 'collections.items.export' | transloco }}</a
+                >
+                <a
+                  pButton
+                  [text]="true"
+                  severity="contrast"
+                  [routerLink]="['/collections', collection.id, 'stats']"
+                  >{{ 'collections.items.stats' | transloco }}</a
+                >
+                <a
+                  pButton
+                  [text]="true"
+                  severity="contrast"
+                  [routerLink]="['/collections', collection.id, 'fields']"
+                  >{{ 'collections.items.customFields' | transloco }}</a
                 >
                 <a pButton [routerLink]="['/collections', collection.id, 'items', 'new']">{{
                   'collections.items.addItem' | transloco
@@ -76,6 +122,7 @@ import { ItemListComponent } from './ui/item-list.component';
             <app-item-filters
               class="panel"
               [kinds]="store.type()?.kinds ?? []"
+              [customFields]="customFields()"
               [platforms]="store.platforms()"
               [query]="store.query()"
               (queryChange)="search($event)"
@@ -163,6 +210,25 @@ import { ItemListComponent } from './ui/item-list.component';
       margin: 0.5rem 0 0;
       overflow-wrap: break-word;
     }
+    .share {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 0.75rem 0 0;
+    }
+    .share__badge {
+      padding: 0.125rem 0.625rem;
+      border-radius: 999px;
+      background: var(--tone-tint);
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+    .share a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
     .page-actions {
       display: flex;
       flex-wrap: wrap;
@@ -199,6 +265,7 @@ export class CollectionItemsPage implements OnInit {
   readonly collectionId = input.required<string>();
 
   protected readonly store = inject(CollectionItemsStore);
+  protected readonly customFields = computed(() => customFieldDefinitions(this.store.collection()));
   protected readonly errorKey = errorKey;
   protected readonly toneOf = (id: string): string => toneClass(toneFor(id));
   protected readonly isNotFound = isNotFound;

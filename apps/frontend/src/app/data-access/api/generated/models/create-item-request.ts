@@ -24,8 +24,16 @@ export interface CreateItemRequest {
     };
     notes?: string;
   } | null;
+  customValues?: {
+    [key: string]: any;
+  };
   description?: string | null;
+  hidden?: boolean;
   kind: string;
+  metadata?: {
+    provider: string;
+    externalId: string;
+  };
   purchasePlace?: string | null;
   purchasePrice?: {
     amountMinor: number;

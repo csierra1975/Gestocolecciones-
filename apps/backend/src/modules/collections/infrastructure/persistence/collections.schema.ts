@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   bigint,
+  boolean,
   check,
   date,
   index,
@@ -12,6 +13,10 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import type { ConditionReport } from '../../domain/condition-report.js';
+import type { CustomField } from '../../domain/custom-field.js';
+
+/** Campo guardado: los anteriores a la visibilidad por campo no tienen `public`. */
+export type StoredCustomField = Omit<CustomField, 'public'> & { readonly public?: boolean };
 
 /**
  * Colecciones de cada usuario. `version` es el contador del bloqueo optimista.
@@ -28,6 +33,10 @@ export const collections = pgTable(
     name: text('name').notNull(),
     description: text('description'),
     currency: text('currency').notNull().default('EUR'),
+    // Definiciones de los campos personalizados (validadas en el dominio).
+    customFields: jsonb('custom_fields').$type<StoredCustomField[]>().notNull().default([]),
+    visibility: text('visibility').notNull().default('private'),
+    publishedAt: timestamp('published_at', { withTimezone: true }),
     archivedAt: timestamp('archived_at', { withTimezone: true }),
     version: integer('version').notNull().default(1),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
@@ -37,6 +46,13 @@ export const collections = pgTable(
     index('collections_owner_archived_idx').on(table.ownerId, table.archivedAt),
     check('collections_currency_check', sql`${table.currency} ~ '^[A-Z]{3}$'`),
     check('collections_name_length_check', sql`char_length(${table.name}) between 1 and 100`),
+    check(
+      'collections_visibility_check',
+      sql`${table.visibility} in ('private', 'unlisted', 'public')`,
+    ),
+    index('collections_public_idx')
+      .on(table.ownerId, table.publishedAt)
+      .where(sql`${table.visibility} = 'public'`),
   ],
 );
 
@@ -73,6 +89,7 @@ export const items = pgTable(
     purchasePriceMinor: bigint('purchase_price_minor', { mode: 'number' }),
     purchaseCurrency: text('purchase_currency'),
     purchasePlace: text('purchase_place'),
+    hidden: boolean('hidden').notNull().default(false),
     version: integer('version').notNull().default(1),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull(),

@@ -13,6 +13,9 @@ import { ADA, BOB } from './support/personas.js';
 import { createTestApp, type TestApp } from './support/test-app.js';
 
 const API = '/api/v1';
+/** Una importación cualquiera: para Bob, la de Ada no existe. */
+const IMPORT_ID = '00000000-0000-7000-8000-0000000d0001';
+const EXPORT_ID = '00000000-0000-7000-8000-0000000f0001';
 
 /** Recursos de Ada sobre los que Bob lo intenta. */
 interface Owned {
@@ -54,6 +57,19 @@ const CASES: readonly IsolationCase[] = [
     expectedCode: 'collection_not_found',
   },
   {
+    method: 'put',
+    path: '/collections/{collectionId}/custom-fields',
+    url: (o) => `/collections/${o.collectionId}/custom-fields`,
+    payload: { fields: [{ label: 'Mío', dataType: 'text' }] },
+    expectedCode: 'collection_not_found',
+  },
+  {
+    method: 'get',
+    path: '/collections/{collectionId}/stats',
+    url: (o) => `/collections/${o.collectionId}/stats`,
+    expectedCode: 'collection_not_found',
+  },
+  {
     method: 'get',
     path: '/collections/{collectionId}/items',
     url: (o) => `/collections/${o.collectionId}/items?status=owned&attr.region=pal`,
@@ -85,6 +101,85 @@ const CASES: readonly IsolationCase[] = [
     path: '/collections/{collectionId}/items/{itemId}',
     url: (o) => `/collections/${o.collectionId}/items/${o.itemId}`,
     expectedCode: 'item_not_found',
+  },
+  {
+    method: 'get',
+    path: '/collections/{collectionId}/items/{itemId}/photos',
+    url: (o) => `/collections/${o.collectionId}/items/${o.itemId}/photos`,
+    expectedCode: 'item_not_found',
+  },
+  {
+    method: 'post',
+    path: '/collections/{collectionId}/items/{itemId}/photos',
+    url: (o) => `/collections/${o.collectionId}/items/${o.itemId}/photos`,
+    // Aunque el cuerpo no sea una imagen, primero se comprueba de quién es el ítem.
+    payload: { not: 'an image' },
+    expectedCode: 'item_not_found',
+  },
+  {
+    method: 'delete',
+    path: '/collections/{collectionId}/items/{itemId}/photos/{photoId}',
+    url: (o) =>
+      `/collections/${o.collectionId}/items/${o.itemId}/photos/00000000-0000-7000-8000-0000000f0001`,
+    expectedCode: 'item_not_found',
+  },
+  {
+    method: 'get',
+    path: '/collections/{collectionId}/imports/template',
+    url: (o) => `/collections/${o.collectionId}/imports/template`,
+    expectedCode: 'collection_not_found',
+  },
+  {
+    method: 'post',
+    path: '/collections/{collectionId}/imports',
+    url: (o) => `/collections/${o.collectionId}/imports`,
+    payload: { csv: 'title' },
+    expectedCode: 'collection_not_found',
+  },
+  {
+    method: 'get',
+    path: '/collections/{collectionId}/imports/{importId}',
+    url: (o) => `/collections/${o.collectionId}/imports/${IMPORT_ID}`,
+    expectedCode: 'import_not_found',
+  },
+  {
+    method: 'put',
+    path: '/collections/{collectionId}/imports/{importId}/rows/{line}/selection',
+    url: (o) => `/collections/${o.collectionId}/imports/${IMPORT_ID}/rows/2/selection`,
+    payload: { selection: { kind: 'skip' } },
+    expectedCode: 'import_not_found',
+  },
+  {
+    method: 'post',
+    path: '/collections/{collectionId}/imports/{importId}/confirm',
+    url: (o) => `/collections/${o.collectionId}/imports/${IMPORT_ID}/confirm`,
+    payload: { unresolved: 'skip' },
+    expectedCode: 'import_not_found',
+  },
+  {
+    method: 'post',
+    path: '/collections/{collectionId}/imports/{importId}/undo',
+    url: (o) => `/collections/${o.collectionId}/imports/${IMPORT_ID}/undo`,
+    expectedCode: 'import_not_found',
+  },
+  {
+    method: 'post',
+    path: '/collections/{collectionId}/exports',
+    url: (o) => `/collections/${o.collectionId}/exports`,
+    payload: { format: 'csv' },
+    expectedCode: 'collection_not_found',
+  },
+  {
+    method: 'get',
+    path: '/collections/{collectionId}/exports/{exportId}',
+    url: (o) => `/collections/${o.collectionId}/exports/${EXPORT_ID}`,
+    expectedCode: 'export_not_found',
+  },
+  {
+    method: 'get',
+    path: '/collections/{collectionId}/exports/{exportId}/file',
+    url: (o) => `/collections/${o.collectionId}/exports/${EXPORT_ID}/file`,
+    expectedCode: 'export_not_found',
   },
 ];
 

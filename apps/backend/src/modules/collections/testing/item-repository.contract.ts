@@ -4,7 +4,9 @@ import { Money } from '../../../shared-kernel/domain/money.js';
 import {
   and,
   attributeContains,
+  customValueContains,
   inCollection,
+  notHidden,
   ofKind,
   onPlatform,
   ownedBy,
@@ -49,6 +51,7 @@ export function itemRepositoryContract(name: string, setup: () => Promise<ItemRe
           tags: ['rpg', 'joya'],
           purchasePrice: price.value,
           purchasePlace: 'Akihabara',
+          customValues: { cf_hours001: 40, cf_state001: 'o_done0001' },
           condition: {
             grade: 'very_good',
             components: [{ component: 'box', grade: 'good' }],
@@ -106,13 +109,14 @@ export function itemReaderContract(
     const [adaCollection, bobCollection] = CONTRACT_COLLECTIONS;
     const SWITCH_ID = '01940000-0000-7000-8000-000000000307';
     let reader: ItemReader;
+    let ctx: { repo: ItemRepository; reader: ItemReader };
     const base = and(ownedBy(CONTRACT_ADA), inCollection(adaCollection));
     const byDate = { field: 'createdAt', direction: 'desc' } as const;
     const ids = async (spec: ItemSpec) =>
       (await reader.list(spec, { sort: byDate, limit: 50 })).items.map((i) => i.id);
 
     beforeEach(async () => {
-      const ctx = await setup();
+      ctx = await setup();
       reader = ctx.reader;
       const day = (n: number) => new Date(Date.UTC(2026, 0, n));
       const seeds = [
@@ -146,6 +150,7 @@ export function itemReaderContract(
             updatedAt: day(3),
             platformId: SWITCH_ID,
             attributes: { platform: SWITCH_ID, format: 'physical', region: 'pal' },
+            customValues: { cf_hours001: 40, cf_tags0001: ['o_fav00001', 'o_new00001'] },
           }),
         anItem()
           .withId(itemId(4))
@@ -155,6 +160,7 @@ export function itemReaderContract(
             createdAt: day(4),
             updatedAt: day(4),
             attributes: { platform: PS2_ID, modded: true },
+            customValues: { cf_hours001: 3, cf_tags0001: ['o_fav00001'], region: 'pal' },
           }),
       ];
       for (const seed of seeds) {
@@ -163,6 +169,44 @@ export function itemReaderContract(
       await ctx.repo.insert(
         anItem().withId(itemId(9)).inCollection(bobCollection).ownedBy(CONTRACT_BOB).build(),
       );
+    });
+
+    it('las vistas públicas no ven los ítems ocultos', async () => {
+      // El ítem 2 se oculta: deja de verse en el listado, en el detalle y en los contadores.
+      const second = await ctx.repo.findOwned(adaCollection, itemId(2), CONTRACT_ADA);
+      if (!second) throw new Error('setup');
+      const hidden = second.edit(
+        { ...second.details(), hidden: true },
+        { conditionCatalog: { components: [], defects: [] }, platformId: second.platformId },
+        LATER,
+      );
+      if (!hidden.ok) throw new Error('setup');
+      await ctx.repo.update(hidden.value);
+
+      expect(await ids(and(inCollection(adaCollection), notHidden()))).toEqual([
+        itemId(4),
+        itemId(3),
+        itemId(1),
+      ]);
+      expect(await reader.findVisible(adaCollection, itemId(2))).toBeNull();
+      expect((await reader.findVisible(adaCollection, itemId(1)))?.id).toBe(itemId(1));
+      expect(await reader.findVisible(bobCollection, itemId(1))).toBeNull();
+      expect(
+        await reader.countVisible([
+          adaCollection,
+          bobCollection,
+          '00000000-0000-7000-8000-00000000c009',
+        ]),
+      ).toEqual(
+        new Map([
+          [adaCollection, 3],
+          [bobCollection, 1],
+        ]),
+      );
+      expect(await reader.countVisible([])).toEqual(new Map());
+      const byIds = await reader.findVisibleByIds([itemId(1), itemId(2), itemId(9)]);
+      expect(byIds.map((i) => i.id).sort()).toEqual([itemId(1), itemId(9)].sort());
+      expect(await reader.findVisibleByIds([])).toEqual([]);
     });
 
     it('lista solo los ítems del usuario en la colección, del más reciente al más antiguo', async () => {
@@ -188,6 +232,19 @@ export function itemReaderContract(
       expect(await ids(and(base, attributeContains('format', 'physical'), ofKind('game')))).toEqual(
         [itemId(3), itemId(1)],
       );
+    });
+
+    it('filtra por campos propios JSONB sin mezclarlos con los atributos', async () => {
+      expect(await ids(and(base, customValueContains('cf_hours001', 40)))).toEqual([itemId(3)]);
+      expect(await ids(and(base, customValueContains('cf_tags0001', 'o_fav00001')))).toEqual([
+        itemId(4),
+        itemId(3),
+      ]);
+      expect(await ids(and(base, customValueContains('region', 'pal')))).toEqual([itemId(4)]);
+      expect(await ids(and(base, attributeContains('region', 'pal')))).toEqual([
+        itemId(3),
+        itemId(1),
+      ]);
     });
 
     it('pagina por cursor sin saltos ni repeticiones, en cualquier orden', async () => {

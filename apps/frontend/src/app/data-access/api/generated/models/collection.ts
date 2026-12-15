@@ -4,11 +4,40 @@
 export interface Collection {
   createdAt: string;
   currency: string;
+  customFields: Array<{
+    key: string;
+    label: string;
+    dataType:
+      | 'text'
+      | 'longText'
+      | 'number'
+      | 'money'
+      | 'date'
+      | 'boolean'
+      | 'select'
+      | 'multiselect'
+      | 'url'
+      | 'rating';
+    required: boolean;
+    public: boolean;
+    options?: Array<{
+      value: string;
+      label: string;
+    }>;
+    constraints?: {
+      maxLength?: number;
+      min?: number;
+      max?: number;
+      integer?: boolean;
+    };
+  }>;
   description: string | null;
   id: string;
   name: string;
+  publishedAt: string | null;
   typeId: string;
   typeVersion: number;
   updatedAt: string;
   version: number;
+  visibility: 'private' | 'unlisted' | 'public';
 }

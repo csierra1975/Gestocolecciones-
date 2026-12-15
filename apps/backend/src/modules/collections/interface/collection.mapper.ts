@@ -10,6 +10,19 @@ export function toCollectionDto(collection: Collection): CollectionDto {
     name: collection.name,
     description: collection.description,
     currency: collection.currency,
+    customFields: collection.customFields.map((field) => ({
+      key: field.key,
+      label: field.label,
+      dataType: field.dataType,
+      required: field.required,
+      public: field.public,
+      ...(field.options
+        ? { options: field.options.map(({ value, label }) => ({ value, label })) }
+        : {}),
+      ...(field.constraints ? { constraints: { ...field.constraints } } : {}),
+    })),
+    visibility: collection.visibility,
+    publishedAt: collection.publishedAt?.toISOString() ?? null,
     version: collection.version,
     createdAt: collection.createdAt.toISOString(),
     updatedAt: collection.updatedAt.toISOString(),

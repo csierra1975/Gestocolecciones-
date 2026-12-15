@@ -5,8 +5,21 @@ import {
   type CurrencyCode,
 } from '../../../shared-kernel/domain/currency.js';
 import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
+import type { DomainEvent } from '../../../shared-kernel/domain/domain-event.js';
+import type { CustomField } from './custom-field.js';
+import type { CollectionPublished } from './item-events.js';
 
 export const NAME_MAX = 100;
+
+/**
+ * Quién ve la colección: solo su dueña (por defecto), quien tenga el enlace o cualquiera
+ * (y entonces aparece en el perfil y en el portal).
+ */
+export const COLLECTION_VISIBILITIES = ['private', 'unlisted', 'public'] as const;
+export type CollectionVisibility = (typeof COLLECTION_VISIBILITIES)[number];
+
+const isVisibility = (value: string): value is CollectionVisibility =>
+  (COLLECTION_VISIBILITIES as readonly string[]).includes(value);
 export const DESCRIPTION_MAX = 2000;
 
 export interface CollectionProps {
@@ -17,6 +30,11 @@ export interface CollectionProps {
   readonly name: string;
   readonly description: string | null;
   readonly currency: CurrencyCode;
+  /** Campos personalizados de la colección, en el orden en que se muestran. */
+  readonly customFields: readonly CustomField[];
+  readonly visibility: CollectionVisibility;
+  /** Cuándo pasó a pública por primera vez (para el portal); null si nunca lo ha sido. */
+  readonly publishedAt: Date | null;
   readonly version: number;
   readonly createdAt: Date;
   readonly updatedAt: Date;
@@ -38,6 +56,7 @@ export interface CollectionChanges {
   readonly name?: string;
   readonly description?: string | null;
   readonly currency?: string;
+  readonly visibility?: string;
 }
 
 /**
@@ -45,6 +64,8 @@ export interface CollectionChanges {
  * `version` sirve para el bloqueo optimista: cada edición la incrementa.
  */
 export class Collection {
+  private readonly events: DomainEvent[] = [];
+
   private constructor(private readonly props: CollectionProps) {}
 
   static create(input: CreateCollectionProps): Result<Collection, ValidationError> {
@@ -61,6 +82,9 @@ export class Collection {
         typeId: input.typeId,
         typeVersion: input.typeVersion,
         ...fields.value,
+        customFields: [],
+        visibility: 'private',
+        publishedAt: null,
         version: 1,
         createdAt: input.now,
         updatedAt: input.now,
@@ -80,18 +104,54 @@ export class Collection {
       currency: changes.currency ?? this.props.currency,
     });
     if (!fields.ok) return fields;
-    return ok(
-      new Collection({
-        ...this.props,
-        ...fields.value,
-        version: this.props.version + 1,
-        updatedAt: now,
-      }),
-    );
+    const visibility = changes.visibility ?? this.props.visibility;
+    if (!isVisibility(visibility)) {
+      return err(new ValidationError([{ path: 'visibility', code: 'invalid_value' }]));
+    }
+    const publishedAt = this.props.publishedAt ?? (visibility === 'public' ? now : null);
+    const edited = new Collection({
+      ...this.props,
+      ...fields.value,
+      visibility,
+      publishedAt,
+      version: this.props.version + 1,
+      updatedAt: now,
+    });
+    // Solo la primera publicación se anuncia: ir y volver de privada no llena el portal.
+    if (this.props.publishedAt === null && publishedAt !== null) {
+      const published: CollectionPublished = {
+        type: 'CollectionPublished',
+        occurredAt: now,
+        collectionId: this.props.id,
+        ownerId: this.props.ownerId,
+      };
+      edited.events.push(published);
+    }
+    return ok(edited);
+  }
+
+  /** Eventos pendientes de publicar; se vacían al leerlos. */
+  pullEvents(): DomainEvent[] {
+    return this.events.splice(0);
+  }
+
+  /** Sustituye los campos personalizados (ya validados con `defineCustomFields`). */
+  withCustomFields(customFields: readonly CustomField[], now: Date): Collection {
+    return new Collection({
+      ...this.props,
+      customFields: [...customFields],
+      version: this.props.version + 1,
+      updatedAt: now,
+    });
   }
 
   isOwnedBy(userId: string): boolean {
     return this.props.ownerId === userId;
+  }
+
+  /** Se puede ver sin ser su dueña: con enlace (oculta) o pública. */
+  isViewableByOthers(): boolean {
+    return this.props.visibility !== 'private';
   }
 
   get id(): string {
@@ -114,6 +174,15 @@ export class Collection {
   }
   get currency(): CurrencyCode {
     return this.props.currency;
+  }
+  get customFields(): readonly CustomField[] {
+    return this.props.customFields;
+  }
+  get visibility(): CollectionVisibility {
+    return this.props.visibility;
+  }
+  get publishedAt(): Date | null {
+    return this.props.publishedAt;
   }
   get version(): number {
     return this.props.version;

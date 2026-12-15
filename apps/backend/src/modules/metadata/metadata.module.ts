@@ -1,0 +1,210 @@
+import { Module } from '@nestjs/common';
+import type { Redis } from 'ioredis';
+import { APP_CONFIG, type AppConfig } from '../../config/env.schema.js';
+import { REDIS } from '../../infrastructure/redis/redis.module.js';
+import { CLOCK, type Clock } from '../../shared-kernel/application/ports/clock.js';
+import {
+  RATE_LIMITER,
+  type RateLimiter,
+} from '../../shared-kernel/application/ports/rate-limiter.js';
+import {
+  CatalogModule,
+  FindPlatformExternalId,
+  ListStaleCatalogEntries,
+  RefreshCatalogEntry,
+  ResolveExternalPlatforms,
+} from '../catalog/index.js';
+import { GetGameDetails } from './application/get-game-details.use-case.js';
+import {
+  METADATA_PROVIDER_CHAIN,
+  MetadataProviderChain,
+} from './application/metadata-provider-chain.js';
+import type { MetadataProvider } from './application/ports/metadata-provider.js';
+import { PLATFORM_MAPPING, type PlatformMapping } from './application/ports/platform-mapping.js';
+import {
+  REFRESHABLE_CATALOG,
+  type RefreshableCatalog,
+} from './application/ports/refreshable-catalog.js';
+import { RefreshCatalogEntries } from './application/refresh-catalog-entries.use-case.js';
+import { SearchGames } from './application/search-games.use-case.js';
+import { allowlistedFetch } from './infrastructure/http/allowlisted-fetch.js';
+import { IGDB_HOSTS, IgdbMetadataProvider } from './infrastructure/igdb/igdb-metadata-provider.js';
+import { TwitchAppToken } from './infrastructure/igdb/twitch-app-token.js';
+import { CatalogRefreshScheduler } from './infrastructure/jobs/catalog-refresh-scheduler.js';
+import { CachedMetadataProvider } from './infrastructure/resilience/cached-metadata-provider.js';
+import { CircuitBreakerMetadataProvider } from './infrastructure/resilience/circuit-breaker-metadata-provider.js';
+import { RedisKeyValueCache } from './infrastructure/resilience/key-value-cache.js';
+import { RateLimitedMetadataProvider } from './infrastructure/resilience/rate-limited-metadata-provider.js';
+import { RAWG_HOSTS, RawgMetadataProvider } from './infrastructure/rawg/rawg-metadata-provider.js';
+import { RetryingMetadataProvider } from './infrastructure/resilience/retrying-metadata-provider.js';
+import { UnconfiguredMetadataProvider } from './infrastructure/resilience/unconfigured-metadata-provider.js';
+import { MetadataController } from './interface/metadata.controller.js';
+
+const HTTP_TIMEOUT_MS = 5_000;
+const HOUR_MS = 60 * 60 * 1000;
+const MONTH_MS = 30 * 24 * HOUR_MS;
+
+/** Token del planificador del refresco; `null` si está desactivado o no hay proveedor. */
+export const CATALOG_REFRESH_SCHEDULER = Symbol('CatalogRefreshScheduler');
+
+const hasProvider = (config: AppConfig): boolean =>
+  (config.IGDB_CLIENT_ID !== undefined && config.IGDB_CLIENT_SECRET !== undefined) ||
+  config.RAWG_API_KEY !== undefined;
+
+interface ProviderDeps {
+  readonly config: AppConfig;
+  readonly platforms: PlatformMapping;
+  readonly limiter: RateLimiter;
+  readonly redis: Redis;
+  readonly clock: Clock;
+}
+
+/**
+ * IGDB con sus decoradores. De dentro a fuera: límites de IGDB (4/s y 8 abiertas),
+ * reintentos, circuit breaker y, por fuera, la caché, que evita todo lo demás cuando acierta.
+ */
+function igdbProvider(
+  { config, platforms, limiter, redis, clock }: ProviderDeps,
+  clientId: string,
+  clientSecret: string,
+): MetadataProvider {
+  const http = allowlistedFetch(IGDB_HOSTS);
+  const token = new TwitchAppToken(clientId, clientSecret, http, clock, HTTP_TIMEOUT_MS);
+  const igdb = new IgdbMetadataProvider(http, token, platforms, {
+    clientId,
+    timeoutMs: HTTP_TIMEOUT_MS,
+  });
+  const limited = new RateLimitedMetadataProvider(igdb, limiter, {
+    limit: 4,
+    windowMs: 1_000,
+    maxConcurrent: 8,
+    maxWaitMs: 2_000,
+  });
+  return resilient(limited, { redis, clock, config });
+}
+
+/**
+ * RAWG con sus decoradores: el presupuesto mensual (sin esperas: agotado, la cadena lo trata
+ * como caído), reintentos, circuit breaker y caché.
+ */
+function rawgProvider(
+  { config, platforms, limiter, redis, clock }: ProviderDeps,
+  apiKey: string,
+): MetadataProvider {
+  const rawg = new RawgMetadataProvider(allowlistedFetch(RAWG_HOSTS), platforms, {
+    apiKey,
+    timeoutMs: HTTP_TIMEOUT_MS,
+  });
+  const budgeted = new RateLimitedMetadataProvider(rawg, limiter, {
+    limit: config.RAWG_MONTHLY_BUDGET,
+    windowMs: MONTH_MS,
+    maxConcurrent: 4,
+    maxWaitMs: 0,
+  });
+  return resilient(budgeted, { redis, clock, config });
+}
+
+function resilient(
+  inner: MetadataProvider,
+  { redis, clock }: Pick<ProviderDeps, 'redis' | 'clock' | 'config'>,
+): MetadataProvider {
+  const retrying = new RetryingMetadataProvider(inner, [200, 600]);
+  const breaker = new CircuitBreakerMetadataProvider(retrying, clock, {
+    failureThreshold: 5,
+    openMs: 30_000,
+  });
+  return new CachedMetadataProvider(breaker, new RedisKeyValueCache(redis), {
+    searchSeconds: 6 * 3600,
+    detailsSeconds: 24 * 3600,
+  });
+}
+
+@Module({
+  imports: [CatalogModule],
+  controllers: [MetadataController],
+  providers: [
+    {
+      provide: PLATFORM_MAPPING,
+      inject: [FindPlatformExternalId, ResolveExternalPlatforms],
+      useFactory: (
+        toExternal: FindPlatformExternalId,
+        toInternal: ResolveExternalPlatforms,
+      ): PlatformMapping => ({
+        toExternal: (provider, platformId) => toExternal.execute(provider, platformId),
+        toInternal: (provider, externalIds) => toInternal.execute(provider, externalIds),
+      }),
+    },
+    {
+      provide: METADATA_PROVIDER_CHAIN,
+      inject: [APP_CONFIG, PLATFORM_MAPPING, RATE_LIMITER, REDIS, CLOCK],
+      useFactory: (
+        config: AppConfig,
+        platforms: PlatformMapping,
+        limiter: RateLimiter,
+        redis: Redis,
+        clock: Clock,
+      ): MetadataProviderChain => {
+        const deps = { config, platforms, limiter, redis, clock };
+        // Orden de consulta: IGDB y, de respaldo, RAWG (ADR 006). Solo los configurados.
+        const providers: MetadataProvider[] = [];
+        if (config.IGDB_CLIENT_ID && config.IGDB_CLIENT_SECRET) {
+          providers.push(igdbProvider(deps, config.IGDB_CLIENT_ID, config.IGDB_CLIENT_SECRET));
+        }
+        if (config.RAWG_API_KEY) providers.push(rawgProvider(deps, config.RAWG_API_KEY));
+        return new MetadataProviderChain(
+          providers.length > 0 ? providers : [new UnconfiguredMetadataProvider()],
+        );
+      },
+    },
+    {
+      provide: SearchGames,
+      inject: [METADATA_PROVIDER_CHAIN],
+      useFactory: (chain: MetadataProviderChain) => new SearchGames(chain),
+    },
+    {
+      provide: GetGameDetails,
+      inject: [METADATA_PROVIDER_CHAIN],
+      useFactory: (chain: MetadataProviderChain) => new GetGameDetails(chain),
+    },
+    {
+      provide: REFRESHABLE_CATALOG,
+      inject: [ListStaleCatalogEntries, RefreshCatalogEntry],
+      useFactory: (
+        listStale: ListStaleCatalogEntries,
+        refreshEntry: RefreshCatalogEntry,
+      ): RefreshableCatalog => ({
+        listStale: async (maxAgeDays, limit) =>
+          (await listStale.execute({ maxAgeDays, limit })).map((entry) => ({
+            id: entry.id,
+            refs: entry.externalRefs,
+          })),
+        refresh: async (entryId, snapshot) => {
+          // Si la ficha se borró entre medias no hay nada que refrescar.
+          await refreshEntry.execute({ entryId, snapshot });
+        },
+      }),
+    },
+    {
+      provide: RefreshCatalogEntries,
+      inject: [REFRESHABLE_CATALOG, METADATA_PROVIDER_CHAIN, APP_CONFIG],
+      useFactory: (catalog: RefreshableCatalog, chain: MetadataProviderChain, config: AppConfig) =>
+        new RefreshCatalogEntries(catalog, chain, {
+          maxAgeDays: config.METADATA_REFRESH_MAX_AGE_DAYS,
+          batchSize: config.METADATA_REFRESH_BATCH_SIZE,
+        }),
+    },
+    {
+      provide: CATALOG_REFRESH_SCHEDULER,
+      inject: [APP_CONFIG, RefreshCatalogEntries],
+      useFactory: (config: AppConfig, refresh: RefreshCatalogEntries) =>
+        config.METADATA_REFRESH_ENABLED && hasProvider(config)
+          ? new CatalogRefreshScheduler(refresh, {
+              redisUrl: config.REDIS_URL,
+              intervalMs: config.METADATA_REFRESH_INTERVAL_HOURS * HOUR_MS,
+            })
+          : null,
+    },
+  ],
+  exports: [GetGameDetails, SearchGames],
+})
+export class MetadataModule {}

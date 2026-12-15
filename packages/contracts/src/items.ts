@@ -58,7 +58,7 @@ const tags = z.array(z.string().max(100)).max(50);
 const purchasePlace = z.string().max(400);
 const acquiredAt = z.string().max(10);
 
-/** POST /collections/{collectionId}/items: alta manual. */
+/** POST /collections/{collectionId}/items: alta manual o asistida (con `metadata`). */
 export const createItemRequestSchema = z.strictObject({
   kind: z.string().min(1).max(50),
   title,
@@ -72,12 +72,20 @@ export const createItemRequestSchema = z.strictObject({
   purchasePlace: purchasePlace.nullable().optional(),
   /** Campos específicos de la clase; se validan contra el esquema del tipo. */
   attributes: z.record(z.string(), z.unknown()),
+  /** Campos personalizados de la colección; se validan contra sus definiciones. */
+  customValues: z.record(z.string(), z.unknown()).optional(),
+  /** Oculta el ítem cuando la colección se comparte. */
+  hidden: z.boolean().optional(),
+  /** Alta asistida: juego elegido en el buscador. Enlaza el ítem con su ficha del catálogo. */
+  metadata: z
+    .strictObject({ provider: z.string().max(40), externalId: z.string().max(40) })
+    .optional(),
 });
 export type CreateItemRequest = z.infer<typeof createItemRequestSchema>;
 
 /**
  * PATCH /collections/{collectionId}/items/{itemId} con JSON Merge Patch: una clave ausente no
- * cambia y `null` borra (también dentro de `attributes`). La clase no se puede cambiar.
+ * cambia y `null` borra (también dentro de `attributes` y `customValues`). La clase no se puede cambiar.
  */
 export const updateItemRequestSchema = z.strictObject({
   title: title.optional(),
@@ -90,6 +98,8 @@ export const updateItemRequestSchema = z.strictObject({
   purchasePrice: moneySchema.nullable().optional(),
   purchasePlace: purchasePlace.nullable().optional(),
   attributes: z.record(z.string(), z.unknown()).optional(),
+  customValues: z.record(z.string(), z.unknown()).optional(),
+  hidden: z.boolean().optional(),
 });
 export type UpdateItemRequest = z.infer<typeof updateItemRequestSchema>;
 
@@ -107,9 +117,13 @@ export const itemSchema = z.object({
   purchasePrice: moneySchema.nullable(),
   purchasePlace: z.string().nullable(),
   attributes: z.record(z.string(), z.unknown()),
+  /** Valores de los campos personalizados (la interfaz muestra los que la colección define hoy). */
+  customValues: z.record(z.string(), z.unknown()),
   platformId: z.uuid().nullable(),
   catalogEntryId: z.uuid().nullable(),
   source: itemSourceSchema,
+  /** Oculto cuando la colección se comparte. */
+  hidden: z.boolean(),
   version: z.number().int(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
@@ -121,6 +135,9 @@ export type ItemSortField = z.infer<typeof itemSortFieldSchema>;
 
 /** Prefijo de los filtros por campos específicos en la URL: `attr.region=pal`. */
 export const ATTRIBUTE_FILTER_PREFIX = 'attr.';
+
+/** Prefijo de los filtros por campos propios de la colección: `cf.cf_a1b2c3d4=o_x9y8z7w6`. */
+export const CUSTOM_FIELD_FILTER_PREFIX = 'cf.';
 
 /**
  * GET /collections/{collectionId}/items. Además de estos parámetros admite filtros por campos

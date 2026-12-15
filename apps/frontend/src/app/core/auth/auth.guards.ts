@@ -28,3 +28,14 @@ export const guestGuard: CanActivateFn = async (): Promise<boolean | UrlTree> =>
   const router = inject(Router);
   return !(await isAuthenticated()) || router.createUrlTree(['/']);
 };
+
+/** Cola de moderación: solo `moderator` y `admin`. El servidor lo vuelve a comprobar en cada petición. */
+export const moderatorGuard: CanActivateFn = async (_route, state): Promise<boolean | UrlTree> => {
+  const router = inject(Router);
+  const session = inject(SessionStore);
+  if (!(await isAuthenticated())) {
+    return router.createUrlTree(['/auth/login'], { queryParams: { returnUrl: state.url } });
+  }
+  const role = session.user()?.role;
+  return role === 'moderator' || role === 'admin' || router.createUrlTree(['/']);
+};

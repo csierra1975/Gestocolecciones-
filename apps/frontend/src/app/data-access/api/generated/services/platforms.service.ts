@@ -24,7 +24,7 @@ export class PlatformsService extends BaseService {
   static readonly ListPlatformsPath = '/platforms';
 
   /**
-   * Catálogo de plataformas.
+   * Catálogo de plataformas (sin cuenta).
    *
    *
    *
@@ -42,7 +42,7 @@ export class PlatformsService extends BaseService {
   }
 
   /**
-   * Catálogo de plataformas.
+   * Catálogo de plataformas (sin cuenta).
    *
    *
    *
