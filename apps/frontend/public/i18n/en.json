@@ -8,7 +8,8 @@
     "logout": "Log out",
     "collections": "My collections",
     "portal": "What's new",
-    "feed": "Your feed"
+    "feed": "Your feed",
+    "notifications": "Notifications"
   },
   "home": {
     "title": "Welcome",
@@ -757,5 +758,19 @@
         "condition": "Condition"
       }
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "intro": "What is happening around your collections and profile.",
+    "empty": "You have no notifications yet.",
+    "markAll": "Mark all as read",
+    "markRead": "Mark as read",
+    "unread": "Unread",
+    "bell": "Notifications, {{count}} unread",
+    "bellNone": "Notifications",
+    "new_follower": "started following you",
+    "new_comment_collection": "commented on your collection",
+    "new_comment_item": "commented on your item",
+    "open": "View"
   }
 }

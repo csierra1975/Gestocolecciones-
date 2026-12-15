@@ -36,3 +36,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [038](038-moderacion-inicial-y-rol-moderador.md)   | Moderación inicial: rol moderator y comando de administración                           | Aceptada  |
 | [039](039-comentarios-y-me-gusta.md)               | Comentarios y me gusta en un módulo social                                              | Aceptada  |
 | [040](040-valoraciones-por-dimension.md)           | Valoraciones por dimensión con mediana y mínimo de votos                                | Aceptada  |
+| [041](041-notificaciones-outbox-y-sse.md)          | Notificaciones en la app con bandeja de salida y SSE                                    | Aceptada  |

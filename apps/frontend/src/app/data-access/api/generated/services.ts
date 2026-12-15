@@ -12,6 +12,7 @@ export { PhotosService } from './services/photos.service';
 export { HealthService } from './services/health.service';
 export { MeService } from './services/me.service';
 export { ActivityService } from './services/activity.service';
+export { NotificationsService } from './services/notifications.service';
 export { ProfilesService } from './services/profiles.service';
 export { MetadataService } from './services/metadata.service';
 export { PlatformsService } from './services/platforms.service';

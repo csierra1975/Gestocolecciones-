@@ -1,6 +1,11 @@
 import type { FindPublicContent } from '../../collections/index.js';
 import type { FindProfiles } from '../../profiles/index.js';
-import type { AuthorRef, Authors, PublicTargets } from '../application/ports/social-sources.js';
+import type {
+  AuthorRef,
+  Authors,
+  PublicTarget,
+  PublicTargets,
+} from '../application/ports/social-sources.js';
 import type { TargetKind } from '../domain/comment.js';
 
 /** Qué es público, a través del caso de uso que exporta collections. */
@@ -8,10 +13,10 @@ export class CollectionsPublicTargets implements PublicTargets {
   constructor(private readonly findPublicContent: FindPublicContent) {}
 
   async isPublic(kind: TargetKind, id: string): Promise<boolean> {
-    return (await this.ownerOf(kind, id)) !== null;
+    return (await this.locate(kind, id)) !== null;
   }
 
-  async ownerOf(kind: TargetKind, id: string): Promise<string | null> {
+  async locate(kind: TargetKind, id: string): Promise<PublicTarget | null> {
     const content = await this.findPublicContent.execute(
       kind === 'collections'
         ? { collectionIds: [id], itemIds: [] }
@@ -23,7 +28,7 @@ export class CollectionsPublicTargets implements PublicTargets {
       kind === 'collections'
         ? content.collections[0]
         : content.collections.find((c) => c.id === item?.collectionId);
-    return collection ? collection.ownerId : null;
+    return collection ? { ownerId: collection.ownerId, collectionId: collection.id } : null;
   }
 }
 

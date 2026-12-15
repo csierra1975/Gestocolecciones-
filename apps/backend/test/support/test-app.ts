@@ -47,6 +47,13 @@ import {
 } from '../../src/modules/import-export/index.js';
 import { ACTIVITY_REPOSITORY } from '../../src/modules/activity/index.js';
 import {
+  DispatchOutbox,
+  NOTIFICATION_REPOSITORY,
+  OUTBOX_REPOSITORY,
+  OUTBOX_SCHEDULER,
+} from '../../src/modules/notifications/index.js';
+import { InMemoryNotificationStore } from '../../src/modules/notifications/testing/in-memory-notification-store.js';
+import {
   COMMENT_REPOSITORY,
   LIKE_REPOSITORY,
   RATING_REPOSITORY,
@@ -123,6 +130,9 @@ export interface TestApp {
   readonly comments: InMemoryCommentRepository;
   readonly likes: InMemoryLikeRepository;
   readonly ratings: InMemoryRatingRepository;
+  /** Outbox y avisos en memoria; el procesador no corre solo: `drainOutbox()` lo ejecuta. */
+  readonly notifications: InMemoryNotificationStore;
+  drainOutbox(): Promise<{ delivered: number; failed: number }>;
   readonly clock: TestClock;
   /** Rutas registradas en Fastify (método y URL), para comprobar el contrato OpenAPI. */
   readonly routes: readonly { method: string; url: string }[];
@@ -158,6 +168,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   const comments = new InMemoryCommentRepository();
   const likes = new InMemoryLikeRepository();
   const ratings = new InMemoryRatingRepository();
+  const notifications = new InMemoryNotificationStore();
 
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule.forRoot(testConfig)],
@@ -218,6 +229,12 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(likes)
     .overrideProvider(RATING_REPOSITORY)
     .useValue(ratings)
+    .overrideProvider(OUTBOX_REPOSITORY)
+    .useValue(notifications)
+    .overrideProvider(NOTIFICATION_REPOSITORY)
+    .useValue(notifications)
+    .overrideProvider(OUTBOX_SCHEDULER)
+    .useValue({ kick: () => undefined })
     .overrideProvider(BREACHED_PASSWORD_CHECKER)
     .useValue(new FakeBreachedPasswordChecker())
     .compile();
@@ -271,6 +288,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     comments,
     likes,
     ratings,
+    notifications,
+    drainOutbox: () => moduleRef.get(DispatchOutbox).drain(),
     clock,
     routes,
     close: () => app.close(),

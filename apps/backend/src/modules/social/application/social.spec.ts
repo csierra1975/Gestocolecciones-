@@ -1,5 +1,6 @@
 import { FixedClock } from '../../../shared-kernel/testing/fixed-clock.js';
 import { InMemoryRateLimiter } from '../../../shared-kernel/testing/in-memory-rate-limiter.js';
+import { RecordingEventPublisher } from '../../../shared-kernel/testing/recording-event-publisher.js';
 import { SequentialIdGenerator } from '../../../shared-kernel/testing/sequential-id-generator.js';
 import { InMemoryCommentRepository } from '../testing/in-memory-comment-repository.js';
 import { InMemoryLikeRepository } from '../testing/in-memory-like-repository.js';
@@ -25,11 +26,12 @@ import {
   RateTarget,
   UnrateTarget,
 } from './rating-use-cases.js';
-import type { AuthorRef, Authors, PublicTargets } from './ports/social-sources.js';
+import type { AuthorRef, Authors, PublicTarget, PublicTargets } from './ports/social-sources.js';
 
 const ADA = '00000000-0000-7000-8000-000000000001';
 const BOB = '00000000-0000-7000-8000-000000000002';
 const TARGET = '00000000-0000-7000-8000-00000000c001';
+const COLLECTION = '00000000-0000-7000-8000-00000000c0aa';
 
 class FakeWorld implements PublicTargets, Authors {
   readonly publicIds = new Set<string>([TARGET]);
@@ -41,8 +43,11 @@ class FakeWorld implements PublicTargets, Authors {
 
   readonly owners = new Map<string, string>([[TARGET, ADA]]);
 
-  ownerOf(_kind: 'collections' | 'items', id: string): Promise<string | null> {
-    return Promise.resolve(this.publicIds.has(id) ? (this.owners.get(id) ?? null) : null);
+  locate(_kind: 'collections' | 'items', id: string): Promise<PublicTarget | null> {
+    const ownerId = this.owners.get(id);
+    return Promise.resolve(
+      this.publicIds.has(id) && ownerId ? { ownerId, collectionId: COLLECTION } : null,
+    );
   }
 
   find(userIds: readonly string[]): Promise<AuthorRef[]> {
@@ -56,6 +61,7 @@ function setup() {
   const comments = new InMemoryCommentRepository();
   const likes = new InMemoryLikeRepository();
   const ratings = new InMemoryRatingRepository();
+  const events = new RecordingEventPublisher();
   const limiter = new InMemoryRateLimiter(clock);
   const old = new Date('2026-01-01T00:00:00.000Z');
   world.profiles.set(ADA, { userId: ADA, handle: 'ada', displayName: 'Ada', since: old });
@@ -64,7 +70,16 @@ function setup() {
     clock,
     world,
     comments,
-    post: new PostComment(comments, world, world, limiter, new SequentialIdGenerator('c'), clock),
+    events,
+    post: new PostComment(
+      comments,
+      world,
+      world,
+      limiter,
+      new SequentialIdGenerator('c'),
+      clock,
+      events,
+    ),
     list: new ListComments(comments, world, world),
     remove: new RemoveComment(comments, clock),
     like: new LikeTarget(likes, world, limiter, clock),
@@ -93,6 +108,22 @@ describe('comentarios', () => {
 
     const page = await s.list.execute({ kind, targetId: TARGET, limit: 10 });
     expect(page.ok && page.value.entries.map((e) => e.author.handle)).toEqual(['ada']);
+  });
+
+  it('anuncia el comentario a quien es dueña, con el alias de quien comenta', async () => {
+    const s = setup();
+    await s.post.execute({ userId: BOB, kind, targetId: TARGET, body: 'hola' });
+    expect(s.events.published).toMatchObject([
+      {
+        type: 'CommentPosted',
+        authorId: BOB,
+        authorHandle: 'bob',
+        targetKind: 'collections',
+        targetId: TARGET,
+        collectionId: COLLECTION,
+        ownerId: ADA,
+      },
+    ]);
   });
 
   it('rechaza un comentario vacío o demasiado largo', async () => {

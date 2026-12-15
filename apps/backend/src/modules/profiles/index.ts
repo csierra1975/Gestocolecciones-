@@ -9,3 +9,5 @@ export { FindProfiles, GetMyProfile, GetPublicProfile } from './application/prof
 export { ListFollowees } from './application/follow-use-cases.js';
 export type { Profile } from './domain/profile.js';
 export { PROFILES_OPERATIONS } from './interface/profiles.openapi.js';
+// Evento que notifications convierte en un aviso.
+export type { FollowCreated } from './domain/profile-events.js';

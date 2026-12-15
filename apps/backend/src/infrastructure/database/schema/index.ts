@@ -8,3 +8,4 @@ export * from '../../../modules/import-export/infrastructure/persistence/import-
 export * from '../../../modules/profiles/infrastructure/persistence/profiles.schema.js';
 export * from '../../../modules/activity/infrastructure/persistence/activity.schema.js';
 export * from '../../../modules/social/infrastructure/persistence/social.schema.js';
+export * from '../../../modules/notifications/infrastructure/persistence/notifications.schema.js';

@@ -5,3 +5,5 @@ export { COMMENT_REPOSITORY } from './application/ports/comment-repository.js';
 export { LIKE_REPOSITORY } from './application/ports/like-repository.js';
 export { RATING_REPOSITORY } from './application/ports/rating-repository.js';
 export { SOCIAL_OPERATIONS } from './interface/social.openapi.js';
+// Evento que notifications convierte en un aviso.
+export type { CommentPosted } from './domain/social-events.js';

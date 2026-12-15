@@ -40,8 +40,8 @@ export function followRepositoryContract(
     });
 
     it('sigue de forma idempotente, cuenta y deja de seguir', async () => {
-      await follows.add(BOB, ADA, day(2));
-      await follows.add(BOB, ADA, day(3));
+      expect(await follows.add(BOB, ADA, day(2))).toBe(true);
+      expect(await follows.add(BOB, ADA, day(3))).toBe(false);
       await follows.add(CAROL, ADA, day(4));
       await follows.add(ADA, BOB, day(5));
       expect(await follows.isFollowing(BOB, ADA)).toBe(true);
