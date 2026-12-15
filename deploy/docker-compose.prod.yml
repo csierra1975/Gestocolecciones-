@@ -28,6 +28,9 @@ x-api-environment: &api-environment
   RAWG_MONTHLY_BUDGET: ${RAWG_MONTHLY_BUDGET:-15000}
   # Refresco de las fichas del catálogo en segundo plano (ADR 029).
   METADATA_REFRESH_ENABLED: ${METADATA_REFRESH_ENABLED:-true}
+  # Agregador de noticias (ADR 047): pasada periódica sobre las fuentes que registra un admin.
+  NEWS_REFRESH_ENABLED: ${NEWS_REFRESH_ENABLED:-true}
+  NEWS_REFRESH_INTERVAL_MINUTES: ${NEWS_REFRESH_INTERVAL_MINUTES:-60}
   # Fotos de los ítems (ADR 031): en el volumen media-data o en S3 y compatibles.
   MEDIA_STORAGE: ${MEDIA_STORAGE:-local}
   MEDIA_SIGNING_SECRET: ${MEDIA_SIGNING_SECRET:-}

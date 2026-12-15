@@ -1,0 +1,113 @@
+import { Inject, Logger, Module, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
+import { APP_CONFIG, type AppConfig } from '../../config/env.schema.js';
+import { DRIZZLE, type Database } from '../../infrastructure/database/database.module.js';
+import { CLOCK, type Clock } from '../../shared-kernel/application/ports/clock.js';
+import {
+  ID_GENERATOR,
+  type IdGenerator,
+} from '../../shared-kernel/application/ports/id-generator.js';
+import {
+  DeleteNewsSource,
+  ListNews,
+  ListNewsSources,
+  RefreshAllNewsSources,
+  RefreshNewsSource,
+  RegisterNewsSource,
+} from './application/news-use-cases.js';
+import { FEED_FETCHER, type FeedFetcher } from './application/ports/feed-fetcher.js';
+import { NEWS_REPOSITORY, type NewsRepository } from './application/ports/news-repository.js';
+import { HttpsFeedFetcher } from './infrastructure/https-feed-fetcher.js';
+import { DrizzleNewsRepository } from './infrastructure/persistence/drizzle-news-repository.js';
+import { NewsController, NewsSourcesController } from './interface/news.controller.js';
+
+const logger = new Logger('News');
+const MINUTE_MS = 60_000;
+const FETCH_TIMEOUT_MS = 10_000;
+const FETCH_MAX_BYTES = 1_000_000;
+
+/** Agregador de noticias: fuentes RSS/Atom de un administrador, descarga segura (ADR 047). */
+@Module({
+  controllers: [NewsController, NewsSourcesController],
+  providers: [
+    {
+      provide: NEWS_REPOSITORY,
+      inject: [DRIZZLE],
+      useFactory: (db: Database) => new DrizzleNewsRepository(db),
+    },
+    {
+      provide: FEED_FETCHER,
+      useFactory: () =>
+        new HttpsFeedFetcher({ timeoutMs: FETCH_TIMEOUT_MS, maxBytes: FETCH_MAX_BYTES }),
+    },
+    {
+      provide: RegisterNewsSource,
+      inject: [NEWS_REPOSITORY, ID_GENERATOR, CLOCK],
+      useFactory: (news: NewsRepository, ids: IdGenerator, clock: Clock) =>
+        new RegisterNewsSource(news, ids, clock),
+    },
+    {
+      provide: ListNewsSources,
+      inject: [NEWS_REPOSITORY],
+      useFactory: (news: NewsRepository) => new ListNewsSources(news),
+    },
+    {
+      provide: DeleteNewsSource,
+      inject: [NEWS_REPOSITORY],
+      useFactory: (news: NewsRepository) => new DeleteNewsSource(news),
+    },
+    {
+      provide: RefreshNewsSource,
+      inject: [NEWS_REPOSITORY, FEED_FETCHER, ID_GENERATOR, CLOCK],
+      useFactory: (news: NewsRepository, fetcher: FeedFetcher, ids: IdGenerator, clock: Clock) =>
+        new RefreshNewsSource(news, fetcher, ids, clock),
+    },
+    {
+      provide: RefreshAllNewsSources,
+      inject: [NEWS_REPOSITORY, RefreshNewsSource, CLOCK],
+      useFactory: (news: NewsRepository, one: RefreshNewsSource, clock: Clock) =>
+        new RefreshAllNewsSources(news, one, clock),
+    },
+    {
+      provide: ListNews,
+      inject: [NEWS_REPOSITORY],
+      useFactory: (news: NewsRepository) => new ListNews(news),
+    },
+  ],
+})
+export class NewsModule implements OnModuleInit, OnModuleDestroy {
+  private timer: NodeJS.Timeout | null = null;
+  private running = false;
+
+  constructor(
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+    @Inject(RefreshAllNewsSources) private readonly refreshAll: RefreshAllNewsSources,
+  ) {}
+
+  /** Pasada periódica (si está activada): una a la vez, y un fallo nunca tumba el servidor. */
+  onModuleInit(): void {
+    if (!this.config.NEWS_REFRESH_ENABLED) return;
+    this.timer = setInterval(
+      () => void this.pass(),
+      this.config.NEWS_REFRESH_INTERVAL_MINUTES * MINUTE_MS,
+    );
+    this.timer.unref();
+  }
+
+  onModuleDestroy(): void {
+    if (this.timer) clearInterval(this.timer);
+    this.timer = null;
+  }
+
+  private async pass(): Promise<void> {
+    if (this.running) return;
+    this.running = true;
+    try {
+      const { refreshed, added } = await this.refreshAll.execute();
+      logger.log(`Noticias: ${refreshed} fuentes revisadas, ${added} noticias nuevas`);
+    } catch (error) {
+      logger.error({ err: error }, 'Fallo al refrescar las noticias');
+    } finally {
+      this.running = false;
+    }
+  }
+}
