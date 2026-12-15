@@ -17,6 +17,7 @@ import { ProfilesModule } from './modules/profiles/index.js';
 import { ShowcaseModule } from './modules/showcase/index.js';
 import { ActivityModule } from './modules/activity/index.js';
 import { MessagingModule } from './modules/messaging/index.js';
+import { BoardModule } from './modules/board/index.js';
 import { TradingModule } from './modules/trading/index.js';
 import { ModerationModule } from './modules/moderation/index.js';
 import { NotificationsModule } from './modules/notifications/index.js';
@@ -53,6 +54,7 @@ export class AppModule {
         NotificationsModule,
         MessagingModule,
         TradingModule,
+        BoardModule,
         ModerationModule,
       ],
     };

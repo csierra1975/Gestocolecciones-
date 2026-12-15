@@ -63,6 +63,10 @@ export const routes: Routes = [
       import('./features/messaging/messaging.routes').then((m) => m.MESSAGING_ROUTES),
   },
   {
+    path: 'board',
+    loadChildren: () => import('./features/board/board.routes').then((m) => m.BOARD_ROUTES),
+  },
+  {
     path: 'trades',
     canActivate: [authGuard],
     loadChildren: () => import('./features/trading/trading.routes').then((m) => m.TRADING_ROUTES),

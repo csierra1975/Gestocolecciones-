@@ -17,6 +17,18 @@ export type { VerifyEmail$Params as VerifyEmail$Params } from './fn/auth/verify-
 export { verifyEmail as verifyEmail } from './fn/auth/verify-email';
 export type { ResendVerification$Params as ResendVerification$Params } from './fn/auth/resend-verification';
 export { resendVerification as resendVerification } from './fn/auth/resend-verification';
+export type { ListAds$Params as ListAds$Params } from './fn/board/list-ads';
+export { listAds as listAds } from './fn/board/list-ads';
+export type { GetAd$Params as GetAd$Params } from './fn/board/get-ad';
+export { getAd as getAd } from './fn/board/get-ad';
+export type { ListMyAds$Params as ListMyAds$Params } from './fn/board/list-my-ads';
+export { listMyAds as listMyAds } from './fn/board/list-my-ads';
+export type { CreateAd$Params as CreateAd$Params } from './fn/board/create-ad';
+export { createAd as createAd } from './fn/board/create-ad';
+export type { DeleteAd$Params as DeleteAd$Params } from './fn/board/delete-ad';
+export { deleteAd as deleteAd } from './fn/board/delete-ad';
+export type { CloseAd$Params as CloseAd$Params } from './fn/board/close-ad';
+export { closeAd as closeAd } from './fn/board/close-ad';
 export type { GetCatalogEntry$Params as GetCatalogEntry$Params } from './fn/catalog/get-catalog-entry';
 export { getCatalogEntry as getCatalogEntry } from './fn/catalog/get-catalog-entry';
 export type { ListCollectionTypes$Params as ListCollectionTypes$Params } from './fn/collection-types/list-collection-types';

@@ -12,7 +12,8 @@
     "notifications": "Notifications",
     "messages": "Messages",
     "moderation": "Moderation",
-    "trades": "Trades"
+    "trades": "Trades",
+    "board": "Board"
   },
   "home": {
     "title": "Welcome",
@@ -977,6 +978,60 @@
       "trades": "{{count}} completed trades",
       "rating": "Average rating {{average}}/5 ({{count}})",
       "noReviews": "No reviews yet"
+    }
+  },
+  "board": {
+    "title": "Bulletin board",
+    "mineTitle": "My ads",
+    "intro": "Sell, buy or swap collectibles. Deals are made through the platform's messages.",
+    "publish": "Post an ad",
+    "viewBoard": "View the board",
+    "viewMine": "My ads",
+    "loginToPublish": "Sign in to post",
+    "scamWarning": "Beware of scams: don't pay in advance to someone you don't know, be wary of prices that are too good to be true and don't take the conversation off the platform. Gestocolecciones doesn't handle payments or shipping.",
+    "filterType": "Type",
+    "filterText": "Search in the title",
+    "search": "Search",
+    "empty": "There are no ads with those filters.",
+    "emptyMine": "You haven't posted any ads yet.",
+    "type": {
+      "all": "All",
+      "sell": "Selling",
+      "buy": "Buying",
+      "swap": "Swapping"
+    },
+    "closed": "Closed",
+    "priceAgreed": "Price to be agreed",
+    "contact": "Message them",
+    "close": "Close ad",
+    "delete": "Delete",
+    "new": {
+      "title": "Post an ad",
+      "type": "Ad type",
+      "adTitle": "Title",
+      "description": "Description (optional)",
+      "hint": "Plain text, no links or emails: deals are made through messages. The ad expires after 60 days.",
+      "price": "Price (optional)",
+      "currency": "Currency",
+      "submit": "Post",
+      "cancel": "Back"
+    },
+    "errors": {
+      "load_failed": "Couldn't load the ads.",
+      "action_failed": "Couldn't complete the action.",
+      "profile_required": "You need a profile to post ads.",
+      "too_many_open_ads": "You already have 20 open ads. Close one to post another.",
+      "too_many_requests": "You've reached today's ad limit. Try again later.",
+      "required": "The title is missing.",
+      "too_long": "It's too long.",
+      "links_not_allowed": "Links aren't allowed.",
+      "contact_info_not_allowed": "Emails aren't allowed: deals are made through messages.",
+      "not_allowed_in_swap": "A swap has no price.",
+      "invalid_amount": "The price isn't valid.",
+      "invalid_currency": "The currency isn't valid.",
+      "invalid_value": "The value isn't valid.",
+      "catalog_entry_not_found": "That catalog entry doesn't exist.",
+      "validation_failed": "Check the fields."
     }
   }
 }
