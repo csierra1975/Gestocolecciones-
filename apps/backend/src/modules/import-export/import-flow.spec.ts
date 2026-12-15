@@ -23,6 +23,9 @@ import {
 } from './application/review-import.use-cases.js';
 import { RunImport } from './application/run-import.use-case.js';
 import { StartImport } from './application/start-import.use-case.js';
+import { schemaOf } from './application/import-schema-builder.js';
+import type { Collection } from '../collections/index.js';
+import { createTypeRegistry, type CollectionTypeDefinition } from '../type-system/index.js';
 
 const game = (externalId: string, title: string, platformIds: string[]) => ({
   provider: 'igdb',
@@ -247,5 +250,94 @@ describe('importación de un CSV', () => {
   it('puntúa por título y penaliza otra plataforma', () => {
     const scored = scoreCandidates(GAMES, 'Ico', SWITCH_ID);
     expect(scored[0]).toMatchObject({ externalId: '1', score: 0.7 });
+  });
+
+  it('los trabajos que no están en su paso no hacen nada', async () => {
+    const t = setup();
+    const identify = new IdentifyImport(t.jobs, t.barcodes, t.finder, t.clock);
+    const run = new RunImport(t.jobs, t.target, t.barcodes, t.clock);
+    await identify.execute('no-existe');
+    await run.execute('no-existe');
+    const started = await t.upload('title\nIco');
+    if (!started.ok) throw new Error('debería empezar');
+    // Ya está en revisión: ni se vuelve a identificar ni se importa sin confirmar.
+    await identify.execute(started.value.id);
+    await run.execute(started.value.id);
+    expect((await t.jobs.findById(started.value.id))?.status).toBe('review');
+    expect(t.target.added).toEqual([]);
+  });
+
+  it('guarda el progreso por tandas y usa la plataforma del candidato si la fila no la trae', async () => {
+    const t = setup();
+    const rows = Array.from({ length: 12 }, () => 'Ico');
+    const started = await t.upload(['title', ...rows].join('\n'));
+    if (!started.ok) throw new Error('debería empezar');
+    const savesAfterIdentify = t.jobs.saves;
+    expect(savesAfterIdentify).toBeGreaterThanOrEqual(2);
+
+    await t.confirm.execute({ ...t.ref, importId: started.value.id, unresolved: 'skip' });
+    expect(t.jobs.saves - savesAfterIdentify).toBeGreaterThanOrEqual(3);
+    expect(t.target.added).toHaveLength(12);
+    expect(t.target.added[0]?.values).toMatchObject({
+      platformId: PS2_ID,
+      attributes: { platform: PS2_ID },
+    });
+  });
+
+  it('rechaza ficheros con demasiadas filas o que no son texto', async () => {
+    const t = setup();
+    const big = await t.upload(
+      ['title', ...Array.from({ length: 5001 }, (_, i) => `J${i}`)].join('\n'),
+    );
+    expect(big).toMatchObject({
+      ok: false,
+      error: { issues: [{ path: 'file', code: 'too_many_rows' }] },
+    });
+    const binary = await new StartImport({
+      target: t.target,
+      format: new CsvImportFormat(),
+      jobs: t.jobs,
+      queue: t.queue,
+      ids: new SequentialIdGenerator(),
+      clock: t.clock,
+    }).execute({ ...t.ref, fileName: null, bytes: new Uint8Array([0xff, 0xfe, 0xfd]) });
+    expect(binary.ok).toBe(false);
+  });
+
+  it('el esquema sale del tipo y de los campos propios de la colección', () => {
+    const videogames = createTypeRegistry().find('videogames');
+    if (!videogames) throw new Error('debería existir');
+    const collection = {
+      currency: 'EUR',
+      customFields: [
+        {
+          key: 'cf_a',
+          label: 'Balda',
+          dataType: 'select',
+          options: [{ value: 'o1', label: 'Arriba' }],
+        },
+        { key: 'cf_b', label: 'Notas', dataType: 'text' },
+      ],
+    } as unknown as Collection;
+    const schema = schemaOf(videogames, collection, []);
+    expect(schema.defaultKind).toBe('game');
+    expect(schema.defaults).toEqual({ game: { format: 'physical' } });
+    expect(schema.attributes.find((a) => a.key === 'platform')?.kinds.length).toBeGreaterThan(1);
+    expect(schema.customFields).toEqual([
+      {
+        key: 'cf_a',
+        label: 'Balda',
+        dataType: 'select',
+        options: [{ value: 'o1', label: 'Arriba' }],
+      },
+      { key: 'cf_b', label: 'Notas', dataType: 'text' },
+    ]);
+
+    const empty = { id: 'otro', version: 1, labelKey: 'x', kinds: [] } as CollectionTypeDefinition;
+    expect(schemaOf(empty, collection, [])).toMatchObject({
+      kinds: [],
+      defaultKind: '',
+      defaults: {},
+    });
   });
 });
