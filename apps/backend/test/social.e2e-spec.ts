@@ -5,6 +5,8 @@ import {
   itemSchema,
   likeCountSchema,
   likeStatusSchema,
+  myRatingsSchema,
+  ratingSummarySchema,
 } from '@gestocolecciones/contracts';
 import { PS2 } from '../src/modules/catalog/testing/platform.fixtures.js';
 import { signInAs } from './support/auth.js';
@@ -321,5 +323,118 @@ describe('Comentarios y me gusta (e2e)', () => {
     );
     expect(await count()).toBe(0);
     expect((await t.app.inject({ method: 'PUT', url: like() })).statusCode).toBe(401);
+  });
+
+  describe('valoraciones', () => {
+    const rating = (kind = 'collections', id = collectionId) =>
+      `/api/v1/social/${kind}/${id}/rating`;
+    const summary = async (kind = 'collections', id = collectionId) =>
+      ratingSummarySchema.parse(
+        (await t.app.inject({ method: 'GET', url: `${rating(kind, id)}s` })).json(),
+      ).dimensions;
+    const vote = (
+      headers: Auth,
+      dimension: string,
+      value: number,
+      kind = 'collections',
+      id = collectionId,
+    ) =>
+      t.app.inject({
+        method: 'PUT',
+        url: rating(kind, id),
+        headers,
+        payload: { dimension, value },
+      });
+
+    it('la mediana no sale hasta tener 3 votos y nadie valora lo propio', async () => {
+      await publish('public');
+      expect((await vote(ada, 'curation', 5)).statusCode).toBe(403);
+
+      await vote(bob, 'curation', 5);
+      await vote(moderator, 'curation', 1);
+      let curation = (await summary()).find((d) => d.dimension === 'curation');
+      expect(curation).toEqual({ dimension: 'curation', votes: 2, median: null });
+
+      const carol = await signInAs(t, {
+        id: '00000000-0000-7000-8000-000000000004',
+        email: 'carol@example.com',
+      });
+      await vote(carol, 'curation', 4);
+      curation = (await summary()).find((d) => d.dimension === 'curation');
+      expect(curation).toEqual({ dimension: 'curation', votes: 3, median: 4 });
+      expect((await summary()).map((d) => d.dimension)).toEqual([
+        'curation',
+        'presentation',
+        'variety',
+      ]);
+    });
+
+    it('un voto por persona: cambiarlo y quitarlo, con lo propio visible solo para uno mismo', async () => {
+      await publish('public');
+      await vote(bob, 'curation', 1);
+      await vote(bob, 'curation', 5);
+      const mine = await t.app.inject({ method: 'GET', url: rating(), headers: bob });
+      expect(myRatingsSchema.parse(mine.json()).ratings).toEqual([
+        { dimension: 'curation', value: 5 },
+      ]);
+      expect(
+        myRatingsSchema.parse(
+          (await t.app.inject({ method: 'GET', url: rating(), headers: moderator })).json(),
+        ).ratings,
+      ).toEqual([]);
+
+      const removed = await t.app.inject({
+        method: 'DELETE',
+        url: `${rating()}?dimension=curation`,
+        headers: bob,
+      });
+      expect(removed.statusCode).toBe(204);
+      expect(
+        myRatingsSchema.parse(
+          (await t.app.inject({ method: 'GET', url: rating(), headers: bob })).json(),
+        ).ratings,
+      ).toEqual([]);
+    });
+
+    it('valora ítems con sus propias dimensiones y valida la petición', async () => {
+      await publish('public');
+      expect((await vote(bob, 'rarity', 4, 'items', itemId)).statusCode).toBe(204);
+      expect((await summary('items', itemId)).map((d) => d.dimension)).toEqual([
+        'appeal',
+        'rarity',
+        'condition',
+      ]);
+      expect((await vote(bob, 'appeal', 4)).statusCode).toBe(400);
+      expect((await vote(bob, 'curation', 6)).statusCode).toBe(400);
+      expect((await vote(bob, 'curation', 2.5)).statusCode).toBe(400);
+      expect(
+        (
+          await t.app.inject({
+            method: 'PUT',
+            url: rating(),
+            headers: bob,
+            payload: { dimension: 'curation', value: 3, extra: 1 },
+          })
+        ).statusCode,
+      ).toBe(400);
+      expect(
+        (await t.app.inject({ method: 'DELETE', url: `${rating()}?dimension=nada`, headers: bob }))
+          .statusCode,
+      ).toBe(400);
+      expect(
+        (
+          await t.app.inject({
+            method: 'PUT',
+            url: rating(),
+            payload: { dimension: 'curation', value: 3 },
+          })
+        ).statusCode,
+      ).toBe(401);
+    });
+
+    it('lo privado responde 404', async () => {
+      expect((await vote(bob, 'curation', 3)).statusCode).toBe(404);
+      expect((await t.app.inject({ method: 'GET', url: `${rating()}s` })).statusCode).toBe(404);
+    });
   });
 });

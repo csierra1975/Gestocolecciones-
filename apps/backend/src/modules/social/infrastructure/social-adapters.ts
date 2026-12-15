@@ -8,12 +8,22 @@ export class CollectionsPublicTargets implements PublicTargets {
   constructor(private readonly findPublicContent: FindPublicContent) {}
 
   async isPublic(kind: TargetKind, id: string): Promise<boolean> {
+    return (await this.ownerOf(kind, id)) !== null;
+  }
+
+  async ownerOf(kind: TargetKind, id: string): Promise<string | null> {
     const content = await this.findPublicContent.execute(
       kind === 'collections'
         ? { collectionIds: [id], itemIds: [] }
         : { collectionIds: [], itemIds: [id] },
     );
-    return kind === 'collections' ? content.collections.length > 0 : content.items.length > 0;
+    const item = content.items[0];
+    // Un ítem es de quien tiene su colección.
+    const collection =
+      kind === 'collections'
+        ? content.collections[0]
+        : content.collections.find((c) => c.id === item?.collectionId);
+    return collection ? collection.ownerId : null;
   }
 }
 

@@ -18,16 +18,26 @@ import { getLikeCount } from '../fn/social/get-like-count';
 import { GetLikeCount$Params } from '../fn/social/get-like-count';
 import { getLikeStatus } from '../fn/social/get-like-status';
 import { GetLikeStatus$Params } from '../fn/social/get-like-status';
+import { getMyRatings } from '../fn/social/get-my-ratings';
+import { GetMyRatings$Params } from '../fn/social/get-my-ratings';
+import { getRatings } from '../fn/social/get-ratings';
+import { GetRatings$Params } from '../fn/social/get-ratings';
 import { LikeCount } from '../models/like-count';
 import { LikeStatus } from '../models/like-status';
 import { likeTarget } from '../fn/social/like-target';
 import { LikeTarget$Params } from '../fn/social/like-target';
 import { listComments } from '../fn/social/list-comments';
 import { ListComments$Params } from '../fn/social/list-comments';
+import { MyRatings } from '../models/my-ratings';
+import { rateTarget } from '../fn/social/rate-target';
+import { RateTarget$Params } from '../fn/social/rate-target';
+import { RatingSummary } from '../models/rating-summary';
 import { removeComment } from '../fn/social/remove-comment';
 import { RemoveComment$Params } from '../fn/social/remove-comment';
 import { unlikeTarget } from '../fn/social/unlike-target';
 import { UnlikeTarget$Params } from '../fn/social/unlike-target';
+import { unrateTarget } from '../fn/social/unrate-target';
+import { UnrateTarget$Params } from '../fn/social/unrate-target';
 
 @Injectable({ providedIn: 'root' })
 export class SocialService extends BaseService {
@@ -249,6 +259,150 @@ export class SocialService extends BaseService {
   getLikeCount(params: GetLikeCount$Params, context?: HttpContext): Observable<LikeCount> {
     const resp = this.getLikeCount$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<LikeCount>): LikeCount => r.body));
+  }
+
+  /** Path part for operation `getMyRatings()` */
+  static readonly GetMyRatingsPath = '/social/{kind}/{targetId}/rating';
+
+  /**
+   * Lo que votó la persona autenticada (`kind`: `collections` o `items`).
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `getMyRatings()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getMyRatings$Response(
+    params: GetMyRatings$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<MyRatings>> {
+    const obs = getMyRatings(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Lo que votó la persona autenticada (`kind`: `collections` o `items`).
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `getMyRatings$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getMyRatings(params: GetMyRatings$Params, context?: HttpContext): Observable<MyRatings> {
+    const resp = this.getMyRatings$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<MyRatings>): MyRatings => r.body));
+  }
+
+  /** Path part for operation `rateTarget()` */
+  static readonly RateTargetPath = '/social/{kind}/{targetId}/rating';
+
+  /**
+   * Vota una dimensión de 1 a 5; volver a votar lo cambia; no se puede valorar lo propio (`kind`: `collections` o `items`).
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `rateTarget()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  rateTarget$Response(
+    params: RateTarget$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<void>> {
+    const obs = rateTarget(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Vota una dimensión de 1 a 5; volver a votar lo cambia; no se puede valorar lo propio (`kind`: `collections` o `items`).
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `rateTarget$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  rateTarget(params: RateTarget$Params, context?: HttpContext): Observable<void> {
+    const resp = this.rateTarget$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<void>): void => r.body));
+  }
+
+  /** Path part for operation `unrateTarget()` */
+  static readonly UnrateTargetPath = '/social/{kind}/{targetId}/rating';
+
+  /**
+   * Quita el voto de una dimensión (idempotente) (`kind`: `collections` o `items`).
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `unrateTarget()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  unrateTarget$Response(
+    params: UnrateTarget$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<void>> {
+    const obs = unrateTarget(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Quita el voto de una dimensión (idempotente) (`kind`: `collections` o `items`).
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `unrateTarget$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  unrateTarget(params: UnrateTarget$Params, context?: HttpContext): Observable<void> {
+    const resp = this.unrateTarget$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<void>): void => r.body));
+  }
+
+  /** Path part for operation `getRatings()` */
+  static readonly GetRatingsPath = '/social/{kind}/{targetId}/ratings';
+
+  /**
+   * Valoraciones por dimensión: la mediana solo sale con 3 votos o más, sin cuenta (`kind`: `collections` o `items`).
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `getRatings()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getRatings$Response(
+    params: GetRatings$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<RatingSummary>> {
+    const obs = getRatings(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Valoraciones por dimensión: la mediana solo sale con 3 votos o más, sin cuenta (`kind`: `collections` o `items`).
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `getRatings$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getRatings(params: GetRatings$Params, context?: HttpContext): Observable<RatingSummary> {
+    const resp = this.getRatings$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<RatingSummary>): RatingSummary => r.body));
   }
 
   /** Path part for operation `removeComment()` */

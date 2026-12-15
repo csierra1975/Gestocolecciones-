@@ -3,4 +3,5 @@ export { SocialModule } from './social.module.js';
 // Puertos que los tests de la aplicación completa sustituyen por fakes.
 export { COMMENT_REPOSITORY } from './application/ports/comment-repository.js';
 export { LIKE_REPOSITORY } from './application/ports/like-repository.js';
+export { RATING_REPOSITORY } from './application/ports/rating-repository.js';
 export { SOCIAL_OPERATIONS } from './interface/social.openapi.js';

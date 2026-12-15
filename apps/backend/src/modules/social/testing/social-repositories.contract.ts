@@ -1,5 +1,6 @@
 import type { CommentRepository } from '../application/ports/comment-repository.js';
 import type { LikeRepository } from '../application/ports/like-repository.js';
+import type { RatingRepository } from '../application/ports/rating-repository.js';
 import { Comment } from '../domain/comment.js';
 
 export const SOCIAL_ADA = '00000000-0000-7000-8000-000000000001';
@@ -30,7 +31,11 @@ function aComment(
 /** Contrato de CommentRepository y LikeRepository, para los fakes y PostgreSQL. */
 export function socialRepositoriesContract(
   name: string,
-  setup: () => Promise<{ comments: CommentRepository; likes: LikeRepository }>,
+  setup: () => Promise<{
+    comments: CommentRepository;
+    likes: LikeRepository;
+    ratings: RatingRepository;
+  }>,
 ) {
   describe(`CommentRepository (${name})`, () => {
     let comments: CommentRepository;
@@ -102,6 +107,55 @@ export function socialRepositoriesContract(
       await likes.remove(SOCIAL_ADA, target);
       expect(await likes.has(SOCIAL_ADA, target)).toBe(false);
       expect(await likes.count(target)).toBe(1);
+    });
+  });
+
+  describe(`RatingRepository (${name})`, () => {
+    let ratings: RatingRepository;
+    const target = { kind: 'items', id: TARGET } as const;
+
+    beforeEach(async () => {
+      ({ ratings } = await setup());
+    });
+
+    it('un voto por persona y dimensión: votar otra vez lo cambia', async () => {
+      await ratings.upsert(SOCIAL_ADA, target, 'appeal', 2, at(0));
+      await ratings.upsert(SOCIAL_ADA, target, 'appeal', 5, at(1));
+      await ratings.upsert(SOCIAL_ADA, target, 'rarity', 3, at(1));
+      expect(
+        (await ratings.mine(SOCIAL_ADA, target)).sort((a, b) =>
+          a.dimension.localeCompare(b.dimension),
+        ),
+      ).toEqual([
+        { dimension: 'appeal', value: 5 },
+        { dimension: 'rarity', value: 3 },
+      ]);
+      expect(await ratings.mine(SOCIAL_BOB, target)).toEqual([]);
+    });
+
+    it('agrega por dimensión: mediana exacta, también con un número par de votos', async () => {
+      await ratings.upsert(SOCIAL_ADA, target, 'appeal', 1, at(0));
+      await ratings.upsert(SOCIAL_BOB, target, 'appeal', 4, at(0));
+      await ratings.upsert(SOCIAL_ADA, target, 'rarity', 5, at(0));
+      const found = (await ratings.aggregates(target)).sort((a, b) =>
+        a.dimension.localeCompare(b.dimension),
+      );
+      expect(found).toEqual([
+        { dimension: 'appeal', votes: 2, median: 2.5 },
+        { dimension: 'rarity', votes: 1, median: 5 },
+      ]);
+    });
+
+    it('quitar un voto es idempotente y no toca otros destinos ni votos', async () => {
+      await ratings.upsert(SOCIAL_ADA, target, 'appeal', 4, at(0));
+      await ratings.upsert(SOCIAL_BOB, target, 'appeal', 2, at(0));
+      await ratings.upsert(SOCIAL_ADA, { kind: 'collections', id: TARGET }, 'curation', 5, at(0));
+      await ratings.remove(SOCIAL_ADA, target, 'appeal');
+      await ratings.remove(SOCIAL_ADA, target, 'appeal');
+      expect(await ratings.aggregates(target)).toEqual([
+        { dimension: 'appeal', votes: 1, median: 2 },
+      ]);
+      expect(await ratings.aggregates({ kind: 'collections', id: TARGET })).toHaveLength(1);
     });
   });
 }

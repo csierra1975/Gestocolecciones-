@@ -3,6 +3,8 @@ import type { TargetKind } from '../../domain/comment.js';
 /** Qué colecciones e ítems son públicos ahora mismo (lo sabe `collections`). */
 export interface PublicTargets {
   isPublic(kind: TargetKind, id: string): Promise<boolean>;
+  /** Quién es la dueña de un destino público (`null` si no es público). */
+  ownerOf(kind: TargetKind, id: string): Promise<string | null>;
 }
 
 export interface AuthorRef {

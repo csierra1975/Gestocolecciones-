@@ -26,6 +26,7 @@ import { ProfilesApi } from '../../../data-access/profiles/profiles-api.service'
 import { relativeTime } from '../../../shared/format/relative-time';
 import { AvatarComponent } from '../../../shared/ui/avatar.component';
 import { CommentBodyComponent } from './comment-body.component';
+import { RatingPanelComponent } from './rating-panel.component';
 
 const ERROR_KEYS: Readonly<Partial<Record<string, string>>> = {
   comment_empty: 'social.errors.comment_empty',
@@ -53,6 +54,7 @@ function errorKey(error: unknown): string {
     TextareaModule,
     AvatarComponent,
     CommentBodyComponent,
+    RatingPanelComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -85,6 +87,8 @@ function errorKey(error: unknown): string {
           <span class="like__error" role="alert">{{ 'errors.unexpected_error' | transloco }}</span>
         }
       </div>
+
+      <app-rating-panel [kind]="kind()" [targetId]="targetId()" />
 
       <h2 class="section-title">{{ 'social.comments.title' | transloco }}</h2>
 
