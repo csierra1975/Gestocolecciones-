@@ -15,6 +15,7 @@ import { createTestApp, type TestApp } from './support/test-app.js';
 const API = '/api/v1';
 /** Una importación cualquiera: para Bob, la de Ada no existe. */
 const IMPORT_ID = '00000000-0000-7000-8000-0000000d0001';
+const EXPORT_ID = '00000000-0000-7000-8000-0000000f0001';
 
 /** Recursos de Ada sobre los que Bob lo intenta. */
 interface Owned {
@@ -160,6 +161,25 @@ const CASES: readonly IsolationCase[] = [
     path: '/collections/{collectionId}/imports/{importId}/undo',
     url: (o) => `/collections/${o.collectionId}/imports/${IMPORT_ID}/undo`,
     expectedCode: 'import_not_found',
+  },
+  {
+    method: 'post',
+    path: '/collections/{collectionId}/exports',
+    url: (o) => `/collections/${o.collectionId}/exports`,
+    payload: { format: 'csv' },
+    expectedCode: 'collection_not_found',
+  },
+  {
+    method: 'get',
+    path: '/collections/{collectionId}/exports/{exportId}',
+    url: (o) => `/collections/${o.collectionId}/exports/${EXPORT_ID}`,
+    expectedCode: 'export_not_found',
+  },
+  {
+    method: 'get',
+    path: '/collections/{collectionId}/exports/{exportId}/file',
+    url: (o) => `/collections/${o.collectionId}/exports/${EXPORT_ID}/file`,
+    expectedCode: 'export_not_found',
   },
 ];
 

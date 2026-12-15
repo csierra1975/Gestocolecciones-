@@ -37,6 +37,12 @@ export type { UpdateCustomFields$Params as UpdateCustomFields$Params } from './f
 export { updateCustomFields as updateCustomFields } from './fn/collections/update-custom-fields';
 export type { GetCollectionStats$Params as GetCollectionStats$Params } from './fn/collections/get-collection-stats';
 export { getCollectionStats as getCollectionStats } from './fn/collections/get-collection-stats';
+export type { StartExport$Params as StartExport$Params } from './fn/exports/start-export';
+export { startExport as startExport } from './fn/exports/start-export';
+export type { GetExport$Params as GetExport$Params } from './fn/exports/get-export';
+export { getExport as getExport } from './fn/exports/get-export';
+export type { DownloadExport$Params as DownloadExport$Params } from './fn/exports/download-export';
+export { downloadExport as downloadExport } from './fn/exports/download-export';
 export type { StartImport$Params as StartImport$Params } from './fn/imports/start-import';
 export { startImport as startImport } from './fn/imports/start-import';
 export type { GetImport$Params as GetImport$Params } from './fn/imports/get-import';

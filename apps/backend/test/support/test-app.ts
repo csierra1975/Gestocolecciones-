@@ -38,11 +38,14 @@ import {
 import { PHOTO_REPOSITORY, PHOTO_STORAGE } from '../../src/modules/media/index.js';
 import {
   BARCODE_INDEX,
+  EXPORT_JOB_REPOSITORY,
   IMPORT_JOB_REPOSITORY,
   IMPORT_QUEUE,
   IdentifyImport,
+  RunExport,
   RunImport,
 } from '../../src/modules/import-export/index.js';
+import { InMemoryExportJobRepository } from '../../src/modules/import-export/testing/in-memory-export-job-repository.js';
 import { InMemoryBarcodeIndex } from '../../src/modules/import-export/testing/in-memory-barcode-index.js';
 import { InMemoryImportJobRepository } from '../../src/modules/import-export/testing/in-memory-import-job-repository.js';
 import { InlineImportQueue } from '../../src/modules/import-export/testing/inline-import-queue.js';
@@ -100,6 +103,7 @@ export interface TestApp {
   readonly importJobs: InMemoryImportJobRepository;
   /** Cola de importaciones sin Redis: ejecuta cada paso al momento (o en pausa, con drain). */
   readonly importQueue: InlineImportQueue;
+  readonly exportJobs: InMemoryExportJobRepository;
   readonly clock: TestClock;
   /** Rutas registradas en Fastify (método y URL), para comprobar el contrato OpenAPI. */
   readonly routes: readonly { method: string; url: string }[];
@@ -128,6 +132,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   const photoStorage = new InMemoryPhotoStorage();
   const importJobs = new InMemoryImportJobRepository();
   const importQueue = new InlineImportQueue();
+  const exportJobs = new InMemoryExportJobRepository();
 
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule.forRoot(testConfig)],
@@ -174,15 +179,19 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(new InMemoryBarcodeIndex())
     .overrideProvider(IMPORT_QUEUE)
     .useValue(importQueue)
+    .overrideProvider(EXPORT_JOB_REPOSITORY)
+    .useValue(exportJobs)
     .overrideProvider(BREACHED_PASSWORD_CHECKER)
     .useValue(new FakeBreachedPasswordChecker())
     .compile();
 
   const identifyImport = moduleRef.get(IdentifyImport);
   const runImport = moduleRef.get(RunImport);
+  const runExport = moduleRef.get(RunExport);
   importQueue.bind({
     identify: (id) => identifyImport.execute(id),
     run: (id) => runImport.execute(id),
+    export: (id) => runExport.execute(id),
   });
 
   const app = moduleRef.createNestApplication<NestFastifyApplication>(
@@ -218,6 +227,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     photoStorage,
     importJobs,
     importQueue,
+    exportJobs,
     clock,
     routes,
     close: () => app.close(),

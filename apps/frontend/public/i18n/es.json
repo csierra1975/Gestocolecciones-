@@ -41,7 +41,9 @@
     "import_not_found": "Esa importación no existe.",
     "import_wrong_status": "La importación ya no está en ese paso. Recarga la página.",
     "import_undo_expired": "Ya han pasado 24 horas: la importación no se puede deshacer.",
-    "import_row_invalid": "Esa fila tiene errores y no se puede importar."
+    "import_row_invalid": "Esa fila tiene errores y no se puede importar.",
+    "export_not_found": "Esa exportación ya no existe o ha caducado. Prepara otra.",
+    "export_not_ready": "La exportación aún no está lista."
   },
   "auth": {
     "links": "Otras opciones",
@@ -340,7 +342,8 @@
       "back": "Volver a la colección",
       "customFields": "Campos propios",
       "stats": "Estadísticas",
-      "import": "Importar CSV"
+      "import": "Importar CSV",
+      "export": "Exportar"
     }
   },
   "items": {
@@ -603,5 +606,23 @@
       "too_large": "El fichero pasa de 5 MB.",
       "not_csv": "Elige un fichero .csv."
     }
+  },
+  "export": {
+    "title": "Exportar la colección",
+    "intro": "Descarga todos tus ítems. Lo preparamos en segundo plano y te avisamos aquí cuando esté listo.",
+    "format": "Formato",
+    "formats": {
+      "csv": "Hoja de cálculo (CSV)",
+      "csvHint": "Para abrirla en Excel o LibreOffice. Tiene las mismas columnas que la importación, así que puedes volver a importarla.",
+      "json": "Copia completa (JSON)",
+      "jsonHint": "Todos los datos tal cual, para guardar una copia o llevarlos a otra herramienta."
+    },
+    "start": "Preparar exportación",
+    "preparing": "Preparando tu exportación…",
+    "ready": "¡Lista! {{count}} ítems exportados",
+    "expires": "Puedes descargarla durante {{hours}} horas: hasta el {{time}}.",
+    "download": "Descargar {{file}}",
+    "failed": "No hemos podido preparar la exportación",
+    "failedHint": "Vuelve a intentarlo dentro de un rato."
   }
 }

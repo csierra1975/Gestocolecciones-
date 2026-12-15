@@ -1,8 +1,10 @@
 import {
   confirmImportSchema,
+  exportJobSchema,
   importJobSchema,
   importRowSchema,
   selectImportRowSchema,
+  startExportSchema,
 } from '@gestocolecciones/contracts';
 import * as z from 'zod';
 import type { ApiOperation } from '../../../openapi/api-operation.js';
@@ -11,7 +13,11 @@ const tag = 'Imports';
 const base = '/collections/{collectionId}/imports';
 const job = { name: 'ImportJob', schema: importJobSchema };
 
-/** Contrato OpenAPI de ImportsController. */
+const exportsTag = 'Exports';
+const exportsBase = '/collections/{collectionId}/exports';
+const exportJob = { name: 'ExportJob', schema: exportJobSchema };
+
+/** Contrato OpenAPI de ImportsController y ExportsController. */
 export const IMPORT_EXPORT_OPERATIONS: readonly ApiOperation[] = [
   {
     method: 'get',
@@ -82,6 +88,40 @@ export const IMPORT_EXPORT_OPERATIONS: readonly ApiOperation[] = [
     summary: 'Deshace una importación terminada (durante 24 horas): borra los ítems que creó',
     auth: 'bearer',
     responses: { 200: { description: 'Importación deshecha', body: job } },
+    errors: [401, 404, 409],
+  },
+  {
+    method: 'post',
+    path: exportsBase,
+    operationId: 'startExport',
+    tag: exportsTag,
+    summary:
+      'Prepara en segundo plano una exportación de la colección entera en CSV (mismas columnas que la importación) o JSON',
+    auth: 'bearer',
+    requestBody: { name: 'StartExportRequest', schema: startExportSchema },
+    responses: { 202: { description: 'Exportación creada, preparándose', body: exportJob } },
+    errors: [400, 401, 404],
+  },
+  {
+    method: 'get',
+    path: `${exportsBase}/{exportId}`,
+    operationId: 'getExport',
+    tag: exportsTag,
+    summary: 'Estado de una exportación (se consulta hasta que está lista)',
+    auth: 'bearer',
+    responses: { 200: { description: 'Exportación', body: exportJob } },
+    errors: [401, 404],
+  },
+  {
+    method: 'get',
+    path: `${exportsBase}/{exportId}/file`,
+    operationId: 'downloadExport',
+    tag: exportsTag,
+    summary: 'Descarga el fichero de una exportación lista (durante 24 horas)',
+    auth: 'bearer',
+    responses: {
+      200: { description: 'Fichero CSV o JSON', binaryContentType: 'application/octet-stream' },
+    },
     errors: [401, 404, 409],
   },
 ];

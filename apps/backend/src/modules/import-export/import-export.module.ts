@@ -7,9 +7,32 @@ import {
   type IdGenerator,
 } from '../../shared-kernel/application/ports/id-generator.js';
 import { CatalogModule, ListPlatforms } from '../catalog/index.js';
-import { AddItem, CollectionsModule, DeleteItem, GetCollection } from '../collections/index.js';
+import {
+  AddItem,
+  CollectionsModule,
+  DeleteItem,
+  GetCollection,
+  ListItems,
+} from '../collections/index.js';
 import { MetadataModule, SearchGames } from '../metadata/index.js';
 import { GetCollectionType, TypeSystemModule } from '../type-system/index.js';
+import {
+  DownloadExport,
+  GetExport,
+  RunExport,
+  StartExport,
+} from './application/export.use-cases.js';
+import {
+  EXPORT_FILE_FORMATS,
+  type ExportFileFormat,
+  type ExportFileFormats,
+} from './application/ports/export-file-format.js';
+import {
+  EXPORT_JOB_REPOSITORY,
+  type ExportJobRepository,
+} from './application/ports/export-job-repository.js';
+import { EXPORT_QUEUE, type ExportQueue } from './application/ports/export-queue.js';
+import { EXPORT_SOURCE, type ExportSource } from './application/ports/export-source.js';
 import { GetImportTemplate } from './application/get-import-template.use-case.js';
 import { IdentifyImport } from './application/identify-import.use-case.js';
 import { BARCODE_INDEX, type BarcodeIndex } from './application/ports/barcode-index.js';
@@ -30,11 +53,16 @@ import {
 import { RunImport } from './application/run-import.use-case.js';
 import { StartImport } from './application/start-import.use-case.js';
 import { CollectionsImportTarget } from './infrastructure/collections-import-target.js';
+import { CollectionsExportSource } from './infrastructure/collections-export-source.js';
+import { CsvExportFormat } from './infrastructure/formats/csv-export-format.js';
+import { JsonExportFormat } from './infrastructure/formats/json-export-format.js';
+import { DrizzleExportJobRepository } from './infrastructure/persistence/drizzle-export-job-repository.js';
 import { CsvImportFormat } from './infrastructure/formats/csv-import-format.js';
 import { BullMqImportQueue } from './infrastructure/jobs/bullmq-import-queue.js';
 import { MetadataGameFinder } from './infrastructure/metadata-game-finder.js';
 import { DrizzleBarcodeIndex } from './infrastructure/persistence/drizzle-barcode-index.js';
 import { DrizzleImportJobRepository } from './infrastructure/persistence/drizzle-import-job-repository.js';
+import { ExportsController } from './interface/exports.controller.js';
 import { ImportsController } from './interface/imports.controller.js';
 
 /**
@@ -43,7 +71,7 @@ import { ImportsController } from './interface/imports.controller.js';
  */
 @Module({
   imports: [CollectionsModule, TypeSystemModule, CatalogModule, MetadataModule],
-  controllers: [ImportsController],
+  controllers: [ImportsController, ExportsController],
   providers: [
     {
       provide: IMPORT_JOB_REPOSITORY,
@@ -94,16 +122,80 @@ import { ImportsController } from './interface/imports.controller.js';
       ) => new RunImport(jobs, target, barcodes, clock),
     },
     {
+      provide: EXPORT_JOB_REPOSITORY,
+      inject: [DRIZZLE],
+      useFactory: (db: Database) => new DrizzleExportJobRepository(db),
+    },
+    {
+      provide: EXPORT_FILE_FORMATS,
+      useValue: new Map(
+        [new CsvExportFormat(), new JsonExportFormat()].map((format: ExportFileFormat) => [
+          format.name,
+          format,
+        ]),
+      ),
+    },
+    {
+      provide: EXPORT_SOURCE,
+      inject: [GetCollection, GetCollectionType, ListPlatforms, ListItems],
+      useFactory: (
+        getCollection: GetCollection,
+        getType: GetCollectionType,
+        listPlatforms: ListPlatforms,
+        listItems: ListItems,
+      ) => new CollectionsExportSource({ getCollection, getType, listPlatforms, listItems }),
+    },
+    {
+      provide: RunExport,
+      inject: [EXPORT_SOURCE, EXPORT_JOB_REPOSITORY, EXPORT_FILE_FORMATS, CLOCK],
+      useFactory: (
+        source: ExportSource,
+        jobs: ExportJobRepository,
+        formats: ExportFileFormats,
+        clock: Clock,
+      ) => new RunExport({ source, jobs, formats, clock }),
+    },
+    {
       provide: IMPORT_QUEUE,
-      inject: [APP_CONFIG, IdentifyImport, RunImport],
-      useFactory: (config: AppConfig, identify: IdentifyImport, run: RunImport) =>
+      inject: [APP_CONFIG, IdentifyImport, RunImport, RunExport],
+      useFactory: (
+        config: AppConfig,
+        identify: IdentifyImport,
+        run: RunImport,
+        runExport: RunExport,
+      ) =>
         new BullMqImportQueue(
           {
             identify: (id) => identify.execute(id),
             run: (id) => run.execute(id),
+            export: (id) => runExport.execute(id),
           },
           { redisUrl: config.REDIS_URL },
         ),
+    },
+    // La misma cola atiende las exportaciones.
+    { provide: EXPORT_QUEUE, useExisting: IMPORT_QUEUE },
+    {
+      provide: StartExport,
+      inject: [EXPORT_SOURCE, EXPORT_JOB_REPOSITORY, EXPORT_QUEUE, ID_GENERATOR, CLOCK],
+      useFactory: (
+        source: ExportSource,
+        jobs: ExportJobRepository,
+        queue: ExportQueue,
+        ids: IdGenerator,
+        clock: Clock,
+      ) => new StartExport({ source, jobs, queue, ids, clock }),
+    },
+    {
+      provide: GetExport,
+      inject: [EXPORT_JOB_REPOSITORY],
+      useFactory: (jobs: ExportJobRepository) => new GetExport(jobs),
+    },
+    {
+      provide: DownloadExport,
+      inject: [EXPORT_JOB_REPOSITORY, EXPORT_FILE_FORMATS, CLOCK],
+      useFactory: (jobs: ExportJobRepository, formats: ExportFileFormats, clock: Clock) =>
+        new DownloadExport(jobs, formats, clock),
     },
     {
       provide: StartImport,
