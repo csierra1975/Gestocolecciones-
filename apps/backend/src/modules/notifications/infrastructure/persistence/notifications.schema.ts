@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  boolean,
   check,
   index,
   integer,
@@ -54,5 +55,16 @@ export const notifications = pgTable(
     index('notifications_recipient_idx').on(table.recipientId, table.createdAt, table.id),
   ],
 );
+
+/**
+ * Preferencias de correo (ADR 048). Sin fila, todo desactivado. La clave foránea de `user_id` a
+ * `users` (ON DELETE CASCADE) se declara solo en la migración.
+ */
+export const notificationPreferences = pgTable('notification_preferences', {
+  userId: uuid('user_id').primaryKey(),
+  emailNewFollower: boolean('email_new_follower').notNull(),
+  emailNewComment: boolean('email_new_comment').notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull(),
+});
 
 export type NotificationRow = typeof notifications.$inferSelect;

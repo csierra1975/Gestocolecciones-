@@ -6,3 +6,5 @@ export { NOTIFICATION_REPOSITORY } from './application/ports/notification-reposi
 export { OUTBOX_SCHEDULER } from './application/ports/outbox-scheduler.js';
 export { DispatchOutbox } from './application/outbox-use-cases.js';
 export { NOTIFICATIONS_OPERATIONS } from './interface/notifications.openapi.js';
+export { PREFERENCES_REPOSITORY } from './application/ports/preferences-repository.js';
+export { NOTIFICATION_MAILER } from './application/ports/notification-mailer.js';

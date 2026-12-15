@@ -777,7 +777,19 @@
     "new_follower": "started following you",
     "new_comment_collection": "commented on your collection",
     "new_comment_item": "commented on your item",
-    "open": "View"
+    "open": "View",
+    "preferences": {
+      "title": "Email notifications",
+      "intro": "Choose which notifications you also want by email. You get none by default.",
+      "back": "Back to notifications",
+      "newFollower": "When someone follows me",
+      "newComment": "When someone comments on my collections or items",
+      "save": "Save",
+      "saved": "Preferences saved.",
+      "load_failed": "Could not load your preferences.",
+      "save_failed": "Could not save your preferences.",
+      "link": "Email notifications"
+    }
   },
   "messages": {
     "title": "Messages",

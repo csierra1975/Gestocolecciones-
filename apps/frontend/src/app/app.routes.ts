@@ -51,6 +51,14 @@ export const routes: Routes = [
     loadComponent: () => import('./features/activity/activity.page').then((m) => m.ActivityPage),
   },
   {
+    path: 'notifications/preferences',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/notifications/notification-preferences.page').then(
+        (m) => m.NotificationPreferencesPage,
+      ),
+  },
+  {
     path: 'notifications',
     canActivate: [authGuard],
     loadComponent: () =>

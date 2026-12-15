@@ -27,6 +27,9 @@ import { AvatarComponent } from '../../shared/ui/avatar.component';
         <div>
           <h1 class="page-title">{{ 'notifications.title' | transloco }}</h1>
           <p class="page-intro">{{ 'notifications.intro' | transloco }}</p>
+          <a routerLink="/notifications/preferences">{{
+            'notifications.preferences.link' | transloco
+          }}</a>
         </div>
         @if (store.unread() > 0) {
           <p-button

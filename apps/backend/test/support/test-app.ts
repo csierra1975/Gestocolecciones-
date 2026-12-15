@@ -51,7 +51,11 @@ import {
   NOTIFICATION_REPOSITORY,
   OUTBOX_REPOSITORY,
   OUTBOX_SCHEDULER,
+  PREFERENCES_REPOSITORY,
+  NOTIFICATION_MAILER,
 } from '../../src/modules/notifications/index.js';
+import { InMemoryPreferencesRepository } from '../../src/modules/notifications/testing/in-memory-preferences-repository.js';
+import { FakeNotificationMailer } from '../../src/modules/notifications/testing/fake-notification-mailer.js';
 import { InMemoryNotificationStore } from '../../src/modules/notifications/testing/in-memory-notification-store.js';
 import {
   COMMENT_REPOSITORY,
@@ -147,6 +151,8 @@ export interface TestApp {
   readonly profiles: InMemoryProfileRepository;
   /** Descargas de feeds programables (el agregador de noticias nunca sale a la red). */
   readonly feeds: FakeFeedFetcher;
+  /** Correos de avisos «enviados» (en memoria). */
+  readonly notificationMails: FakeNotificationMailer;
   readonly follows: InMemoryFollowRepository;
   readonly activity: InMemoryActivityRepository;
   readonly comments: InMemoryCommentRepository;
@@ -186,6 +192,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   const exportJobs = new InMemoryExportJobRepository();
   const profiles = new InMemoryProfileRepository();
   const feeds = new FakeFeedFetcher();
+  const notificationMails = new FakeNotificationMailer();
   const follows = new InMemoryFollowRepository(profiles);
   const activity = new InMemoryActivityRepository();
   const comments = new InMemoryCommentRepository();
@@ -260,6 +267,10 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(new InMemoryAuditLog())
     .overrideProvider(MESSAGING_REPOSITORY)
     .useValue(new InMemoryMessagingRepository())
+    .overrideProvider(PREFERENCES_REPOSITORY)
+    .useValue(new InMemoryPreferencesRepository())
+    .overrideProvider(NOTIFICATION_MAILER)
+    .useValue(notificationMails)
     .overrideProvider(NEWS_REPOSITORY)
     .useValue(new InMemoryNewsRepository())
     .overrideProvider(FEED_FETCHER)
@@ -323,6 +334,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     exportJobs,
     profiles,
     feeds,
+    notificationMails,
     follows,
     activity,
     comments,
