@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import type { Database } from '../../../../infrastructure/database/database.types.js';
 import { isUniqueViolation } from '../../../../infrastructure/database/pg-errors.js';
 import type { ProfileRepository } from '../../application/ports/profile-repository.js';
@@ -17,6 +17,15 @@ export class DrizzleProfileRepository implements ProfileRepository {
   async findByHandle(handle: string): Promise<Profile | null> {
     const [row] = await this.db.select().from(profiles).where(eq(profiles.handle, handle));
     return row ? Profile.restore(row) : null;
+  }
+
+  async findByUserIds(userIds: readonly string[]): Promise<readonly Profile[]> {
+    if (userIds.length === 0) return [];
+    const rows = await this.db
+      .select()
+      .from(profiles)
+      .where(inArray(profiles.userId, [...userIds]));
+    return rows.map((row) => Profile.restore(row));
   }
 
   async save(profile: Profile): Promise<boolean> {

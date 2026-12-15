@@ -105,6 +105,9 @@ export function collectionRepositoryContract(
       expect((await repo.findShared(newer.id))?.toProps()).toEqual(newer.toProps());
       expect((await repo.listPublicByOwner(ADA)).map((c) => c.id)).toEqual([newer.id, older.id]);
       expect(await repo.listPublicByOwner('00000000-0000-7000-8000-000000000003')).toEqual([]);
+      const byIds = await repo.findPublicByIds([priv.id, unlisted.id, newer.id, bobs.id]);
+      expect(byIds.map((c) => c.id).sort()).toEqual([newer.id, bobs.id].sort());
+      expect(await repo.findPublicByIds([])).toEqual([]);
     });
 
     it('guarda los cambios de visibilidad al actualizar', async () => {

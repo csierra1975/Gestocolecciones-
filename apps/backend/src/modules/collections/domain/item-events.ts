@@ -9,4 +9,13 @@ export interface ItemAdded extends DomainEvent {
   readonly kind: string;
   readonly platformId: string | null;
   readonly catalogEntryId: string | null;
+  /** Oculto al compartir: las vistas públicas y el portal no lo enseñan. */
+  readonly hidden: boolean;
+}
+
+/** Una colección se ha hecho pública por primera vez (el portal lo anuncia). */
+export interface CollectionPublished extends DomainEvent {
+  readonly type: 'CollectionPublished';
+  readonly collectionId: string;
+  readonly ownerId: string;
 }

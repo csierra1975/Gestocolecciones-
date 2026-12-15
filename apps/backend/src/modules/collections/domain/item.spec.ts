@@ -63,6 +63,7 @@ describe('Item', () => {
         kind: 'game',
         platformId: PS2,
         catalogEntryId: null,
+        hidden: false,
       },
     ]);
     expect(result.value.pullEvents()).toEqual([]);

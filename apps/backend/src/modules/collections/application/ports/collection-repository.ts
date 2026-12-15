@@ -12,6 +12,8 @@ export interface CollectionRepository {
   findShared(id: string): Promise<Collection | null>;
   /** Colecciones públicas de un usuario, de la publicada más recientemente a la más antigua. */
   listPublicByOwner(ownerId: string): Promise<readonly Collection[]>;
+  /** De entre `ids`, las colecciones públicas (para el portal y el feed). */
+  findPublicByIds(ids: readonly string[]): Promise<readonly Collection[]>;
   insert(collection: Collection): Promise<void>;
   /**
    * Guarda una edición solo si la versión almacenada es la anterior a la de `collection`

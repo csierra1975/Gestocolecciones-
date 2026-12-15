@@ -48,6 +48,14 @@ export class DrizzleFollowRepository implements FollowRepository {
     return { followers: followers?.total ?? 0, following: following?.total ?? 0 };
   }
 
+  async followeeIds(userId: string): Promise<readonly string[]> {
+    const rows = await this.db
+      .select({ id: follows.followeeId })
+      .from(follows)
+      .where(eq(follows.followerId, userId));
+    return rows.map((row) => row.id);
+  }
+
   followers(userId: string, page: FollowPageRequest): Promise<FollowPage> {
     return this.page(follows.followeeId, follows.followerId, userId, page);
   }

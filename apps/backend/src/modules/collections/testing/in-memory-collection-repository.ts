@@ -30,6 +30,15 @@ export class InMemoryCollectionRepository implements CollectionRepository {
     return Promise.resolve(found);
   }
 
+  findPublicByIds(ids: readonly string[]): Promise<readonly Collection[]> {
+    return Promise.resolve(
+      ids.flatMap((id) => {
+        const found = this.rows.get(id);
+        return found?.visibility === 'public' ? [found] : [];
+      }),
+    );
+  }
+
   insert(collection: Collection): Promise<void> {
     if (this.rows.has(collection.id)) {
       return Promise.reject(new Error(`Colección duplicada: ${collection.id}`));

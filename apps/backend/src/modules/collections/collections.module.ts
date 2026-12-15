@@ -29,6 +29,7 @@ import {
 } from './application/ports/collection-stats-reader.js';
 import { DrizzleCollectionStatsReader } from './infrastructure/persistence/drizzle-collection-stats-reader.js';
 import { ListItems } from './application/list-items.use-case.js';
+import { FindPublicContent } from './application/public-content.use-case.js';
 import {
   GetSharedCollection,
   GetSharedItem,
@@ -86,8 +87,9 @@ import { CollectionsController } from './interface/collections.controller.js';
     },
     {
       provide: UpdateCollection,
-      inject: [COLLECTION_REPOSITORY, CLOCK],
-      useFactory: (repo: CollectionRepository, clock: Clock) => new UpdateCollection(repo, clock),
+      inject: [COLLECTION_REPOSITORY, CLOCK, DOMAIN_EVENT_PUBLISHER],
+      useFactory: (repo: CollectionRepository, clock: Clock, events: DomainEventPublisher) =>
+        new UpdateCollection(repo, clock, events),
     },
     {
       provide: UpdateCustomFields,
@@ -184,6 +186,12 @@ import { CollectionsController } from './interface/collections.controller.js';
       useFactory: (items: ItemRepository) => new DeleteItem(items),
     },
     {
+      provide: FindPublicContent,
+      inject: [COLLECTION_REPOSITORY, ITEM_READER],
+      useFactory: (collections: CollectionRepository, items: ItemReader) =>
+        new FindPublicContent(collections, items),
+    },
+    {
       provide: GetSharedCollection,
       inject: [COLLECTION_REPOSITORY, ITEM_READER],
       useFactory: (collections: CollectionRepository, items: ItemReader) =>
@@ -224,6 +232,7 @@ import { CollectionsController } from './interface/collections.controller.js';
     ListPublicCollections,
     ListSharedItems,
     GetSharedItem,
+    FindPublicContent,
   ],
 })
 export class CollectionsModule {}

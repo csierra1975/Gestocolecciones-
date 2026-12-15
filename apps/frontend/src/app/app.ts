@@ -30,7 +30,21 @@ import { AuthSessionService } from './data-access/auth/auth-session.service';
         {{ 'app.name' | transloco }}
       </a>
       <nav class="app-nav" [attr.aria-label]="'app.accountNav' | transloco">
+        <a
+          class="app-nav__link"
+          routerLink="/portal"
+          routerLinkActive="app-nav__link--active"
+          ariaCurrentWhenActive="page"
+          >{{ 'app.portal' | transloco }}</a
+        >
         @if (session.isAuthenticated()) {
+          <a
+            class="app-nav__link"
+            routerLink="/feed"
+            routerLinkActive="app-nav__link--active"
+            ariaCurrentWhenActive="page"
+            >{{ 'app.feed' | transloco }}</a
+          >
           <a
             class="app-nav__link"
             routerLink="/collections"

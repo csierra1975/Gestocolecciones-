@@ -4,7 +4,9 @@ export { CollectionsModule } from './collections.module.js';
 export { COLLECTION_REPOSITORY } from './application/ports/collection-repository.js';
 export { ITEM_REPOSITORY } from './application/ports/item-repository.js';
 export { COLLECTION_STATS_READER } from './application/ports/collection-stats-reader.js';
-export type { ItemAdded } from './domain/item-events.js';
+export type { CollectionPublished, ItemAdded } from './domain/item-events.js';
+// Caso de uso que activity usa para saber qué parte de su proyección sigue siendo pública.
+export { FindPublicContent, type PublicContent } from './application/public-content.use-case.js';
 // Caso de uso que media usa para comprobar que un ítem es de la persona.
 export { GetItem } from './application/get-item.use-case.js';
 // Casos de uso que import-export usa para leer la colección y crear o borrar ítems.

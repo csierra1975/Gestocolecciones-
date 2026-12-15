@@ -18,6 +18,8 @@ export interface ItemReader {
   list(spec: ItemSpec, page: ItemPageRequest): Promise<ItemPage>;
   /** Ítem no oculto de una colección, sin filtrar por propietario (vistas públicas). */
   findVisible(collectionId: string, itemId: string): Promise<Item | null>;
+  /** De entre `ids`, los ítems no ocultos (sin filtrar por propietario). */
+  findVisibleByIds(ids: readonly string[]): Promise<readonly Item[]>;
   /** Ítems no ocultos de cada colección; las que no tienen ninguno no aparecen. */
   countVisible(collectionIds: readonly string[]): Promise<ReadonlyMap<string, number>>;
 }

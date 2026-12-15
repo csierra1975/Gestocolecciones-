@@ -39,5 +39,16 @@ export const routes: Routes = [
     loadChildren: () =>
       import('./features/showcase/showcase.routes').then((m) => m.SHOWCASE_ROUTES),
   },
+  {
+    path: 'portal',
+    data: { source: 'portal' },
+    loadComponent: () => import('./features/activity/activity.page').then((m) => m.ActivityPage),
+  },
+  {
+    path: 'feed',
+    canActivate: [authGuard],
+    data: { source: 'feed' },
+    loadComponent: () => import('./features/activity/activity.page').then((m) => m.ActivityPage),
+  },
   { path: '**', redirectTo: '' },
 ];

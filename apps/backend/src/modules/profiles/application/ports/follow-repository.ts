@@ -28,6 +28,8 @@ export interface FollowRepository {
   remove(followerId: string, followeeId: string): Promise<void>;
   isFollowing(followerId: string, followeeId: string): Promise<boolean>;
   counts(userId: string): Promise<FollowCounts>;
+  /** Ids de todas las personas a las que sigue `userId` (para su feed). */
+  followeeIds(userId: string): Promise<readonly string[]>;
   /** Perfiles que siguen a `userId`, del seguimiento más reciente al más antiguo. */
   followers(userId: string, page: FollowPageRequest): Promise<FollowPage>;
   /** Perfiles a los que sigue `userId`, del seguimiento más reciente al más antiguo. */

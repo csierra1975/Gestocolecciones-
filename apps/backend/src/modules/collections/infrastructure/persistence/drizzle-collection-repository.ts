@@ -53,6 +53,15 @@ export class DrizzleCollectionRepository implements CollectionRepository {
     return rows.map(toCollection);
   }
 
+  async findPublicByIds(ids: readonly string[]): Promise<readonly Collection[]> {
+    if (ids.length === 0) return [];
+    const rows = await this.db
+      .select()
+      .from(collections)
+      .where(and(inArray(collections.id, [...ids]), eq(collections.visibility, 'public')));
+    return rows.map(toCollection);
+  }
+
   async insert(collection: Collection): Promise<void> {
     await this.db.insert(collections).values(toRow(collection));
   }
