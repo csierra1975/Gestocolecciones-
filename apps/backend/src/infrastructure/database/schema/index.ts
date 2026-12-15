@@ -9,3 +9,4 @@ export * from '../../../modules/profiles/infrastructure/persistence/profiles.sch
 export * from '../../../modules/activity/infrastructure/persistence/activity.schema.js';
 export * from '../../../modules/social/infrastructure/persistence/social.schema.js';
 export * from '../../../modules/notifications/infrastructure/persistence/notifications.schema.js';
+export * from '../../../modules/messaging/infrastructure/persistence/messaging.schema.js';

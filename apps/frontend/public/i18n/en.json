@@ -9,7 +9,8 @@
     "collections": "My collections",
     "portal": "What's new",
     "feed": "Your feed",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "messages": "Messages"
   },
   "home": {
     "title": "Welcome",
@@ -682,7 +683,8 @@
         "followers": "No followers yet.",
         "following": "Not following anyone yet."
       }
-    }
+    },
+    "message": "Send message"
   },
   "showcase": {
     "sharedBy": "Collection by {{name}}",
@@ -772,5 +774,34 @@
     "new_comment_collection": "commented on your collection",
     "new_comment_item": "commented on your item",
     "open": "View"
+  },
+  "messages": {
+    "title": "Messages",
+    "list": "Conversations",
+    "empty": "You have no conversations yet. Message someone from their profile.",
+    "pick": "Pick a conversation.",
+    "newTo": "New message to @{{handle}}",
+    "back": "Back",
+    "you": "You:",
+    "unread": "Unread",
+    "older": "Earlier messages",
+    "label": "Message",
+    "placeholder": "Write a message…",
+    "send": "Send",
+    "hint": "Text only. Links open in a new tab and are never previewed: only open the ones you trust.",
+    "externalLink": "external link to {{host}}",
+    "errors": {
+      "profile_required": "You need a profile to send messages.",
+      "recipient_not_found": "Nobody has that handle.",
+      "recipient_unavailable": "That person is no longer available.",
+      "conversation_not_found": "We could not find that conversation.",
+      "cannot_message_self": "You cannot message yourself.",
+      "message_empty": "The message is empty.",
+      "message_too_long": "The message is too long.",
+      "links_not_allowed_yet": "New accounts cannot send links yet.",
+      "too_many_links": "A message can carry at most two links.",
+      "message_flagged_as_spam": "This message looks like spam and was not sent.",
+      "too_many_requests": "You have reached today’s message limit. Try again later."
+    }
   }
 }

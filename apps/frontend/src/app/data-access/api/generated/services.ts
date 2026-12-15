@@ -11,6 +11,7 @@ export { ItemsService } from './services/items.service';
 export { PhotosService } from './services/photos.service';
 export { HealthService } from './services/health.service';
 export { MeService } from './services/me.service';
+export { MessagingService } from './services/messaging.service';
 export { ActivityService } from './services/activity.service';
 export { NotificationsService } from './services/notifications.service';
 export { ProfilesService } from './services/profiles.service';

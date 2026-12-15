@@ -18,3 +18,4 @@ export * from './showcase.js';
 export * from './activity.js';
 export * from './social.js';
 export * from './notifications.js';
+export * from './messaging.js';

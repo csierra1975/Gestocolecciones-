@@ -61,6 +61,14 @@ import { profileErrorKey, toApiError } from './profile-feedback';
                 }}</a>
               }
               @case ('other') {
+                <a
+                  pButton
+                  severity="contrast"
+                  [outlined]="true"
+                  routerLink="/messages"
+                  [queryParams]="{ to: profile.handle }"
+                  >{{ 'profile.message' | transloco }}</a
+                >
                 <p-button
                   severity="contrast"
                   [outlined]="following()"
@@ -187,6 +195,9 @@ import { profileErrorKey, toApiError } from './profile-feedback';
       gap: 1rem;
     }
     .follow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
       position: relative;
       z-index: 1;
     }
