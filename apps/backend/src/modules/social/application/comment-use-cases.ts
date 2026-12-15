@@ -1,4 +1,5 @@
 import type { Clock } from '../../../shared-kernel/application/ports/clock.js';
+import type { DomainEventPublisher } from '../../../shared-kernel/application/ports/domain-event-publisher.js';
 import type { IdGenerator } from '../../../shared-kernel/application/ports/id-generator.js';
 import type { RateLimiter } from '../../../shared-kernel/application/ports/rate-limiter.js';
 import {
@@ -10,6 +11,7 @@ import {
 } from '../../../shared-kernel/domain/domain-error.js';
 import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
 import { Comment, type TargetKind } from '../domain/comment.js';
+import type { CommentPosted } from '../domain/social-events.js';
 import type { CommentCursor, CommentRepository } from './ports/comment-repository.js';
 import type { AuthorRef, Authors, PublicTargets } from './ports/social-sources.js';
 
@@ -40,6 +42,7 @@ export class PostComment {
     private readonly limiter: RateLimiter,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
+    private readonly events: DomainEventPublisher,
   ) {}
 
   async execute(command: {
@@ -66,7 +69,8 @@ export class PostComment {
     if (!author) {
       return err(new ConflictError('profile_required'));
     }
-    if (!(await this.targets.isPublic(command.kind, command.targetId))) {
+    const target = await this.targets.locate(command.kind, command.targetId);
+    if (!target) {
       return err(targetNotFound());
     }
     const isNew = now.getTime() - author.since.getTime() < NEW_ACCOUNT_DAYS * DAY_MS;
@@ -79,6 +83,19 @@ export class PostComment {
       return err(new TooManyRequestsError(Math.max(1, Math.ceil(decision.retryAfterMs / 1000))));
     }
     await this.comments.save(created.value);
+    const event: CommentPosted = {
+      type: 'CommentPosted',
+      occurredAt: now,
+      commentId: created.value.id,
+      authorId: author.userId,
+      authorHandle: author.handle,
+      authorDisplayName: author.displayName,
+      targetKind: command.kind,
+      targetId: command.targetId,
+      collectionId: target.collectionId,
+      ownerId: target.ownerId,
+    };
+    await this.events.publish([event]);
     return ok({ comment: created.value, author });
   }
 }

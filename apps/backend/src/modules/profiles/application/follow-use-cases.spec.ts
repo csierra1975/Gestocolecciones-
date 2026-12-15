@@ -1,4 +1,5 @@
 import { FixedClock } from '../../../shared-kernel/testing/fixed-clock.js';
+import { RecordingEventPublisher } from '../../../shared-kernel/testing/recording-event-publisher.js';
 import { InMemoryFollowRepository } from '../testing/in-memory-follow-repository.js';
 import { InMemoryProfileRepository } from '../testing/in-memory-profile-repository.js';
 import {
@@ -28,8 +29,10 @@ async function setup() {
       details: { handle: handle ?? '', displayName: null, bio: null, country: null },
     });
   }
+  const events = new RecordingEventPublisher();
   return {
-    follow: new FollowProfile(profiles, follows, clock),
+    events,
+    follow: new FollowProfile(profiles, follows, clock, events),
     unfollow: new UnfollowProfile(profiles, follows),
     status: new GetFollowStatus(profiles, follows),
     counts: new GetFollowCounts(follows),
@@ -38,6 +41,22 @@ async function setup() {
 }
 
 describe('seguir a coleccionistas', () => {
+  it('anuncia solo los seguimientos nuevos, con el alias de quien sigue', async () => {
+    const s = await setup();
+    await s.follow.execute({ userId: BOB, handle: 'ada_retro' });
+    await s.follow.execute({ userId: BOB, handle: 'ada_retro' });
+    expect(s.events.published).toEqual([
+      {
+        type: 'FollowCreated',
+        occurredAt: new Date('2026-01-01T00:00:00.000Z'),
+        followerId: BOB,
+        followeeId: ADA,
+        followerHandle: 'bob_snes',
+        followerDisplayName: null,
+      },
+    ]);
+  });
+
   it('sigue por alias, lo cuenta y lo lista en las dos direcciones', async () => {
     const t = await setup();
     expect((await t.follow.execute({ userId: BOB, handle: '@ADA_RETRO' })).ok).toBe(true);

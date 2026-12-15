@@ -2,6 +2,10 @@ import { Module } from '@nestjs/common';
 import { DRIZZLE, type Database } from '../../infrastructure/database/database.module.js';
 import { CLOCK, type Clock } from '../../shared-kernel/application/ports/clock.js';
 import {
+  DOMAIN_EVENT_PUBLISHER,
+  type DomainEventPublisher,
+} from '../../shared-kernel/application/ports/domain-event-publisher.js';
+import {
   ID_GENERATOR,
   type IdGenerator,
 } from '../../shared-kernel/application/ports/id-generator.js';
@@ -104,7 +108,15 @@ import {
     },
     {
       provide: PostComment,
-      inject: [COMMENT_REPOSITORY, PUBLIC_TARGETS, AUTHORS, RATE_LIMITER, ID_GENERATOR, CLOCK],
+      inject: [
+        COMMENT_REPOSITORY,
+        PUBLIC_TARGETS,
+        AUTHORS,
+        RATE_LIMITER,
+        ID_GENERATOR,
+        CLOCK,
+        DOMAIN_EVENT_PUBLISHER,
+      ],
       useFactory: (
         comments: CommentRepository,
         targets: PublicTargets,
@@ -112,7 +124,8 @@ import {
         limiter: RateLimiter,
         ids: IdGenerator,
         clock: Clock,
-      ) => new PostComment(comments, targets, authors, limiter, ids, clock),
+        events: DomainEventPublisher,
+      ) => new PostComment(comments, targets, authors, limiter, ids, clock, events),
     },
     {
       provide: ListComments,

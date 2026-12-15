@@ -14,11 +14,13 @@ import { follows, profiles } from './profiles.schema.js';
 export class DrizzleFollowRepository implements FollowRepository {
   constructor(private readonly db: Database) {}
 
-  async add(followerId: string, followeeId: string, at: Date): Promise<void> {
-    await this.db
+  async add(followerId: string, followeeId: string, at: Date): Promise<boolean> {
+    const inserted = await this.db
       .insert(follows)
       .values({ followerId, followeeId, createdAt: at })
-      .onConflictDoNothing();
+      .onConflictDoNothing()
+      .returning({ id: follows.followerId });
+    return inserted.length === 1;
   }
 
   async remove(followerId: string, followeeId: string): Promise<void> {

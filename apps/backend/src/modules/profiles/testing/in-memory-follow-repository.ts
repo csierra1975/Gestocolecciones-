@@ -19,10 +19,11 @@ export class InMemoryFollowRepository implements FollowRepository {
 
   constructor(private readonly profiles: ProfileRepository) {}
 
-  add(followerId: string, followeeId: string, at: Date): Promise<void> {
+  add(followerId: string, followeeId: string, at: Date): Promise<boolean> {
     const key = `${followerId}:${followeeId}`;
-    if (!this.rows.has(key)) this.rows.set(key, { followerId, followeeId, createdAt: at });
-    return Promise.resolve();
+    if (this.rows.has(key)) return Promise.resolve(false);
+    this.rows.set(key, { followerId, followeeId, createdAt: at });
+    return Promise.resolve(true);
   }
 
   remove(followerId: string, followeeId: string): Promise<void> {

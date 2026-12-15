@@ -17,3 +17,4 @@ export * from './profile-limits.js';
 export * from './showcase.js';
 export * from './activity.js';
 export * from './social.js';
+export * from './notifications.js';

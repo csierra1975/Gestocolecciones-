@@ -8,7 +8,8 @@
     "logout": "Cerrar sesión",
     "collections": "Mis colecciones",
     "portal": "Novedades",
-    "feed": "Tu feed"
+    "feed": "Tu feed",
+    "notifications": "Avisos"
   },
   "home": {
     "title": "Bienvenido",
@@ -757,5 +758,19 @@
         "condition": "Estado"
       }
     }
+  },
+  "notifications": {
+    "title": "Avisos",
+    "intro": "Lo que pasa alrededor de tus colecciones y tu perfil.",
+    "empty": "Todavía no tienes avisos.",
+    "markAll": "Marcar todo como leído",
+    "markRead": "Marcar como leído",
+    "unread": "Sin leer",
+    "bell": "Avisos, {{count}} sin leer",
+    "bellNone": "Avisos",
+    "new_follower": "ha empezado a seguirte",
+    "new_comment_collection": "ha comentado en tu colección",
+    "new_comment_item": "ha comentado en tu ítem",
+    "open": "Ver"
   }
 }

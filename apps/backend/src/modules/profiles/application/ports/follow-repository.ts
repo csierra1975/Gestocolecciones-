@@ -23,8 +23,8 @@ export interface FollowCounts {
 
 /** Seguimientos entre perfiles. */
 export interface FollowRepository {
-  /** Idempotente: seguir dos veces no cambia nada (ni la fecha). */
-  add(followerId: string, followeeId: string, at: Date): Promise<void>;
+  /** Idempotente: seguir dos veces no cambia nada (ni la fecha). Devuelve `true` si es un seguimiento nuevo. */
+  add(followerId: string, followeeId: string, at: Date): Promise<boolean>;
   remove(followerId: string, followeeId: string): Promise<void>;
   isFollowing(followerId: string, followeeId: string): Promise<boolean>;
   counts(userId: string): Promise<FollowCounts>;

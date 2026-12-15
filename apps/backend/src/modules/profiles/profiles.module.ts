@@ -2,6 +2,10 @@ import { Module } from '@nestjs/common';
 import { DRIZZLE, type Database } from '../../infrastructure/database/database.module.js';
 import { CLOCK, type Clock } from '../../shared-kernel/application/ports/clock.js';
 import {
+  DOMAIN_EVENT_PUBLISHER,
+  type DomainEventPublisher,
+} from '../../shared-kernel/application/ports/domain-event-publisher.js';
+import {
   PROFILE_REPOSITORY,
   type ProfileRepository,
 } from './application/ports/profile-repository.js';
@@ -59,9 +63,13 @@ import {
     },
     {
       provide: FollowProfile,
-      inject: [PROFILE_REPOSITORY, FOLLOW_REPOSITORY, CLOCK],
-      useFactory: (profiles: ProfileRepository, follows: FollowRepository, clock: Clock) =>
-        new FollowProfile(profiles, follows, clock),
+      inject: [PROFILE_REPOSITORY, FOLLOW_REPOSITORY, CLOCK, DOMAIN_EVENT_PUBLISHER],
+      useFactory: (
+        profiles: ProfileRepository,
+        follows: FollowRepository,
+        clock: Clock,
+        events: DomainEventPublisher,
+      ) => new FollowProfile(profiles, follows, clock, events),
     },
     {
       provide: UnfollowProfile,

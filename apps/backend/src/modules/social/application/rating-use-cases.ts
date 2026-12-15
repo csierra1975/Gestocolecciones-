@@ -47,11 +47,11 @@ export class RateTarget {
     if (!isValidVote(command.value)) {
       return err(invalid('value', 'invalid_rating'));
     }
-    const owner = await this.targets.ownerOf(command.kind, command.targetId);
-    if (owner === null) {
+    const found = await this.targets.locate(command.kind, command.targetId);
+    if (found === null) {
       return err(targetNotFound());
     }
-    if (owner === command.userId) {
+    if (found.ownerId === command.userId) {
       return err(new ForbiddenError('cannot_rate_own'));
     }
     const decision = await this.limiter.hit(

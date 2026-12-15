@@ -50,5 +50,11 @@ export const routes: Routes = [
     data: { source: 'feed' },
     loadComponent: () => import('./features/activity/activity.page').then((m) => m.ActivityPage),
   },
+  {
+    path: 'notifications',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/notifications/notifications.page').then((m) => m.NotificationsPage),
+  },
   { path: '**', redirectTo: '' },
 ];

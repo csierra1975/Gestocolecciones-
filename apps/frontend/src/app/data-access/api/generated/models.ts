@@ -30,6 +30,7 @@ export type { LikeStatus } from './models/like-status';
 export type { Liveness } from './models/liveness';
 export type { LoginRequest } from './models/login-request';
 export type { MyRatings } from './models/my-ratings';
+export type { NotificationPage } from './models/notification-page';
 export type { Photo } from './models/photo';
 export type { PhotoList } from './models/photo-list';
 export type { PlatformList } from './models/platform-list';

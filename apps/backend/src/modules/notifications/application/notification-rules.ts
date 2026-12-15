@@ -1,0 +1,72 @@
+import * as z from 'zod';
+import type { Notification as NotificationEntity } from '../domain/notification.js';
+import { Notification } from '../domain/notification.js';
+import type { OutboxEvent } from '../domain/outbox-event.js';
+
+/** Tipos de evento de dominio que producen avisos: los únicos que entran al outbox. */
+export const NOTIFIABLE_EVENT_TYPES = ['FollowCreated', 'CommentPosted'] as const;
+
+const actor = (handle: string, displayName: string | null) => ({ handle, displayName });
+
+const followCreated = z.object({
+  followerId: z.uuid(),
+  followeeId: z.uuid(),
+  followerHandle: z.string(),
+  followerDisplayName: z.string().nullable(),
+});
+
+const commentPosted = z.object({
+  authorId: z.uuid(),
+  authorHandle: z.string(),
+  authorDisplayName: z.string().nullable(),
+  targetKind: z.enum(['collections', 'items']),
+  targetId: z.uuid(),
+  collectionId: z.uuid(),
+  ownerId: z.uuid(),
+});
+
+/**
+ * A quién avisa cada evento y de qué. Un evento mal formado no produce avisos (y se da por
+ * procesado: reintentarlo no lo arreglaría). Nadie recibe avisos de lo que hace él mismo.
+ */
+export function notificationsFor(event: OutboxEvent, newId: () => string): NotificationEntity[] {
+  if (event.type === 'FollowCreated') {
+    const parsed = followCreated.safeParse(event.payload);
+    if (!parsed.success || parsed.data.followerId === parsed.data.followeeId) return [];
+    const e = parsed.data;
+    return [
+      Notification.create({
+        id: newId(),
+        recipientId: e.followeeId,
+        type: 'new_follower',
+        payload: {
+          actor: actor(e.followerHandle, e.followerDisplayName),
+          collectionId: null,
+          itemId: null,
+        },
+        outboxEventId: event.id,
+        createdAt: event.createdAt,
+      }),
+    ];
+  }
+  if (event.type === 'CommentPosted') {
+    const parsed = commentPosted.safeParse(event.payload);
+    if (!parsed.success || parsed.data.authorId === parsed.data.ownerId) return [];
+    const e = parsed.data;
+    return [
+      Notification.create({
+        id: newId(),
+        recipientId: e.ownerId,
+        type: 'new_comment',
+        payload: {
+          actor: actor(e.authorHandle, e.authorDisplayName),
+          collectionId: e.collectionId,
+          itemId: e.targetKind === 'items' ? e.targetId : null,
+        },
+        outboxEventId: event.id,
+        createdAt: event.createdAt,
+      }),
+    ];
+  }
+  return [];
+}

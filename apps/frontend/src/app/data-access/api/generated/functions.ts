@@ -83,6 +83,14 @@ export type { GetMyFeed$Params as GetMyFeed$Params } from './fn/activity/get-my-
 export { getMyFeed as getMyFeed } from './fn/activity/get-my-feed';
 export type { GetPortal$Params as GetPortal$Params } from './fn/activity/get-portal';
 export { getPortal as getPortal } from './fn/activity/get-portal';
+export type { ListNotifications$Params as ListNotifications$Params } from './fn/notifications/list-notifications';
+export { listNotifications as listNotifications } from './fn/notifications/list-notifications';
+export type { MarkNotificationRead$Params as MarkNotificationRead$Params } from './fn/notifications/mark-notification-read';
+export { markNotificationRead as markNotificationRead } from './fn/notifications/mark-notification-read';
+export type { MarkAllNotificationsRead$Params as MarkAllNotificationsRead$Params } from './fn/notifications/mark-all-notifications-read';
+export { markAllNotificationsRead as markAllNotificationsRead } from './fn/notifications/mark-all-notifications-read';
+export type { StreamNotifications$Params as StreamNotifications$Params } from './fn/notifications/stream-notifications';
+export { streamNotifications as streamNotifications } from './fn/notifications/stream-notifications';
 export type { GetMyProfile$Params as GetMyProfile$Params } from './fn/profiles/get-my-profile';
 export { getMyProfile as getMyProfile } from './fn/profiles/get-my-profile';
 export type { SaveMyProfile$Params as SaveMyProfile$Params } from './fn/profiles/save-my-profile';

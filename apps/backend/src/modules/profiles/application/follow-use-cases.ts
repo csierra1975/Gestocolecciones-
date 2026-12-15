@@ -1,4 +1,5 @@
 import type { Clock } from '../../../shared-kernel/application/ports/clock.js';
+import type { DomainEventPublisher } from '../../../shared-kernel/application/ports/domain-event-publisher.js';
 import {
   ConflictError,
   ValidationError,
@@ -6,6 +7,7 @@ import {
 } from '../../../shared-kernel/domain/domain-error.js';
 import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
 import { normalizeHandle, type Profile } from '../domain/profile.js';
+import type { FollowCreated } from '../domain/profile-events.js';
 import type {
   FollowCounts,
   FollowCursor,
@@ -34,6 +36,7 @@ export class FollowProfile {
     private readonly profiles: ProfileRepository,
     private readonly follows: FollowRepository,
     private readonly clock: Clock,
+    private readonly events: DomainEventPublisher,
   ) {}
 
   async execute(command: {
@@ -43,8 +46,22 @@ export class FollowProfile {
     const target = await findTarget(this.profiles, command.handle);
     if (!target.ok) return target;
     if (target.value.userId === command.userId) return err(cannotFollowSelf());
-    if (!(await this.profiles.findByUserId(command.userId))) return err(profileRequired());
-    await this.follows.add(command.userId, target.value.userId, this.clock.now());
+    const follower = await this.profiles.findByUserId(command.userId);
+    if (!follower) return err(profileRequired());
+    const now = this.clock.now();
+    // Solo un seguimiento nuevo se anuncia: repetir la petición no avisa otra vez.
+    if (await this.follows.add(command.userId, target.value.userId, now)) {
+      const details = follower.toProps();
+      const event: FollowCreated = {
+        type: 'FollowCreated',
+        occurredAt: now,
+        followerId: command.userId,
+        followeeId: target.value.userId,
+        followerHandle: details.handle,
+        followerDisplayName: details.displayName,
+      };
+      await this.events.publish([event]);
+    }
     return ok(undefined);
   }
 }
