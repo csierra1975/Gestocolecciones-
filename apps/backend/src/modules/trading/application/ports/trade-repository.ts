@@ -1,4 +1,12 @@
+import type { TradeReview } from '../../domain/trade-review.js';
 import type { Trade, TradeStatus } from '../../domain/trade.js';
+
+/** Lo público de cómo intercambia una persona. */
+export interface ReputationSummary {
+  readonly completedTrades: number;
+  readonly reviewCount: number;
+  readonly ratingSum: number;
+}
 
 export interface Cursor {
   /** Fecha ISO de la última actualización del último intercambio de la página. */
@@ -26,6 +34,12 @@ export interface TradeRepository {
     limit: number,
     after?: Cursor,
   ): Promise<Page<Trade>>;
+  /** Guarda la valoración; false si esa persona ya había valorado ese intercambio. */
+  insertReview(review: TradeReview): Promise<boolean>;
+  /** Las valoraciones que `reviewerId` ha hecho en esos intercambios. */
+  reviewsBy(reviewerId: string, tradeIds: readonly string[]): Promise<readonly TradeReview[]>;
+  /** Intercambios completados y valoraciones recibidas por la persona. */
+  reputationOf(userId: string): Promise<ReputationSummary>;
 }
 
 export const TRADE_REPOSITORY = Symbol('TradeRepository');

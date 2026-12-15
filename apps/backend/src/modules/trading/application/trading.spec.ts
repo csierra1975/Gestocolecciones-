@@ -8,11 +8,13 @@ import {
   AcceptTrade,
   CancelTrade,
   ConfirmTrade,
+  GetReputation,
   GetTrade,
   ListTrades,
   NEW_ACCOUNT_PROPOSALS_PER_DAY,
   ProposeTrade,
   RejectTrade,
+  ReviewTrade,
 } from './trading-use-cases.js';
 
 const ADA = 'user-ada';
@@ -62,6 +64,8 @@ function fixture(people = [person(ADA), person(BOB), person(CAT)]) {
     reject: new RejectTrade(trades, directory, clock, events),
     cancel: new CancelTrade(trades, directory, clock, events),
     confirm: new ConfirmTrade(trades, directory, inventory, clock, events),
+    review: new ReviewTrade(trades, directory, clock),
+    reputation: new GetReputation(trades, directory),
     get: new GetTrade(trades, directory),
     list: new ListTrades(trades, directory),
   };
@@ -344,5 +348,63 @@ describe('consultar', () => {
     const open = await f.list.execute({ userId: ADA, status: 'proposed', limit: 10 });
     expect(open.views).toHaveLength(1);
     expect((await f.list.execute({ userId: CAT, limit: 10 })).views).toEqual([]);
+  });
+});
+
+const completed = async (f: Fixture) => {
+  const tradeId = await accepted(f);
+  await f.confirm.execute({ userId: ADA, tradeId });
+  await f.confirm.execute({ userId: BOB, tradeId });
+  return tradeId;
+};
+
+describe('valorar y reputación', () => {
+  it('cada parte valora una vez a la otra tras completarse, y solo ella lo ve en su vista', async () => {
+    const f = fixture();
+    const tradeId = await completed(f);
+    const result = await f.review.execute({ userId: ADA, tradeId, rating: 5, comment: ' Genial ' });
+    expect(result.ok && result.value.review?.toProps()).toMatchObject({
+      rating: 5,
+      comment: 'Genial',
+      reviewerId: ADA,
+      revieweeId: BOB,
+    });
+    const bobView = await f.get.execute({ userId: BOB, tradeId });
+    expect(bobView.ok && bobView.value.review).toBeNull();
+    expect(code(await f.review.execute({ userId: ADA, tradeId, rating: 1 }))).toBe(
+      'review_already_sent',
+    );
+    expect(code(await f.review.execute({ userId: BOB, tradeId, rating: 4 }))).toBe('ok');
+  });
+
+  it('no se valora un intercambio sin completar, ajeno ni con datos inválidos', async () => {
+    const f = fixture();
+    const open = await accepted(f);
+    expect(code(await f.review.execute({ userId: ADA, tradeId: open, rating: 5 }))).toBe(
+      'trade_not_completed',
+    );
+    const g = fixture();
+    const done = await completed(g);
+    expect(code(await g.review.execute({ userId: CAT, tradeId: done, rating: 5 }))).toBe(
+      'trade_not_found',
+    );
+    for (const bad of [{ rating: 0 }, { rating: 6 }, { rating: 5, comment: 'mira www.x.es' }]) {
+      expect(code(await g.review.execute({ userId: ADA, tradeId: done, ...bad }))).toBe(
+        'validation_failed',
+      );
+    }
+  });
+
+  it('la reputación pública cuenta intercambios y promedia con un decimal', async () => {
+    const f = fixture();
+    expect(await f.reputation.execute({ handle: 'bob' })).toMatchObject({
+      value: { completedTrades: 0, reviewCount: 0, averageRating: null },
+    });
+    const tradeId = await completed(f);
+    await f.review.execute({ userId: ADA, tradeId, rating: 5 });
+    expect(await f.reputation.execute({ handle: 'bob' })).toMatchObject({
+      value: { handle: 'bob', completedTrades: 1, reviewCount: 1, averageRating: 5 },
+    });
+    expect(code(await f.reputation.execute({ handle: 'nadie' }))).toBe('profile_not_found');
   });
 });

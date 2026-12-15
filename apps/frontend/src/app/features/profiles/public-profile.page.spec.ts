@@ -22,6 +22,27 @@ async function setup(handle: string) {
 }
 
 describe('PublicProfilePage', () => {
+  it('enseña la reputación como intercambiadora si la hay', async () => {
+    const http = await setup('ada_retro');
+    http.expectOne(`${API}/profiles/ada_retro`).flush({
+      handle: 'ada_retro',
+      displayName: 'Ada',
+      bio: null,
+      country: null,
+      memberSince: '2026-03-01T10:00:00.000Z',
+      followers: 0,
+      following: 0,
+    });
+    (await vi.waitFor(() => http.expectOne(`${API}/profiles/ada_retro/reputation`))).flush({
+      handle: 'ada_retro',
+      completedTrades: 3,
+      reviewCount: 2,
+      averageRating: 4.5,
+    });
+    expect(await screen.findByText('3 intercambios completados')).toBeTruthy();
+    expect(screen.getByText('Valoración media 4.5/5 (2)')).toBeTruthy();
+  });
+
   it('enseña nombre, alias, biografía, país y antigüedad', async () => {
     const http = await setup('ada_retro');
     http.expectOne(`${API}/profiles/ada_retro`).flush({

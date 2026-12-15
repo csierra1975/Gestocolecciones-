@@ -61,6 +61,10 @@ export const tradeSchema = z.object({
   confirmedByThem: z.boolean(),
   /** Para el bloqueo optimista: se devuelve en `expectedVersion`. */
   version: z.number().int(),
+  /** Mi valoración de la otra persona, si ya la hice. */
+  review: z.object({ rating: z.number().int(), comment: z.string().nullable() }).nullable(),
+  /** Si el intercambio está completado y todavía no he valorado a la otra persona. */
+  canReview: z.boolean(),
   /** Qué puede hacer quien consulta ahora mismo. */
   actions: z.array(z.enum(['accept', 'reject', 'cancel', 'confirm'])),
   createdAt: z.iso.datetime(),
@@ -80,3 +84,25 @@ export const tradePageSchema = z.object({
   nextCursor: z.string().nullable(),
 });
 export type TradePage = z.infer<typeof tradePageSchema>;
+
+export const TRADE_REVIEW_COMMENT_MAX_LENGTH = 500;
+
+/** POST /me/trades/{id}/review: valoración de la otra parte de un intercambio completado. */
+export const reviewTradeRequestSchema = z.strictObject({
+  rating: z.number().int().min(1).max(5),
+  comment: z
+    .string()
+    .max(TRADE_REVIEW_COMMENT_MAX_LENGTH * 2)
+    .optional(),
+});
+export type ReviewTradeRequest = z.infer<typeof reviewTradeRequestSchema>;
+
+/** GET /profiles/{handle}/reputation: lo que cualquiera puede saber de cómo intercambia una persona. */
+export const reputationSchema = z.object({
+  handle: z.string(),
+  completedTrades: z.number().int(),
+  reviewCount: z.number().int(),
+  /** Media de las valoraciones recibidas (1 a 5), o null si todavía no tiene. */
+  averageRating: z.number().nullable(),
+});
+export type Reputation = z.infer<typeof reputationSchema>;

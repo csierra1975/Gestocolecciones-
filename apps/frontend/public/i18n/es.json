@@ -962,7 +962,21 @@
       "trade_item_unavailable": "Alguno de los ítems ya no está disponible. Cancela el intercambio.",
       "too_many_requests": "Has llegado al límite de propuestas de hoy. Inténtalo más tarde.",
       "collection_not_found": "Esa colección no existe o no es tuya.",
-      "validation_failed": "Revisa los campos."
+      "validation_failed": "Revisa los campos.",
+      "trade_not_completed": "Solo se puede valorar un intercambio completado.",
+      "review_already_sent": "Ya has valorado este intercambio.",
+      "invalid_value": "La valoración tiene que ir de 1 a 5."
+    },
+    "talk": "Hablar por mensaje",
+    "yourReview": "Tu valoración: {{rating}}/5. {{comment}}",
+    "reviewRating": "Valora a la otra persona",
+    "reviewComment": "Comentario (opcional, sin enlaces)",
+    "sendReview": "Enviar valoración",
+    "reputation": {
+      "title": "Intercambios",
+      "trades": "{{count}} intercambios completados",
+      "rating": "Valoración media {{average}}/5 ({{count}})",
+      "noReviews": "Sin valoraciones todavía"
     }
   }
 }

@@ -51,6 +51,7 @@ export interface PersonRef {
 
 /** Perfiles públicos de las personas (lo sabe `profiles`). */
 export interface Directory {
+  findByHandle(handle: string): Promise<PersonRef | null>;
   find(userIds: readonly string[]): Promise<PersonRef[]>;
 }
 

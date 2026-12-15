@@ -3,6 +3,7 @@ import {
   itemPageSchema,
   itemSchema,
   problemDetailsSchema,
+  reputationSchema,
   tradePageSchema,
   tradeSchema,
 } from '@gestocolecciones/contracts';
@@ -232,5 +233,50 @@ describe('Intercambios (e2e)', () => {
     const again = await propose();
     expect(again.statusCode).toBe(409);
     expect(problemDetailsSchema.parse(again.json()).code).toBe('trade_already_open');
+  });
+
+  it('tras completarse cada parte valora a la otra una vez y la reputación pública lo refleja', async () => {
+    const proposed = await proposeOk();
+    await api('POST', `/me/trades/${proposed.id}/accept`, bob, {
+      targetCollectionId: bobCollection,
+    });
+    const early = await api('POST', `/me/trades/${proposed.id}/review`, ada, { rating: 5 });
+    expect(early.statusCode).toBe(409);
+    await api('POST', `/me/trades/${proposed.id}/confirm`, ada, {});
+    await api('POST', `/me/trades/${proposed.id}/confirm`, bob, {});
+
+    const done = tradeSchema.parse((await api('GET', `/me/trades/${proposed.id}`, ada)).json());
+    expect(done).toMatchObject({ status: 'completed', canReview: true, review: null });
+
+    const reviewed = await api('POST', `/me/trades/${proposed.id}/review`, ada, {
+      rating: 4,
+      comment: 'Todo correcto',
+    });
+    expect(reviewed.statusCode).toBe(201);
+    expect(tradeSchema.parse(reviewed.json())).toMatchObject({
+      canReview: false,
+      review: { rating: 4, comment: 'Todo correcto' },
+    });
+    const again = await api('POST', `/me/trades/${proposed.id}/review`, ada, { rating: 1 });
+    expect(problemDetailsSchema.parse(again.json()).code).toBe('review_already_sent');
+    expect(
+      (await api('POST', `/me/trades/${proposed.id}/review`, ada, { rating: 9 })).statusCode,
+    ).toBe(400);
+    expect(
+      (await api('POST', `/me/trades/${proposed.id}/review`, cat, { rating: 5 })).statusCode,
+    ).toBe(404);
+
+    // La reputación es pública: no hace falta sesión y no expone ids.
+    const res = await t.app.inject({ method: 'GET', url: '/api/v1/profiles/bob/reputation' });
+    expect(res.statusCode).toBe(200);
+    expect(reputationSchema.parse(res.json())).toEqual({
+      handle: 'bob',
+      completedTrades: 1,
+      reviewCount: 1,
+      averageRating: 4,
+    });
+    expect(res.body).not.toContain(BOB_ID);
+    const missing = await t.app.inject({ method: 'GET', url: '/api/v1/profiles/nadie/reputation' });
+    expect(missing.statusCode).toBe(404);
   });
 });

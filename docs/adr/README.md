@@ -4,39 +4,40 @@ Cada decisión relevante se registra aquí con su contexto, la decisión, las al
 
 Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus fases.
 
-| ADR                                                   | Decisión                                                                                | Estado    |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------------- | --------- |
-| [001](001-monolito-modular-hexagonal.md)              | Monolito modular con arquitectura hexagonal                                             | Aceptada  |
-| [002](002-nestjs-capa-exterior.md)                    | NestJS (con Fastify) solo como capa exterior                                            | Aceptada  |
-| [003](003-postgresql-columnas-jsonb.md)               | PostgreSQL con columnas relacionales y JSONB                                            | Aceptada  |
-| [004](004-tipos-coleccion-en-codigo.md)               | Tipos de colección como definiciones en código y versionadas                            | Propuesta |
-| [005](005-ficha-y-copia.md)                           | Separar la ficha de la obra (CatalogEntry) de la copia (Item)                           | Propuesta |
-| [006](006-igdb-rawg.md)                               | IGDB como proveedor principal y RAWG como respaldo                                      | Propuesta |
-| [007](007-jwt-y-refresh-cookie.md)                    | JWT corto en memoria y refresh token opaco en cookie HttpOnly                           | Aceptada  |
-| [008](008-drizzle-orm.md)                             | Drizzle ORM detrás de repositorios                                                      | Aceptada  |
-| [009](009-credenciales-argon2id-hibp.md)              | Credenciales con Argon2id y comprobación de contraseñas filtradas                       | Aceptada  |
-| [010](010-registro-sin-enumeracion-y-emails.md)       | Registro sin enumeración de cuentas y emails por puerto                                 | Aceptada  |
-| [011](011-rate-limiting-y-bloqueo-progresivo.md)      | Rate limiting en Redis y bloqueo progresivo de login                                    | Aceptada  |
-| [012](012-openapi-desde-zod-y-cliente-generado.md)    | OpenAPI 3.1 desde Zod y cliente Angular generado                                        | Aceptada  |
-| [013](013-opentelemetry-trazas.md)                    | OpenTelemetry: trazas HTTP, PostgreSQL y Redis enlazadas con los logs                   | Aceptada  |
-| [014](014-validacion-de-campos-por-estrategias.md)    | Validación de campos con estrategias por tipo de dato detrás de un puerto               | Aceptada  |
-| [025](025-primeng.md)                                 | PrimeNG como librería de componentes del frontend                                       | Aceptada  |
-| [026](026-monorepo-npm-workspaces.md)                 | Monorepo con npm workspaces                                                             | Aceptada  |
-| [027](027-despliegue-portable.md)                     | Despliegue portable: imágenes por pieza, configuración por entorno y migraciones aparte | Aceptada  |
-| [028](028-terminos-igdb-rawg.md)                      | Uso de IGDB y RAWG según sus términos: uso no comercial, atribución y caché acotada     | Aceptada  |
-| [029](029-tareas-en-segundo-plano-bullmq.md)          | Tareas en segundo plano con BullMQ sobre el Redis de la app                             | Aceptada  |
-| [030](030-campos-propios-por-coleccion.md)            | Campos propios por colección: definición en JSONB con claves estables                   | Aceptada  |
-| [031](031-fotos-almacenamiento-privado.md)            | Fotos de los ítems en almacenamiento privado con URLs firmadas                          | Aceptada  |
-| [032](032-importacion-csv-en-dos-pasos.md)            | Importación de CSV en dos pasos: identificar y revisar, después confirmar               | Aceptada  |
-| [033](033-exportacion-en-segundo-plano.md)            | Exportación CSV y JSON en segundo plano, guardada 24 horas en la base de datos          | Aceptada  |
-| [034](034-perfiles-publicos.md)                       | Perfiles públicos en su propio módulo, con alias único y vista pública propia           | Aceptada  |
-| [035](035-visibilidad-y-vistas-publicas.md)           | Visibilidad de colecciones, ítems y campos, con vistas públicas de lista blanca         | Aceptada  |
-| [036](036-seguir-coleccionistas.md)                   | Seguir a coleccionistas dentro del módulo de perfiles                                   | Aceptada  |
-| [037](037-portal-y-feed.md)                           | Portal de novedades y feed con una proyección de actividad alimentada por eventos       | Aceptada  |
-| [038](038-moderacion-inicial-y-rol-moderador.md)      | Moderación inicial: rol moderator y comando de administración                           | Aceptada  |
-| [039](039-comentarios-y-me-gusta.md)                  | Comentarios y me gusta en un módulo social                                              | Aceptada  |
-| [040](040-valoraciones-por-dimension.md)              | Valoraciones por dimensión con mediana y mínimo de votos                                | Aceptada  |
-| [041](041-notificaciones-outbox-y-sse.md)             | Notificaciones en la app con bandeja de salida y SSE                                    | Aceptada  |
-| [042](042-mensajes-privados.md)                       | Mensajes privados entre dos personas                                                    | Aceptada  |
-| [043](043-denuncias-bloqueos-y-cola-de-moderacion.md) | Denuncias, bloqueos y cola de moderación auditada                                       | Aceptada  |
-| [044](044-intercambios-con-maquina-de-estados.md)     | Intercambios de ítems por ítems con máquina de estados                                  | Aceptada  |
+| ADR                                                       | Decisión                                                                                | Estado    |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------- | --------- |
+| [001](001-monolito-modular-hexagonal.md)                  | Monolito modular con arquitectura hexagonal                                             | Aceptada  |
+| [002](002-nestjs-capa-exterior.md)                        | NestJS (con Fastify) solo como capa exterior                                            | Aceptada  |
+| [003](003-postgresql-columnas-jsonb.md)                   | PostgreSQL con columnas relacionales y JSONB                                            | Aceptada  |
+| [004](004-tipos-coleccion-en-codigo.md)                   | Tipos de colección como definiciones en código y versionadas                            | Propuesta |
+| [005](005-ficha-y-copia.md)                               | Separar la ficha de la obra (CatalogEntry) de la copia (Item)                           | Propuesta |
+| [006](006-igdb-rawg.md)                                   | IGDB como proveedor principal y RAWG como respaldo                                      | Propuesta |
+| [007](007-jwt-y-refresh-cookie.md)                        | JWT corto en memoria y refresh token opaco en cookie HttpOnly                           | Aceptada  |
+| [008](008-drizzle-orm.md)                                 | Drizzle ORM detrás de repositorios                                                      | Aceptada  |
+| [009](009-credenciales-argon2id-hibp.md)                  | Credenciales con Argon2id y comprobación de contraseñas filtradas                       | Aceptada  |
+| [010](010-registro-sin-enumeracion-y-emails.md)           | Registro sin enumeración de cuentas y emails por puerto                                 | Aceptada  |
+| [011](011-rate-limiting-y-bloqueo-progresivo.md)          | Rate limiting en Redis y bloqueo progresivo de login                                    | Aceptada  |
+| [012](012-openapi-desde-zod-y-cliente-generado.md)        | OpenAPI 3.1 desde Zod y cliente Angular generado                                        | Aceptada  |
+| [013](013-opentelemetry-trazas.md)                        | OpenTelemetry: trazas HTTP, PostgreSQL y Redis enlazadas con los logs                   | Aceptada  |
+| [014](014-validacion-de-campos-por-estrategias.md)        | Validación de campos con estrategias por tipo de dato detrás de un puerto               | Aceptada  |
+| [025](025-primeng.md)                                     | PrimeNG como librería de componentes del frontend                                       | Aceptada  |
+| [026](026-monorepo-npm-workspaces.md)                     | Monorepo con npm workspaces                                                             | Aceptada  |
+| [027](027-despliegue-portable.md)                         | Despliegue portable: imágenes por pieza, configuración por entorno y migraciones aparte | Aceptada  |
+| [028](028-terminos-igdb-rawg.md)                          | Uso de IGDB y RAWG según sus términos: uso no comercial, atribución y caché acotada     | Aceptada  |
+| [029](029-tareas-en-segundo-plano-bullmq.md)              | Tareas en segundo plano con BullMQ sobre el Redis de la app                             | Aceptada  |
+| [030](030-campos-propios-por-coleccion.md)                | Campos propios por colección: definición en JSONB con claves estables                   | Aceptada  |
+| [031](031-fotos-almacenamiento-privado.md)                | Fotos de los ítems en almacenamiento privado con URLs firmadas                          | Aceptada  |
+| [032](032-importacion-csv-en-dos-pasos.md)                | Importación de CSV en dos pasos: identificar y revisar, después confirmar               | Aceptada  |
+| [033](033-exportacion-en-segundo-plano.md)                | Exportación CSV y JSON en segundo plano, guardada 24 horas en la base de datos          | Aceptada  |
+| [034](034-perfiles-publicos.md)                           | Perfiles públicos en su propio módulo, con alias único y vista pública propia           | Aceptada  |
+| [035](035-visibilidad-y-vistas-publicas.md)               | Visibilidad de colecciones, ítems y campos, con vistas públicas de lista blanca         | Aceptada  |
+| [036](036-seguir-coleccionistas.md)                       | Seguir a coleccionistas dentro del módulo de perfiles                                   | Aceptada  |
+| [037](037-portal-y-feed.md)                               | Portal de novedades y feed con una proyección de actividad alimentada por eventos       | Aceptada  |
+| [038](038-moderacion-inicial-y-rol-moderador.md)          | Moderación inicial: rol moderator y comando de administración                           | Aceptada  |
+| [039](039-comentarios-y-me-gusta.md)                      | Comentarios y me gusta en un módulo social                                              | Aceptada  |
+| [040](040-valoraciones-por-dimension.md)                  | Valoraciones por dimensión con mediana y mínimo de votos                                | Aceptada  |
+| [041](041-notificaciones-outbox-y-sse.md)                 | Notificaciones en la app con bandeja de salida y SSE                                    | Aceptada  |
+| [042](042-mensajes-privados.md)                           | Mensajes privados entre dos personas                                                    | Aceptada  |
+| [043](043-denuncias-bloqueos-y-cola-de-moderacion.md)     | Denuncias, bloqueos y cola de moderación auditada                                       | Aceptada  |
+| [044](044-intercambios-con-maquina-de-estados.md)         | Intercambios de ítems por ítems con máquina de estados                                  | Aceptada  |
+| [045](045-reputacion-por-valoraciones-de-intercambios.md) | Reputación a partir de valoraciones de intercambios completados                         | Aceptada  |

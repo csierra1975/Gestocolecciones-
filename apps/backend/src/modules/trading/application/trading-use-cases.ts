@@ -10,6 +10,7 @@ import {
   ValidationError,
 } from '../../../shared-kernel/domain/domain-error.js';
 import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
+import { TradeReview } from '../domain/trade-review.js';
 import { Trade, type TradeStatus } from '../domain/trade.js';
 import type { Blocks, CopiedItem, Directory, Inventory, PersonRef } from './ports/inventory.js';
 import type { Cursor, TradeRepository } from './ports/trade-repository.js';
@@ -27,6 +28,8 @@ const itemNotFound = () => new NotFoundError('item_not_found');
 export interface TradeView {
   readonly trade: Trade;
   readonly other: PersonRef;
+  /** La valoración que quien consulta ha hecho de la otra persona, si la hizo. */
+  readonly review: TradeReview | null;
 }
 
 /** Lo que comparten todos los casos de uso: cargar el intercambio, a quien participa. */
@@ -46,7 +49,9 @@ abstract class TradeUseCase {
     const otherId = trade.proposerId === userId ? trade.receiverId : trade.proposerId;
     const [other] = await this.directory.find([otherId]);
     // Si la otra persona ya no tiene perfil el intercambio queda ilegible: se trata como inexistente.
-    return other ? ok({ trade, other }) : err(tradeNotFound());
+    if (!other) return err(tradeNotFound());
+    const [review = null] = await this.trades.reviewsBy(userId, [trade.id]);
+    return ok({ trade, other, review });
   }
 
   /** Persiste una transición y publica sus eventos; si alguien se adelantó, conflicto. */
@@ -398,13 +403,91 @@ export class ListTrades {
       ),
     ];
     const people = new Map((await this.directory.find(otherIds)).map((p) => [p.userId, p]));
+    const reviews = new Map(
+      (
+        await this.trades.reviewsBy(
+          query.userId,
+          page.items.map((t) => t.id),
+        )
+      ).map((r) => [r.tradeId, r]),
+    );
     const views: TradeView[] = [];
     for (const trade of page.items) {
       const other = people.get(
         trade.proposerId === query.userId ? trade.receiverId : trade.proposerId,
       );
-      if (other) views.push({ trade, other });
+      if (other) views.push({ trade, other, review: reviews.get(trade.id) ?? null });
     }
     return { views, next: page.next };
+  }
+}
+
+export interface ReviewTradeCommand {
+  readonly userId: string;
+  readonly tradeId: string;
+  readonly rating: number;
+  readonly comment?: string | undefined;
+}
+
+/** Tras completarse, cada parte valora una sola vez a la otra: es la base de la reputación. */
+export class ReviewTrade extends TradeUseCase {
+  constructor(
+    trades: TradeRepository,
+    directory: Directory,
+    private readonly clock: Clock,
+  ) {
+    super(trades, directory);
+  }
+
+  async execute(
+    command: ReviewTradeCommand,
+  ): Promise<Result<TradeView, NotFoundError | ConflictError | ValidationError>> {
+    const loaded = await this.load(command.userId, command.tradeId);
+    if (!loaded.ok) return loaded;
+    const trade = loaded.value;
+    if (trade.status !== 'completed') return err(new ConflictError('trade_not_completed'));
+    const review = TradeReview.create({
+      tradeId: trade.id,
+      reviewerId: command.userId,
+      revieweeId: trade.proposerId === command.userId ? trade.receiverId : trade.proposerId,
+      rating: command.rating,
+      rawComment: command.comment,
+      now: this.clock.now(),
+    });
+    if (!review.ok) return review;
+    if (!(await this.trades.insertReview(review.value))) {
+      return err(new ConflictError('review_already_sent'));
+    }
+    return this.view(command.userId, trade);
+  }
+}
+
+export interface ReputationView {
+  readonly handle: string;
+  readonly completedTrades: number;
+  readonly reviewCount: number;
+  readonly averageRating: number | null;
+}
+
+/** Lo público de cómo intercambia una persona: intercambios completados y media de valoraciones. */
+export class GetReputation {
+  constructor(
+    private readonly trades: TradeRepository,
+    private readonly directory: Directory,
+  ) {}
+
+  async execute(query: { handle: string }): Promise<Result<ReputationView, NotFoundError>> {
+    const person = await this.directory.findByHandle(query.handle);
+    if (!person) return err(new NotFoundError('profile_not_found'));
+    const summary = await this.trades.reputationOf(person.userId);
+    return ok({
+      handle: person.handle,
+      completedTrades: summary.completedTrades,
+      reviewCount: summary.reviewCount,
+      averageRating:
+        summary.reviewCount > 0
+          ? Math.round((summary.ratingSum / summary.reviewCount) * 10) / 10
+          : null,
+    });
   }
 }

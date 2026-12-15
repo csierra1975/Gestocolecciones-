@@ -6,6 +6,7 @@ import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TagModule } from 'primeng/tag';
+import { TextareaModule } from 'primeng/textarea';
 import { firstValueFrom } from 'rxjs';
 import { CollectionsApi } from '../../data-access/collections/collections-api.service';
 import type {
@@ -14,6 +15,7 @@ import type {
   TradeStatus,
 } from '../../data-access/trading/trading-api.service';
 import { TradingStore } from '../../data-access/trading/trading.store';
+import { TRADE_REVIEW_COMMENT_MAX_LENGTH } from '../../data-access/trading/trading-api.service';
 import { relativeTime } from '../../shared/format/relative-time';
 
 const FILTERS: readonly (TradeStatus | 'all')[] = [
@@ -44,6 +46,7 @@ const SEVERITY = {
     MessageModule,
     SkeletonModule,
     TagModule,
+    TextareaModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -134,8 +137,48 @@ const SEVERITY = {
                     />
                   }
                 }
+                <a [routerLink]="['/messages']" [queryParams]="{ to: t.with.handle }">{{
+                  'trading.talk' | transloco
+                }}</a>
                 <a [routerLink]="['/u', t.with.handle]">{{ 'trading.viewProfile' | transloco }}</a>
               </div>
+              @if (t.review; as review) {
+                <p class="entry__review">
+                  {{
+                    'trading.yourReview'
+                      | transloco: { rating: review.rating, comment: review.comment ?? '' }
+                  }}
+                </p>
+              } @else if (t.canReview) {
+                <form class="review" (ngSubmit)="sendReview(t)">
+                  <label [for]="'rating-' + t.id">{{ 'trading.reviewRating' | transloco }}</label>
+                  <select
+                    [id]="'rating-' + t.id"
+                    [name]="'rating-' + t.id"
+                    [ngModel]="ratingOf(t.id)"
+                    (ngModelChange)="setRating(t.id, $event)"
+                  >
+                    @for (n of ratings; track n) {
+                      <option [ngValue]="n">{{ n }} / 5</option>
+                    }
+                  </select>
+                  <label [for]="'comment-' + t.id">{{ 'trading.reviewComment' | transloco }}</label>
+                  <textarea
+                    pTextarea
+                    [id]="'comment-' + t.id"
+                    [name]="'comment-' + t.id"
+                    rows="2"
+                    [maxlength]="commentMax"
+                    [ngModel]="commentOf(t.id)"
+                    (ngModelChange)="setComment(t.id, $event)"
+                  ></textarea>
+                  <p-button
+                    type="submit"
+                    [label]="'trading.sendReview' | transloco"
+                    [loading]="store.busyId() === t.id"
+                  />
+                </form>
+              }
             </li>
           }
         </ol>
@@ -235,6 +278,19 @@ const SEVERITY = {
     .accept select {
       min-height: 44px;
     }
+    .review {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+    .review select {
+      min-height: 44px;
+    }
+    .entry__review {
+      margin: 0;
+      white-space: pre-wrap;
+    }
     .actions {
       display: flex;
       flex-wrap: wrap;
@@ -249,6 +305,10 @@ export class TradesPage {
   private readonly transloco = inject(TranslocoService);
 
   protected readonly filters = FILTERS;
+  protected readonly ratings = [5, 4, 3, 2, 1] as const;
+  protected readonly commentMax = TRADE_REVIEW_COMMENT_MAX_LENGTH;
+  private readonly draftRatings = signal<Record<string, number>>({});
+  private readonly draftComments = signal<Record<string, string>>({});
   /** Intercambio cuya aceptación está eligiendo colección. */
   protected readonly accepting = signal<string | null>(null);
   protected readonly targetId = signal('');
@@ -272,6 +332,26 @@ export class TradesPage {
 
   protected gets(t: Trade): string {
     return t.role === 'proposer' ? t.requested.title : t.offered.title;
+  }
+
+  protected ratingOf(id: string): number {
+    return this.draftRatings()[id] ?? 5;
+  }
+
+  protected setRating(id: string, value: number): void {
+    this.draftRatings.update((current) => ({ ...current, [id]: value }));
+  }
+
+  protected commentOf(id: string): string {
+    return this.draftComments()[id] ?? '';
+  }
+
+  protected setComment(id: string, value: string): void {
+    this.draftComments.update((current) => ({ ...current, [id]: value }));
+  }
+
+  protected async sendReview(trade: Trade): Promise<void> {
+    await this.store.review(trade, this.ratingOf(trade.id), this.commentOf(trade.id));
   }
 
   protected filter(f: TradeStatus | 'all'): void {

@@ -962,7 +962,21 @@
       "trade_item_unavailable": "One of the items is no longer available. Cancel the trade.",
       "too_many_requests": "You've reached today's proposal limit. Try again later.",
       "collection_not_found": "That collection doesn't exist or isn't yours.",
-      "validation_failed": "Check the fields."
+      "validation_failed": "Check the fields.",
+      "trade_not_completed": "Only a completed trade can be reviewed.",
+      "review_already_sent": "You already reviewed this trade.",
+      "invalid_value": "The rating must be from 1 to 5."
+    },
+    "talk": "Message them",
+    "yourReview": "Your review: {{rating}}/5. {{comment}}",
+    "reviewRating": "Rate the other person",
+    "reviewComment": "Comment (optional, no links)",
+    "sendReview": "Send review",
+    "reputation": {
+      "title": "Trading",
+      "trades": "{{count}} completed trades",
+      "rating": "Average rating {{average}}/5 ({{count}})",
+      "noReviews": "No reviews yet"
     }
   }
 }

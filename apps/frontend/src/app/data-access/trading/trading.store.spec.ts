@@ -21,6 +21,8 @@ const trade = (id = T1, over: Record<string, unknown> = {}) => ({
   confirmedByMe: false,
   confirmedByThem: false,
   version: 1,
+  review: null,
+  canReview: false,
   actions: ['accept', 'reject'],
   createdAt: stamp,
   updatedAt: stamp,
@@ -122,6 +124,45 @@ describe('TradingStore', () => {
     expect(await acting).toBe(false);
     expect(store.errorKey()).toBe('trading.errors.trade_version_conflict');
     expect(store.trades()?.[0]?.version).toBe(2);
+  });
+
+  it('valora un intercambio completado y lo actualiza en la lista', async () => {
+    const { store, http } = setup();
+    const load = store.load(null);
+    http
+      .expectOne((r) => r.url === `${API}/me/trades`)
+      .flush({
+        items: [trade(T1, { status: 'completed', canReview: true, actions: [] })],
+        nextCursor: null,
+      });
+    await load;
+    const first = store.trades()?.find((t) => t.id === T1);
+    if (!first) throw new Error('setup');
+
+    const reviewing = store.review(first, 4, ' Todo bien ');
+    const req = http.expectOne(`${API}/me/trades/${T1}/review`);
+    expect(req.request.body).toEqual({ rating: 4, comment: 'Todo bien' });
+    req.flush(
+      trade(T1, {
+        status: 'completed',
+        canReview: false,
+        review: { rating: 4, comment: 'Todo bien' },
+        actions: [],
+      }),
+    );
+    expect(await reviewing).toBe(true);
+    expect(store.trades()?.[0]?.review).toEqual({ rating: 4, comment: 'Todo bien' });
+  });
+
+  it('si la valoración falla, guarda el motivo', async () => {
+    const { store, http } = setup();
+    const t = trade() as unknown as Parameters<typeof store.review>[0];
+    const reviewing = store.review(t, 5, '');
+    const req = http.expectOne(`${API}/me/trades/${T1}/review`);
+    expect(req.request.body).toEqual({ rating: 5 });
+    req.flush(problem(409, 'review_already_sent'), { status: 409, statusText: 'Conflict' });
+    expect(await reviewing).toBe(false);
+    expect(store.errorKey()).toBe('trading.errors.review_already_sent');
   });
 
   it('un error de campo da su motivo y uno desconocido, el genérico', () => {

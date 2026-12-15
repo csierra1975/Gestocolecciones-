@@ -1,4 +1,5 @@
 import type { TradeRepository } from '../application/ports/trade-repository.js';
+import { TradeReview } from '../domain/trade-review.js';
 import { Trade, type TradeProps } from '../domain/trade.js';
 
 export const CONTRACT_ADA = '00000000-0000-7000-8000-000000000001';
@@ -111,6 +112,64 @@ export function tradeRepositoryContract(name: string, setup: () => Promise<Trade
       const rejectedOnly = await repo.page(CONTRACT_BOB, { status: 'rejected' }, 10);
       expect(rejectedOnly.items.map((t) => t.id)).toEqual([third.id]);
       expect((await repo.page(CONTRACT_CAT, {}, 10)).items).toEqual([]);
+    });
+
+    describe('valoraciones y reputación', () => {
+      const review = (tradeId: string, reviewerId: string, revieweeId: string, rating: number) => {
+        const created = TradeReview.create({
+          tradeId,
+          reviewerId,
+          revieweeId,
+          rating,
+          rawComment: 'Todo bien',
+          now: T0,
+        });
+        if (!created.ok) throw new Error('setup');
+        return created.value;
+      };
+
+      it('guarda una valoración por persona y por intercambio', async () => {
+        const trade = aTrade({ status: 'completed', version: 4 });
+        await repo.insert(trade);
+        expect(await repo.insertReview(review(trade.id, CONTRACT_ADA, CONTRACT_BOB, 5))).toBe(true);
+        expect(await repo.insertReview(review(trade.id, CONTRACT_ADA, CONTRACT_BOB, 1))).toBe(
+          false,
+        );
+        expect(await repo.insertReview(review(trade.id, CONTRACT_BOB, CONTRACT_ADA, 4))).toBe(true);
+        const [mine] = await repo.reviewsBy(CONTRACT_ADA, [trade.id]);
+        expect(mine?.toProps()).toMatchObject({ rating: 5, comment: 'Todo bien' });
+        expect(await repo.reviewsBy(CONTRACT_CAT, [trade.id])).toEqual([]);
+        expect(await repo.reviewsBy(CONTRACT_ADA, [])).toEqual([]);
+      });
+
+      it('cuenta intercambios completados y valoraciones recibidas', async () => {
+        const done = aTrade({ status: 'completed', version: 4 });
+        const other = aTrade({
+          offeredItemId: CONTRACT_ITEMS.ada2,
+          requestedItemId: CONTRACT_ITEMS.bob2,
+          status: 'completed',
+          version: 4,
+        });
+        const open = aTrade({ offeredItemId: CONTRACT_ITEMS.ada2 });
+        for (const t of [done, other, open]) await repo.insert(t);
+        await repo.insertReview(review(done.id, CONTRACT_ADA, CONTRACT_BOB, 5));
+        await repo.insertReview(review(other.id, CONTRACT_ADA, CONTRACT_BOB, 4));
+        expect(await repo.reputationOf(CONTRACT_BOB)).toEqual({
+          completedTrades: 2,
+          reviewCount: 2,
+          ratingSum: 9,
+        });
+        expect(await repo.reputationOf(CONTRACT_ADA)).toEqual({
+          completedTrades: 2,
+          reviewCount: 0,
+          ratingSum: 0,
+        });
+        expect(await repo.reputationOf(CONTRACT_CAT)).toEqual({
+          completedTrades: 0,
+          reviewCount: 0,
+          ratingSum: 0,
+        });
+      });
     });
   });
 }

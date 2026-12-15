@@ -16,6 +16,8 @@ import { cancelTrade } from '../fn/trading/cancel-trade';
 import { CancelTrade$Params } from '../fn/trading/cancel-trade';
 import { confirmTrade } from '../fn/trading/confirm-trade';
 import { ConfirmTrade$Params } from '../fn/trading/confirm-trade';
+import { getReputation } from '../fn/trading/get-reputation';
+import { GetReputation$Params } from '../fn/trading/get-reputation';
 import { getTrade } from '../fn/trading/get-trade';
 import { GetTrade$Params } from '../fn/trading/get-trade';
 import { listTrades } from '../fn/trading/list-trades';
@@ -24,6 +26,9 @@ import { proposeTrade } from '../fn/trading/propose-trade';
 import { ProposeTrade$Params } from '../fn/trading/propose-trade';
 import { rejectTrade } from '../fn/trading/reject-trade';
 import { RejectTrade$Params } from '../fn/trading/reject-trade';
+import { Reputation } from '../models/reputation';
+import { reviewTrade } from '../fn/trading/review-trade';
+import { ReviewTrade$Params } from '../fn/trading/review-trade';
 import { Trade } from '../models/trade';
 import { TradePage } from '../models/trade-page';
 
@@ -283,5 +288,77 @@ export class TradingService extends BaseService {
   rejectTrade(params: RejectTrade$Params, context?: HttpContext): Observable<Trade> {
     const resp = this.rejectTrade$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<Trade>): Trade => r.body));
+  }
+
+  /** Path part for operation `reviewTrade()` */
+  static readonly ReviewTradePath = '/me/trades/{id}/review';
+
+  /**
+   * Valora a la otra parte de un intercambio completado (una vez, de 1 a 5 y un comentario sin enlaces).
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `reviewTrade()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  reviewTrade$Response(
+    params: ReviewTrade$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<Trade>> {
+    const obs = reviewTrade(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Valora a la otra parte de un intercambio completado (una vez, de 1 a 5 y un comentario sin enlaces).
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `reviewTrade$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  reviewTrade(params: ReviewTrade$Params, context?: HttpContext): Observable<Trade> {
+    const resp = this.reviewTrade$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<Trade>): Trade => r.body));
+  }
+
+  /** Path part for operation `getReputation()` */
+  static readonly GetReputationPath = '/profiles/{handle}/reputation';
+
+  /**
+   * Reputación pública de una persona: intercambios completados y media de valoraciones.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `getReputation()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getReputation$Response(
+    params: GetReputation$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<Reputation>> {
+    const obs = getReputation(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Reputación pública de una persona: intercambios completados y media de valoraciones.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `getReputation$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getReputation(params: GetReputation$Params, context?: HttpContext): Observable<Reputation> {
+    const resp = this.getReputation$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<Reputation>): Reputation => r.body));
   }
 }

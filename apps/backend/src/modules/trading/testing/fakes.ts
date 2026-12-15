@@ -79,6 +79,10 @@ export class FakeInventory implements Inventory {
 export class FakeDirectory implements Directory {
   constructor(private readonly people: readonly PersonRef[]) {}
 
+  findByHandle(handle: string): Promise<PersonRef | null> {
+    return Promise.resolve(this.people.find((p) => p.handle === handle) ?? null);
+  }
+
   find(userIds: readonly string[]): Promise<PersonRef[]> {
     return Promise.resolve(this.people.filter((p) => userIds.includes(p.userId)));
   }

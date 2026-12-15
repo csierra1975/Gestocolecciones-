@@ -25,6 +25,8 @@ const trade = (over: Record<string, unknown> = {}) => ({
   confirmedByMe: false,
   confirmedByThem: false,
   version: 1,
+  review: null,
+  canReview: false,
   actions: ['accept', 'reject'],
   createdAt: stamp,
   updatedAt: stamp,
@@ -108,5 +110,33 @@ describe('TradesPage', () => {
     const req = http.expectOne((r) => r.url === `${API}/me/trades`);
     expect(req.request.params.get('status')).toBe('completed');
     req.flush({ items: [], nextCursor: null });
+  });
+
+  it('enlaza con los mensajes de la otra persona', async () => {
+    await setup([trade()]);
+    const link = await screen.findByRole('link', { name: 'Hablar por mensaje' });
+    expect(link.getAttribute('href')).toBe('/messages?to=ada');
+  });
+
+  it('un intercambio completado se valora una vez con nota y comentario', async () => {
+    const http = await setup([trade({ status: 'completed', canReview: true, actions: [] })]);
+    await userEvent.selectOptions(
+      await screen.findByLabelText('Valora a la otra persona'),
+      '4 / 5',
+    );
+    await userEvent.type(screen.getByLabelText(/Comentario/), 'Muy amable');
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar valoración' }));
+    const req = http.expectOne(`${API}/me/trades/${T1}/review`);
+    expect(req.request.body).toEqual({ rating: 4, comment: 'Muy amable' });
+    req.flush(
+      trade({
+        status: 'completed',
+        canReview: false,
+        review: { rating: 4, comment: 'Muy amable' },
+        actions: [],
+      }),
+    );
+    expect(await screen.findByText(/Tu valoración: 4\/5/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Enviar valoración' })).toBeNull();
   });
 });

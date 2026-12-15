@@ -18,6 +18,8 @@ import { SessionStore } from '../../core/auth/session.store';
 import { injectActiveLang } from '../../core/i18n/active-lang';
 import { ModerationApi } from '../../data-access/moderation/moderation-api.service';
 import { Reporting } from '../../data-access/moderation/reporting.service';
+import { TradingApi, type Reputation } from '../../data-access/trading/trading-api.service';
+import { ReputationComponent } from '../../shared/ui/reputation.component';
 import { ProfilesApi, type PublicProfile } from '../../data-access/profiles/profiles-api.service';
 import {
   ShowcaseApi,
@@ -42,6 +44,7 @@ import { profileErrorKey, toApiError } from './profile-feedback';
     AvatarComponent,
     LoadErrorComponent,
     ReportButtonComponent,
+    ReputationComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -145,6 +148,12 @@ import { profileErrorKey, toApiError } from './profile-feedback';
                 <a [routerLink]="['/u', profile.handle, 'following']">{{ profile.following }}</a>
               </dd>
             </div>
+            @if (reputation(); as rep) {
+              <div>
+                <dt>{{ 'trading.reputation.title' | transloco }}</dt>
+                <dd><app-reputation [reputation]="rep" /></dd>
+              </div>
+            }
             @if (collections(); as list) {
               <div>
                 <dt>{{ 'profile.publicCollections' | transloco }}</dt>
@@ -333,6 +342,8 @@ export class PublicProfilePage {
   readonly handle = input.required<string>();
 
   private readonly api = inject(ProfilesApi);
+  private readonly trading = inject(TradingApi);
+  protected readonly reputation = signal<Reputation | null>(null);
   private readonly session = inject(SessionStore);
   /** Quién mira: sin cuenta, la propia persona u otra con cuenta. */
   protected readonly viewer = signal<'unknown' | 'anonymous' | 'self' | 'other'>('unknown');
@@ -438,6 +449,7 @@ export class PublicProfilePage {
   protected async load(handle: string): Promise<void> {
     this.profile.set(null);
     this.collections.set(null);
+    this.reputation.set(null);
     this.error.set(null);
     try {
       this.profile.set(await firstValueFrom(this.api.byHandle(handle)));
@@ -445,6 +457,11 @@ export class PublicProfilePage {
       this.error.set(toApiError(error));
       return;
     }
+    // La reputación es un extra: sin ella el perfil se ve igual.
+    void firstValueFrom(this.trading.reputation(handle)).then(
+      (reputation) => this.reputation.set(reputation),
+      () => this.reputation.set(null),
+    );
     // Las colecciones son un extra: si fallan, el perfil se sigue viendo.
     try {
       this.collections.set(await firstValueFrom(this.showcase.profileCollections(handle)));
