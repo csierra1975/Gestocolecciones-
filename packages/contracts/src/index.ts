@@ -7,3 +7,5 @@ export * from './items.js';
 export * from './metadata.js';
 export * from './problem-details.js';
 export * from './platforms.js';
+export * from './media.js';
+export * from './media-limits.js';

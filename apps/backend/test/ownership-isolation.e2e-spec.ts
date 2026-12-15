@@ -93,6 +93,27 @@ const CASES: readonly IsolationCase[] = [
     url: (o) => `/collections/${o.collectionId}/items/${o.itemId}`,
     expectedCode: 'item_not_found',
   },
+  {
+    method: 'get',
+    path: '/collections/{collectionId}/items/{itemId}/photos',
+    url: (o) => `/collections/${o.collectionId}/items/${o.itemId}/photos`,
+    expectedCode: 'item_not_found',
+  },
+  {
+    method: 'post',
+    path: '/collections/{collectionId}/items/{itemId}/photos',
+    url: (o) => `/collections/${o.collectionId}/items/${o.itemId}/photos`,
+    // Aunque el cuerpo no sea una imagen, primero se comprueba de quién es el ítem.
+    payload: { not: 'an image' },
+    expectedCode: 'item_not_found',
+  },
+  {
+    method: 'delete',
+    path: '/collections/{collectionId}/items/{itemId}/photos/{photoId}',
+    url: (o) =>
+      `/collections/${o.collectionId}/items/${o.itemId}/photos/00000000-0000-7000-8000-0000000f0001`,
+    expectedCode: 'item_not_found',
+  },
 ];
 
 /** Endpoints sin recurso de un usuario concreto: cada uno responde solo con lo propio. */

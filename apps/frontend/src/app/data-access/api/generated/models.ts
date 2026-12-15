@@ -17,6 +17,8 @@ export type { Item } from './models/item';
 export type { ItemPage } from './models/item-page';
 export type { Liveness } from './models/liveness';
 export type { LoginRequest } from './models/login-request';
+export type { Photo } from './models/photo';
+export type { PhotoList } from './models/photo-list';
 export type { PlatformList } from './models/platform-list';
 export type { ProblemDetails } from './models/problem-details';
 export type { RegisterRequest } from './models/register-request';

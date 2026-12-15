@@ -26,3 +26,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [028](028-terminos-igdb-rawg.md)                   | Uso de IGDB y RAWG según sus términos: uso no comercial, atribución y caché acotada     | Aceptada  |
 | [029](029-tareas-en-segundo-plano-bullmq.md)       | Tareas en segundo plano con BullMQ sobre el Redis de la app                             | Aceptada  |
 | [030](030-campos-propios-por-coleccion.md)         | Campos propios por colección: definición en JSONB con claves estables                   | Aceptada  |
+| [031](031-fotos-almacenamiento-privado.md)         | Fotos de los ítems en almacenamiento privado con URLs firmadas                          | Aceptada  |

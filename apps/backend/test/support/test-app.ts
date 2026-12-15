@@ -30,6 +30,10 @@ import {
   METADATA_PROVIDER_CHAIN,
   MetadataProviderChain,
 } from '../../src/modules/metadata/index.js';
+import { PHOTO_REPOSITORY, PHOTO_STORAGE } from '../../src/modules/media/index.js';
+import type { PhotoStorage } from '../../src/modules/media/application/ports/photo-storage.js';
+import { InMemoryPhotoRepository } from '../../src/modules/media/testing/in-memory-photo-repository.js';
+import { InMemoryPhotoStorage } from '../../src/modules/media/testing/in-memory-photo-storage.js';
 import { FakeMetadataProvider } from '../../src/modules/metadata/testing/fake-metadata-provider.js';
 import { FakeHealthIndicator } from '../../src/modules/health/testing/fake-health-indicator.js';
 import { FakeAccountMailer } from '../../src/modules/identity/testing/fake-account-mailer.js';
@@ -49,10 +53,13 @@ export const testConfig = loadConfig({
   REDIS_URL: 'redis://localhost:6379',
   HIBP_ENABLED: 'false',
   METADATA_REFRESH_ENABLED: 'false',
+  MEDIA_PURGE_ENABLED: 'false',
 });
 
 export interface TestAppOptions {
   readonly indicators?: HealthIndicator[];
+  /** Almacenamiento de fotos real (p. ej. en disco); por defecto, uno en memoria. */
+  readonly photoStorage?: PhotoStorage;
 }
 
 /** Reloj de los fakes de rate limit y bloqueo: los tests lo avanzan para que caduquen. */
@@ -73,6 +80,8 @@ export interface TestApp {
   readonly metadata: FakeMetadataProvider;
   readonly rawg: FakeMetadataProvider;
   readonly catalogEntries: InMemoryCatalogEntryRepository;
+  readonly photos: InMemoryPhotoRepository;
+  readonly photoStorage: InMemoryPhotoStorage;
   readonly clock: TestClock;
   /** Rutas registradas en Fastify (método y URL), para comprobar el contrato OpenAPI. */
   readonly routes: readonly { method: string; url: string }[];
@@ -97,6 +106,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   const metadata = new FakeMetadataProvider(undefined, 'igdb');
   const rawg = new FakeMetadataProvider(undefined, 'rawg');
   const catalogEntries = new InMemoryCatalogEntryRepository();
+  const photos = new InMemoryPhotoRepository();
+  const photoStorage = new InMemoryPhotoStorage();
 
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule.forRoot(testConfig)],
@@ -131,6 +142,10 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(catalogEntries)
     .overrideProvider(METADATA_PROVIDER_CHAIN)
     .useValue(new MetadataProviderChain([metadata, rawg]))
+    .overrideProvider(PHOTO_REPOSITORY)
+    .useValue(photos)
+    .overrideProvider(PHOTO_STORAGE)
+    .useValue(options.photoStorage ?? photoStorage)
     .overrideProvider(BREACHED_PASSWORD_CHECKER)
     .useValue(new FakeBreachedPasswordChecker())
     .compile();
@@ -164,6 +179,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     metadata,
     rawg,
     catalogEntries,
+    photos,
+    photoStorage,
     clock,
     routes,
     close: () => app.close(),

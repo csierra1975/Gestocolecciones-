@@ -487,5 +487,25 @@
       "invalid_data_type": "Elige un tipo de dato de la lista.",
       "invalid": "Revisa este campo."
     }
+  },
+  "photos": {
+    "title": "Fotos",
+    "add": "Añadir fotos",
+    "uploading": "Subiendo fotos…",
+    "empty": "Aún no hay fotos de este ítem.",
+    "loadError": "No se han podido cargar las fotos.",
+    "alt": "Foto {{n}} de {{title}}",
+    "remove": "Borrar la foto {{n}}",
+    "deleteTitle": "Borrar foto",
+    "deleteMessage": "La foto se borrará para siempre.",
+    "hint": "JPEG, PNG o WebP de hasta 5 MB, como mucho {{max}} por ítem. Se guardan sin datos de cámara ni ubicación.",
+    "errors": {
+      "unsupported_type": "Ese fichero no es una imagen JPEG, PNG o WebP.",
+      "too_large": "La foto pesa más de 5 MB.",
+      "invalid_image": "La imagen está dañada y no se puede abrir.",
+      "too_many_photos": "Un ítem puede tener como mucho {{max}} fotos.",
+      "delete": "No se ha podido borrar la foto. Inténtalo de nuevo.",
+      "generic": "No se ha podido subir la foto. Inténtalo de nuevo."
+    }
   }
 }

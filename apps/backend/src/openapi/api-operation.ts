@@ -12,6 +12,8 @@ export interface ApiResponse {
   readonly description: string;
   /** Sin esquema, la respuesta no tiene cuerpo. */
   readonly body?: NamedSchema;
+  /** Respuesta binaria (p. ej. una imagen): su tipo de contenido. */
+  readonly binaryContentType?: string;
   /** Cookies que fija la respuesta (documentación). */
   readonly setsCookies?: readonly string[];
 }
@@ -31,6 +33,8 @@ export interface ApiOperation {
   /** `bearer` exige token de acceso; `refreshCookie`, la cookie de refresco y el anti-CSRF. */
   readonly auth: 'none' | 'bearer' | 'refreshCookie';
   readonly requestBody?: NamedSchema;
+  /** Cuerpo binario (un fichero tal cual): tipos de contenido que se aceptan. */
+  readonly binaryRequestBody?: readonly string[];
   /** Parámetros de consulta: cada propiedad del objeto Zod es un parámetro `in: query`. */
   readonly query?: ZodType;
   /** Nota sobre parámetros de consulta dinámicos que el esquema no puede describir. */

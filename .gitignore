@@ -169,3 +169,6 @@ dist/
 
 # Volcado de Redis en local
 dump.rdb
+
+# Fotos subidas en desarrollo (MEDIA_STORAGE=local)
+apps/backend/var/

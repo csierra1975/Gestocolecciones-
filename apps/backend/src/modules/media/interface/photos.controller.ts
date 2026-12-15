@@ -1,0 +1,73 @@
+import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Post } from '@nestjs/common';
+import type { Photo as PhotoDto, PhotoList } from '@gestocolecciones/contracts';
+import {
+  CurrentUser,
+  type AuthenticatedUser,
+} from '../../../shared-kernel/interface/http/auth-context.js';
+import { unwrapOrThrow } from '../../../shared-kernel/interface/http/domain-exception.js';
+import { UuidParamPipe } from '../../../shared-kernel/interface/http/uuid-param.pipe.js';
+import { DeletePhoto } from '../application/delete-photo.use-case.js';
+import { ListPhotos } from '../application/list-photos.use-case.js';
+import { UploadPhoto } from '../application/upload-photo.use-case.js';
+import { toPhotoDto } from './photo.mapper.js';
+
+const collectionIdPipe = new UuidParamPipe('collection_not_found');
+const itemIdPipe = new UuidParamPipe('item_not_found');
+
+/**
+ * Fotos de un ítem propio. La subida manda el fichero tal cual en el cuerpo
+ * (`Content-Type: image/jpeg`, `image/png`, `image/webp` o `application/octet-stream`).
+ */
+@Controller('collections/:collectionId/items/:itemId/photos')
+export class PhotosController {
+  constructor(
+    @Inject(UploadPhoto) private readonly uploadPhoto: UploadPhoto,
+    @Inject(ListPhotos) private readonly listPhotos: ListPhotos,
+    @Inject(DeletePhoto) private readonly deletePhoto: DeletePhoto,
+  ) {}
+
+  @Get()
+  async list(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('collectionId', collectionIdPipe) collectionId: string,
+    @Param('itemId', itemIdPipe) itemId: string,
+  ): Promise<PhotoList> {
+    const views = unwrapOrThrow(
+      await this.listPhotos.execute({ userId: user.userId, collectionId, itemId }),
+    );
+    return { items: views.map(toPhotoDto) };
+  }
+
+  @Post()
+  async upload(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('collectionId', collectionIdPipe) collectionId: string,
+    @Param('itemId', itemIdPipe) itemId: string,
+    @Body() body: unknown,
+  ): Promise<PhotoDto> {
+    const view = unwrapOrThrow(
+      await this.uploadPhoto.execute({
+        userId: user.userId,
+        collectionId,
+        itemId,
+        // Con otro Content-Type (JSON, formulario...) el cuerpo no llega como bytes: se trata
+        // como un fichero vacío, que no tiene firma de imagen.
+        bytes: Buffer.isBuffer(body) ? new Uint8Array(body) : new Uint8Array(),
+      }),
+    );
+    return toPhotoDto(view);
+  }
+
+  @Delete(':photoId')
+  @HttpCode(204)
+  async remove(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('collectionId', collectionIdPipe) collectionId: string,
+    @Param('itemId', itemIdPipe) itemId: string,
+    @Param('photoId', new UuidParamPipe('photo_not_found')) photoId: string,
+  ): Promise<void> {
+    unwrapOrThrow(
+      await this.deletePhoto.execute({ userId: user.userId, collectionId, itemId, photoId }),
+    );
+  }
+}
