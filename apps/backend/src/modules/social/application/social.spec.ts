@@ -3,6 +3,7 @@ import { InMemoryRateLimiter } from '../../../shared-kernel/testing/in-memory-ra
 import { SequentialIdGenerator } from '../../../shared-kernel/testing/sequential-id-generator.js';
 import { InMemoryCommentRepository } from '../testing/in-memory-comment-repository.js';
 import { InMemoryLikeRepository } from '../testing/in-memory-like-repository.js';
+import { InMemoryRatingRepository } from '../testing/in-memory-rating-repository.js';
 import {
   ESTABLISHED_COMMENTS,
   ListComments,
@@ -17,6 +18,13 @@ import {
   LikeTarget,
   UnlikeTarget,
 } from './like-use-cases.js';
+import {
+  GetMyRatings,
+  GetRatings,
+  RATINGS_PER_MINUTE,
+  RateTarget,
+  UnrateTarget,
+} from './rating-use-cases.js';
 import type { AuthorRef, Authors, PublicTargets } from './ports/social-sources.js';
 
 const ADA = '00000000-0000-7000-8000-000000000001';
@@ -31,6 +39,12 @@ class FakeWorld implements PublicTargets, Authors {
     return Promise.resolve(this.publicIds.has(id));
   }
 
+  readonly owners = new Map<string, string>([[TARGET, ADA]]);
+
+  ownerOf(_kind: 'collections' | 'items', id: string): Promise<string | null> {
+    return Promise.resolve(this.publicIds.has(id) ? (this.owners.get(id) ?? null) : null);
+  }
+
   find(userIds: readonly string[]): Promise<AuthorRef[]> {
     return Promise.resolve(userIds.flatMap((id) => this.profiles.get(id) ?? []));
   }
@@ -41,6 +55,7 @@ function setup() {
   const world = new FakeWorld();
   const comments = new InMemoryCommentRepository();
   const likes = new InMemoryLikeRepository();
+  const ratings = new InMemoryRatingRepository();
   const limiter = new InMemoryRateLimiter(clock);
   const old = new Date('2026-01-01T00:00:00.000Z');
   world.profiles.set(ADA, { userId: ADA, handle: 'ada', displayName: 'Ada', since: old });
@@ -56,6 +71,10 @@ function setup() {
     unlike: new UnlikeTarget(likes),
     count: new GetLikeCount(likes, world),
     status: new GetLikeStatus(likes),
+    rate: new RateTarget(ratings, world, limiter, clock),
+    unrate: new UnrateTarget(ratings),
+    ratings: new GetRatings(ratings, world),
+    mine: new GetMyRatings(ratings),
   };
 }
 
@@ -183,5 +202,100 @@ describe('me gusta', () => {
     }
     const blocked = await s.like.execute({ userId: ADA, kind, targetId: TARGET });
     expect(!blocked.ok && blocked.error.kind).toBe('too_many_requests');
+  });
+});
+
+describe('valoraciones', () => {
+  const voters = ['b1', 'b2', 'b3', 'b4'];
+  const vote = (
+    s: ReturnType<typeof setup>,
+    userId: string,
+    value: number,
+    dimension = 'curation',
+  ) => s.rate.execute({ userId, kind, targetId: TARGET, dimension, value });
+  const summary = async (s: ReturnType<typeof setup>) => {
+    const result = await s.ratings.execute({ kind, targetId: TARGET });
+    return result.ok ? result.value : [];
+  };
+
+  it('enseña todas las dimensiones del tipo, sin mediana hasta tener 3 votos', async () => {
+    const s = setup();
+    expect((await summary(s)).map((d) => [d.dimension, d.votes, d.median])).toEqual([
+      ['curation', 0, null],
+      ['presentation', 0, null],
+      ['variety', 0, null],
+    ]);
+    await vote(s, voters[0] ?? '', 5);
+    await vote(s, voters[1] ?? '', 1);
+    expect((await summary(s))[0]).toEqual({ dimension: 'curation', votes: 2, median: null });
+    await vote(s, voters[2] ?? '', 4);
+    expect((await summary(s))[0]).toEqual({ dimension: 'curation', votes: 3, median: 4 });
+  });
+
+  it('la mediana resiste valores extremos y con un número par de votos es la media de los centrales', async () => {
+    const s = setup();
+    for (const [i, value] of [1, 1, 1, 5].entries()) await vote(s, voters[i] ?? '', value);
+    expect((await summary(s))[0]?.median).toBe(1);
+    await vote(s, 'b5', 5);
+    await vote(s, 'b6', 5);
+    expect((await summary(s))[0]?.median).toBe(3);
+  });
+
+  it('un voto por persona: votar otra vez lo cambia, y quitarlo lo borra', async () => {
+    const s = setup();
+    await vote(s, 'b1', 1);
+    await vote(s, 'b1', 5);
+    await vote(s, 'b2', 5);
+    await vote(s, 'b3', 5);
+    expect((await summary(s))[0]).toEqual({ dimension: 'curation', votes: 3, median: 5 });
+    expect(await s.mine.mine({ userId: 'b1', kind, targetId: TARGET })).toEqual([
+      { dimension: 'curation', value: 5 },
+    ]);
+
+    const removed = await s.unrate.execute({
+      userId: 'b1',
+      kind,
+      targetId: TARGET,
+      dimension: 'curation',
+    });
+    expect(removed.ok).toBe(true);
+    expect((await summary(s))[0]?.votes).toBe(2);
+  });
+
+  it('prohíbe valorar lo propio', async () => {
+    const s = setup();
+    const own = await vote(s, ADA, 5);
+    expect(!own.ok && own.error.kind).toBe('forbidden');
+    expect((await summary(s))[0]?.votes).toBe(0);
+  });
+
+  it('rechaza dimensiones de otro tipo y votos fuera de 1 a 5', async () => {
+    const s = setup();
+    const wrongDimension = await vote(s, 'b1', 3, 'appeal');
+    expect(!wrongDimension.ok && wrongDimension.error.kind).toBe('validation');
+    for (const value of [0, 6, 2.5, Number.NaN]) {
+      const result = await vote(s, 'b1', value);
+      expect(!result.ok && result.error.kind).toBe('validation');
+    }
+    const unrate = await s.unrate.execute({
+      userId: 'b1',
+      kind,
+      targetId: TARGET,
+      dimension: 'appeal',
+    });
+    expect(!unrate.ok && unrate.error.kind).toBe('validation');
+  });
+
+  it('solo sobre destinos públicos y con límite por persona', async () => {
+    const s = setup();
+    for (let i = 0; i < RATINGS_PER_MINUTE; i++) expect((await vote(s, 'b1', 3)).ok).toBe(true);
+    const blocked = await vote(s, 'b1', 3);
+    expect(!blocked.ok && blocked.error.kind).toBe('too_many_requests');
+
+    s.world.publicIds.clear();
+    const hidden = await vote(s, 'b2', 3);
+    expect(!hidden.ok && hidden.error.code).toBe('target_not_found');
+    const listed = await s.ratings.execute({ kind, targetId: TARGET });
+    expect(!listed.ok && listed.error.code).toBe('target_not_found');
   });
 });

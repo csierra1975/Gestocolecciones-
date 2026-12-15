@@ -23,6 +23,13 @@ import {
   type CommentRepository,
 } from './application/ports/comment-repository.js';
 import { LIKE_REPOSITORY, type LikeRepository } from './application/ports/like-repository.js';
+import { RATING_REPOSITORY, type RatingRepository } from './application/ports/rating-repository.js';
+import {
+  GetMyRatings,
+  GetRatings,
+  RateTarget,
+  UnrateTarget,
+} from './application/rating-use-cases.js';
 import {
   AUTHORS,
   PUBLIC_TARGETS,
@@ -30,14 +37,19 @@ import {
   type PublicTargets,
 } from './application/ports/social-sources.js';
 import { DrizzleCommentRepository } from './infrastructure/persistence/drizzle-comment-repository.js';
+import { DrizzleRatingRepository } from './infrastructure/persistence/drizzle-rating-repository.js';
 import { DrizzleLikeRepository } from './infrastructure/persistence/drizzle-like-repository.js';
 import { CollectionsPublicTargets, ProfilesAuthors } from './infrastructure/social-adapters.js';
-import { CommentsController, LikesController } from './interface/social.controller.js';
+import {
+  CommentsController,
+  LikesController,
+  RatingsController,
+} from './interface/social.controller.js';
 
 /** Comentarios y me gusta sobre colecciones e ítems públicos (ADR 039). */
 @Module({
   imports: [CollectionsModule, ProfilesModule],
-  controllers: [CommentsController, LikesController],
+  controllers: [CommentsController, LikesController, RatingsController],
   providers: [
     {
       provide: COMMENT_REPOSITORY,
@@ -48,6 +60,37 @@ import { CommentsController, LikesController } from './interface/social.controll
       provide: LIKE_REPOSITORY,
       inject: [DRIZZLE],
       useFactory: (db: Database) => new DrizzleLikeRepository(db),
+    },
+    {
+      provide: RATING_REPOSITORY,
+      inject: [DRIZZLE],
+      useFactory: (db: Database) => new DrizzleRatingRepository(db),
+    },
+    {
+      provide: RateTarget,
+      inject: [RATING_REPOSITORY, PUBLIC_TARGETS, RATE_LIMITER, CLOCK],
+      useFactory: (
+        ratings: RatingRepository,
+        targets: PublicTargets,
+        limiter: RateLimiter,
+        clock: Clock,
+      ) => new RateTarget(ratings, targets, limiter, clock),
+    },
+    {
+      provide: UnrateTarget,
+      inject: [RATING_REPOSITORY],
+      useFactory: (ratings: RatingRepository) => new UnrateTarget(ratings),
+    },
+    {
+      provide: GetRatings,
+      inject: [RATING_REPOSITORY, PUBLIC_TARGETS],
+      useFactory: (ratings: RatingRepository, targets: PublicTargets) =>
+        new GetRatings(ratings, targets),
+    },
+    {
+      provide: GetMyRatings,
+      inject: [RATING_REPOSITORY],
+      useFactory: (ratings: RatingRepository) => new GetMyRatings(ratings),
     },
     {
       provide: PUBLIC_TARGETS,

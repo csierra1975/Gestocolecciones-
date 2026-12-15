@@ -14,12 +14,17 @@ import {
 import {
   createCommentRequestSchema,
   listCommentsQuerySchema,
+  rateRequestSchema,
   socialTargetKindSchema,
+  unrateQuerySchema,
   type Comment as CommentDto,
   type CommentPage,
   type CreateCommentRequest,
   type LikeCount,
   type LikeStatus,
+  type MyRatings,
+  type RateRequest,
+  type RatingSummary,
 } from '@gestocolecciones/contracts';
 import { NotFoundError } from '../../../shared-kernel/domain/domain-error.js';
 import {
@@ -46,7 +51,14 @@ import {
   LikeTarget,
   UnlikeTarget,
 } from '../application/like-use-cases.js';
+import {
+  GetMyRatings,
+  GetRatings,
+  RateTarget,
+  UnrateTarget,
+} from '../application/rating-use-cases.js';
 import type { TargetKind } from '../domain/comment.js';
+import { isRatingDimension } from '../domain/rating.js';
 import { decodeCommentCursor, encodeCommentCursor } from './comment-cursor.js';
 
 type ListQuery = ReturnType<typeof listCommentsQuerySchema.parse>;
@@ -168,6 +180,82 @@ export class LikesController {
     @Param('targetId', targetIdPipe) targetId: string,
   ): Promise<void> {
     await this.unlike.execute({ userId: user.userId, kind: parseKind(kind), targetId });
+  }
+}
+
+/** Valoraciones por dimensión de colecciones e ítems públicos. */
+@Controller('social')
+export class RatingsController {
+  constructor(
+    @Inject(RateTarget) private readonly rate: RateTarget,
+    @Inject(UnrateTarget) private readonly unrate: UnrateTarget,
+    @Inject(GetRatings) private readonly getRatings: GetRatings,
+    @Inject(GetMyRatings) private readonly getMine: GetMyRatings,
+  ) {}
+
+  @Public()
+  @Get(':kind/:targetId/ratings')
+  async summary(
+    @Param('kind') kind: string,
+    @Param('targetId', targetIdPipe) targetId: string,
+  ): Promise<RatingSummary> {
+    const dimensions = unwrapOrThrow(
+      await this.getRatings.execute({ kind: parseKind(kind), targetId }),
+    );
+    return {
+      dimensions: dimensions.flatMap((d) =>
+        isRatingDimension(d.dimension) ? [{ ...d, dimension: d.dimension }] : [],
+      ),
+    };
+  }
+
+  @Get(':kind/:targetId/rating')
+  async mine(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('kind') kind: string,
+    @Param('targetId', targetIdPipe) targetId: string,
+  ): Promise<MyRatings> {
+    const ratings = await this.getMine.mine({
+      userId: user.userId,
+      kind: parseKind(kind),
+      targetId,
+    });
+    return {
+      ratings: ratings.flatMap((r) =>
+        isRatingDimension(r.dimension) ? [{ ...r, dimension: r.dimension }] : [],
+      ),
+    };
+  }
+
+  @Put(':kind/:targetId/rating')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async put(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('kind') kind: string,
+    @Param('targetId', targetIdPipe) targetId: string,
+    @Body(new ZodValidationPipe(rateRequestSchema)) body: RateRequest,
+  ): Promise<void> {
+    unwrapOrThrow(
+      await this.rate.execute({ userId: user.userId, kind: parseKind(kind), targetId, ...body }),
+    );
+  }
+
+  @Delete(':kind/:targetId/rating')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async remove(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('kind') kind: string,
+    @Param('targetId', targetIdPipe) targetId: string,
+    @Query(new ZodValidationPipe(unrateQuerySchema)) query: { dimension: string },
+  ): Promise<void> {
+    unwrapOrThrow(
+      await this.unrate.execute({
+        userId: user.userId,
+        kind: parseKind(kind),
+        targetId,
+        dimension: query.dimension,
+      }),
+    );
   }
 }
 

@@ -5,6 +5,10 @@ import {
   likeCountSchema,
   likeStatusSchema,
   listCommentsQuerySchema,
+  myRatingsSchema,
+  rateRequestSchema,
+  ratingSummarySchema,
+  unrateQuerySchema,
 } from '@gestocolecciones/contracts';
 import type { ApiOperation } from '../../../openapi/api-operation.js';
 
@@ -92,5 +96,51 @@ export const SOCIAL_OPERATIONS: readonly ApiOperation[] = [
     auth: 'bearer',
     responses: { 204: { description: 'Me gusta quitado' } },
     errors: [401, 404],
+  },
+  {
+    method: 'get',
+    path: '/social/{kind}/{targetId}/ratings',
+    operationId: 'getRatings',
+    tag,
+    summary: `Valoraciones por dimensión: la mediana solo sale con 3 votos o más, sin cuenta${target}`,
+    auth: 'none',
+    responses: {
+      200: { description: 'Resumen', body: { name: 'RatingSummary', schema: ratingSummarySchema } },
+    },
+    errors: [404],
+  },
+  {
+    method: 'get',
+    path: '/social/{kind}/{targetId}/rating',
+    operationId: 'getMyRatings',
+    tag,
+    summary: `Lo que votó la persona autenticada${target}`,
+    auth: 'bearer',
+    responses: {
+      200: { description: 'Sus votos', body: { name: 'MyRatings', schema: myRatingsSchema } },
+    },
+    errors: [401, 404],
+  },
+  {
+    method: 'put',
+    path: '/social/{kind}/{targetId}/rating',
+    operationId: 'rateTarget',
+    tag,
+    summary: `Vota una dimensión de 1 a 5; volver a votar lo cambia; no se puede valorar lo propio${target}`,
+    auth: 'bearer',
+    requestBody: { name: 'RateRequest', schema: rateRequestSchema },
+    responses: { 204: { description: 'Voto guardado' } },
+    errors: [400, 401, 403, 404, 429],
+  },
+  {
+    method: 'delete',
+    path: '/social/{kind}/{targetId}/rating',
+    operationId: 'unrateTarget',
+    tag,
+    summary: `Quita el voto de una dimensión (idempotente)${target}`,
+    auth: 'bearer',
+    query: unrateQuerySchema,
+    responses: { 204: { description: 'Voto quitado' } },
+    errors: [400, 401, 404],
   },
 ];

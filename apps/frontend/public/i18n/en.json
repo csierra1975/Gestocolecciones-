@@ -739,6 +739,23 @@
       "comment_too_long": "The comment is too long.",
       "profile_required": "Create your public profile to comment.",
       "target_not_found": "This is no longer public."
+    },
+    "ratings": {
+      "title": "Ratings",
+      "median": "Median {{median}} of 5 · {{votes}} votes",
+      "missing": "No score yet: {{votes}} of {{min}} votes",
+      "stars": "{{count}} out of 5",
+      "clear": "Remove my vote",
+      "login": "Log in to rate",
+      "own": "You can't rate your own.",
+      "dimensions": {
+        "curation": "Curation",
+        "presentation": "Presentation",
+        "variety": "Variety",
+        "appeal": "Appeal",
+        "rarity": "Rarity",
+        "condition": "Condition"
+      }
     }
   }
 }

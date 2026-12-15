@@ -4,9 +4,15 @@ import type { Comment } from '../api/generated/models/comment';
 import type { CommentPage } from '../api/generated/models/comment-page';
 import type { LikeCount } from '../api/generated/models/like-count';
 import type { LikeStatus } from '../api/generated/models/like-status';
+import type { MyRatings } from '../api/generated/models/my-ratings';
+import type { RatingSummary } from '../api/generated/models/rating-summary';
 import { SocialService } from '../api/generated/services/social.service';
 
-export type { Comment, CommentPage, LikeCount, LikeStatus };
+export type { Comment, CommentPage, LikeCount, LikeStatus, MyRatings, RatingSummary };
+
+export type RatingDimension = RatingSummary['dimensions'][number]['dimension'];
+/** Con menos votos que esto el servidor no da la mediana. */
+export const MIN_VOTES_TO_SHOW = 3;
 
 /** Sobre qué se comenta o se da me gusta. */
 export type SocialTargetKind = 'collections' | 'items';
@@ -49,5 +55,26 @@ export class SocialApi {
 
   unlike(kind: SocialTargetKind, targetId: string): Observable<void> {
     return this.social.unlikeTarget({ kind, targetId });
+  }
+
+  ratings(kind: SocialTargetKind, targetId: string): Observable<RatingSummary> {
+    return this.social.getRatings({ kind, targetId });
+  }
+
+  myRatings(kind: SocialTargetKind, targetId: string): Observable<MyRatings> {
+    return this.social.getMyRatings({ kind, targetId });
+  }
+
+  rate(
+    kind: SocialTargetKind,
+    targetId: string,
+    dimension: RatingDimension,
+    value: number,
+  ): Observable<void> {
+    return this.social.rateTarget({ kind, targetId, body: { dimension, value } });
+  }
+
+  unrate(kind: SocialTargetKind, targetId: string, dimension: RatingDimension): Observable<void> {
+    return this.social.unrateTarget({ kind, targetId, dimension });
   }
 }

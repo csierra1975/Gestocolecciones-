@@ -62,7 +62,9 @@ async function flushInitial(
   const { comments = [], next = null, liked = false, handle = 'bob', signedIn = true } = options;
   (await vi.waitFor(() => http.expectOne(`${base}/likes`))).flush({ count: 2 });
   http.expectOne((r) => r.url === `${base}/comments`).flush({ items: comments, nextCursor: next });
+  http.expectOne(`${base}/ratings`).flush({ dimensions: [] });
   if (signedIn) {
+    (await vi.waitFor(() => http.expectOne(`${base}/rating`))).flush({ ratings: [] });
     (await vi.waitFor(() => http.expectOne(`${base}/like`))).flush({ liked });
     const profile = await vi.waitFor(() => http.expectOne(`${API}/me/profile`));
     if (handle) {

@@ -5,6 +5,7 @@ import {
   socialRepositoriesContract,
 } from '../../testing/social-repositories.contract.js';
 import { DrizzleCommentRepository } from './drizzle-comment-repository.js';
+import { DrizzleRatingRepository } from './drizzle-rating-repository.js';
 import { DrizzleLikeRepository } from './drizzle-like-repository.js';
 
 const database = connectTestDatabase();
@@ -23,5 +24,6 @@ socialRepositoriesContract('PostgreSQL', async () => {
   return {
     comments: new DrizzleCommentRepository(database.db),
     likes: new DrizzleLikeRepository(database.db),
+    ratings: new DrizzleRatingRepository(database.db),
   };
 });

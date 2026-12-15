@@ -739,6 +739,23 @@
       "comment_too_long": "El comentario es demasiado largo.",
       "profile_required": "Crea tu perfil público para poder comentar.",
       "target_not_found": "Esto ya no es público."
+    },
+    "ratings": {
+      "title": "Valoraciones",
+      "median": "Mediana {{median}} de 5 · {{votes}} votos",
+      "missing": "Aún sin nota: {{votes}} de {{min}} votos",
+      "stars": "{{count}} de 5",
+      "clear": "Quitar mi voto",
+      "login": "Entra para valorar",
+      "own": "No puedes valorar lo tuyo.",
+      "dimensions": {
+        "curation": "Selección",
+        "presentation": "Presentación",
+        "variety": "Variedad",
+        "appeal": "Atractivo",
+        "rarity": "Rareza",
+        "condition": "Estado"
+      }
     }
   }
 }

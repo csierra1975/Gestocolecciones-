@@ -1,4 +1,4 @@
-import { index, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { index, pgTable, primaryKey, smallint, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import { check } from 'drizzle-orm/pg-core';
 
@@ -36,6 +36,26 @@ export const likes = pgTable(
     primaryKey({ columns: [table.userId, table.targetKind, table.targetId] }),
     check('likes_target_kind_check', sql`${table.targetKind} in ('collections', 'items')`),
     index('likes_target_idx').on(table.targetKind, table.targetId),
+  ],
+);
+
+/** Un voto de 1 a 5 por persona, destino y dimensión (ADR 040). */
+export const ratings = pgTable(
+  'ratings',
+  {
+    userId: uuid('user_id').notNull(),
+    targetKind: text('target_kind').notNull(),
+    targetId: uuid('target_id').notNull(),
+    dimension: text('dimension').notNull(),
+    value: smallint('value').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.targetKind, table.targetId, table.dimension] }),
+    check('ratings_target_kind_check', sql`${table.targetKind} in ('collections', 'items')`),
+    check('ratings_value_check', sql`${table.value} between 1 and 5`),
+    index('ratings_target_idx').on(table.targetKind, table.targetId, table.dimension),
   ],
 );
 

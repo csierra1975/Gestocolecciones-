@@ -125,5 +125,13 @@ export type { UnlikeTarget$Params as UnlikeTarget$Params } from './fn/social/unl
 export { unlikeTarget as unlikeTarget } from './fn/social/unlike-target';
 export type { GetLikeCount$Params as GetLikeCount$Params } from './fn/social/get-like-count';
 export { getLikeCount as getLikeCount } from './fn/social/get-like-count';
+export type { GetMyRatings$Params as GetMyRatings$Params } from './fn/social/get-my-ratings';
+export { getMyRatings as getMyRatings } from './fn/social/get-my-ratings';
+export type { RateTarget$Params as RateTarget$Params } from './fn/social/rate-target';
+export { rateTarget as rateTarget } from './fn/social/rate-target';
+export type { UnrateTarget$Params as UnrateTarget$Params } from './fn/social/unrate-target';
+export { unrateTarget as unrateTarget } from './fn/social/unrate-target';
+export type { GetRatings$Params as GetRatings$Params } from './fn/social/get-ratings';
+export { getRatings as getRatings } from './fn/social/get-ratings';
 export type { RemoveComment$Params as RemoveComment$Params } from './fn/social/remove-comment';
 export { removeComment as removeComment } from './fn/social/remove-comment';
