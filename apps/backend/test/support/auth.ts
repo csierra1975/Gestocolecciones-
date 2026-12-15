@@ -10,12 +10,13 @@ const TEST_PASSPHRASE = 'caballo correcto pila grapa';
  */
 export async function signInAs(
   t: TestApp,
-  user: { id: string; email: string },
+  user: { id: string; email: string; role?: 'user' | 'moderator' | 'admin' },
 ): Promise<{ authorization: string }> {
   await t.users.save(
     aUser()
       .withId(user.id)
       .withEmail(user.email)
+      .withRole(user.role ?? 'user')
       .withPasswordHash(`hashed:${TEST_PASSPHRASE}`)
       .verified()
       .build(),

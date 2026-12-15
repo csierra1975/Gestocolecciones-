@@ -7,6 +7,7 @@ import { IMPORT_EXPORT_OPERATIONS } from '../modules/import-export/index.js';
 import { PROFILES_OPERATIONS } from '../modules/profiles/index.js';
 import { SHOWCASE_OPERATIONS } from '../modules/showcase/index.js';
 import { ACTIVITY_OPERATIONS } from '../modules/activity/index.js';
+import { SOCIAL_OPERATIONS } from '../modules/social/index.js';
 import { MEDIA_OPERATIONS } from '../modules/media/index.js';
 import { METADATA_OPERATIONS } from '../modules/metadata/index.js';
 import { TYPE_SYSTEM_OPERATIONS } from '../modules/type-system/index.js';
@@ -27,6 +28,7 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
   ...PROFILES_OPERATIONS,
   ...SHOWCASE_OPERATIONS,
   ...ACTIVITY_OPERATIONS,
+  ...SOCIAL_OPERATIONS,
 ];
 
 export const buildApiDocument = (): Record<string, unknown> =>
