@@ -8,6 +8,7 @@ import { PROFILES_OPERATIONS } from '../modules/profiles/index.js';
 import { SHOWCASE_OPERATIONS } from '../modules/showcase/index.js';
 import { ACTIVITY_OPERATIONS } from '../modules/activity/index.js';
 import { MESSAGING_OPERATIONS } from '../modules/messaging/index.js';
+import { TRADING_OPERATIONS } from '../modules/trading/index.js';
 import { MODERATION_OPERATIONS } from '../modules/moderation/index.js';
 import { NOTIFICATIONS_OPERATIONS } from '../modules/notifications/index.js';
 import { SOCIAL_OPERATIONS } from '../modules/social/index.js';
@@ -34,6 +35,7 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
   ...SOCIAL_OPERATIONS,
   ...NOTIFICATIONS_OPERATIONS,
   ...MESSAGING_OPERATIONS,
+  ...TRADING_OPERATIONS,
   ...MODERATION_OPERATIONS,
 ];
 

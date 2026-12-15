@@ -32,6 +32,11 @@ export class DrizzleItemRepository implements ItemRepository, ItemReader {
     return row ? toItem(row) : null;
   }
 
+  async findById(itemId: string): Promise<Item | null> {
+    const [row] = await this.db.select().from(items).where(eq(items.id, itemId)).limit(1);
+    return row ? toItem(row) : null;
+  }
+
   async insert(item: Item): Promise<void> {
     await this.db.insert(items).values(toRow(item));
   }

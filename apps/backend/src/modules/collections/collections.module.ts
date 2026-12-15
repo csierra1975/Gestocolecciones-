@@ -40,6 +40,11 @@ import { ITEM_READER, type ItemReader } from './application/ports/item-reader.js
 import { ItemContextResolver } from './application/item-context-resolver.js';
 import { ITEM_REPOSITORY, type ItemRepository } from './application/ports/item-repository.js';
 import { UpdateCustomFields } from './application/update-custom-fields.use-case.js';
+import {
+  CopyItemToCollection,
+  FindTradableItem,
+  ReleaseTradedItem,
+} from './application/trade-items.use-cases.js';
 import { UpdateItem } from './application/update-item.use-case.js';
 import { randomKeyGenerator } from './infrastructure/random-key-generator.js';
 import { DrizzleItemRepository } from './infrastructure/persistence/drizzle-item-repository.js';
@@ -166,6 +171,36 @@ import { CollectionsController } from './interface/collections.controller.js';
       ) => new AddItem(collections, items, contexts, ids, clock, events, catalog),
     },
     {
+      provide: FindTradableItem,
+      inject: [COLLECTION_REPOSITORY, ITEM_REPOSITORY],
+      useFactory: (collections: CollectionRepository, items: ItemRepository) =>
+        new FindTradableItem(collections, items),
+    },
+    {
+      provide: CopyItemToCollection,
+      inject: [
+        COLLECTION_REPOSITORY,
+        ITEM_REPOSITORY,
+        ItemContextResolver,
+        ID_GENERATOR,
+        CLOCK,
+        DOMAIN_EVENT_PUBLISHER,
+      ],
+      useFactory: (
+        collections: CollectionRepository,
+        items: ItemRepository,
+        contexts: ItemContextResolver,
+        ids: IdGenerator,
+        clock: Clock,
+        events: DomainEventPublisher,
+      ) => new CopyItemToCollection(collections, items, contexts, ids, clock, events),
+    },
+    {
+      provide: ReleaseTradedItem,
+      inject: [ITEM_REPOSITORY, CLOCK],
+      useFactory: (items: ItemRepository, clock: Clock) => new ReleaseTradedItem(items, clock),
+    },
+    {
       provide: GetItem,
       inject: [ITEM_REPOSITORY],
       useFactory: (items: ItemRepository) => new GetItem(items),
@@ -223,6 +258,9 @@ import { CollectionsController } from './interface/collections.controller.js';
     },
   ],
   exports: [
+    FindTradableItem,
+    CopyItemToCollection,
+    ReleaseTradedItem,
     GetItem,
     GetCollection,
     AddItem,

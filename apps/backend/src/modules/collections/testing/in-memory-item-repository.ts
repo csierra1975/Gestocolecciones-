@@ -18,6 +18,10 @@ export class InMemoryItemRepository implements ItemRepository, ItemReader {
     return Promise.resolve(owned ? item : null);
   }
 
+  findById(itemId: string): Promise<Item | null> {
+    return Promise.resolve(this.rows.get(itemId) ?? null);
+  }
+
   insert(item: Item): Promise<void> {
     if (this.rows.has(item.id)) return Promise.reject(new Error(`Ítem duplicado: ${item.id}`));
     this.rows.set(item.id, Item.restore(item.toProps()));

@@ -153,6 +153,16 @@ export class Item {
     );
   }
 
+  /** Devuelve el ítem marcado como entregado en un intercambio (ya no es de su dueño). */
+  markTraded(now: Date): Item {
+    return new Item({
+      ...this.props,
+      status: 'sold',
+      version: this.props.version + 1,
+      updatedAt: now,
+    });
+  }
+
   /** Eventos pendientes de publicar; se vacían al leerlos. */
   pullEvents(): DomainEvent[] {
     return this.events.splice(0);

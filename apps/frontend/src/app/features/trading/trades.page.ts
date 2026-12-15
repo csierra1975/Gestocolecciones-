@@ -1,0 +1,297 @@
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { ButtonModule } from 'primeng/button';
+import { MessageModule } from 'primeng/message';
+import { SkeletonModule } from 'primeng/skeleton';
+import { TagModule } from 'primeng/tag';
+import { firstValueFrom } from 'rxjs';
+import { CollectionsApi } from '../../data-access/collections/collections-api.service';
+import type {
+  Trade,
+  TradeAction,
+  TradeStatus,
+} from '../../data-access/trading/trading-api.service';
+import { TradingStore } from '../../data-access/trading/trading.store';
+import { relativeTime } from '../../shared/format/relative-time';
+
+const FILTERS: readonly (TradeStatus | 'all')[] = [
+  'all',
+  'proposed',
+  'accepted',
+  'completed',
+  'rejected',
+  'cancelled',
+];
+
+const SEVERITY = {
+  proposed: 'info',
+  accepted: 'warn',
+  completed: 'success',
+  rejected: 'danger',
+  cancelled: 'secondary',
+} as const;
+
+/** Mis intercambios (`/trades`): propuestas enviadas y recibidas, y qué hacer con cada una. */
+@Component({
+  selector: 'app-trades-page',
+  imports: [
+    FormsModule,
+    RouterLink,
+    TranslocoPipe,
+    ButtonModule,
+    MessageModule,
+    SkeletonModule,
+    TagModule,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <section class="page">
+      <header>
+        <h1 class="page-title">{{ 'trading.title' | transloco }}</h1>
+        <p class="page-intro">{{ 'trading.intro' | transloco }}</p>
+      </header>
+      <nav class="tabs" [attr.aria-label]="'trading.filters' | transloco">
+        @for (f of filters; track f) {
+          <button
+            type="button"
+            class="tab"
+            [class.tab--active]="(store.status() ?? 'all') === f"
+            [attr.aria-pressed]="(store.status() ?? 'all') === f"
+            (click)="filter(f)"
+          >
+            {{ 'trading.status.' + f | transloco }}
+          </button>
+        }
+      </nav>
+
+      @if (store.errorKey(); as key) {
+        <p-message severity="error" role="alert">{{ key | transloco }}</p-message>
+      }
+
+      @if (store.trades(); as list) {
+        @if (list.length === 0) {
+          <p class="panel">{{ 'trading.empty' | transloco }}</p>
+        }
+        <ol class="entries">
+          @for (t of list; track t.id) {
+            <li class="entry">
+              <p class="entry__head">
+                <strong>{{
+                  'trading.role.' + t.role | transloco: { handle: t.with.handle }
+                }}</strong>
+                <p-tag
+                  [severity]="severity(t.status)"
+                  [value]="'trading.status.' + t.status | transloco"
+                />
+                <time [attr.datetime]="t.updatedAt">{{ when(t.updatedAt) }}</time>
+              </p>
+              <p class="entry__swap">
+                {{ 'trading.swap' | transloco: { give: gives(t), get: gets(t) } }}
+              </p>
+              @if (t.message) {
+                <blockquote class="entry__message">{{ t.message }}</blockquote>
+              }
+              @if (t.status === 'accepted') {
+                <p class="entry__confirm">
+                  {{
+                    'trading.confirmation'
+                      | transloco: { me: t.confirmedByMe ? 1 : 0, them: t.confirmedByThem ? 1 : 0 }
+                  }}
+                </p>
+              }
+              @if (accepting() === t.id) {
+                <div class="accept">
+                  <label [for]="'collection-' + t.id">{{ 'trading.acceptInto' | transloco }}</label>
+                  <select
+                    [id]="'collection-' + t.id"
+                    [ngModel]="targetId()"
+                    (ngModelChange)="targetId.set($event)"
+                  >
+                    <option value="" disabled>{{ 'trading.pickCollection' | transloco }}</option>
+                    @for (c of collections(); track c.id) {
+                      <option [value]="c.id">{{ c.name }}</option>
+                    }
+                  </select>
+                  <p-button
+                    [label]="'trading.accept' | transloco"
+                    [disabled]="!targetId()"
+                    [loading]="store.busyId() === t.id"
+                    (onClick)="confirmAccept(t)"
+                  />
+                </div>
+              }
+              <div class="actions">
+                @for (a of t.actions; track a) {
+                  @if (!(a === 'accept' && accepting() === t.id)) {
+                    <p-button
+                      [label]="'trading.' + a | transloco"
+                      [severity]="a === 'reject' || a === 'cancel' ? 'danger' : 'primary'"
+                      [outlined]="a === 'reject' || a === 'cancel'"
+                      [loading]="store.busyId() === t.id"
+                      (onClick)="run(t, a)"
+                    />
+                  }
+                }
+                <a [routerLink]="['/u', t.with.handle]">{{ 'trading.viewProfile' | transloco }}</a>
+              </div>
+            </li>
+          }
+        </ol>
+        @if (store.cursor()) {
+          <p-button
+            [label]="'collections.items.loadMore' | transloco"
+            [outlined]="true"
+            [loading]="store.loadingMore()"
+            (onClick)="store.loadMore()"
+          />
+        }
+      } @else {
+        <p-skeleton height="6rem" />
+      }
+    </section>
+  `,
+  styles: `
+    .page {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      max-width: 48rem;
+      margin-inline: auto;
+    }
+    .page-title {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 2.75rem);
+    }
+    .page-intro {
+      margin: 0;
+      color: var(--p-text-muted-color);
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .tab {
+      min-height: 44px;
+      padding-inline: 1rem;
+      border: var(--gc-outline);
+      border-radius: 999px;
+      background: var(--gc-card);
+      color: inherit;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab--active {
+      background: var(--gc-sun);
+      box-shadow: var(--gc-shadow-pop);
+    }
+    .entries {
+      display: flex;
+      flex-direction: column;
+      gap: 0.875rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .entry {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: 1rem;
+      border: var(--gc-outline);
+      border-radius: var(--gc-radius-panel);
+      background: var(--gc-card);
+      box-shadow: var(--gc-shadow-pop);
+      overflow-wrap: anywhere;
+    }
+    .entry__head,
+    .entry__swap,
+    .entry__confirm {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0;
+    }
+    .entry__head time {
+      color: var(--p-text-muted-color);
+      font-size: 0.875rem;
+    }
+    .entry__message {
+      margin: 0;
+      padding-inline-start: 0.75rem;
+      border-inline-start: 4px solid var(--gc-coral);
+      white-space: pre-wrap;
+    }
+    .accept {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .accept select {
+      min-height: 44px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+  `,
+})
+export class TradesPage {
+  protected readonly store = inject(TradingStore);
+  private readonly collectionsApi = inject(CollectionsApi);
+  private readonly transloco = inject(TranslocoService);
+
+  protected readonly filters = FILTERS;
+  /** Intercambio cuya aceptación está eligiendo colección. */
+  protected readonly accepting = signal<string | null>(null);
+  protected readonly targetId = signal('');
+  protected readonly collections = signal<{ id: string; name: string }[]>([]);
+
+  constructor() {
+    void this.store.load(null);
+  }
+
+  protected severity(status: TradeStatus) {
+    return SEVERITY[status];
+  }
+
+  protected when(iso: string): string {
+    return relativeTime(iso, this.transloco.getActiveLang());
+  }
+
+  protected gives(t: Trade): string {
+    return t.role === 'proposer' ? t.offered.title : t.requested.title;
+  }
+
+  protected gets(t: Trade): string {
+    return t.role === 'proposer' ? t.requested.title : t.offered.title;
+  }
+
+  protected filter(f: TradeStatus | 'all'): void {
+    void this.store.load(f === 'all' ? null : f);
+  }
+
+  protected async run(trade: Trade, action: TradeAction): Promise<void> {
+    if (action === 'accept') {
+      this.targetId.set('');
+      this.accepting.set(trade.id);
+      if (this.collections().length === 0) {
+        const own = await firstValueFrom(this.collectionsApi.listCollections()).catch(() => []);
+        this.collections.set(own.map((c) => ({ id: c.id, name: c.name })));
+      }
+      return;
+    }
+    await this.store.act(trade, action);
+  }
+
+  protected async confirmAccept(trade: Trade): Promise<void> {
+    if (await this.store.act(trade, 'accept', this.targetId())) this.accepting.set(null);
+  }
+}

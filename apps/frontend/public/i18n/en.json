@@ -11,7 +11,8 @@
     "feed": "Your feed",
     "notifications": "Notifications",
     "messages": "Messages",
-    "moderation": "Moderation"
+    "moderation": "Moderation",
+    "trades": "Trades"
   },
   "home": {
     "title": "Welcome",
@@ -901,5 +902,67 @@
     "reportText": "From a comment, collection, item or profile you can report it by choosing a reason. You can also block someone from their profile.",
     "removalTitle": "What happens next",
     "removalText": "Moderators review every report. If there is a violation, comments are removed right away; for anything else the person responsible is asked to fix it and, if they do not, administrators handle it. Moderators never read private messages."
+  },
+  "trading": {
+    "title": "Trades",
+    "intro": "Swap items for items with other people. There is no money here: items for items only.",
+    "filters": "Filter by status",
+    "empty": "You have no trades yet. Propose one from an item's public page.",
+    "status": {
+      "all": "All",
+      "proposed": "Proposed",
+      "accepted": "Accepted",
+      "completed": "Completed",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled"
+    },
+    "role": {
+      "proposer": "Proposal to @{{handle}}",
+      "receiver": "Proposal from @{{handle}}"
+    },
+    "swap": "You give “{{give}}” and get “{{get}}”.",
+    "confirmation": "Confirmations: you {{me}}/1 · the other person {{them}}/1. Once you both confirm, the items change hands.",
+    "accept": "Accept",
+    "reject": "Reject",
+    "cancel": "Cancel",
+    "confirm": "Confirm trade",
+    "acceptInto": "Which collection will you keep what you receive in?",
+    "pickCollection": "Choose a collection",
+    "viewProfile": "View profile",
+    "propose": "Propose a trade",
+    "new": {
+      "title": "Propose a trade",
+      "wanted": "You want: “{{title}}”.",
+      "noMoney": "Items for items only, no money. Once both sides confirm, each gets a copy of the other's item and the originals become “sold”.",
+      "offeredCollection": "Collection of the item you offer",
+      "offeredItem": "Item you offer",
+      "pickItem": "Choose an item",
+      "targetCollection": "Collection where you will keep what you receive",
+      "message": "Message (optional)",
+      "hint": "Plain text, no links. 500 characters at most.",
+      "submit": "Propose",
+      "cancel": "Back"
+    },
+    "errors": {
+      "profile_required": "You need a profile to trade.",
+      "item_not_found": "That item is no longer available to trade.",
+      "item_not_available": "The item you offer must be yours and in your possession.",
+      "own_item": "You can't ask for one of your own items.",
+      "same_item": "Choose different items.",
+      "collection_not_suitable": "That collection must be yours and of the same type as the item you receive.",
+      "links_not_allowed": "The message can't contain links.",
+      "too_long": "The message is too long.",
+      "required": "Choose a collection.",
+      "trade_not_allowed": "You can't trade with this person.",
+      "trade_not_found": "We couldn't find that trade.",
+      "trade_invalid_transition": "The trade no longer allows that action. We reloaded the list.",
+      "trade_version_conflict": "Someone else changed the trade. We reloaded the list.",
+      "trade_already_open": "There is already an open proposal between those two items.",
+      "trade_already_confirmed": "You already confirmed this trade.",
+      "trade_item_unavailable": "One of the items is no longer available. Cancel the trade.",
+      "too_many_requests": "You've reached today's proposal limit. Try again later.",
+      "collection_not_found": "That collection doesn't exist or isn't yours.",
+      "validation_failed": "Check the fields."
+    }
   }
 }
