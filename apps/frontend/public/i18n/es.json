@@ -43,7 +43,9 @@
     "import_undo_expired": "Ya han pasado 24 horas: la importación no se puede deshacer.",
     "import_row_invalid": "Esa fila tiene errores y no se puede importar.",
     "export_not_found": "Esa exportación ya no existe o ha caducado. Prepara otra.",
-    "export_not_ready": "La exportación aún no está lista."
+    "export_not_ready": "La exportación aún no está lista.",
+    "profile_not_found": "No hay ningún coleccionista con ese alias.",
+    "handle_taken": "Ese alias ya lo usa otra persona."
   },
   "auth": {
     "links": "Otras opciones",
@@ -106,7 +108,8 @@
     "locales": {
       "es": "Español",
       "en": "Inglés"
-    }
+    },
+    "publicProfile": "Tu perfil público"
   },
   "fieldErrors": {
     "required": "Este campo es obligatorio.",
@@ -125,7 +128,11 @@
     "unknown_platform": "Esa plataforma no está en el catálogo.",
     "invalid_date": "Escribe una fecha válida.",
     "invalid_currency": "Elige una moneda válida.",
-    "invalid_amount": "Escribe un importe válido."
+    "invalid_amount": "Escribe un importe válido.",
+    "handle_too_short": "El alias es demasiado corto (mínimo 3 caracteres).",
+    "invalid_handle": "Usa minúsculas, números y guion bajo, empezando por una letra.",
+    "handle_reserved": "Ese alias está reservado. Elige otro.",
+    "handle_taken": "Ese alias ya lo usa otra persona."
   },
   "collectionTypes": {
     "videogames": {
@@ -624,5 +631,23 @@
     "download": "Descargar {{file}}",
     "failed": "No hemos podido preparar la exportación",
     "failedHint": "Vuelve a intentarlo dentro de un rato."
+  },
+  "profile": {
+    "createTitle": "Crea tu perfil público",
+    "editTitle": "Tu perfil público",
+    "intro": "Es lo que verán otros coleccionistas. Tu email nunca aparece.",
+    "backToAccount": "Volver a tu cuenta",
+    "fields": {
+      "handle": "Alias",
+      "displayName": "Nombre visible",
+      "bio": "Sobre ti",
+      "country": "País"
+    },
+    "handleHint": "Será tu dirección: /u/tu_alias. Minúsculas, números y guion bajo.",
+    "bioCount": "{{count}} de {{max}} caracteres",
+    "noCountry": "Sin indicar",
+    "saved": "Perfil guardado.",
+    "viewPublic": "Ver cómo lo ven los demás",
+    "memberSince": "Coleccionista desde"
   }
 }

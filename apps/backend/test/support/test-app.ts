@@ -45,6 +45,8 @@ import {
   RunExport,
   RunImport,
 } from '../../src/modules/import-export/index.js';
+import { PROFILE_REPOSITORY } from '../../src/modules/profiles/index.js';
+import { InMemoryProfileRepository } from '../../src/modules/profiles/testing/in-memory-profile-repository.js';
 import { InMemoryExportJobRepository } from '../../src/modules/import-export/testing/in-memory-export-job-repository.js';
 import { InMemoryBarcodeIndex } from '../../src/modules/import-export/testing/in-memory-barcode-index.js';
 import { InMemoryImportJobRepository } from '../../src/modules/import-export/testing/in-memory-import-job-repository.js';
@@ -104,6 +106,7 @@ export interface TestApp {
   /** Cola de importaciones sin Redis: ejecuta cada paso al momento (o en pausa, con drain). */
   readonly importQueue: InlineImportQueue;
   readonly exportJobs: InMemoryExportJobRepository;
+  readonly profiles: InMemoryProfileRepository;
   readonly clock: TestClock;
   /** Rutas registradas en Fastify (método y URL), para comprobar el contrato OpenAPI. */
   readonly routes: readonly { method: string; url: string }[];
@@ -133,6 +136,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   const importJobs = new InMemoryImportJobRepository();
   const importQueue = new InlineImportQueue();
   const exportJobs = new InMemoryExportJobRepository();
+  const profiles = new InMemoryProfileRepository();
 
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule.forRoot(testConfig)],
@@ -181,6 +185,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(importQueue)
     .overrideProvider(EXPORT_JOB_REPOSITORY)
     .useValue(exportJobs)
+    .overrideProvider(PROFILE_REPOSITORY)
+    .useValue(profiles)
     .overrideProvider(BREACHED_PASSWORD_CHECKER)
     .useValue(new FakeBreachedPasswordChecker())
     .compile();
@@ -228,6 +234,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     importJobs,
     importQueue,
     exportJobs,
+    profiles,
     clock,
     routes,
     close: () => app.close(),

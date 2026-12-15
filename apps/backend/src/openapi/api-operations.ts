@@ -4,6 +4,7 @@ import { CATALOG_OPERATIONS } from '../modules/catalog/index.js';
 import { HEALTH_OPERATIONS } from '../modules/health/index.js';
 import { IDENTITY_OPERATIONS } from '../modules/identity/index.js';
 import { IMPORT_EXPORT_OPERATIONS } from '../modules/import-export/index.js';
+import { PROFILES_OPERATIONS } from '../modules/profiles/index.js';
 import { MEDIA_OPERATIONS } from '../modules/media/index.js';
 import { METADATA_OPERATIONS } from '../modules/metadata/index.js';
 import { TYPE_SYSTEM_OPERATIONS } from '../modules/type-system/index.js';
@@ -21,6 +22,7 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
   ...METADATA_OPERATIONS,
   ...MEDIA_OPERATIONS,
   ...IMPORT_EXPORT_OPERATIONS,
+  ...PROFILES_OPERATIONS,
 ];
 
 export const buildApiDocument = (): Record<string, unknown> =>

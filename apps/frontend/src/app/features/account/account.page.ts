@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, type OnInit } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
@@ -9,7 +10,7 @@ import { AccountStore } from './account.store';
 /** Zona privada mínima: comprueba de punta a punta la sesión y el interceptor. */
 @Component({
   selector: 'app-account-page',
-  imports: [TranslocoPipe, ButtonModule, CardModule, MessageModule, SkeletonModule],
+  imports: [RouterLink, TranslocoPipe, ButtonModule, CardModule, MessageModule, SkeletonModule],
   providers: [AccountStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -45,6 +46,9 @@ import { AccountStore } from './account.store';
               <dt>{{ 'account.locale' | transloco }}</dt>
               <dd>{{ 'account.locales.' + user.locale | transloco }}</dd>
             </dl>
+            <a pButton class="account-profile" routerLink="/account/profile">{{
+              'account.publicProfile' | transloco
+            }}</a>
           }
         }
       }
@@ -72,6 +76,9 @@ import { AccountStore } from './account.store';
     .account-details dd {
       margin: 0;
       overflow-wrap: anywhere;
+    }
+    .account-profile {
+      margin-top: 1.5rem;
     }
     .account-retry {
       display: inline-block;
