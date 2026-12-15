@@ -34,6 +34,7 @@ import { DetailSectionsComponent } from '../../shared/ui/detail-sections.compone
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
 import { statusToneClass } from '../../shared/ui/status-tone';
 import { toneClass, toneFor } from '../../shared/ui/tone';
+import { SocialPanelComponent } from './ui/social-panel.component';
 import { isNotFound, showcaseErrorKey, toApiError } from './showcase-feedback';
 
 interface Loaded {
@@ -46,7 +47,14 @@ interface Loaded {
 /** Ficha pública de un ítem (`/c/:collectionId/items/:itemId`), sin datos privados. */
 @Component({
   selector: 'app-public-item-page',
-  imports: [RouterLink, TranslocoPipe, SkeletonModule, DetailSectionsComponent, LoadErrorComponent],
+  imports: [
+    RouterLink,
+    TranslocoPipe,
+    SkeletonModule,
+    DetailSectionsComponent,
+    LoadErrorComponent,
+    SocialPanelComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article class="page">
@@ -70,6 +78,7 @@ interface Loaded {
           </div>
         </header>
         <app-detail-sections [sections]="sections()" />
+        <app-social-panel kind="items" [targetId]="data.item.id" />
       } @else if (error(); as error) {
         <app-load-error
           [messageKey]="errorKey(error.code)"

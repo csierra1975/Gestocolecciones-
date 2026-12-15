@@ -1,0 +1,113 @@
+import { Module } from '@nestjs/common';
+import { DRIZZLE, type Database } from '../../infrastructure/database/database.module.js';
+import { CLOCK, type Clock } from '../../shared-kernel/application/ports/clock.js';
+import {
+  ID_GENERATOR,
+  type IdGenerator,
+} from '../../shared-kernel/application/ports/id-generator.js';
+import {
+  RATE_LIMITER,
+  type RateLimiter,
+} from '../../shared-kernel/application/ports/rate-limiter.js';
+import { CollectionsModule, FindPublicContent } from '../collections/index.js';
+import { FindProfiles, ProfilesModule } from '../profiles/index.js';
+import { ListComments, PostComment, RemoveComment } from './application/comment-use-cases.js';
+import {
+  GetLikeCount,
+  GetLikeStatus,
+  LikeTarget,
+  UnlikeTarget,
+} from './application/like-use-cases.js';
+import {
+  COMMENT_REPOSITORY,
+  type CommentRepository,
+} from './application/ports/comment-repository.js';
+import { LIKE_REPOSITORY, type LikeRepository } from './application/ports/like-repository.js';
+import {
+  AUTHORS,
+  PUBLIC_TARGETS,
+  type Authors,
+  type PublicTargets,
+} from './application/ports/social-sources.js';
+import { DrizzleCommentRepository } from './infrastructure/persistence/drizzle-comment-repository.js';
+import { DrizzleLikeRepository } from './infrastructure/persistence/drizzle-like-repository.js';
+import { CollectionsPublicTargets, ProfilesAuthors } from './infrastructure/social-adapters.js';
+import { CommentsController, LikesController } from './interface/social.controller.js';
+
+/** Comentarios y me gusta sobre colecciones e ítems públicos (ADR 039). */
+@Module({
+  imports: [CollectionsModule, ProfilesModule],
+  controllers: [CommentsController, LikesController],
+  providers: [
+    {
+      provide: COMMENT_REPOSITORY,
+      inject: [DRIZZLE],
+      useFactory: (db: Database) => new DrizzleCommentRepository(db),
+    },
+    {
+      provide: LIKE_REPOSITORY,
+      inject: [DRIZZLE],
+      useFactory: (db: Database) => new DrizzleLikeRepository(db),
+    },
+    {
+      provide: PUBLIC_TARGETS,
+      inject: [FindPublicContent],
+      useFactory: (find: FindPublicContent) => new CollectionsPublicTargets(find),
+    },
+    {
+      provide: AUTHORS,
+      inject: [FindProfiles],
+      useFactory: (find: FindProfiles) => new ProfilesAuthors(find),
+    },
+    {
+      provide: PostComment,
+      inject: [COMMENT_REPOSITORY, PUBLIC_TARGETS, AUTHORS, RATE_LIMITER, ID_GENERATOR, CLOCK],
+      useFactory: (
+        comments: CommentRepository,
+        targets: PublicTargets,
+        authors: Authors,
+        limiter: RateLimiter,
+        ids: IdGenerator,
+        clock: Clock,
+      ) => new PostComment(comments, targets, authors, limiter, ids, clock),
+    },
+    {
+      provide: ListComments,
+      inject: [COMMENT_REPOSITORY, PUBLIC_TARGETS, AUTHORS],
+      useFactory: (comments: CommentRepository, targets: PublicTargets, authors: Authors) =>
+        new ListComments(comments, targets, authors),
+    },
+    {
+      provide: RemoveComment,
+      inject: [COMMENT_REPOSITORY, CLOCK],
+      useFactory: (comments: CommentRepository, clock: Clock) => new RemoveComment(comments, clock),
+    },
+    {
+      provide: LikeTarget,
+      inject: [LIKE_REPOSITORY, PUBLIC_TARGETS, RATE_LIMITER, CLOCK],
+      useFactory: (
+        likes: LikeRepository,
+        targets: PublicTargets,
+        limiter: RateLimiter,
+        clock: Clock,
+      ) => new LikeTarget(likes, targets, limiter, clock),
+    },
+    {
+      provide: UnlikeTarget,
+      inject: [LIKE_REPOSITORY],
+      useFactory: (likes: LikeRepository) => new UnlikeTarget(likes),
+    },
+    {
+      provide: GetLikeCount,
+      inject: [LIKE_REPOSITORY, PUBLIC_TARGETS],
+      useFactory: (likes: LikeRepository, targets: PublicTargets) =>
+        new GetLikeCount(likes, targets),
+    },
+    {
+      provide: GetLikeStatus,
+      inject: [LIKE_REPOSITORY],
+      useFactory: (likes: LikeRepository) => new GetLikeStatus(likes),
+    },
+  ],
+})
+export class SocialModule {}

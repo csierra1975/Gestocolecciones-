@@ -9,6 +9,7 @@ import { LoadErrorComponent } from '../../shared/ui/load-error.component';
 import { toneClass, toneFor } from '../../shared/ui/tone';
 import { PublicCollectionStore } from './public-collection.store';
 import { isNotFound, showcaseErrorKey } from './showcase-feedback';
+import { SocialPanelComponent } from './ui/social-panel.component';
 
 /** Colección compartida (`/c/:collectionId`), también para visitantes sin cuenta. */
 @Component({
@@ -21,6 +22,7 @@ import { isNotFound, showcaseErrorKey } from './showcase-feedback';
     SkeletonModule,
     ItemListComponent,
     LoadErrorComponent,
+    SocialPanelComponent,
   ],
   providers: [PublicCollectionStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -87,6 +89,7 @@ import { isNotFound, showcaseErrorKey } from './showcase-feedback';
                 (onClick)="store.loadMore()"
               />
             }
+            <app-social-panel kind="collections" [targetId]="collection.id" />
           }
         }
       }

@@ -714,5 +714,31 @@
       "collection_published": "shared the collection",
       "more": "and {{count}} more"
     }
+  },
+  "social": {
+    "title": "Likes and comments",
+    "like": {
+      "on": "Liked",
+      "off": "Like",
+      "login": "Log in to like",
+      "count": "{{count}} likes"
+    },
+    "comments": {
+      "title": "Comments",
+      "empty": "No comments yet. Be the first.",
+      "label": "Write a comment",
+      "placeholder": "What do you think…",
+      "hint": "You can use **bold**, *italic*, `code` and [links](https://…).",
+      "send": "Comment",
+      "remove": "Remove",
+      "login": "Log in to comment",
+      "needProfile": "Create your public profile to comment"
+    },
+    "errors": {
+      "comment_empty": "Write something before sending.",
+      "comment_too_long": "The comment is too long.",
+      "profile_required": "Create your public profile to comment.",
+      "target_not_found": "This is no longer public."
+    }
   }
 }

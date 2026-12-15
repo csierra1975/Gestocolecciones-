@@ -34,3 +34,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [036](036-seguir-coleccionistas.md)                | Seguir a coleccionistas dentro del módulo de perfiles                                   | Aceptada  |
 | [037](037-portal-y-feed.md)                        | Portal de novedades y feed con una proyección de actividad alimentada por eventos       | Aceptada  |
 | [038](038-moderacion-inicial-y-rol-moderador.md)   | Moderación inicial: rol moderator y comando de administración                           | Aceptada  |
+| [039](039-comentarios-y-me-gusta.md)               | Comentarios y me gusta en un módulo social                                              | Aceptada  |

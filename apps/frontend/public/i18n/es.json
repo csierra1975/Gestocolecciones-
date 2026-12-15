@@ -714,5 +714,31 @@
       "collection_published": "ha compartido la colección",
       "more": "y {{count}} más"
     }
+  },
+  "social": {
+    "title": "Me gusta y comentarios",
+    "like": {
+      "on": "Te gusta",
+      "off": "Me gusta",
+      "login": "Entra para dar me gusta",
+      "count": "{{count}} me gusta"
+    },
+    "comments": {
+      "title": "Comentarios",
+      "empty": "Todavía no hay comentarios. Sé la primera persona.",
+      "label": "Escribe un comentario",
+      "placeholder": "Qué te parece…",
+      "hint": "Puedes usar **negrita**, *cursiva*, `código` y [enlaces](https://…).",
+      "send": "Comentar",
+      "remove": "Retirar",
+      "login": "Entra para comentar",
+      "needProfile": "Crea tu perfil público para poder comentar"
+    },
+    "errors": {
+      "comment_empty": "Escribe algo antes de enviar.",
+      "comment_too_long": "El comentario es demasiado largo.",
+      "profile_required": "Crea tu perfil público para poder comentar.",
+      "target_not_found": "Esto ya no es público."
+    }
   }
 }

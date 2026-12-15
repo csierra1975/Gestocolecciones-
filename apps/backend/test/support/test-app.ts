@@ -46,6 +46,9 @@ import {
   RunImport,
 } from '../../src/modules/import-export/index.js';
 import { ACTIVITY_REPOSITORY } from '../../src/modules/activity/index.js';
+import { COMMENT_REPOSITORY, LIKE_REPOSITORY } from '../../src/modules/social/index.js';
+import { InMemoryCommentRepository } from '../../src/modules/social/testing/in-memory-comment-repository.js';
+import { InMemoryLikeRepository } from '../../src/modules/social/testing/in-memory-like-repository.js';
 import { InMemoryActivityRepository } from '../../src/modules/activity/testing/in-memory-activity-repository.js';
 import { FOLLOW_REPOSITORY, PROFILE_REPOSITORY } from '../../src/modules/profiles/index.js';
 import { InMemoryFollowRepository } from '../../src/modules/profiles/testing/in-memory-follow-repository.js';
@@ -112,6 +115,8 @@ export interface TestApp {
   readonly profiles: InMemoryProfileRepository;
   readonly follows: InMemoryFollowRepository;
   readonly activity: InMemoryActivityRepository;
+  readonly comments: InMemoryCommentRepository;
+  readonly likes: InMemoryLikeRepository;
   readonly clock: TestClock;
   /** Rutas registradas en Fastify (método y URL), para comprobar el contrato OpenAPI. */
   readonly routes: readonly { method: string; url: string }[];
@@ -144,6 +149,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   const profiles = new InMemoryProfileRepository();
   const follows = new InMemoryFollowRepository(profiles);
   const activity = new InMemoryActivityRepository();
+  const comments = new InMemoryCommentRepository();
+  const likes = new InMemoryLikeRepository();
 
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule.forRoot(testConfig)],
@@ -198,6 +205,10 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(follows)
     .overrideProvider(ACTIVITY_REPOSITORY)
     .useValue(activity)
+    .overrideProvider(COMMENT_REPOSITORY)
+    .useValue(comments)
+    .overrideProvider(LIKE_REPOSITORY)
+    .useValue(likes)
     .overrideProvider(BREACHED_PASSWORD_CHECKER)
     .useValue(new FakeBreachedPasswordChecker())
     .compile();
@@ -248,6 +259,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     profiles,
     follows,
     activity,
+    comments,
+    likes,
     clock,
     routes,
     close: () => app.close(),

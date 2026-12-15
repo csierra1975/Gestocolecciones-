@@ -16,3 +16,4 @@ export { ProfilesService } from './services/profiles.service';
 export { MetadataService } from './services/metadata.service';
 export { PlatformsService } from './services/platforms.service';
 export { ShowcaseService } from './services/showcase.service';
+export { SocialService } from './services/social.service';

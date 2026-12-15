@@ -1,0 +1,187 @@
+import { FixedClock } from '../../../shared-kernel/testing/fixed-clock.js';
+import { InMemoryRateLimiter } from '../../../shared-kernel/testing/in-memory-rate-limiter.js';
+import { SequentialIdGenerator } from '../../../shared-kernel/testing/sequential-id-generator.js';
+import { InMemoryCommentRepository } from '../testing/in-memory-comment-repository.js';
+import { InMemoryLikeRepository } from '../testing/in-memory-like-repository.js';
+import {
+  ESTABLISHED_COMMENTS,
+  ListComments,
+  NEW_ACCOUNT_COMMENTS,
+  PostComment,
+  RemoveComment,
+} from './comment-use-cases.js';
+import {
+  GetLikeCount,
+  GetLikeStatus,
+  LIKES_PER_MINUTE,
+  LikeTarget,
+  UnlikeTarget,
+} from './like-use-cases.js';
+import type { AuthorRef, Authors, PublicTargets } from './ports/social-sources.js';
+
+const ADA = '00000000-0000-7000-8000-000000000001';
+const BOB = '00000000-0000-7000-8000-000000000002';
+const TARGET = '00000000-0000-7000-8000-00000000c001';
+
+class FakeWorld implements PublicTargets, Authors {
+  readonly publicIds = new Set<string>([TARGET]);
+  readonly profiles = new Map<string, AuthorRef>();
+
+  isPublic(_kind: 'collections' | 'items', id: string): Promise<boolean> {
+    return Promise.resolve(this.publicIds.has(id));
+  }
+
+  find(userIds: readonly string[]): Promise<AuthorRef[]> {
+    return Promise.resolve(userIds.flatMap((id) => this.profiles.get(id) ?? []));
+  }
+}
+
+function setup() {
+  const clock = new FixedClock(new Date('2026-06-01T10:00:00.000Z'));
+  const world = new FakeWorld();
+  const comments = new InMemoryCommentRepository();
+  const likes = new InMemoryLikeRepository();
+  const limiter = new InMemoryRateLimiter(clock);
+  const old = new Date('2026-01-01T00:00:00.000Z');
+  world.profiles.set(ADA, { userId: ADA, handle: 'ada', displayName: 'Ada', since: old });
+  world.profiles.set(BOB, { userId: BOB, handle: 'bob', displayName: null, since: clock.now() });
+  return {
+    clock,
+    world,
+    comments,
+    post: new PostComment(comments, world, world, limiter, new SequentialIdGenerator('c'), clock),
+    list: new ListComments(comments, world, world),
+    remove: new RemoveComment(comments, clock),
+    like: new LikeTarget(likes, world, limiter, clock),
+    unlike: new UnlikeTarget(likes),
+    count: new GetLikeCount(likes, world),
+    status: new GetLikeStatus(likes),
+  };
+}
+
+const kind = 'collections' as const;
+
+describe('comentarios', () => {
+  it('comenta, lista con el alias de la autora y sanea el cuerpo', async () => {
+    const s = setup();
+    const posted = await s.post.execute({
+      userId: ADA,
+      kind,
+      targetId: TARGET,
+      body: 'Qué **joya** <script>x</script>',
+    });
+    expect(posted.ok && posted.value.comment.toProps().body).toBe('Qué **joya** x');
+
+    const page = await s.list.execute({ kind, targetId: TARGET, limit: 10 });
+    expect(page.ok && page.value.entries.map((e) => e.author.handle)).toEqual(['ada']);
+  });
+
+  it('rechaza un comentario vacío o demasiado largo', async () => {
+    const s = setup();
+    const empty = await s.post.execute({ userId: ADA, kind, targetId: TARGET, body: ' <b></b> ' });
+    expect(!empty.ok && empty.error.kind).toBe('validation');
+    const long = await s.post.execute({
+      userId: ADA,
+      kind,
+      targetId: TARGET,
+      body: 'a'.repeat(2001),
+    });
+    expect(!long.ok && long.error.code).toBe('validation_failed');
+  });
+
+  it('hace falta perfil y un destino público', async () => {
+    const s = setup();
+    const noProfile = await s.post.execute({ userId: 'x', kind, targetId: TARGET, body: 'hola' });
+    expect(!noProfile.ok && noProfile.error.code).toBe('profile_required');
+    s.world.publicIds.clear();
+    const hidden = await s.post.execute({ userId: ADA, kind, targetId: TARGET, body: 'hola' });
+    expect(!hidden.ok && hidden.error.code).toBe('target_not_found');
+    const listed = await s.list.execute({ kind, targetId: TARGET, limit: 10 });
+    expect(!listed.ok && listed.error.code).toBe('target_not_found');
+  });
+
+  it('el límite es más bajo para cuentas nuevas y vuelve al pasar la ventana', async () => {
+    const s = setup();
+    const send = (userId: string) =>
+      s.post.execute({ userId, kind, targetId: TARGET, body: 'hola' });
+    for (let i = 0; i < NEW_ACCOUNT_COMMENTS; i++) expect((await send(BOB)).ok).toBe(true);
+    const blocked = await send(BOB);
+    expect(!blocked.ok && blocked.error.kind).toBe('too_many_requests');
+    expect(
+      !blocked.ok && 'retryAfterSeconds' in blocked.error && blocked.error.retryAfterSeconds,
+    ).toBeGreaterThan(0);
+
+    for (let i = 0; i < ESTABLISHED_COMMENTS; i++) expect((await send(ADA)).ok).toBe(true);
+    expect((await send(ADA)).ok).toBe(false);
+
+    s.clock.advance(11 * 60 * 1000);
+    expect((await send(BOB)).ok).toBe(true);
+  });
+
+  it('no saca los comentarios de quien borró su perfil', async () => {
+    const s = setup();
+    await s.post.execute({ userId: ADA, kind, targetId: TARGET, body: 'hola' });
+    s.world.profiles.delete(ADA);
+    const page = await s.list.execute({ kind, targetId: TARGET, limit: 10 });
+    expect(page.ok && page.value.entries).toEqual([]);
+  });
+
+  it('lo retira su autora o quien modera, y nadie más', async () => {
+    const s = setup();
+    const posted = await s.post.execute({ userId: ADA, kind, targetId: TARGET, body: 'hola' });
+    const id = posted.ok ? posted.value.comment.id : '';
+
+    const other = await s.remove.execute({ userId: BOB, role: 'user', commentId: id });
+    expect(!other.ok && other.error.kind).toBe('forbidden');
+    expect((await s.remove.execute({ userId: BOB, role: 'moderator', commentId: id })).ok).toBe(
+      true,
+    );
+
+    const again = await s.remove.execute({ userId: ADA, role: 'user', commentId: id });
+    expect(!again.ok && again.error.code).toBe('comment_not_found');
+    const missing = await s.remove.execute({ userId: ADA, role: 'user', commentId: 'nada' });
+    expect(!missing.ok && missing.error.code).toBe('comment_not_found');
+    expect(s.comments.all()[0]?.isDeleted).toBe(true);
+  });
+
+  it('quien es administrador también puede retirar', async () => {
+    const s = setup();
+    const posted = await s.post.execute({ userId: ADA, kind, targetId: TARGET, body: 'hola' });
+    const id = posted.ok ? posted.value.comment.id : '';
+    expect((await s.remove.execute({ userId: BOB, role: 'admin', commentId: id })).ok).toBe(true);
+  });
+});
+
+describe('me gusta', () => {
+  it('da y quita me gusta, y cuenta uno por persona', async () => {
+    const s = setup();
+    const target = { kind, targetId: TARGET };
+    expect((await s.like.execute({ userId: ADA, ...target })).ok).toBe(true);
+    expect((await s.like.execute({ userId: ADA, ...target })).ok).toBe(true);
+    expect((await s.like.execute({ userId: BOB, ...target })).ok).toBe(true);
+    expect(await s.count.execute(target)).toEqual({ ok: true, value: { count: 2 } });
+    expect(await s.status.execute({ userId: ADA, ...target })).toEqual({ liked: true });
+
+    await s.unlike.execute({ userId: ADA, ...target });
+    expect(await s.status.execute({ userId: ADA, ...target })).toEqual({ liked: false });
+    expect(await s.count.execute(target)).toEqual({ ok: true, value: { count: 1 } });
+  });
+
+  it('solo sobre destinos públicos', async () => {
+    const s = setup();
+    s.world.publicIds.clear();
+    const liked = await s.like.execute({ userId: ADA, kind, targetId: TARGET });
+    expect(!liked.ok && liked.error.code).toBe('target_not_found');
+    const counted = await s.count.execute({ kind, targetId: TARGET });
+    expect(!counted.ok && counted.error.code).toBe('target_not_found');
+  });
+
+  it('tiene límite por persona', async () => {
+    const s = setup();
+    for (let i = 0; i < LIKES_PER_MINUTE; i++) {
+      expect((await s.like.execute({ userId: ADA, kind, targetId: TARGET })).ok).toBe(true);
+    }
+    const blocked = await s.like.execute({ userId: ADA, kind, targetId: TARGET });
+    expect(!blocked.ok && blocked.error.kind).toBe('too_many_requests');
+  });
+});
