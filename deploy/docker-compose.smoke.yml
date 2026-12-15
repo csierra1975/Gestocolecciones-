@@ -4,7 +4,7 @@
 # No es para producción: Mailpit captura los emails en vez de enviarlos.
 services:
   mailpit:
-    image: axllent/mailpit:v1.27
+    image: axllent/mailpit:v1.34
     restart: unless-stopped
     ports:
       # API de Mailpit para leer los emails en la prueba (solo en local).
