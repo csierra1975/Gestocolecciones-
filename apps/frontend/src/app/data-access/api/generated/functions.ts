@@ -113,3 +113,17 @@ export type { ListPublicItems$Params as ListPublicItems$Params } from './fn/show
 export { listPublicItems as listPublicItems } from './fn/showcase/list-public-items';
 export type { GetPublicItem$Params as GetPublicItem$Params } from './fn/showcase/get-public-item';
 export { getPublicItem as getPublicItem } from './fn/showcase/get-public-item';
+export type { ListComments$Params as ListComments$Params } from './fn/social/list-comments';
+export { listComments as listComments } from './fn/social/list-comments';
+export type { CreateComment$Params as CreateComment$Params } from './fn/social/create-comment';
+export { createComment as createComment } from './fn/social/create-comment';
+export type { GetLikeStatus$Params as GetLikeStatus$Params } from './fn/social/get-like-status';
+export { getLikeStatus as getLikeStatus } from './fn/social/get-like-status';
+export type { LikeTarget$Params as LikeTarget$Params } from './fn/social/like-target';
+export { likeTarget as likeTarget } from './fn/social/like-target';
+export type { UnlikeTarget$Params as UnlikeTarget$Params } from './fn/social/unlike-target';
+export { unlikeTarget as unlikeTarget } from './fn/social/unlike-target';
+export type { GetLikeCount$Params as GetLikeCount$Params } from './fn/social/get-like-count';
+export { getLikeCount as getLikeCount } from './fn/social/get-like-count';
+export type { RemoveComment$Params as RemoveComment$Params } from './fn/social/remove-comment';
+export { removeComment as removeComment } from './fn/social/remove-comment';

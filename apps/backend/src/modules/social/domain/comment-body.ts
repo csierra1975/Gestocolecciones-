@@ -2,8 +2,11 @@
 export const COMMENT_MAX_LENGTH = 2000;
 
 /** Controles, ceros de anchura y marcas de dirección de texto: no aportan nada y sirven para engañar. */
-// eslint-disable-next-line no-control-regex
-const INVISIBLE = /[\u0000-\u0009\u000B-\u001F\u007F​-‏‪-‮⁠-⁩﻿]/g;
+const INVISIBLE = new RegExp(
+  // eslint-disable-next-line no-control-regex
+  '[\\u0000-\\u0009\\u000B-\\u001F\\u007F\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u2069\\uFEFF]',
+  'g',
+);
 const MAX_URL_LENGTH = 500;
 
 function isSafeUrl(candidate: string): boolean {

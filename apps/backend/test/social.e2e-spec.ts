@@ -87,8 +87,7 @@ describe('Comentarios y me gusta (e2e)', () => {
     expect(post.statusCode).toBe(404);
     expect((await t.app.inject({ method: 'GET', url: comments() })).statusCode).toBe(404);
     expect(
-      (await t.app.inject({ method: 'GET', url: `${like().replace('/like', '/likes')}` }))
-        .statusCode,
+      (await t.app.inject({ method: 'GET', url: like().replace('/like', '/likes') })).statusCode,
     ).toBe(404);
     expect((await t.app.inject({ method: 'PUT', url: like(), headers: bob })).statusCode).toBe(404);
     expect((await t.app.inject({ method: 'GET', url: comments('items', itemId) })).statusCode).toBe(
