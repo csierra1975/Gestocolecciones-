@@ -37,7 +37,11 @@
     "item_not_found": "This item does not exist or is not yours.",
     "collection_type_not_found": "This collection type does not exist.",
     "collection_version_conflict": "The collection changed since you opened it. Reload and try again.",
-    "item_version_conflict": "The item changed since you opened it. Reload and try again."
+    "item_version_conflict": "The item changed since you opened it. Reload and try again.",
+    "import_not_found": "That import doesn't exist.",
+    "import_wrong_status": "The import is no longer at that step. Reload the page.",
+    "import_undo_expired": "More than 24 hours have passed: the import can't be undone.",
+    "import_row_invalid": "That row has errors and can't be imported."
   },
   "auth": {
     "links": "More options",
@@ -335,7 +339,8 @@
       "count": "{{count}} items shown",
       "back": "Back to the collection",
       "customFields": "Your own fields",
-      "stats": "Statistics"
+      "stats": "Statistics",
+      "import": "Import CSV"
     }
   },
   "items": {
@@ -528,5 +533,75 @@
     "month": "Month",
     "added": "Items added",
     "empty": "Nothing to count yet: add items and you'll see the summary here."
+  },
+  "import": {
+    "title": "Import from CSV",
+    "intro": "Upload a spreadsheet saved as CSV (up to {{max}} rows). We look up each game in the catalogs and you decide before anything is saved.",
+    "step1": "Download the template or use your own sheet: a title (or barcode) column is enough, and a platform column helps.",
+    "step2": "Save it as CSV (UTF-8). Commas or semicolons both work.",
+    "step3": "Upload it and review what we found.",
+    "template": "Download template",
+    "templateFile": "import-template",
+    "choose": "Choose CSV file",
+    "identifying": "Looking up your games in the catalogs…",
+    "identifyingHint": "You can leave this page: the import keeps going and you can come back from the same link.",
+    "progress": "{{done}} of {{total}} rows",
+    "ignoredColumns": "These columns aren't recognised and won't be imported: {{columns}}.",
+    "filters": {
+      "label": "Show rows",
+      "all": "All",
+      "matched": "Found",
+      "ambiguous": "To choose",
+      "unmatched": "No match",
+      "invalid": "With errors"
+    },
+    "line": "Row {{line}}",
+    "noTitle": "No title",
+    "match": {
+      "pending": "Pending",
+      "matched": "Found",
+      "ambiguous": "Pick one",
+      "unmatched": "No match",
+      "invalid": "With errors"
+    },
+    "unmatched": {
+      "not_found": "We couldn't find it in the catalogs.",
+      "unavailable": "The catalogs weren't responding; you can add it manually.",
+      "not_searchable": "Consoles and accessories are added manually."
+    },
+    "manual": "Add manually (no catalog entry)",
+    "skip": "Don't import",
+    "showMore": "Show {{count}} more",
+    "unresolved": "{{count}} rows are still undecided. What should we do with them?",
+    "unresolvedManual": "Add them manually",
+    "unresolvedSkip": "Don't import them",
+    "confirm": "Import {{count}} items",
+    "importing": "Creating your items…",
+    "completed": "Done! {{count}} items imported",
+    "failedRows": "{{count}} rows couldn't be imported:",
+    "seeCollection": "See the collection",
+    "undo": "Undo import",
+    "undoTitle": "Undo the import?",
+    "undoMessage": "The {{count}} items it created will be deleted.",
+    "undone": "Import undone: none of its items remain.",
+    "again": "Import another file",
+    "issues": {
+      "required": "missing",
+      "invalid_value": "invalid value",
+      "unknown_platform": "unknown platform",
+      "barcode_not_found": "barcode not identified and no title",
+      "external_service_unavailable": "the catalog wasn't responding",
+      "not_found": "not found",
+      "other": "invalid"
+    },
+    "fileErrors": {
+      "empty_file": "The file is empty.",
+      "too_many_rows": "The file has too many rows. Split it into several.",
+      "missing_title_column": "A title or barcode column is missing.",
+      "invalid_encoding": "The file isn't UTF-8. Save it as \"CSV UTF-8\".",
+      "malformed_csv": "The file isn't valid CSV (check the quotes).",
+      "too_large": "The file is larger than 5 MB.",
+      "not_csv": "Choose a .csv file."
+    }
   }
 }

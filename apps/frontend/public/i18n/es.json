@@ -37,7 +37,11 @@
     "item_not_found": "Este ítem no existe o no es tuyo.",
     "collection_type_not_found": "Este tipo de colección no existe.",
     "collection_version_conflict": "La colección ha cambiado desde que la abriste. Recarga e inténtalo de nuevo.",
-    "item_version_conflict": "El ítem ha cambiado desde que lo abriste. Recarga e inténtalo de nuevo."
+    "item_version_conflict": "El ítem ha cambiado desde que lo abriste. Recarga e inténtalo de nuevo.",
+    "import_not_found": "Esa importación no existe.",
+    "import_wrong_status": "La importación ya no está en ese paso. Recarga la página.",
+    "import_undo_expired": "Ya han pasado 24 horas: la importación no se puede deshacer.",
+    "import_row_invalid": "Esa fila tiene errores y no se puede importar."
   },
   "auth": {
     "links": "Otras opciones",
@@ -335,7 +339,8 @@
       "count": "{{count}} ítems en pantalla",
       "back": "Volver a la colección",
       "customFields": "Campos propios",
-      "stats": "Estadísticas"
+      "stats": "Estadísticas",
+      "import": "Importar CSV"
     }
   },
   "items": {
@@ -528,5 +533,75 @@
     "month": "Mes",
     "added": "Ítems añadidos",
     "empty": "Aún no hay nada que contar: añade ítems y aquí verás el resumen."
+  },
+  "import": {
+    "title": "Importar desde CSV",
+    "intro": "Sube una hoja de cálculo guardada como CSV (hasta {{max}} filas). Buscamos cada juego en los catálogos y tú decides antes de guardar nada.",
+    "step1": "Descarga la plantilla o usa tu propia hoja: basta con una columna de título (o de código de barras) y, mejor aún, otra de plataforma.",
+    "step2": "Guárdala como CSV (UTF-8). Vale con comas o con punto y coma.",
+    "step3": "Súbela y revisa lo que hemos encontrado.",
+    "template": "Descargar plantilla",
+    "templateFile": "plantilla-importacion",
+    "choose": "Elegir fichero CSV",
+    "identifying": "Buscando tus juegos en los catálogos…",
+    "identifyingHint": "Puedes salir de esta página: la importación sigue y podrás volver desde el mismo enlace.",
+    "progress": "{{done}} de {{total}} filas",
+    "ignoredColumns": "Estas columnas no se reconocen y no se importarán: {{columns}}.",
+    "filters": {
+      "label": "Mostrar filas",
+      "all": "Todas",
+      "matched": "Encontradas",
+      "ambiguous": "Para elegir",
+      "unmatched": "Sin coincidencia",
+      "invalid": "Con errores"
+    },
+    "line": "Fila {{line}}",
+    "noTitle": "Sin título",
+    "match": {
+      "pending": "Pendiente",
+      "matched": "Encontrado",
+      "ambiguous": "Elige uno",
+      "unmatched": "Sin coincidencia",
+      "invalid": "Con errores"
+    },
+    "unmatched": {
+      "not_found": "No lo hemos encontrado en los catálogos.",
+      "unavailable": "Los catálogos no respondían; puedes darlo de alta a mano.",
+      "not_searchable": "Las consolas y accesorios se dan de alta a mano."
+    },
+    "manual": "Alta manual (sin ficha)",
+    "skip": "No importar",
+    "showMore": "Mostrar {{count}} más",
+    "unresolved": "Quedan {{count}} filas sin decidir. ¿Qué hacemos con ellas?",
+    "unresolvedManual": "Darlas de alta a mano",
+    "unresolvedSkip": "No importarlas",
+    "confirm": "Importar {{count}} ítems",
+    "importing": "Creando tus ítems…",
+    "completed": "¡Listo! {{count}} ítems importados",
+    "failedRows": "{{count}} filas no se pudieron importar:",
+    "seeCollection": "Ver la colección",
+    "undo": "Deshacer importación",
+    "undoTitle": "¿Deshacer la importación?",
+    "undoMessage": "Se borrarán los {{count}} ítems que se crearon con ella.",
+    "undone": "Importación deshecha: no queda ningún ítem de ella.",
+    "again": "Importar otro fichero",
+    "issues": {
+      "required": "falta",
+      "invalid_value": "valor no válido",
+      "unknown_platform": "plataforma desconocida",
+      "barcode_not_found": "código sin identificar y sin título",
+      "external_service_unavailable": "el catálogo no respondía",
+      "not_found": "no encontrado",
+      "other": "no válido"
+    },
+    "fileErrors": {
+      "empty_file": "El fichero está vacío.",
+      "too_many_rows": "El fichero tiene demasiadas filas. Divídelo en varios.",
+      "missing_title_column": "Falta una columna de título o de código de barras.",
+      "invalid_encoding": "El fichero no está en UTF-8. Guárdalo como «CSV UTF-8».",
+      "malformed_csv": "El fichero no es un CSV válido (revisa las comillas).",
+      "too_large": "El fichero pasa de 5 MB.",
+      "not_csv": "Elige un fichero .csv."
+    }
   }
 }

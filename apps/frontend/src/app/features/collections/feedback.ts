@@ -12,6 +12,10 @@ const ERROR_CODES = new Set([
   'internal_error',
   'too_many_requests',
   'unexpected_error',
+  'import_not_found',
+  'import_wrong_status',
+  'import_undo_expired',
+  'import_row_invalid',
 ]);
 
 export function toApiError(error: unknown): ApiError {
@@ -25,7 +29,7 @@ export function errorKey(code: string): string {
 
 /** Un recurso que no existe (o es de otra persona: la API responde 404 igual). */
 export const isNotFound = (code: string | null): boolean =>
-  code === 'collection_not_found' || code === 'item_not_found';
+  code === 'collection_not_found' || code === 'item_not_found' || code === 'import_not_found';
 
 /**
  * Errores por campo del Problem Details agrupados por bloque del formulario. `prefix` es la

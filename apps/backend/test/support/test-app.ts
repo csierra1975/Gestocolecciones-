@@ -36,6 +36,16 @@ import {
   MetadataProviderChain,
 } from '../../src/modules/metadata/index.js';
 import { PHOTO_REPOSITORY, PHOTO_STORAGE } from '../../src/modules/media/index.js';
+import {
+  BARCODE_INDEX,
+  IMPORT_JOB_REPOSITORY,
+  IMPORT_QUEUE,
+  IdentifyImport,
+  RunImport,
+} from '../../src/modules/import-export/index.js';
+import { InMemoryBarcodeIndex } from '../../src/modules/import-export/testing/in-memory-barcode-index.js';
+import { InMemoryImportJobRepository } from '../../src/modules/import-export/testing/in-memory-import-job-repository.js';
+import { InlineImportQueue } from '../../src/modules/import-export/testing/inline-import-queue.js';
 import type { PhotoStorage } from '../../src/modules/media/application/ports/photo-storage.js';
 import { InMemoryPhotoRepository } from '../../src/modules/media/testing/in-memory-photo-repository.js';
 import { InMemoryPhotoStorage } from '../../src/modules/media/testing/in-memory-photo-storage.js';
@@ -87,6 +97,9 @@ export interface TestApp {
   readonly catalogEntries: InMemoryCatalogEntryRepository;
   readonly photos: InMemoryPhotoRepository;
   readonly photoStorage: InMemoryPhotoStorage;
+  readonly importJobs: InMemoryImportJobRepository;
+  /** Cola de importaciones sin Redis: ejecuta cada paso al momento (o en pausa, con drain). */
+  readonly importQueue: InlineImportQueue;
   readonly clock: TestClock;
   /** Rutas registradas en Fastify (método y URL), para comprobar el contrato OpenAPI. */
   readonly routes: readonly { method: string; url: string }[];
@@ -113,6 +126,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   const catalogEntries = new InMemoryCatalogEntryRepository();
   const photos = new InMemoryPhotoRepository();
   const photoStorage = new InMemoryPhotoStorage();
+  const importJobs = new InMemoryImportJobRepository();
+  const importQueue = new InlineImportQueue();
 
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule.forRoot(testConfig)],
@@ -153,9 +168,22 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(photos)
     .overrideProvider(PHOTO_STORAGE)
     .useValue(options.photoStorage ?? photoStorage)
+    .overrideProvider(IMPORT_JOB_REPOSITORY)
+    .useValue(importJobs)
+    .overrideProvider(BARCODE_INDEX)
+    .useValue(new InMemoryBarcodeIndex())
+    .overrideProvider(IMPORT_QUEUE)
+    .useValue(importQueue)
     .overrideProvider(BREACHED_PASSWORD_CHECKER)
     .useValue(new FakeBreachedPasswordChecker())
     .compile();
+
+  const identifyImport = moduleRef.get(IdentifyImport);
+  const runImport = moduleRef.get(RunImport);
+  importQueue.bind({
+    identify: (id) => identifyImport.execute(id),
+    run: (id) => runImport.execute(id),
+  });
 
   const app = moduleRef.createNestApplication<NestFastifyApplication>(
     createFastifyAdapter(testConfig),
@@ -188,6 +216,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     catalogEntries,
     photos,
     photoStorage,
+    importJobs,
+    importQueue,
     clock,
     routes,
     close: () => app.close(),

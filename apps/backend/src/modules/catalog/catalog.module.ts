@@ -81,6 +81,7 @@ import { PlatformsController } from './interface/platforms.controller.js';
     },
   ],
   exports: [
+    ListPlatforms,
     FindPlatform,
     FindPlatformExternalId,
     ResolveExternalPlatforms,
