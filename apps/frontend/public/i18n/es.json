@@ -11,7 +11,8 @@
     "feed": "Tu feed",
     "notifications": "Avisos",
     "messages": "Mensajes",
-    "moderation": "Moderación"
+    "moderation": "Moderación",
+    "trades": "Intercambios"
   },
   "home": {
     "title": "Bienvenido",
@@ -901,5 +902,67 @@
     "reportText": "Desde un comentario, una colección, un ítem o un perfil puedes denunciar eligiendo un motivo. También puedes bloquear a alguien desde su perfil.",
     "removalTitle": "Qué pasa después",
     "removalText": "Quien modera revisa cada denuncia. Si hay infracción, los comentarios se retiran al momento; en lo demás se pide a la persona responsable que lo corrija y, si no lo hace, lo gestiona la administración. Quien modera nunca lee mensajes privados."
+  },
+  "trading": {
+    "title": "Intercambios",
+    "intro": "Cambia ítems por ítems con otras personas. Aquí no hay dinero: solo ítems por ítems.",
+    "filters": "Filtrar por estado",
+    "empty": "Todavía no tienes intercambios. Propón uno desde la ficha pública de un ítem.",
+    "status": {
+      "all": "Todos",
+      "proposed": "Propuestos",
+      "accepted": "Aceptados",
+      "completed": "Completados",
+      "rejected": "Rechazados",
+      "cancelled": "Cancelados"
+    },
+    "role": {
+      "proposer": "Propuesta a @{{handle}}",
+      "receiver": "Propuesta de @{{handle}}"
+    },
+    "swap": "Das «{{give}}» y recibes «{{get}}».",
+    "confirmation": "Confirmaciones: tú {{me}}/1 · la otra persona {{them}}/1. Cuando confirméis las dos, los ítems cambian de manos.",
+    "accept": "Aceptar",
+    "reject": "Rechazar",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar intercambio",
+    "acceptInto": "¿En qué colección guardarás lo que recibas?",
+    "pickCollection": "Elige una colección",
+    "viewProfile": "Ver perfil",
+    "propose": "Proponer un intercambio",
+    "new": {
+      "title": "Proponer un intercambio",
+      "wanted": "Quieres: «{{title}}».",
+      "noMoney": "Solo ítems por ítems, sin dinero. Cuando las dos partes confirmen, cada una recibe una copia del ítem de la otra y los originales pasan a «vendido».",
+      "offeredCollection": "Colección del ítem que ofreces",
+      "offeredItem": "Ítem que ofreces",
+      "pickItem": "Elige un ítem",
+      "targetCollection": "Colección donde guardarás lo que recibas",
+      "message": "Mensaje (opcional)",
+      "hint": "Solo texto, sin enlaces. Máximo 500 caracteres.",
+      "submit": "Proponer",
+      "cancel": "Volver"
+    },
+    "errors": {
+      "profile_required": "Necesitas un perfil para intercambiar.",
+      "item_not_found": "Ese ítem ya no está disponible para intercambiar.",
+      "item_not_available": "El ítem que ofreces tiene que ser tuyo y estar en propiedad.",
+      "own_item": "No puedes pedirte un ítem tuyo.",
+      "same_item": "Elige ítems distintos.",
+      "collection_not_suitable": "Esa colección tiene que ser tuya y del mismo tipo que el ítem que recibes.",
+      "links_not_allowed": "El mensaje no puede llevar enlaces.",
+      "too_long": "El mensaje es demasiado largo.",
+      "required": "Falta elegir la colección.",
+      "trade_not_allowed": "No puedes intercambiar con esta persona.",
+      "trade_not_found": "No encontramos ese intercambio.",
+      "trade_invalid_transition": "El intercambio ya no admite esa acción. Hemos recargado la lista.",
+      "trade_version_conflict": "Otra persona ha cambiado el intercambio. Hemos recargado la lista.",
+      "trade_already_open": "Ya hay una propuesta abierta entre esos dos ítems.",
+      "trade_already_confirmed": "Ya habías confirmado este intercambio.",
+      "trade_item_unavailable": "Alguno de los ítems ya no está disponible. Cancela el intercambio.",
+      "too_many_requests": "Has llegado al límite de propuestas de hoy. Inténtalo más tarde.",
+      "collection_not_found": "Esa colección no existe o no es tuya.",
+      "validation_failed": "Revisa los campos."
+    }
   }
 }

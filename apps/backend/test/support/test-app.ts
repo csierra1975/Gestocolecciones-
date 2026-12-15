@@ -69,6 +69,8 @@ import {
   InMemoryReportRepository,
 } from '../../src/modules/moderation/testing/in-memory-moderation.js';
 import { MESSAGING_REPOSITORY } from '../../src/modules/messaging/index.js';
+import { TRADE_REPOSITORY } from '../../src/modules/trading/index.js';
+import { InMemoryTradeRepository } from '../../src/modules/trading/testing/in-memory-trade-repository.js';
 import { InMemoryMessagingRepository } from '../../src/modules/messaging/testing/in-memory-messaging-repository.js';
 import { InMemoryCommentRepository } from '../../src/modules/social/testing/in-memory-comment-repository.js';
 import { InMemoryRatingRepository } from '../../src/modules/social/testing/in-memory-rating-repository.js';
@@ -249,6 +251,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(new InMemoryAuditLog())
     .overrideProvider(MESSAGING_REPOSITORY)
     .useValue(new InMemoryMessagingRepository())
+    .overrideProvider(TRADE_REPOSITORY)
+    .useValue(new InMemoryTradeRepository())
     .overrideProvider(OUTBOX_REPOSITORY)
     .useValue(notifications)
     .overrideProvider(NOTIFICATION_REPOSITORY)

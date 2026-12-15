@@ -13,6 +13,13 @@ export { GetItem } from './application/get-item.use-case.js';
 export { GetCollection } from './application/get-collection.use-case.js';
 export { AddItem, type AddItemCommand } from './application/add-item.use-case.js';
 export { DeleteItem } from './application/delete-item.use-case.js';
+// Casos de uso que trading usa para comprobar, copiar y entregar los ítems de un intercambio.
+export {
+  CopyItemToCollection,
+  FindTradableItem,
+  ReleaseTradedItem,
+  type TradableItem,
+} from './application/trade-items.use-cases.js';
 // Caso de uso que import-export usa para leer los ítems al exportar.
 export { ListItems } from './application/list-items.use-case.js';
 // Lecturas de las vistas públicas que usa showcase.

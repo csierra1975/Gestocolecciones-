@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { SessionStore } from '../../core/auth/session.store';
 import type { CollectionType, FieldDefinition } from '@gestocolecciones/contracts';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { SkeletonModule } from 'primeng/skeleton';
@@ -77,6 +78,14 @@ interface Loaded {
             </div>
           </div>
         </header>
+        @if (session.isAuthenticated() && data.item.status === 'owned') {
+          <a
+            class="trade-link"
+            routerLink="/trades/new"
+            [queryParams]="{ collection: data.collection.id, item: data.item.id }"
+            >{{ 'trading.propose' | transloco }}</a
+          >
+        }
         <app-detail-sections [sections]="sections()" />
         <app-social-panel kind="items" [targetId]="data.item.id" />
       } @else if (error(); as error) {
@@ -121,6 +130,13 @@ interface Loaded {
     .page-kind {
       font-weight: 700;
     }
+    .trade-link {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font-weight: 700;
+    }
     .skeleton {
       display: flex;
       flex-direction: column;
@@ -132,6 +148,7 @@ export class PublicItemPage {
   readonly collectionId = input.required<string>();
   readonly itemId = input.required<string>();
 
+  protected readonly session = inject(SessionStore);
   private readonly showcase = inject(ShowcaseApi);
   private readonly collections = inject(CollectionsApi);
   private readonly lang = injectActiveLang();

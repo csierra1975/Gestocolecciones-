@@ -1,0 +1,97 @@
+import { NotFoundError } from '../../../shared-kernel/domain/domain-error.js';
+import { err, ok } from '../../../shared-kernel/domain/result.js';
+import type {
+  Blocks,
+  CopiedItem,
+  Directory,
+  Inventory,
+  InventoryItem,
+  PersonRef,
+} from '../application/ports/inventory.js';
+
+/** Inventario en memoria: ítems por id y colecciones por dueño y tipo. */
+export class FakeInventory implements Inventory {
+  readonly items = new Map<string, InventoryItem & { status: 'owned' | 'sold' }>();
+  readonly collections = new Map<string, { ownerId: string; typeId: string }>();
+  readonly copies: CopiedItem[] = [];
+  readonly discarded: CopiedItem[] = [];
+  /** Si se rellena, la copia de ese ítem falla (para probar la marcha atrás). */
+  failCopyOf: string | null = null;
+  private next = 0;
+
+  addCollection(id: string, ownerId: string, typeId = 'videogames'): void {
+    this.collections.set(id, { ownerId, typeId });
+  }
+
+  addItem(item: Partial<InventoryItem> & Pick<InventoryItem, 'id' | 'ownerId'>): void {
+    this.items.set(item.id, {
+      title: item.id,
+      typeId: 'videogames',
+      hidden: false,
+      collectionPublic: true,
+      ...item,
+      status: 'owned',
+    });
+  }
+
+  find(itemId: string): Promise<InventoryItem | null> {
+    const item = this.items.get(itemId);
+    return Promise.resolve(item?.status === 'owned' ? item : null);
+  }
+
+  collectionType(userId: string, collectionId: string): Promise<string | null> {
+    const collection = this.collections.get(collectionId);
+    return Promise.resolve(collection?.ownerId === userId ? collection.typeId : null);
+  }
+
+  copy(
+    sourceItemId: string,
+    targetUserId: string,
+    targetCollectionId: string,
+  ): ReturnType<Inventory['copy']> {
+    if (this.failCopyOf === sourceItemId) {
+      return Promise.resolve(err(new NotFoundError('collection_not_found')));
+    }
+    const copy = {
+      id: `copy-${String(++this.next)}`,
+      collectionId: targetCollectionId,
+      ownerId: targetUserId,
+    };
+    this.copies.push(copy);
+    return Promise.resolve(ok(copy));
+  }
+
+  release(itemId: string, ownerId: string): ReturnType<Inventory['release']> {
+    const item = this.items.get(itemId);
+    if (item?.ownerId !== ownerId || item.status !== 'owned') {
+      return Promise.resolve(err(new NotFoundError('item_not_found')));
+    }
+    item.status = 'sold';
+    return Promise.resolve(ok(undefined));
+  }
+
+  discard(copy: CopiedItem): Promise<void> {
+    this.discarded.push(copy);
+    return Promise.resolve();
+  }
+}
+
+export class FakeDirectory implements Directory {
+  constructor(private readonly people: readonly PersonRef[]) {}
+
+  find(userIds: readonly string[]): Promise<PersonRef[]> {
+    return Promise.resolve(this.people.filter((p) => userIds.includes(p.userId)));
+  }
+}
+
+export class FakeBlocks implements Blocks {
+  readonly pairs: [string, string][] = [];
+
+  areBlocked(firstId: string, secondId: string): Promise<boolean> {
+    return Promise.resolve(
+      this.pairs.some(
+        ([a, b]) => (a === firstId && b === secondId) || (a === secondId && b === firstId),
+      ),
+    );
+  }
+}

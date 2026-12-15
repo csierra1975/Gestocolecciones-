@@ -71,6 +71,13 @@ export function itemRepositoryContract(name: string, setup: () => Promise<ItemRe
       expect(await repo.findOwned(bobCollection, item.id, CONTRACT_ADA)).toBeNull();
     });
 
+    it('encuentra un ítem por su id sea de quien sea', async () => {
+      const item = anItem().inCollection(adaCollection).ownedBy(CONTRACT_ADA).build();
+      await repo.insert(item);
+      expect((await repo.findById(item.id))?.toProps()).toEqual(item.toProps());
+      expect(await repo.findById('00000000-0000-7000-8000-0000000affff')).toBeNull();
+    });
+
     it('actualiza con bloqueo optimista', async () => {
       const item = anItem().inCollection(adaCollection).ownedBy(CONTRACT_ADA).build();
       await repo.insert(item);

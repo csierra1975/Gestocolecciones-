@@ -20,3 +20,4 @@ export * from './social.js';
 export * from './notifications.js';
 export * from './messaging.js';
 export * from './moderation.js';
+export * from './trading.js';

@@ -16,6 +16,7 @@ export { MessagingService } from './services/messaging.service';
 export { ActivityService } from './services/activity.service';
 export { NotificationsService } from './services/notifications.service';
 export { ProfilesService } from './services/profiles.service';
+export { TradingService } from './services/trading.service';
 export { MetadataService } from './services/metadata.service';
 export { PlatformsService } from './services/platforms.service';
 export { ShowcaseService } from './services/showcase.service';

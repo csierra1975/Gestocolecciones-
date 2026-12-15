@@ -1,0 +1,410 @@
+import type { Clock } from '../../../shared-kernel/application/ports/clock.js';
+import type { DomainEventPublisher } from '../../../shared-kernel/application/ports/domain-event-publisher.js';
+import type { IdGenerator } from '../../../shared-kernel/application/ports/id-generator.js';
+import type { RateLimiter } from '../../../shared-kernel/application/ports/rate-limiter.js';
+import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  TooManyRequestsError,
+  ValidationError,
+} from '../../../shared-kernel/domain/domain-error.js';
+import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
+import { Trade, type TradeStatus } from '../domain/trade.js';
+import type { Blocks, CopiedItem, Directory, Inventory, PersonRef } from './ports/inventory.js';
+import type { Cursor, TradeRepository } from './ports/trade-repository.js';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Las cuentas con un perfil más reciente que esto proponen menos intercambios al día (ADR 044). */
+export const NEW_ACCOUNT_DAYS = 7;
+export const NEW_ACCOUNT_PROPOSALS_PER_DAY = 3;
+export const ESTABLISHED_PROPOSALS_PER_DAY = 20;
+
+const tradeNotFound = () => new NotFoundError('trade_not_found');
+const itemNotFound = () => new NotFoundError('item_not_found');
+
+export interface TradeView {
+  readonly trade: Trade;
+  readonly other: PersonRef;
+}
+
+/** Lo que comparten todos los casos de uso: cargar el intercambio, a quien participa. */
+abstract class TradeUseCase {
+  constructor(
+    protected readonly trades: TradeRepository,
+    protected readonly directory: Directory,
+  ) {}
+
+  /** Un intercambio ajeno no existe para quien no participa: siempre 404. */
+  protected async load(userId: string, tradeId: string): Promise<Result<Trade, NotFoundError>> {
+    const trade = await this.trades.findById(tradeId);
+    return trade?.involves(userId) ? ok(trade) : err(tradeNotFound());
+  }
+
+  protected async view(userId: string, trade: Trade): Promise<Result<TradeView, NotFoundError>> {
+    const otherId = trade.proposerId === userId ? trade.receiverId : trade.proposerId;
+    const [other] = await this.directory.find([otherId]);
+    // Si la otra persona ya no tiene perfil el intercambio queda ilegible: se trata como inexistente.
+    return other ? ok({ trade, other }) : err(tradeNotFound());
+  }
+
+  /** Persiste una transición y publica sus eventos; si alguien se adelantó, conflicto. */
+  protected async persist(
+    current: Trade,
+    next: Trade,
+    events: DomainEventPublisher,
+    expectedVersion: number | undefined,
+  ): Promise<Result<Trade, ConflictError>> {
+    if (expectedVersion !== undefined && expectedVersion !== current.version) {
+      return err(new ConflictError('trade_version_conflict'));
+    }
+    if (!(await this.trades.update(next))) return err(new ConflictError('trade_version_conflict'));
+    await events.publish(next.pullEvents());
+    return ok(next);
+  }
+}
+
+export interface ProposeTradeCommand {
+  readonly userId: string;
+  readonly offeredItemId: string;
+  readonly requestedItemId: string;
+  readonly targetCollectionId: string;
+  readonly message?: string | undefined;
+}
+
+/** Propone cambiar un ítem propio por uno de otra persona. */
+export class ProposeTrade extends TradeUseCase {
+  constructor(
+    trades: TradeRepository,
+    directory: Directory,
+    private readonly inventory: Inventory,
+    private readonly blocks: Blocks,
+    private readonly limiter: RateLimiter,
+    private readonly ids: IdGenerator,
+    private readonly clock: Clock,
+    private readonly events: DomainEventPublisher,
+  ) {
+    super(trades, directory);
+  }
+
+  async execute(
+    command: ProposeTradeCommand,
+  ): Promise<
+    Result<
+      TradeView,
+      ValidationError | NotFoundError | ConflictError | ForbiddenError | TooManyRequestsError
+    >
+  > {
+    const [proposer] = await this.directory.find([command.userId]);
+    if (!proposer) return err(new ConflictError('profile_required'));
+
+    const offered = await this.inventory.find(command.offeredItemId);
+    if (offered?.ownerId !== command.userId) {
+      return err(new ValidationError([{ path: 'offeredItemId', code: 'item_not_available' }]));
+    }
+    // Lo que se pide debe ser visible para cualquiera: no se revela nada de lo privado.
+    const requested = await this.inventory.find(command.requestedItemId);
+    if (!requested || requested.hidden || !requested.collectionPublic) return err(itemNotFound());
+    if (requested.ownerId === command.userId) {
+      return err(new ValidationError([{ path: 'requestedItemId', code: 'own_item' }]));
+    }
+    if (await this.blocks.areBlocked(command.userId, requested.ownerId)) {
+      return err(new ForbiddenError('trade_not_allowed'));
+    }
+    const targetType = await this.inventory.collectionType(
+      command.userId,
+      command.targetCollectionId,
+    );
+    if (targetType !== requested.typeId) {
+      return err(
+        new ValidationError([{ path: 'targetCollectionId', code: 'collection_not_suitable' }]),
+      );
+    }
+    if (await this.trades.hasOpenFor(offered.id, requested.id)) {
+      return err(new ConflictError('trade_already_open'));
+    }
+
+    const now = this.clock.now();
+    const isNew = now.getTime() - proposer.since.getTime() < NEW_ACCOUNT_DAYS * DAY_MS;
+    const hit = await this.limiter.hit(
+      `trades:${command.userId}`,
+      isNew ? NEW_ACCOUNT_PROPOSALS_PER_DAY : ESTABLISHED_PROPOSALS_PER_DAY,
+      DAY_MS,
+    );
+    if (!hit.allowed) {
+      return err(new TooManyRequestsError(Math.max(1, Math.ceil(hit.retryAfterMs / 1000))));
+    }
+
+    const trade = Trade.propose({
+      id: this.ids.next(),
+      proposerId: command.userId,
+      receiverId: requested.ownerId,
+      offeredItemId: offered.id,
+      requestedItemId: requested.id,
+      offeredTitle: offered.title,
+      requestedTitle: requested.title,
+      proposerCollectionId: command.targetCollectionId,
+      message: command.message,
+      now,
+    });
+    if (!trade.ok) return trade;
+    await this.trades.insert(trade.value);
+    await this.events.publish(trade.value.pullEvents());
+    return this.view(command.userId, trade.value);
+  }
+}
+
+interface TransitionCommand {
+  readonly userId: string;
+  readonly tradeId: string;
+  readonly expectedVersion?: number | undefined;
+}
+
+type TransitionError = NotFoundError | ConflictError | ForbiddenError | ValidationError;
+
+export interface AcceptTradeCommand extends TransitionCommand {
+  readonly targetCollectionId: string;
+}
+
+/** Quien recibe la propuesta la acepta y dice dónde guardará lo que reciba. */
+export class AcceptTrade extends TradeUseCase {
+  constructor(
+    trades: TradeRepository,
+    directory: Directory,
+    private readonly inventory: Inventory,
+    private readonly blocks: Blocks,
+    private readonly clock: Clock,
+    private readonly events: DomainEventPublisher,
+  ) {
+    super(trades, directory);
+  }
+
+  async execute(command: AcceptTradeCommand): Promise<Result<TradeView, TransitionError>> {
+    const loaded = await this.load(command.userId, command.tradeId);
+    if (!loaded.ok) return loaded;
+    const trade = loaded.value;
+    const next = trade.accept(command.userId, command.targetCollectionId, this.clock.now());
+    if (!next.ok) return next;
+
+    const props = trade.toProps();
+    if (await this.blocks.areBlocked(props.proposerId, props.receiverId)) {
+      return err(new ForbiddenError('trade_not_allowed'));
+    }
+    const [offered, requested] = await Promise.all([
+      this.inventory.find(props.offeredItemId),
+      this.inventory.find(props.requestedItemId),
+    ]);
+    if (offered?.ownerId !== props.proposerId || requested?.ownerId !== props.receiverId) {
+      return err(new ConflictError('trade_item_unavailable'));
+    }
+    const targetType = await this.inventory.collectionType(
+      command.userId,
+      command.targetCollectionId,
+    );
+    if (targetType !== offered.typeId) {
+      return err(
+        new ValidationError([{ path: 'targetCollectionId', code: 'collection_not_suitable' }]),
+      );
+    }
+    const saved = await this.persist(trade, next.value, this.events, command.expectedVersion);
+    return saved.ok ? this.view(command.userId, saved.value) : saved;
+  }
+}
+
+/** Transiciones que solo cambian el estado: rechazar, cancelar. */
+class SimpleTransition extends TradeUseCase {
+  constructor(
+    trades: TradeRepository,
+    directory: Directory,
+    private readonly transition: (
+      trade: Trade,
+      userId: string,
+      now: Date,
+    ) => ReturnType<Trade['reject']>,
+    private readonly clock: Clock,
+    private readonly events: DomainEventPublisher,
+  ) {
+    super(trades, directory);
+  }
+
+  async execute(command: TransitionCommand): Promise<Result<TradeView, TransitionError>> {
+    const loaded = await this.load(command.userId, command.tradeId);
+    if (!loaded.ok) return loaded;
+    const next = this.transition(loaded.value, command.userId, this.clock.now());
+    if (!next.ok) return next;
+    const saved = await this.persist(
+      loaded.value,
+      next.value,
+      this.events,
+      command.expectedVersion,
+    );
+    return saved.ok ? this.view(command.userId, saved.value) : saved;
+  }
+}
+
+/** Quien recibe la propuesta la rechaza. */
+export class RejectTrade extends SimpleTransition {
+  constructor(
+    trades: TradeRepository,
+    directory: Directory,
+    clock: Clock,
+    events: DomainEventPublisher,
+  ) {
+    super(trades, directory, (trade, userId, now) => trade.reject(userId, now), clock, events);
+  }
+}
+
+/** Quien propone retira la propuesta; ya aceptada, cualquiera de las dos partes cancela. */
+export class CancelTrade extends SimpleTransition {
+  constructor(
+    trades: TradeRepository,
+    directory: Directory,
+    clock: Clock,
+    events: DomainEventPublisher,
+  ) {
+    super(trades, directory, (trade, userId, now) => trade.cancel(userId, now), clock, events);
+  }
+}
+
+/**
+ * Cada parte confirma que el intercambio es real. Cuando confirma la segunda, el intercambio
+ * se completa: cada persona recibe una copia del ítem de la otra y los originales pasan a
+ * vendidos (ADR 044).
+ */
+export class ConfirmTrade extends TradeUseCase {
+  constructor(
+    trades: TradeRepository,
+    directory: Directory,
+    private readonly inventory: Inventory,
+    private readonly clock: Clock,
+    private readonly events: DomainEventPublisher,
+  ) {
+    super(trades, directory);
+  }
+
+  async execute(command: TransitionCommand): Promise<Result<TradeView, TransitionError>> {
+    const loaded = await this.load(command.userId, command.tradeId);
+    if (!loaded.ok) return loaded;
+    const trade = loaded.value;
+    const next = trade.confirm(command.userId, this.clock.now());
+    if (!next.ok) return next;
+    if (command.expectedVersion !== undefined && command.expectedVersion !== trade.version) {
+      return err(new ConflictError('trade_version_conflict'));
+    }
+
+    if (next.value.status === 'completed') {
+      const swapped = await this.swap(trade);
+      if (!swapped.ok) return swapped;
+      const saved = await this.persist(trade, next.value, this.events, undefined);
+      if (!saved.ok) {
+        // Alguien se adelantó (p. ej. canceló a la vez): los ítems vuelven a su sitio.
+        await this.undoCopies(swapped.value);
+        return saved;
+      }
+      return this.view(command.userId, saved.value);
+    }
+    const saved = await this.persist(trade, next.value, this.events, undefined);
+    return saved.ok ? this.view(command.userId, saved.value) : saved;
+  }
+
+  /** Copia en los dos sentidos y entrega los originales; si algo falla, deshace lo hecho. */
+  private async swap(
+    trade: Trade,
+  ): Promise<Result<readonly CopiedItem[], ConflictError | NotFoundError | ValidationError>> {
+    const p = trade.toProps();
+    const [offered, requested] = await Promise.all([
+      this.inventory.find(p.offeredItemId),
+      this.inventory.find(p.requestedItemId),
+    ]);
+    if (offered?.ownerId !== p.proposerId || requested?.ownerId !== p.receiverId) {
+      return err(new ConflictError('trade_item_unavailable'));
+    }
+    if (!p.receiverCollectionId) return err(new ConflictError('trade_item_unavailable'));
+
+    const copies: CopiedItem[] = [];
+    const toReceiver = await this.inventory.copy(
+      p.offeredItemId,
+      p.receiverId,
+      p.receiverCollectionId,
+    );
+    if (!toReceiver.ok) return toReceiver;
+    copies.push(toReceiver.value);
+    const toProposer = await this.inventory.copy(
+      p.requestedItemId,
+      p.proposerId,
+      p.proposerCollectionId,
+    );
+    if (!toProposer.ok) {
+      await this.undoCopies(copies);
+      return toProposer;
+    }
+    copies.push(toProposer.value);
+
+    const first = await this.inventory.release(p.offeredItemId, p.proposerId);
+    if (!first.ok) {
+      await this.undoCopies(copies);
+      return err(new ConflictError('trade_item_unavailable'));
+    }
+    const second = await this.inventory.release(p.requestedItemId, p.receiverId);
+    if (!second.ok) {
+      // La segunda entrega falló: el primer original ya figura como vendido (ADR 044, límites).
+      await this.undoCopies(copies);
+      return err(new ConflictError('trade_item_unavailable'));
+    }
+    return ok(copies);
+  }
+
+  private async undoCopies(copies: readonly CopiedItem[]): Promise<void> {
+    for (const copy of copies) await this.inventory.discard(copy);
+  }
+}
+
+/** Un intercambio propio. */
+export class GetTrade extends TradeUseCase {
+  async execute(query: {
+    userId: string;
+    tradeId: string;
+  }): Promise<Result<TradeView, NotFoundError>> {
+    const loaded = await this.load(query.userId, query.tradeId);
+    return loaded.ok ? this.view(query.userId, loaded.value) : loaded;
+  }
+}
+
+export interface ListTradesQuery {
+  readonly userId: string;
+  readonly status?: TradeStatus | undefined;
+  readonly limit: number;
+  readonly after?: Cursor;
+}
+
+/** Mis intercambios, del más reciente al más antiguo. */
+export class ListTrades {
+  constructor(
+    private readonly trades: TradeRepository,
+    private readonly directory: Directory,
+  ) {}
+
+  async execute(query: ListTradesQuery): Promise<{ views: TradeView[]; next: Cursor | null }> {
+    const page = await this.trades.page(
+      query.userId,
+      { status: query.status },
+      query.limit,
+      query.after,
+    );
+    const otherIds = [
+      ...new Set(
+        page.items.map((t) => (t.proposerId === query.userId ? t.receiverId : t.proposerId)),
+      ),
+    ];
+    const people = new Map((await this.directory.find(otherIds)).map((p) => [p.userId, p]));
+    const views: TradeView[] = [];
+    for (const trade of page.items) {
+      const other = people.get(
+        trade.proposerId === query.userId ? trade.receiverId : trade.proposerId,
+      );
+      if (other) views.push({ trade, other });
+    }
+    return { views, next: page.next };
+  }
+}

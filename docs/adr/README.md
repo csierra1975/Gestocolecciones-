@@ -39,3 +39,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [041](041-notificaciones-outbox-y-sse.md)             | Notificaciones en la app con bandeja de salida y SSE                                    | Aceptada  |
 | [042](042-mensajes-privados.md)                       | Mensajes privados entre dos personas                                                    | Aceptada  |
 | [043](043-denuncias-bloqueos-y-cola-de-moderacion.md) | Denuncias, bloqueos y cola de moderación auditada                                       | Aceptada  |
+| [044](044-intercambios-con-maquina-de-estados.md)     | Intercambios de ítems por ítems con máquina de estados                                  | Aceptada  |

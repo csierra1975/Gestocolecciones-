@@ -1,0 +1,92 @@
+import { inject } from '@angular/core';
+import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
+import { firstValueFrom } from 'rxjs';
+import { ApiError } from '../../core/http/api-error';
+import { type Trade, type TradeAction, type TradeStatus, TradingApi } from './trading-api.service';
+
+interface TradingState {
+  /** `null` hasta la primera carga. */
+  trades: Trade[] | null;
+  cursor: string | null;
+  /** Filtro por estado; `null` los enseña todos. */
+  status: TradeStatus | null;
+  loadingMore: boolean;
+  /** Intercambio con una acción en curso. */
+  busyId: string | null;
+  /** Clave de error de la última acción, ya lista para traducir. */
+  errorKey: string | null;
+}
+
+const initialState: TradingState = {
+  trades: null,
+  cursor: null,
+  status: null,
+  loadingMore: false,
+  busyId: null,
+  errorKey: null,
+};
+
+/** Un error de campo da su motivo concreto; si no, el código del problema. */
+export function errorKeyOf(error: unknown): string {
+  if (!(error instanceof ApiError)) return 'errors.unexpected_error';
+  const reason = error.problem?.errors?.[0]?.code ?? error.code;
+  return `trading.errors.${reason}`;
+}
+
+/** Intercambios de la sesión: la lista y las transiciones. */
+export const TradingStore = signalStore(
+  { providedIn: 'root' },
+  withState(initialState),
+  withMethods((store) => {
+    const api = inject(TradingApi);
+
+    return {
+      async load(status: TradeStatus | null = store.status()): Promise<void> {
+        patchState(store, { status, trades: null, cursor: null, errorKey: null });
+        try {
+          const page = await firstValueFrom(api.list(status ?? undefined));
+          patchState(store, { trades: page.items, cursor: page.nextCursor });
+        } catch (error) {
+          patchState(store, { trades: [], errorKey: errorKeyOf(error) });
+        }
+      },
+
+      async loadMore(): Promise<void> {
+        const cursor = store.cursor();
+        if (!cursor || store.loadingMore()) return;
+        patchState(store, { loadingMore: true });
+        try {
+          const page = await firstValueFrom(api.list(store.status() ?? undefined, cursor));
+          patchState(store, {
+            trades: [...(store.trades() ?? []), ...page.items],
+            cursor: page.nextCursor,
+          });
+        } catch (error) {
+          patchState(store, { errorKey: errorKeyOf(error) });
+        } finally {
+          patchState(store, { loadingMore: false });
+        }
+      },
+
+      /** Aplica una transición; si otra persona se adelantó, recarga la lista. Devuelve si salió bien. */
+      async act(trade: Trade, action: TradeAction, targetCollectionId?: string): Promise<boolean> {
+        patchState(store, { busyId: trade.id, errorKey: null });
+        try {
+          const updated = await firstValueFrom(api.act(trade, action, targetCollectionId));
+          patchState(store, {
+            trades: (store.trades() ?? []).map((t) => (t.id === updated.id ? updated : t)),
+          });
+          return true;
+        } catch (error) {
+          const errorKey = errorKeyOf(error);
+          // Si otra persona se adelantó, se recarga para enseñar el estado real y se conserva el aviso.
+          if (error instanceof ApiError && error.status === 409) await this.load();
+          patchState(store, { errorKey });
+          return false;
+        } finally {
+          patchState(store, { busyId: null });
+        }
+      },
+    };
+  }),
+);

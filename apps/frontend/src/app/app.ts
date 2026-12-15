@@ -61,6 +61,13 @@ import { NotificationsStore } from './data-access/notifications/notifications.st
             ariaCurrentWhenActive="page"
             >{{ 'app.messages' | transloco }}</a
           >
+          <a
+            class="app-nav__link"
+            routerLink="/trades"
+            routerLinkActive="app-nav__link--active"
+            ariaCurrentWhenActive="page"
+            >{{ 'app.trades' | transloco }}</a
+          >
           @if (session.isModerator()) {
             <a
               class="app-nav__link"
