@@ -79,6 +79,12 @@ export type { GetReadiness$Params as GetReadiness$Params } from './fn/health/get
 export { getReadiness as getReadiness } from './fn/health/get-readiness';
 export type { GetMe$Params as GetMe$Params } from './fn/me/get-me';
 export { getMe as getMe } from './fn/me/get-me';
+export type { GetMyProfile$Params as GetMyProfile$Params } from './fn/profiles/get-my-profile';
+export { getMyProfile as getMyProfile } from './fn/profiles/get-my-profile';
+export type { SaveMyProfile$Params as SaveMyProfile$Params } from './fn/profiles/save-my-profile';
+export { saveMyProfile as saveMyProfile } from './fn/profiles/save-my-profile';
+export type { GetPublicProfile$Params as GetPublicProfile$Params } from './fn/profiles/get-public-profile';
+export { getPublicProfile as getPublicProfile } from './fn/profiles/get-public-profile';
 export type { GetGameDetails$Params as GetGameDetails$Params } from './fn/metadata/get-game-details';
 export { getGameDetails as getGameDetails } from './fn/metadata/get-game-details';
 export type { SearchGames$Params as SearchGames$Params } from './fn/metadata/search-games';

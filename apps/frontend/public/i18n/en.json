@@ -43,7 +43,9 @@
     "import_undo_expired": "More than 24 hours have passed: the import can't be undone.",
     "import_row_invalid": "That row has errors and can't be imported.",
     "export_not_found": "That export no longer exists or has expired. Prepare a new one.",
-    "export_not_ready": "The export isn't ready yet."
+    "export_not_ready": "The export isn't ready yet.",
+    "profile_not_found": "There's no collector with that handle.",
+    "handle_taken": "Someone else already uses that handle."
   },
   "auth": {
     "links": "More options",
@@ -106,7 +108,8 @@
     "locales": {
       "es": "Spanish",
       "en": "English"
-    }
+    },
+    "publicProfile": "Your public profile"
   },
   "fieldErrors": {
     "required": "This field is required.",
@@ -125,7 +128,11 @@
     "unknown_platform": "That platform is not in the catalogue.",
     "invalid_date": "Enter a valid date.",
     "invalid_currency": "Choose a valid currency.",
-    "invalid_amount": "Enter a valid amount."
+    "invalid_amount": "Enter a valid amount.",
+    "handle_too_short": "The handle is too short (at least 3 characters).",
+    "invalid_handle": "Use lowercase letters, numbers and underscores, starting with a letter.",
+    "handle_reserved": "That handle is reserved. Pick another one.",
+    "handle_taken": "Someone else already uses that handle."
   },
   "collectionTypes": {
     "videogames": {
@@ -624,5 +631,23 @@
     "download": "Download {{file}}",
     "failed": "We couldn't prepare the export",
     "failedHint": "Try again in a while."
+  },
+  "profile": {
+    "createTitle": "Create your public profile",
+    "editTitle": "Your public profile",
+    "intro": "This is what other collectors will see. Your email never shows up.",
+    "backToAccount": "Back to your account",
+    "fields": {
+      "handle": "Handle",
+      "displayName": "Display name",
+      "bio": "About you",
+      "country": "Country"
+    },
+    "handleHint": "It will be your address: /u/your_handle. Lowercase letters, numbers and underscores.",
+    "bioCount": "{{count}} of {{max}} characters",
+    "noCountry": "Not specified",
+    "saved": "Profile saved.",
+    "viewPublic": "See how others see it",
+    "memberSince": "Collector since"
   }
 }

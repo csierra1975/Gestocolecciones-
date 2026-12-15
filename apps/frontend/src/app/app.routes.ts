@@ -13,6 +13,12 @@ export const routes: Routes = [
     loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES),
   },
   {
+    path: 'account/profile',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/profiles/profile-edit.page').then((m) => m.ProfileEditPage),
+  },
+  {
     path: 'account',
     canActivate: [authGuard],
     loadChildren: () => import('./features/account/account.routes').then((m) => m.ACCOUNT_ROUTES),
@@ -22,6 +28,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadChildren: () =>
       import('./features/collections/collections.routes').then((m) => m.COLLECTIONS_ROUTES),
+  },
+  {
+    path: 'u',
+    loadChildren: () =>
+      import('./features/profiles/profiles.routes').then((m) => m.PUBLIC_PROFILE_ROUTES),
   },
   { path: '**', redirectTo: '' },
 ];

@@ -5,3 +5,4 @@ export * from '../../../modules/collections/infrastructure/persistence/collectio
 export * from '../../../modules/catalog/infrastructure/persistence/catalog.schema.js';
 export * from '../../../modules/media/infrastructure/persistence/media.schema.js';
 export * from '../../../modules/import-export/infrastructure/persistence/import-export.schema.js';
+export * from '../../../modules/profiles/infrastructure/persistence/profiles.schema.js';
