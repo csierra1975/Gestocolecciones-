@@ -7,6 +7,7 @@ import { IMPORT_EXPORT_OPERATIONS } from '../modules/import-export/index.js';
 import { PROFILES_OPERATIONS } from '../modules/profiles/index.js';
 import { SHOWCASE_OPERATIONS } from '../modules/showcase/index.js';
 import { ACTIVITY_OPERATIONS } from '../modules/activity/index.js';
+import { MESSAGING_OPERATIONS } from '../modules/messaging/index.js';
 import { NOTIFICATIONS_OPERATIONS } from '../modules/notifications/index.js';
 import { SOCIAL_OPERATIONS } from '../modules/social/index.js';
 import { MEDIA_OPERATIONS } from '../modules/media/index.js';
@@ -31,6 +32,7 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
   ...ACTIVITY_OPERATIONS,
   ...SOCIAL_OPERATIONS,
   ...NOTIFICATIONS_OPERATIONS,
+  ...MESSAGING_OPERATIONS,
 ];
 
 export const buildApiDocument = (): Record<string, unknown> =>

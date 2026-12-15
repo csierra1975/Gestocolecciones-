@@ -9,7 +9,8 @@
     "collections": "Mis colecciones",
     "portal": "Novedades",
     "feed": "Tu feed",
-    "notifications": "Avisos"
+    "notifications": "Avisos",
+    "messages": "Mensajes"
   },
   "home": {
     "title": "Bienvenido",
@@ -682,7 +683,8 @@
         "followers": "Todavía no le sigue nadie.",
         "following": "Todavía no sigue a nadie."
       }
-    }
+    },
+    "message": "Enviar mensaje"
   },
   "showcase": {
     "sharedBy": "Colección de {{name}}",
@@ -772,5 +774,34 @@
     "new_comment_collection": "ha comentado en tu colección",
     "new_comment_item": "ha comentado en tu ítem",
     "open": "Ver"
+  },
+  "messages": {
+    "title": "Mensajes",
+    "list": "Conversaciones",
+    "empty": "Todavía no tienes conversaciones. Escribe a alguien desde su perfil.",
+    "pick": "Elige una conversación.",
+    "newTo": "Nuevo mensaje para @{{handle}}",
+    "back": "Volver",
+    "you": "Tú:",
+    "unread": "Sin leer",
+    "older": "Mensajes anteriores",
+    "label": "Mensaje",
+    "placeholder": "Escribe un mensaje…",
+    "send": "Enviar",
+    "hint": "Solo texto. Los enlaces se abren en otra pestaña y no se previsualizan: abre solo los que te fíes.",
+    "externalLink": "enlace externo a {{host}}",
+    "errors": {
+      "profile_required": "Necesitas un perfil para escribir mensajes.",
+      "recipient_not_found": "No existe nadie con ese alias.",
+      "recipient_unavailable": "Esa persona ya no está disponible.",
+      "conversation_not_found": "No encontramos esa conversación.",
+      "cannot_message_self": "No puedes escribirte a ti mismo.",
+      "message_empty": "El mensaje está vacío.",
+      "message_too_long": "El mensaje es demasiado largo.",
+      "links_not_allowed_yet": "Las cuentas nuevas todavía no pueden enviar enlaces.",
+      "too_many_links": "Un mensaje puede llevar como mucho dos enlaces.",
+      "message_flagged_as_spam": "Este mensaje parece spam y no se ha enviado.",
+      "too_many_requests": "Has llegado al límite de mensajes de hoy. Inténtalo más tarde."
+    }
   }
 }

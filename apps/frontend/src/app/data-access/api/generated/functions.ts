@@ -79,6 +79,16 @@ export type { GetReadiness$Params as GetReadiness$Params } from './fn/health/get
 export { getReadiness as getReadiness } from './fn/health/get-readiness';
 export type { GetMe$Params as GetMe$Params } from './fn/me/get-me';
 export { getMe as getMe } from './fn/me/get-me';
+export type { ListConversations$Params as ListConversations$Params } from './fn/messaging/list-conversations';
+export { listConversations as listConversations } from './fn/messaging/list-conversations';
+export type { StartConversation$Params as StartConversation$Params } from './fn/messaging/start-conversation';
+export { startConversation as startConversation } from './fn/messaging/start-conversation';
+export type { ListMessages$Params as ListMessages$Params } from './fn/messaging/list-messages';
+export { listMessages as listMessages } from './fn/messaging/list-messages';
+export type { SendMessage$Params as SendMessage$Params } from './fn/messaging/send-message';
+export { sendMessage as sendMessage } from './fn/messaging/send-message';
+export type { MarkConversationRead$Params as MarkConversationRead$Params } from './fn/messaging/mark-conversation-read';
+export { markConversationRead as markConversationRead } from './fn/messaging/mark-conversation-read';
 export type { GetMyFeed$Params as GetMyFeed$Params } from './fn/activity/get-my-feed';
 export { getMyFeed as getMyFeed } from './fn/activity/get-my-feed';
 export type { GetPortal$Params as GetPortal$Params } from './fn/activity/get-portal';

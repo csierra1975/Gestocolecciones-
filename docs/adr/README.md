@@ -37,3 +37,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [039](039-comentarios-y-me-gusta.md)               | Comentarios y me gusta en un módulo social                                              | Aceptada  |
 | [040](040-valoraciones-por-dimension.md)           | Valoraciones por dimensión con mediana y mínimo de votos                                | Aceptada  |
 | [041](041-notificaciones-outbox-y-sse.md)          | Notificaciones en la app con bandeja de salida y SSE                                    | Aceptada  |
+| [042](042-mensajes-privados.md)                    | Mensajes privados entre dos personas                                                    | Aceptada  |

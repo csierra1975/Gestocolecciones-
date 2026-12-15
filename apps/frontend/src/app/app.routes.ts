@@ -56,5 +56,11 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/notifications/notifications.page').then((m) => m.NotificationsPage),
   },
+  {
+    path: 'messages',
+    canActivate: [authGuard],
+    loadChildren: () =>
+      import('./features/messaging/messaging.routes').then((m) => m.MESSAGING_ROUTES),
+  },
   { path: '**', redirectTo: '' },
 ];

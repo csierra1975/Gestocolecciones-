@@ -8,6 +8,7 @@ import { SelectButtonModule } from 'primeng/selectbutton';
 import { SessionStore } from './core/auth/session.store';
 import { AVAILABLE_LANGS } from './core/i18n/i18n';
 import { AuthSessionService } from './data-access/auth/auth-session.service';
+import { MessagingStore } from './data-access/messaging/messaging.store';
 import { NotificationsStore } from './data-access/notifications/notifications.store';
 
 @Component({
@@ -52,6 +53,13 @@ import { NotificationsStore } from './data-access/notifications/notifications.st
             routerLinkActive="app-nav__link--active"
             ariaCurrentWhenActive="page"
             >{{ 'app.collections' | transloco }}</a
+          >
+          <a
+            class="app-nav__link"
+            routerLink="/messages"
+            routerLinkActive="app-nav__link--active"
+            ariaCurrentWhenActive="page"
+            >{{ 'app.messages' | transloco }}</a
           >
           <a
             class="app-nav__link app-nav__bell"
@@ -222,6 +230,7 @@ export class App {
   private readonly auth = inject(AuthSessionService);
   private readonly router = inject(Router);
   protected readonly notifications = inject(NotificationsStore);
+  private readonly messaging = inject(MessagingStore);
   protected readonly langs = [...AVAILABLE_LANGS];
 
   constructor() {
@@ -230,7 +239,10 @@ export class App {
       const signedIn = this.session.isAuthenticated();
       untracked(() => {
         if (signedIn) this.notifications.connect();
-        else this.notifications.disconnect();
+        else {
+          this.notifications.disconnect();
+          this.messaging.clear();
+        }
       });
     });
   }
