@@ -43,9 +43,11 @@ const ALIASES: Readonly<Record<string, readonly string[]>> = {
 /** Busca la plataforma del catálogo que corresponde a un texto libre («PS2», «Mega Drive»). */
 export class PlatformMatcher {
   private readonly byText = new Map<string, string>();
+  private readonly names = new Map<string, string>();
 
   constructor(platforms: readonly PlatformRef[]) {
     for (const platform of platforms) {
+      this.names.set(platform.id, platform.name);
       const names = [
         platform.slug,
         platform.name,
@@ -62,6 +64,11 @@ export class PlatformMatcher {
 
   find(text: string): string | null {
     return this.byText.get(normalizeText(text)) ?? this.byText.get(compact(text)) ?? null;
+  }
+
+  /** Nombre de una plataforma del catálogo (para exportar). */
+  nameOf(id: string): string | null {
+    return this.names.get(id) ?? null;
   }
 }
 

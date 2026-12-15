@@ -1,5 +1,7 @@
 import type { BarcodeIndex } from '../application/ports/barcode-index.js';
+import type { ExportJobRepository } from '../application/ports/export-job-repository.js';
 import type { ImportJobRepository } from '../application/ports/import-job-repository.js';
+import { EXPORT_DOWNLOAD_MS, ExportJob } from '../domain/export-job.js';
 import { ImportJob } from '../domain/import-job.js';
 import { newRow } from '../domain/import-row.js';
 import { PS2_ID, TARGET_COLLECTION, TARGET_OWNER } from './fake-import-target.js';
@@ -11,7 +13,19 @@ const NOW = new Date('2026-03-01T10:00:00.000Z');
 export interface ImportRepositoriesFixture {
   readonly jobs: ImportJobRepository;
   readonly barcodes: BarcodeIndex;
+  readonly exports: ExportJobRepository;
 }
+
+const CONTRACT_EXPORT_ID = '00000000-0000-7000-8000-0000000f0001';
+
+const anExport = (id = CONTRACT_EXPORT_ID): ExportJob =>
+  ExportJob.start({
+    id,
+    collectionId: TARGET_COLLECTION,
+    ownerId: TARGET_OWNER,
+    format: 'csv',
+    now: NOW,
+  });
 
 function aJob(): ImportJob {
   const values = (title: string) => ({
@@ -121,6 +135,41 @@ export function importRepositoriesContract(
         platformId: null,
       });
       expect(await f.barcodes.find('000')).toBeNull();
+    });
+
+    it('guarda la exportación, su fichero y solo la dueña la encuentra', async () => {
+      const job = anExport();
+      await f.exports.save(job);
+      expect((await f.exports.findById(CONTRACT_EXPORT_ID))?.toProps()).toEqual(job.toProps());
+
+      const content = new TextEncoder().encode('title\nIco\n');
+      await f.exports.saveFile(CONTRACT_EXPORT_ID, content);
+      job.complete({ fileName: 'juegos-2026-03-01.csv', itemCount: 1, now: NOW });
+      await f.exports.save(job);
+
+      const found = await f.exports.findOwned(TARGET_COLLECTION, CONTRACT_EXPORT_ID, TARGET_OWNER);
+      expect(found?.toProps()).toEqual(job.toProps());
+      expect(await f.exports.readFile(CONTRACT_EXPORT_ID)).toEqual(content);
+      expect(await f.exports.findOwned(TARGET_COLLECTION, CONTRACT_EXPORT_ID, BOB)).toBeNull();
+      expect(await f.exports.findOwned(BOB, CONTRACT_EXPORT_ID, TARGET_OWNER)).toBeNull();
+      expect(await f.exports.readFile('00000000-0000-7000-8000-0000000f0009')).toBeNull();
+    });
+
+    it('borra las exportaciones caducadas con su fichero', async () => {
+      const ready = anExport();
+      ready.complete({ fileName: 'a.csv', itemCount: 0, now: NOW });
+      await f.exports.save(ready);
+      await f.exports.saveFile(ready.id, new Uint8Array([1]));
+      const preparing = anExport('00000000-0000-7000-8000-0000000f0002');
+      await f.exports.save(preparing);
+
+      expect(await f.exports.deleteExpired(new Date(NOW.getTime() + EXPORT_DOWNLOAD_MS - 1))).toBe(
+        0,
+      );
+      expect(await f.exports.deleteExpired(new Date(NOW.getTime() + EXPORT_DOWNLOAD_MS))).toBe(1);
+      expect(await f.exports.findById(ready.id)).toBeNull();
+      expect(await f.exports.readFile(ready.id)).toBeNull();
+      expect(await f.exports.findById(preparing.id)).not.toBeNull();
     });
   });
 }

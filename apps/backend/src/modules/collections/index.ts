@@ -11,6 +11,9 @@ export { GetItem } from './application/get-item.use-case.js';
 export { GetCollection } from './application/get-collection.use-case.js';
 export { AddItem, type AddItemCommand } from './application/add-item.use-case.js';
 export { DeleteItem } from './application/delete-item.use-case.js';
+// Caso de uso que import-export usa para leer los ítems al exportar.
+export { ListItems } from './application/list-items.use-case.js';
+export type { Item } from './domain/item.js';
 export type { Collection } from './domain/collection.js';
 export type { CustomField } from './domain/custom-field.js';
 export { COLLECTIONS_OPERATIONS } from './interface/collections.openapi.js';

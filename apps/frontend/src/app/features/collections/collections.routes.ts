@@ -23,6 +23,10 @@ export const COLLECTIONS_ROUTES: Routes = [
     loadComponent: () => import('./import.page').then((m) => m.ImportPage),
   },
   {
+    path: ':collectionId/export',
+    loadComponent: () => import('./export.page').then((m) => m.ExportPage),
+  },
+  {
     path: ':collectionId/stats',
     loadComponent: () => import('./collection-stats.page').then((m) => m.CollectionStatsPage),
   },

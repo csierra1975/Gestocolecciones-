@@ -41,7 +41,9 @@
     "import_not_found": "That import doesn't exist.",
     "import_wrong_status": "The import is no longer at that step. Reload the page.",
     "import_undo_expired": "More than 24 hours have passed: the import can't be undone.",
-    "import_row_invalid": "That row has errors and can't be imported."
+    "import_row_invalid": "That row has errors and can't be imported.",
+    "export_not_found": "That export no longer exists or has expired. Prepare a new one.",
+    "export_not_ready": "The export isn't ready yet."
   },
   "auth": {
     "links": "More options",
@@ -340,7 +342,8 @@
       "back": "Back to the collection",
       "customFields": "Your own fields",
       "stats": "Statistics",
-      "import": "Import CSV"
+      "import": "Import CSV",
+      "export": "Export"
     }
   },
   "items": {
@@ -603,5 +606,23 @@
       "too_large": "The file is larger than 5 MB.",
       "not_csv": "Choose a .csv file."
     }
+  },
+  "export": {
+    "title": "Export the collection",
+    "intro": "Download all your items. We prepare it in the background and let you know here when it's ready.",
+    "format": "Format",
+    "formats": {
+      "csv": "Spreadsheet (CSV)",
+      "csvHint": "To open in Excel or LibreOffice. It has the same columns as the import, so you can import it again.",
+      "json": "Full copy (JSON)",
+      "jsonHint": "All the data as is, to keep a backup or take it to another tool."
+    },
+    "start": "Prepare export",
+    "preparing": "Preparing your export…",
+    "ready": "Ready! {{count}} items exported",
+    "expires": "You can download it for {{hours}} hours: until {{time}}.",
+    "download": "Download {{file}}",
+    "failed": "We couldn't prepare the export",
+    "failedHint": "Try again in a while."
   }
 }

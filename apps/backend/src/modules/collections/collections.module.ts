@@ -178,6 +178,6 @@ import { CollectionsController } from './interface/collections.controller.js';
       useFactory: (items: ItemRepository) => new DeleteItem(items),
     },
   ],
-  exports: [GetItem, GetCollection, AddItem, DeleteItem],
+  exports: [GetItem, GetCollection, AddItem, DeleteItem, ListItems],
 })
 export class CollectionsModule {}

@@ -2,6 +2,7 @@ import { connectTestDatabase } from '../../../../../test/support/test-database.j
 import { TARGET_COLLECTION, TARGET_OWNER } from '../../testing/fake-import-target.js';
 import { importRepositoriesContract } from '../../testing/import-repositories.contract.js';
 import { DrizzleBarcodeIndex } from './drizzle-barcode-index.js';
+import { DrizzleExportJobRepository } from './drizzle-export-job-repository.js';
 import { DrizzleImportJobRepository } from './drizzle-import-job-repository.js';
 
 const database = connectTestDatabase();
@@ -23,5 +24,6 @@ importRepositoriesContract('PostgreSQL', async () => {
   return {
     jobs: new DrizzleImportJobRepository(database.db),
     barcodes: new DrizzleBarcodeIndex(database.db),
+    exports: new DrizzleExportJobRepository(database.db),
   };
 });

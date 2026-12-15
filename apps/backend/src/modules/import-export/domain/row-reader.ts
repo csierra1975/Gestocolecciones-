@@ -16,6 +16,7 @@ import {
   type ImportSchema,
 } from './import-schema.js';
 import type { RowIssue, RowValues } from './import-row.js';
+import { unescapeFormula } from './row-writer.js';
 import { normalizeHeader, normalizeText } from './text-normalization.js';
 
 type ColumnTarget =
@@ -94,7 +95,7 @@ export function readRow(
   const attributeCells: { field: AttributeColumn; text: string }[] = [];
   const customCells: { field: ColumnField; text: string }[] = [];
   plan.targets.forEach((target, index) => {
-    const text = (record[index] ?? '').trim();
+    const text = unescapeFormula((record[index] ?? '').trim());
     if (!target || text.length === 0) return;
     if (target.kind === 'base') base.set(target.column, text);
     else if (target.kind === 'attribute') attributeCells.push({ field: target.field, text });

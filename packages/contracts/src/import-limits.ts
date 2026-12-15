@@ -14,3 +14,6 @@ export const IMPORT_UNDO_HOURS = 24;
 
 /** Candidatos como mucho que se ofrecen por fila en la revisión. */
 export const IMPORT_MAX_CANDIDATES = 5;
+
+/** Horas durante las que se puede descargar una exportación terminada. */
+export const EXPORT_DOWNLOAD_HOURS = 24;

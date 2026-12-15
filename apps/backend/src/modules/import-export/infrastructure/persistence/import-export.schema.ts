@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   check,
+  customType,
   index,
   integer,
   jsonb,
@@ -76,5 +77,46 @@ export const barcodeMappings = pgTable('barcode_mappings', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull(),
 });
 
+const bytea = customType<{ data: Uint8Array; driverData: Buffer }>({
+  dataType: () => 'bytea',
+  toDriver: (value) => Buffer.from(value),
+  fromDriver: (value) => new Uint8Array(value),
+});
+
+/**
+ * Exportaciones de una colección. La clave foránea a `collections` (ON DELETE CASCADE) se
+ * declara en la migración.
+ */
+export const exportJobs = pgTable(
+  'export_jobs',
+  {
+    id: uuid('id').primaryKey(),
+    ownerId: uuid('owner_id').notNull(),
+    collectionId: uuid('collection_id').notNull(),
+    format: text('format').notNull(),
+    status: text('status').notNull(),
+    fileName: text('file_name'),
+    itemCount: integer('item_count'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
+    expiresAt: timestamp('expires_at', { withTimezone: true }),
+  },
+  (table) => [
+    index('export_jobs_collection_idx').on(table.collectionId, table.createdAt),
+    index('export_jobs_expires_idx').on(table.expiresAt),
+    check('export_jobs_format_check', sql`${table.format} in ('csv', 'json')`),
+    check('export_jobs_status_check', sql`${table.status} in ('preparing', 'ready', 'failed')`),
+  ],
+);
+
+/** Fichero de una exportación, aparte para no leerlo al consultar el estado. */
+export const exportFiles = pgTable('export_files', {
+  exportId: uuid('export_id')
+    .primaryKey()
+    .references(() => exportJobs.id, { onDelete: 'cascade' }),
+  content: bytea('content').notNull(),
+});
+
 export type ImportJobRow = typeof importJobs.$inferSelect;
+export type ExportJobRow = typeof exportJobs.$inferSelect;
 export type ImportRowRecord = typeof importRows.$inferSelect;

@@ -28,3 +28,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [030](030-campos-propios-por-coleccion.md)         | Campos propios por colección: definición en JSONB con claves estables                   | Aceptada  |
 | [031](031-fotos-almacenamiento-privado.md)         | Fotos de los ítems en almacenamiento privado con URLs firmadas                          | Aceptada  |
 | [032](032-importacion-csv-en-dos-pasos.md)         | Importación de CSV en dos pasos: identificar y revisar, después confirmar               | Aceptada  |
+| [033](033-exportacion-en-segundo-plano.md)         | Exportación CSV y JSON en segundo plano, guardada 24 horas en la base de datos          | Aceptada  |

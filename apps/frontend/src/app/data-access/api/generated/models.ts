@@ -11,6 +11,7 @@ export type { ConfirmImportRequest } from './models/confirm-import-request';
 export type { CreateCollectionRequest } from './models/create-collection-request';
 export type { CreateItemRequest } from './models/create-item-request';
 export type { CurrentUser } from './models/current-user';
+export type { ExportJob } from './models/export-job';
 export type { ForgotPasswordRequest } from './models/forgot-password-request';
 export type { GameDetails } from './models/game-details';
 export type { GameSearchResult } from './models/game-search-result';
@@ -30,6 +31,7 @@ export type { ResendVerificationRequest } from './models/resend-verification-req
 export type { ResetPasswordRequest } from './models/reset-password-request';
 export type { SelectImportRowRequest } from './models/select-import-row-request';
 export type { SessionResponse } from './models/session-response';
+export type { StartExportRequest } from './models/start-export-request';
 export type { UpdateCollectionRequest } from './models/update-collection-request';
 export type { UpdateCustomFieldsRequest } from './models/update-custom-fields-request';
 export type { UpdateItemRequest } from './models/update-item-request';
