@@ -1,4 +1,9 @@
-import { listNotificationsQuerySchema, notificationPageSchema } from '@gestocolecciones/contracts';
+import {
+  listNotificationsQuerySchema,
+  notificationPageSchema,
+  notificationPreferencesSchema,
+  updateNotificationPreferencesRequestSchema,
+} from '@gestocolecciones/contracts';
 import type { ApiOperation } from '../../../openapi/api-operation.js';
 
 const tag = 'Notifications';
@@ -54,5 +59,39 @@ export const NOTIFICATIONS_OPERATIONS: readonly ApiOperation[] = [
     auth: 'bearer',
     responses: { 204: { description: 'Aviso leído' } },
     errors: [401, 404],
+  },
+  {
+    method: 'get',
+    path: '/me/notification-preferences',
+    operationId: 'getNotificationPreferences',
+    tag,
+    summary: 'Qué avisos me llegan además por correo (por defecto, ninguno)',
+    auth: 'bearer',
+    responses: {
+      200: {
+        description: 'Preferencias',
+        body: { name: 'NotificationPreferences', schema: notificationPreferencesSchema },
+      },
+    },
+    errors: [401],
+  },
+  {
+    method: 'put',
+    path: '/me/notification-preferences',
+    operationId: 'updateNotificationPreferences',
+    tag,
+    summary: 'Sustituye mis preferencias de correo',
+    auth: 'bearer',
+    requestBody: {
+      name: 'UpdateNotificationPreferencesRequest',
+      schema: updateNotificationPreferencesRequestSchema,
+    },
+    responses: {
+      200: {
+        description: 'Preferencias guardadas',
+        body: { name: 'NotificationPreferences', schema: notificationPreferencesSchema },
+      },
+    },
+    errors: [400, 401],
   },
 ];

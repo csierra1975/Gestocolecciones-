@@ -43,3 +43,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [045](045-reputacion-por-valoraciones-de-intercambios.md) | Reputación a partir de valoraciones de intercambios completados                         | Aceptada  |
 | [046](046-tablon-de-anuncios.md)                          | Tablón de anuncios de venta, compra y cambio                                            | Aceptada  |
 | [047](047-agregador-de-noticias-con-descarga-segura.md)   | Agregador de noticias con descarga segura de feeds                                      | Aceptada  |
+| [048](048-avisos-por-correo-con-preferencias.md)          | Avisos por correo con preferencias                                                      | Aceptada  |

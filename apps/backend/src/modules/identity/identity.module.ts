@@ -14,6 +14,7 @@ import {
   type IdGenerator,
 } from '../../shared-kernel/application/ports/id-generator.js';
 import { EmailVerificationIssuer } from './application/email-verification-issuer.js';
+import { FindAccountContact } from './application/find-account-contact.use-case.js';
 import { GetCurrentUser } from './application/get-current-user.use-case.js';
 import { LogIn } from './application/log-in.use-case.js';
 import { LoginThrottle } from './application/login-throttle.js';
@@ -316,9 +317,15 @@ async function createAccessTokens(config: AppConfig): Promise<JoseAccessTokens> 
         clock: Clock,
       ) => new ResetPassword(tokens, users, sessions, passwords, hasher, generator, mailer, clock),
     },
+    {
+      provide: FindAccountContact,
+      inject: [USER_REPOSITORY],
+      useFactory: (users: UserRepository) => new FindAccountContact(users),
+    },
     // Guards globales: todo exige token salvo @Public(), y @Roles() restringe por rol.
     { provide: APP_GUARD, useClass: AccessTokenGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
   ],
+  exports: [FindAccountContact],
 })
 export class IdentityModule {}

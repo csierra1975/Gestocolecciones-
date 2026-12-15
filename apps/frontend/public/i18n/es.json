@@ -777,7 +777,19 @@
     "new_follower": "ha empezado a seguirte",
     "new_comment_collection": "ha comentado en tu colección",
     "new_comment_item": "ha comentado en tu ítem",
-    "open": "Ver"
+    "open": "Ver",
+    "preferences": {
+      "title": "Avisos por correo",
+      "intro": "Elige de qué avisos quieres recibir también un correo. Por defecto no recibes ninguno.",
+      "back": "Volver a los avisos",
+      "newFollower": "Cuando alguien me sigue",
+      "newComment": "Cuando alguien comenta en mis colecciones o ítems",
+      "save": "Guardar",
+      "saved": "Preferencias guardadas.",
+      "load_failed": "No se han podido cargar las preferencias.",
+      "save_failed": "No se han podido guardar las preferencias.",
+      "link": "Avisos por correo"
+    }
   },
   "messages": {
     "title": "Mensajes",

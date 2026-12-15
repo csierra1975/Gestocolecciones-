@@ -133,6 +133,10 @@ export type { GetMyFeed$Params as GetMyFeed$Params } from './fn/activity/get-my-
 export { getMyFeed as getMyFeed } from './fn/activity/get-my-feed';
 export type { GetPortal$Params as GetPortal$Params } from './fn/activity/get-portal';
 export { getPortal as getPortal } from './fn/activity/get-portal';
+export type { GetNotificationPreferences$Params as GetNotificationPreferences$Params } from './fn/notifications/get-notification-preferences';
+export { getNotificationPreferences as getNotificationPreferences } from './fn/notifications/get-notification-preferences';
+export type { UpdateNotificationPreferences$Params as UpdateNotificationPreferences$Params } from './fn/notifications/update-notification-preferences';
+export { updateNotificationPreferences as updateNotificationPreferences } from './fn/notifications/update-notification-preferences';
 export type { ListNotifications$Params as ListNotifications$Params } from './fn/notifications/list-notifications';
 export { listNotifications as listNotifications } from './fn/notifications/list-notifications';
 export type { MarkNotificationRead$Params as MarkNotificationRead$Params } from './fn/notifications/mark-notification-read';

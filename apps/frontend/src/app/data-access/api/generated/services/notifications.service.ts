@@ -10,6 +10,8 @@ import { BaseService } from '../base-service';
 import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
+import { getNotificationPreferences } from '../fn/notifications/get-notification-preferences';
+import { GetNotificationPreferences$Params } from '../fn/notifications/get-notification-preferences';
 import { listNotifications } from '../fn/notifications/list-notifications';
 import { ListNotifications$Params } from '../fn/notifications/list-notifications';
 import { markAllNotificationsRead } from '../fn/notifications/mark-all-notifications-read';
@@ -17,13 +19,98 @@ import { MarkAllNotificationsRead$Params } from '../fn/notifications/mark-all-no
 import { markNotificationRead } from '../fn/notifications/mark-notification-read';
 import { MarkNotificationRead$Params } from '../fn/notifications/mark-notification-read';
 import { NotificationPage } from '../models/notification-page';
+import { NotificationPreferences } from '../models/notification-preferences';
 import { streamNotifications } from '../fn/notifications/stream-notifications';
 import { StreamNotifications$Params } from '../fn/notifications/stream-notifications';
+import { updateNotificationPreferences } from '../fn/notifications/update-notification-preferences';
+import { UpdateNotificationPreferences$Params } from '../fn/notifications/update-notification-preferences';
 
 @Injectable({ providedIn: 'root' })
 export class NotificationsService extends BaseService {
   constructor(config: ApiConfiguration, http: HttpClient) {
     super(config, http);
+  }
+
+  /** Path part for operation `getNotificationPreferences()` */
+  static readonly GetNotificationPreferencesPath = '/me/notification-preferences';
+
+  /**
+   * Qué avisos me llegan además por correo (por defecto, ninguno).
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `getNotificationPreferences()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getNotificationPreferences$Response(
+    params?: GetNotificationPreferences$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<NotificationPreferences>> {
+    const obs = getNotificationPreferences(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Qué avisos me llegan además por correo (por defecto, ninguno).
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `getNotificationPreferences$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getNotificationPreferences(
+    params?: GetNotificationPreferences$Params,
+    context?: HttpContext,
+  ): Observable<NotificationPreferences> {
+    const resp = this.getNotificationPreferences$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<NotificationPreferences>): NotificationPreferences => r.body),
+    );
+  }
+
+  /** Path part for operation `updateNotificationPreferences()` */
+  static readonly UpdateNotificationPreferencesPath = '/me/notification-preferences';
+
+  /**
+   * Sustituye mis preferencias de correo.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `updateNotificationPreferences()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  updateNotificationPreferences$Response(
+    params: UpdateNotificationPreferences$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<NotificationPreferences>> {
+    const obs = updateNotificationPreferences(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Sustituye mis preferencias de correo.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `updateNotificationPreferences$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  updateNotificationPreferences(
+    params: UpdateNotificationPreferences$Params,
+    context?: HttpContext,
+  ): Observable<NotificationPreferences> {
+    const resp = this.updateNotificationPreferences$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<NotificationPreferences>): NotificationPreferences => r.body),
+    );
   }
 
   /** Path part for operation `listNotifications()` */

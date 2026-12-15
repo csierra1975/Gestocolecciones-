@@ -3521,6 +3521,92 @@
         }
       }
     },
+    "/me/notification-preferences": {
+      "get": {
+        "operationId": "getNotificationPreferences",
+        "tags": ["Notifications"],
+        "summary": "Qué avisos me llegan además por correo (por defecto, ninguno)",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Preferencias",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPreferences"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin autenticación válida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateNotificationPreferences",
+        "tags": ["Notifications"],
+        "summary": "Sustituye mis preferencias de correo",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateNotificationPreferencesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Preferencias guardadas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPreferences"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada no válida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin autenticación válida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/notifications": {
       "get": {
         "operationId": "listNotifications",
@@ -9511,6 +9597,19 @@
         "required": ["items", "nextCursor", "unread"],
         "additionalProperties": false
       },
+      "NotificationPreferences": {
+        "type": "object",
+        "properties": {
+          "emailNewFollower": {
+            "type": "boolean"
+          },
+          "emailNewComment": {
+            "type": "boolean"
+          }
+        },
+        "required": ["emailNewFollower", "emailNewComment"],
+        "additionalProperties": false
+      },
       "Photo": {
         "type": "object",
         "properties": {
@@ -11213,6 +11312,19 @@
             "type": "boolean"
           }
         },
+        "additionalProperties": false
+      },
+      "UpdateNotificationPreferencesRequest": {
+        "type": "object",
+        "properties": {
+          "emailNewFollower": {
+            "type": "boolean"
+          },
+          "emailNewComment": {
+            "type": "boolean"
+          }
+        },
+        "required": ["emailNewFollower", "emailNewComment"],
         "additionalProperties": false
       },
       "UpdateProfileRequest": {
