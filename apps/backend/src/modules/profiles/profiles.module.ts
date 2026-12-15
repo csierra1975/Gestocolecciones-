@@ -5,13 +5,26 @@ import {
   PROFILE_REPOSITORY,
   type ProfileRepository,
 } from './application/ports/profile-repository.js';
+import {
+  FollowProfile,
+  GetFollowCounts,
+  GetFollowStatus,
+  ListFollows,
+  UnfollowProfile,
+} from './application/follow-use-cases.js';
+import { FOLLOW_REPOSITORY, type FollowRepository } from './application/ports/follow-repository.js';
 import { GetMyProfile, GetPublicProfile, SaveMyProfile } from './application/profile-use-cases.js';
+import { DrizzleFollowRepository } from './infrastructure/persistence/drizzle-follow-repository.js';
 import { DrizzleProfileRepository } from './infrastructure/persistence/drizzle-profile-repository.js';
-import { MyProfileController, PublicProfilesController } from './interface/profiles.controller.js';
+import {
+  FollowsController,
+  MyProfileController,
+  PublicProfilesController,
+} from './interface/profiles.controller.js';
 
-/** Perfiles públicos de los coleccionistas (ADR 034). */
+/** Perfiles públicos de los coleccionistas (ADR 034) y quién sigue a quién (ADR 036). */
 @Module({
-  controllers: [MyProfileController, PublicProfilesController],
+  controllers: [MyProfileController, PublicProfilesController, FollowsController],
   providers: [
     {
       provide: PROFILE_REPOSITORY,
@@ -32,6 +45,40 @@ import { MyProfileController, PublicProfilesController } from './interface/profi
       provide: GetPublicProfile,
       inject: [PROFILE_REPOSITORY],
       useFactory: (profiles: ProfileRepository) => new GetPublicProfile(profiles),
+    },
+    {
+      provide: FOLLOW_REPOSITORY,
+      inject: [DRIZZLE],
+      useFactory: (db: Database) => new DrizzleFollowRepository(db),
+    },
+    {
+      provide: FollowProfile,
+      inject: [PROFILE_REPOSITORY, FOLLOW_REPOSITORY, CLOCK],
+      useFactory: (profiles: ProfileRepository, follows: FollowRepository, clock: Clock) =>
+        new FollowProfile(profiles, follows, clock),
+    },
+    {
+      provide: UnfollowProfile,
+      inject: [PROFILE_REPOSITORY, FOLLOW_REPOSITORY],
+      useFactory: (profiles: ProfileRepository, follows: FollowRepository) =>
+        new UnfollowProfile(profiles, follows),
+    },
+    {
+      provide: GetFollowStatus,
+      inject: [PROFILE_REPOSITORY, FOLLOW_REPOSITORY],
+      useFactory: (profiles: ProfileRepository, follows: FollowRepository) =>
+        new GetFollowStatus(profiles, follows),
+    },
+    {
+      provide: GetFollowCounts,
+      inject: [FOLLOW_REPOSITORY],
+      useFactory: (follows: FollowRepository) => new GetFollowCounts(follows),
+    },
+    {
+      provide: ListFollows,
+      inject: [PROFILE_REPOSITORY, FOLLOW_REPOSITORY],
+      useFactory: (profiles: ProfileRepository, follows: FollowRepository) =>
+        new ListFollows(profiles, follows),
     },
   ],
   exports: [GetPublicProfile, GetMyProfile],

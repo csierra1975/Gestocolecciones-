@@ -1,4 +1,8 @@
+import { TestBed } from '@angular/core/testing';
 import { render, screen } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
+import { SessionStore } from '../../core/auth/session.store';
+import { aSession } from '../../core/auth/session.testing';
 import { provideTestingI18n } from '../../shared/testing/i18n.testing';
 import {
   httpTestingProviders,
@@ -26,6 +30,8 @@ describe('PublicProfilePage', () => {
       bio: 'Coleccionista de PS2',
       country: 'ES',
       memberSince: '2026-03-01T10:00:00.000Z',
+      followers: 3,
+      following: 1,
     });
     expect(await screen.findByRole('heading', { level: 1, name: 'Ada' })).toBeTruthy();
     expect(screen.getByText('@ada_retro')).toBeTruthy();
@@ -42,6 +48,8 @@ describe('PublicProfilePage', () => {
       bio: null,
       country: null,
       memberSince: '2026-03-01T10:00:00.000Z',
+      followers: 3,
+      following: 1,
     });
     (await vi.waitFor(() => http.expectOne(`${API}/profiles/ada_retro/collections`))).flush({
       items: [
@@ -70,6 +78,8 @@ describe('PublicProfilePage', () => {
       bio: null,
       country: null,
       memberSince: '2026-03-01T10:00:00.000Z',
+      followers: 3,
+      following: 1,
     });
     (await vi.waitFor(() => http.expectOne(`${API}/profiles/bob/collections`))).flush({
       items: [],
@@ -86,6 +96,8 @@ describe('PublicProfilePage', () => {
       bio: null,
       country: null,
       memberSince: '2026-03-01T10:00:00.000Z',
+      followers: 3,
+      following: 1,
     });
     (await vi.waitFor(() => http.expectOne(`${API}/profiles/bob/collections`))).flush(
       problem(500, 'internal_error'),
@@ -112,7 +124,108 @@ describe('PublicProfilePage', () => {
       bio: null,
       country: null,
       memberSince: '2026-03-01T10:00:00.000Z',
+      followers: 3,
+      following: 1,
     });
     expect(await screen.findByRole('heading', { level: 1, name: '@bob' })).toBeTruthy();
+  });
+
+  describe('seguir', () => {
+    const ada = {
+      handle: 'ada_retro',
+      displayName: 'Ada',
+      bio: null,
+      country: null,
+      memberSince: '2026-03-01T10:00:00.000Z',
+      followers: 3,
+      following: 1,
+    };
+    const flushProfile = async (http: ReturnType<typeof backend>) => {
+      http.expectOne(`${API}/profiles/ada_retro`).flush(ada);
+      (await vi.waitFor(() => http.expectOne(`${API}/profiles/ada_retro/collections`))).flush({
+        items: [],
+        totals: { collections: 0, items: 0 },
+      });
+    };
+    const mine = (handle: string) => ({ ...ada, handle, updatedAt: ada.memberSince });
+
+    it('sin cuenta, invita a entrar para seguir y vuelve al perfil', async () => {
+      const http = await setup('ada_retro');
+      TestBed.inject(SessionStore).clear();
+      await flushProfile(http);
+      const link = await screen.findByRole('link', { name: 'Entra para seguir' });
+      expect(link.getAttribute('href')).toBe('/auth/login?returnUrl=%2Fu%2Fada_retro');
+    });
+
+    it('con cuenta, sigue y deja de seguir y actualiza el contador', async () => {
+      const user = userEvent.setup();
+      const http = await setup('ada_retro');
+      TestBed.inject(SessionStore).start(aSession());
+      await flushProfile(http);
+      (await vi.waitFor(() => http.expectOne(`${API}/me/profile`))).flush(mine('bob'));
+      (await vi.waitFor(() => http.expectOne(`${API}/profiles/ada_retro/follow`))).flush({
+        following: false,
+      });
+
+      await user.click(await screen.findByRole('button', { name: 'Seguir' }));
+      const put = http.expectOne(`${API}/profiles/ada_retro/follow`);
+      expect(put.request.method).toBe('PUT');
+      put.flush(null, { status: 204, statusText: 'No Content' });
+      const unfollow = await screen.findByRole('button', { name: 'Dejar de seguir' });
+      expect(screen.getByRole('link', { name: '4' }).getAttribute('href')).toBe(
+        '/u/ada_retro/followers',
+      );
+
+      await user.click(unfollow);
+      const del = http.expectOne(`${API}/profiles/ada_retro/follow`);
+      expect(del.request.method).toBe('DELETE');
+      del.flush(null, { status: 204, statusText: 'No Content' });
+      expect(await screen.findByRole('button', { name: 'Seguir' })).toBeTruthy();
+      expect(screen.getByRole('link', { name: '3' })).toBeTruthy();
+    });
+
+    it('en el perfil propio ofrece editarlo en lugar de seguir', async () => {
+      const http = await setup('ada_retro');
+      TestBed.inject(SessionStore).start(aSession());
+      await flushProfile(http);
+      (await vi.waitFor(() => http.expectOne(`${API}/me/profile`))).flush(mine('ada_retro'));
+      const edit = await screen.findByRole('link', { name: 'Editar tu perfil' });
+      expect(edit.getAttribute('href')).toBe('/account/profile');
+      expect(screen.queryByRole('button', { name: 'Seguir' })).toBeNull();
+    });
+
+    it('sin perfil propio, explica que hace falta y enlaza para crearlo', async () => {
+      const user = userEvent.setup();
+      const http = await setup('ada_retro');
+      TestBed.inject(SessionStore).start(aSession());
+      await flushProfile(http);
+      (await vi.waitFor(() => http.expectOne(`${API}/me/profile`))).flush(
+        problem(404, 'profile_not_found'),
+        { status: 404, statusText: 'Not Found' },
+      );
+      (await vi.waitFor(() => http.expectOne(`${API}/profiles/ada_retro/follow`))).flush({
+        following: false,
+      });
+      await user.click(await screen.findByRole('button', { name: 'Seguir' }));
+      http
+        .expectOne(`${API}/profiles/ada_retro/follow`)
+        .flush(problem(409, 'profile_required'), { status: 409, statusText: 'Conflict' });
+      expect(await screen.findByText(/necesitas tu propio perfil público/)).toBeTruthy();
+      expect(screen.getByRole('link', { name: 'Crear mi perfil' })).toBeTruthy();
+    });
+
+    it('si no se puede saber si le sigue, no ofrece el botón', async () => {
+      const http = await setup('ada_retro');
+      TestBed.inject(SessionStore).start(aSession());
+      await flushProfile(http);
+      (await vi.waitFor(() => http.expectOne(`${API}/me/profile`))).flush(mine('bob'));
+      (await vi.waitFor(() => http.expectOne(`${API}/profiles/ada_retro/follow`))).flush(
+        problem(500, 'internal_error'),
+        { status: 500, statusText: 'Error' },
+      );
+      await vi.waitFor(() => {
+        expect(screen.queryByRole('button', { name: 'Seguir' })).toBeNull();
+      });
+    });
   });
 });

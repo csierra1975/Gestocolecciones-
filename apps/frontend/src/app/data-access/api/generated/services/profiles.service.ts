@@ -10,14 +10,26 @@ import { BaseService } from '../base-service';
 import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
+import { followProfile } from '../fn/profiles/follow-profile';
+import { FollowProfile$Params } from '../fn/profiles/follow-profile';
+import { FollowStatus } from '../models/follow-status';
+import { getFollowStatus } from '../fn/profiles/get-follow-status';
+import { GetFollowStatus$Params } from '../fn/profiles/get-follow-status';
 import { getMyProfile } from '../fn/profiles/get-my-profile';
 import { GetMyProfile$Params } from '../fn/profiles/get-my-profile';
 import { getPublicProfile } from '../fn/profiles/get-public-profile';
 import { GetPublicProfile$Params } from '../fn/profiles/get-public-profile';
+import { listFollowers } from '../fn/profiles/list-followers';
+import { ListFollowers$Params } from '../fn/profiles/list-followers';
+import { listFollowing } from '../fn/profiles/list-following';
+import { ListFollowing$Params } from '../fn/profiles/list-following';
 import { Profile } from '../models/profile';
+import { ProfileSummaryPage } from '../models/profile-summary-page';
 import { PublicProfile } from '../models/public-profile';
 import { saveMyProfile } from '../fn/profiles/save-my-profile';
 import { SaveMyProfile$Params } from '../fn/profiles/save-my-profile';
+import { unfollowProfile } from '../fn/profiles/unfollow-profile';
+import { UnfollowProfile$Params } from '../fn/profiles/unfollow-profile';
 
 @Injectable({ providedIn: 'root' })
 export class ProfilesService extends BaseService {
@@ -134,5 +146,195 @@ export class ProfilesService extends BaseService {
   ): Observable<PublicProfile> {
     const resp = this.getPublicProfile$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<PublicProfile>): PublicProfile => r.body));
+  }
+
+  /** Path part for operation `getFollowStatus()` */
+  static readonly GetFollowStatusPath = '/profiles/{handle}/follow';
+
+  /**
+   * Si la persona autenticada sigue a este coleccionista.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `getFollowStatus()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getFollowStatus$Response(
+    params: GetFollowStatus$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<FollowStatus>> {
+    const obs = getFollowStatus(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Si la persona autenticada sigue a este coleccionista.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `getFollowStatus$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getFollowStatus(params: GetFollowStatus$Params, context?: HttpContext): Observable<FollowStatus> {
+    const resp = this.getFollowStatus$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<FollowStatus>): FollowStatus => r.body));
+  }
+
+  /** Path part for operation `followProfile()` */
+  static readonly FollowProfilePath = '/profiles/{handle}/follow';
+
+  /**
+   * Seguir a un coleccionista (idempotente; hace falta perfil propio).
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `followProfile()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  followProfile$Response(
+    params: FollowProfile$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<void>> {
+    const obs = followProfile(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Seguir a un coleccionista (idempotente; hace falta perfil propio).
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `followProfile$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  followProfile(params: FollowProfile$Params, context?: HttpContext): Observable<void> {
+    const resp = this.followProfile$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<void>): void => r.body));
+  }
+
+  /** Path part for operation `unfollowProfile()` */
+  static readonly UnfollowProfilePath = '/profiles/{handle}/follow';
+
+  /**
+   * Dejar de seguir a un coleccionista (idempotente).
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `unfollowProfile()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  unfollowProfile$Response(
+    params: UnfollowProfile$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<void>> {
+    const obs = unfollowProfile(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Dejar de seguir a un coleccionista (idempotente).
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `unfollowProfile$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  unfollowProfile(params: UnfollowProfile$Params, context?: HttpContext): Observable<void> {
+    const resp = this.unfollowProfile$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<void>): void => r.body));
+  }
+
+  /** Path part for operation `listFollowers()` */
+  static readonly ListFollowersPath = '/profiles/{handle}/followers';
+
+  /**
+   * Quién sigue a un coleccionista (sin cuenta).
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listFollowers()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listFollowers$Response(
+    params: ListFollowers$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<ProfileSummaryPage>> {
+    const obs = listFollowers(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Quién sigue a un coleccionista (sin cuenta).
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listFollowers$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listFollowers(
+    params: ListFollowers$Params,
+    context?: HttpContext,
+  ): Observable<ProfileSummaryPage> {
+    const resp = this.listFollowers$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<ProfileSummaryPage>): ProfileSummaryPage => r.body),
+    );
+  }
+
+  /** Path part for operation `listFollowing()` */
+  static readonly ListFollowingPath = '/profiles/{handle}/following';
+
+  /**
+   * A quién sigue un coleccionista (sin cuenta).
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listFollowing()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listFollowing$Response(
+    params: ListFollowing$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<ProfileSummaryPage>> {
+    const obs = listFollowing(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * A quién sigue un coleccionista (sin cuenta).
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listFollowing$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listFollowing(
+    params: ListFollowing$Params,
+    context?: HttpContext,
+  ): Observable<ProfileSummaryPage> {
+    const resp = this.listFollowing$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<ProfileSummaryPage>): ProfileSummaryPage => r.body),
+    );
   }
 }

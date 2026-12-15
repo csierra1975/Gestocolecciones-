@@ -1,5 +1,8 @@
 import {
+  followStatusSchema,
+  listFollowsQuerySchema,
   profileSchema,
+  profileSummaryPageSchema,
   publicProfileSchema,
   updateProfileSchema,
 } from '@gestocolecciones/contracts';
@@ -7,6 +10,7 @@ import type { ApiOperation } from '../../../openapi/api-operation.js';
 
 const tag = 'Profiles';
 const profile = { name: 'Profile', schema: profileSchema };
+const followPage = { name: 'ProfileSummaryPage', schema: profileSummaryPageSchema };
 
 /** Contrato OpenAPI de los perfiles. */
 export const PROFILES_OPERATIONS: readonly ApiOperation[] = [
@@ -45,5 +49,60 @@ export const PROFILES_OPERATIONS: readonly ApiOperation[] = [
       },
     },
     errors: [404],
+  },
+
+  {
+    method: 'get',
+    path: '/profiles/{handle}/follow',
+    operationId: 'getFollowStatus',
+    tag,
+    summary: 'Si la persona autenticada sigue a este coleccionista',
+    auth: 'bearer',
+    responses: {
+      200: { description: 'Estado', body: { name: 'FollowStatus', schema: followStatusSchema } },
+    },
+    errors: [401, 404],
+  },
+  {
+    method: 'put',
+    path: '/profiles/{handle}/follow',
+    operationId: 'followProfile',
+    tag,
+    summary: 'Seguir a un coleccionista (idempotente; hace falta perfil propio)',
+    auth: 'bearer',
+    responses: { 204: { description: 'Siguiendo' } },
+    errors: [400, 401, 404, 409],
+  },
+  {
+    method: 'delete',
+    path: '/profiles/{handle}/follow',
+    operationId: 'unfollowProfile',
+    tag,
+    summary: 'Dejar de seguir a un coleccionista (idempotente)',
+    auth: 'bearer',
+    responses: { 204: { description: 'Ya no le sigue' } },
+    errors: [401, 404],
+  },
+  {
+    method: 'get',
+    path: '/profiles/{handle}/followers',
+    operationId: 'listFollowers',
+    tag,
+    summary: 'Quién sigue a un coleccionista (sin cuenta)',
+    auth: 'none',
+    query: listFollowsQuerySchema,
+    responses: { 200: { description: 'Seguidores', body: followPage } },
+    errors: [400, 404],
+  },
+  {
+    method: 'get',
+    path: '/profiles/{handle}/following',
+    operationId: 'listFollowing',
+    tag,
+    summary: 'A quién sigue un coleccionista (sin cuenta)',
+    auth: 'none',
+    query: listFollowsQuerySchema,
+    responses: { 200: { description: 'Seguidos', body: followPage } },
+    errors: [400, 404],
   },
 ];

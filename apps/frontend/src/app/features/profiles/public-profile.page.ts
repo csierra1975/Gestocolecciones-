@@ -9,9 +9,12 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { ButtonModule } from 'primeng/button';
+import { MessageModule } from 'primeng/message';
 import { SkeletonModule } from 'primeng/skeleton';
 import { firstValueFrom } from 'rxjs';
 import type { ApiError } from '../../core/http/api-error';
+import { SessionStore } from '../../core/auth/session.store';
 import { injectActiveLang } from '../../core/i18n/active-lang';
 import { ProfilesApi, type PublicProfile } from '../../data-access/profiles/profiles-api.service';
 import {
@@ -27,7 +30,15 @@ import { profileErrorKey, toApiError } from './profile-feedback';
 /** Perfil público de un coleccionista (`/u/:handle`), también para visitantes sin cuenta. */
 @Component({
   selector: 'app-public-profile-page',
-  imports: [RouterLink, TranslocoPipe, SkeletonModule, AvatarComponent, LoadErrorComponent],
+  imports: [
+    RouterLink,
+    TranslocoPipe,
+    ButtonModule,
+    MessageModule,
+    SkeletonModule,
+    AvatarComponent,
+    LoadErrorComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
@@ -42,7 +53,45 @@ import { profileErrorKey, toApiError } from './profile-feedback';
               }
             </div>
           </div>
+          <div class="follow">
+            @switch (viewer()) {
+              @case ('self') {
+                <a pButton severity="contrast" [outlined]="true" routerLink="/account/profile">{{
+                  'profile.editOwn' | transloco
+                }}</a>
+              }
+              @case ('other') {
+                <p-button
+                  severity="contrast"
+                  [outlined]="following()"
+                  [label]="(following() ? 'profile.unfollow' : 'profile.follow') | transloco"
+                  [attr.aria-pressed]="following()"
+                  [loading]="followBusy()"
+                  (onClick)="toggleFollow()"
+                />
+              }
+              @case ('anonymous') {
+                <a
+                  pButton
+                  severity="contrast"
+                  routerLink="/auth/login"
+                  [queryParams]="{ returnUrl: '/u/' + profile.handle }"
+                  >{{ 'profile.signInToFollow' | transloco }}</a
+                >
+              }
+            }
+          </div>
         </header>
+        <div aria-live="polite">
+          @if (followError(); as code) {
+            <p-message severity="warn">
+              {{ followErrorKey(code) | transloco }}
+              @if (code === 'profile_required') {
+                <a routerLink="/account/profile">{{ 'profile.createOwn' | transloco }}</a>
+              }
+            </p-message>
+          }
+        </div>
         <div class="panel details">
           @if (profile.bio) {
             <p class="bio">{{ profile.bio }}</p>
@@ -57,6 +106,18 @@ import { profileErrorKey, toApiError } from './profile-feedback';
             <div>
               <dt>{{ 'profile.memberSince' | transloco }}</dt>
               <dd>{{ since(profile.memberSince) }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'profile.followers' | transloco }}</dt>
+              <dd>
+                <a [routerLink]="['/u', profile.handle, 'followers']">{{ profile.followers }}</a>
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'profile.following' | transloco }}</dt>
+              <dd>
+                <a [routerLink]="['/u', profile.handle, 'following']">{{ profile.following }}</a>
+              </dd>
             </div>
             @if (collections(); as list) {
               <div>
@@ -117,6 +178,24 @@ import { profileErrorKey, toApiError } from './profile-feedback';
       gap: 1.5rem;
       max-width: 56rem;
       margin-inline: auto;
+    }
+    .profile-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .follow {
+      position: relative;
+      z-index: 1;
+    }
+    .facts dd a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      min-width: 44px;
+      color: inherit;
     }
     .profile-hero__who {
       display: flex;
@@ -225,6 +304,14 @@ export class PublicProfilePage {
   readonly handle = input.required<string>();
 
   private readonly api = inject(ProfilesApi);
+  private readonly session = inject(SessionStore);
+  /** Quién mira: sin cuenta, la propia persona u otra con cuenta. */
+  protected readonly viewer = signal<'unknown' | 'anonymous' | 'self' | 'other'>('unknown');
+  protected readonly following = signal(false);
+  protected readonly followBusy = signal(false);
+  protected readonly followError = signal<string | null>(null);
+  protected readonly followErrorKey = (code: string): string =>
+    code === 'profile_required' ? 'profile.followNeedsProfile' : profileErrorKey(code);
   private readonly showcase = inject(ShowcaseApi);
   protected readonly collections = signal<PublicCollectionList | null>(null);
   protected readonly toneOf = (id: string): string => toneClass(toneFor(id));
@@ -241,6 +328,54 @@ export class PublicProfilePage {
     effect(() => {
       void this.load(this.handle());
     });
+    effect(() => {
+      const status = this.session.status();
+      const handle = this.handle();
+      if (status === 'unknown') return;
+      void this.loadViewer(handle, status === 'authenticated');
+    });
+  }
+
+  /** Decide qué botón ver: seguir, editar el perfil propio o entrar para seguir. */
+  private async loadViewer(handle: string, signedIn: boolean): Promise<void> {
+    this.followError.set(null);
+    if (!signedIn) {
+      this.viewer.set('anonymous');
+      return;
+    }
+    this.viewer.set('unknown');
+    const mine = await firstValueFrom(this.api.mine()).catch(() => null);
+    if (mine && mine.handle === handle.replace(/^@/, '').toLowerCase()) {
+      this.viewer.set('self');
+      return;
+    }
+    try {
+      const status = await firstValueFrom(this.api.followStatus(handle));
+      this.following.set(status.following);
+      this.viewer.set('other');
+    } catch {
+      // Si no se puede saber, no se ofrece el botón.
+      this.viewer.set('unknown');
+    }
+  }
+
+  protected async toggleFollow(): Promise<void> {
+    const profile = this.profile();
+    if (!profile || this.followBusy()) return;
+    const follow = !this.following();
+    this.followBusy.set(true);
+    this.followError.set(null);
+    try {
+      await firstValueFrom(
+        follow ? this.api.follow(profile.handle) : this.api.unfollow(profile.handle),
+      );
+      this.following.set(follow);
+      this.profile.set({ ...profile, followers: profile.followers + (follow ? 1 : -1) });
+    } catch (error) {
+      this.followError.set(toApiError(error).code);
+    } finally {
+      this.followBusy.set(false);
+    }
   }
 
   protected async load(handle: string): Promise<void> {

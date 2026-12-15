@@ -37,6 +37,9 @@ export const publicProfileSchema = z.object({
   bio: z.string().nullable(),
   country: z.string().nullable(),
   memberSince: z.iso.datetime(),
+  /** Cuántas personas le siguen y a cuántas sigue. */
+  followers: z.number().int(),
+  following: z.number().int(),
 });
 export type PublicProfile = z.infer<typeof publicProfileSchema>;
 
@@ -45,3 +48,28 @@ export const profileSchema = publicProfileSchema.extend({
   updatedAt: z.iso.datetime(),
 });
 export type Profile = z.infer<typeof profileSchema>;
+
+/** GET /profiles/{handle}/follow: si la persona autenticada sigue a ese perfil. */
+export const followStatusSchema = z.object({ following: z.boolean() });
+export type FollowStatus = z.infer<typeof followStatusSchema>;
+
+/** Una persona en una lista de seguidores o seguidos: solo su cara pública. */
+export const profileSummarySchema = z.object({
+  handle: z.string(),
+  displayName: z.string().nullable(),
+});
+export type ProfileSummary = z.infer<typeof profileSummarySchema>;
+
+/** GET /profiles/{handle}/followers y /following. */
+export const listFollowsQuerySchema = z.strictObject({
+  limit: z.coerce.number().int().min(1).max(100).default(30),
+  cursor: z.string().max(500).optional(),
+});
+export type ListFollowsQuery = z.input<typeof listFollowsQuerySchema>;
+
+/** Página de personas, de la que siguió más recientemente a la más antigua. */
+export const profileSummaryPageSchema = z.object({
+  items: z.array(profileSummarySchema),
+  nextCursor: z.string().nullable(),
+});
+export type ProfileSummaryPage = z.infer<typeof profileSummaryPageSchema>;
