@@ -9,6 +9,7 @@ import { SHOWCASE_OPERATIONS } from '../modules/showcase/index.js';
 import { ACTIVITY_OPERATIONS } from '../modules/activity/index.js';
 import { MESSAGING_OPERATIONS } from '../modules/messaging/index.js';
 import { BOARD_OPERATIONS } from '../modules/board/index.js';
+import { NEWS_OPERATIONS } from '../modules/news/index.js';
 import { TRADING_OPERATIONS } from '../modules/trading/index.js';
 import { MODERATION_OPERATIONS } from '../modules/moderation/index.js';
 import { NOTIFICATIONS_OPERATIONS } from '../modules/notifications/index.js';
@@ -38,6 +39,7 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
   ...MESSAGING_OPERATIONS,
   ...TRADING_OPERATIONS,
   ...BOARD_OPERATIONS,
+  ...NEWS_OPERATIONS,
   ...MODERATION_OPERATIONS,
 ];
 

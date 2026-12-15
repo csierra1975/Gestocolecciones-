@@ -13,7 +13,8 @@
     "messages": "Messages",
     "moderation": "Moderation",
     "trades": "Trades",
-    "board": "Board"
+    "board": "Board",
+    "news": "News"
   },
   "home": {
     "title": "Welcome",
@@ -1032,6 +1033,43 @@
       "invalid_value": "The value isn't valid.",
       "catalog_entry_not_found": "That catalog entry doesn't exist.",
       "validation_failed": "Check the fields."
+    }
+  },
+  "news": {
+    "title": "News",
+    "intro": "The latest from video game and retro press. Every story links to the original site.",
+    "manageSources": "Manage sources",
+    "empty": "There is no news yet.",
+    "errors": {
+      "load_failed": "Could not load the news.",
+      "news_source_already_exists": "That source is already registered.",
+      "news_source_limit_reached": "The maximum number of sources has been reached.",
+      "news_source_not_found": "That source no longer exists.",
+      "invalid_name": "The name is not valid.",
+      "invalid_url": "The address is not valid.",
+      "url_not_https": "The address must start with https://.",
+      "url_has_credentials": "The address cannot include a user or password.",
+      "url_port_not_allowed": "The address cannot use another port.",
+      "url_host_is_ip": "Use a domain name, not an IP.",
+      "url_host_not_public": "The address must be public.",
+      "validation_failed": "Check the fields.",
+      "forbidden": "Only administrators can manage sources."
+    },
+    "sources": {
+      "title": "News sources",
+      "intro": "RSS or Atom feeds downloaded every hour. https only; downloads are limited in time and size.",
+      "back": "Back to the news",
+      "name": "Name",
+      "url": "Feed address",
+      "hint": "Check the feed in your browser before registering it.",
+      "add": "Add source",
+      "empty": "No sources registered yet.",
+      "refresh": "Download now",
+      "delete": "Delete",
+      "never": "Not downloaded yet.",
+      "lastFetched": "Last download: {{ when }}",
+      "failing": "Last error: {{ code }} ({{ count }} in a row)",
+      "added": "Downloaded: {{ count }} new stories."
     }
   }
 }

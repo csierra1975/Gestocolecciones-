@@ -99,6 +99,9 @@ export const envSchema = z
     METADATA_REFRESH_INTERVAL_HOURS: z.coerce.number().int().min(1).max(168).default(24),
     METADATA_REFRESH_MAX_AGE_DAYS: z.coerce.number().int().min(1).max(365).default(30),
     METADATA_REFRESH_BATCH_SIZE: z.coerce.number().int().min(1).max(500).default(50),
+    // Agregador de noticias (ADR 047): pasada periódica sobre las fuentes que registra un admin.
+    NEWS_REFRESH_ENABLED: z.stringbool().default(true),
+    NEWS_REFRESH_INTERVAL_MINUTES: z.coerce.number().int().min(5).max(1440).default(60),
     // Fotos de los ítems (ADR 031). `local`: disco (un volumen montado, nunca el sistema de
     // ficheros efímero del contenedor). `s3`: AWS S3 o cualquier almacenamiento compatible
     // (MinIO, Cloudflare R2, Backblaze B2...).

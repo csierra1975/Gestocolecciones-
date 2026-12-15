@@ -204,6 +204,13 @@
       "when": 1797359900505,
       "tag": "0028_board",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797360814075,
+      "tag": "0029_news",
+      "breakpoints": true
     }
   ]
 }

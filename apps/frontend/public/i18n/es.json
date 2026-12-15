@@ -13,7 +13,8 @@
     "messages": "Mensajes",
     "moderation": "Moderación",
     "trades": "Intercambios",
-    "board": "Tablón"
+    "board": "Tablón",
+    "news": "Noticias"
   },
   "home": {
     "title": "Bienvenido",
@@ -1032,6 +1033,43 @@
       "invalid_value": "El valor no es válido.",
       "catalog_entry_not_found": "Esa ficha del catálogo no existe.",
       "validation_failed": "Revisa los campos."
+    }
+  },
+  "news": {
+    "title": "Noticias",
+    "intro": "Lo último de la prensa de videojuegos y retro. Cada noticia lleva al sitio original.",
+    "manageSources": "Gestionar fuentes",
+    "empty": "Todavía no hay noticias.",
+    "errors": {
+      "load_failed": "No se han podido cargar las noticias.",
+      "news_source_already_exists": "Esa fuente ya está registrada.",
+      "news_source_limit_reached": "Se ha alcanzado el máximo de fuentes.",
+      "news_source_not_found": "La fuente ya no existe.",
+      "invalid_name": "El nombre no es válido.",
+      "invalid_url": "La dirección no es válida.",
+      "url_not_https": "La dirección debe empezar por https://.",
+      "url_has_credentials": "La dirección no puede llevar usuario ni contraseña.",
+      "url_port_not_allowed": "La dirección no puede usar otro puerto.",
+      "url_host_is_ip": "Usa un nombre de dominio, no una IP.",
+      "url_host_not_public": "La dirección debe ser pública.",
+      "validation_failed": "Revisa los campos.",
+      "forbidden": "Solo la administración puede gestionar las fuentes."
+    },
+    "sources": {
+      "title": "Fuentes de noticias",
+      "intro": "Feeds RSS o Atom que se descargan cada hora. Solo https; se descargan con límite de tiempo y de tamaño.",
+      "back": "Volver a las noticias",
+      "name": "Nombre",
+      "url": "Dirección del feed",
+      "hint": "Comprueba el feed en el navegador antes de registrarlo.",
+      "add": "Añadir fuente",
+      "empty": "Todavía no hay fuentes registradas.",
+      "refresh": "Descargar ahora",
+      "delete": "Borrar",
+      "never": "Todavía no se ha descargado.",
+      "lastFetched": "Última descarga: {{ when }}",
+      "failing": "Último error: {{ code }} ({{ count }} seguidos)",
+      "added": "Descargado: {{ count }} noticias nuevas."
     }
   }
 }

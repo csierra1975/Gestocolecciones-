@@ -70,6 +70,9 @@ import {
 } from '../../src/modules/moderation/testing/in-memory-moderation.js';
 import { MESSAGING_REPOSITORY } from '../../src/modules/messaging/index.js';
 import { AD_REPOSITORY } from '../../src/modules/board/index.js';
+import { FEED_FETCHER, NEWS_REPOSITORY } from '../../src/modules/news/index.js';
+import { FakeFeedFetcher } from '../../src/modules/news/testing/fake-feed-fetcher.js';
+import { InMemoryNewsRepository } from '../../src/modules/news/testing/in-memory-news-repository.js';
 import { InMemoryAdRepository } from '../../src/modules/board/testing/in-memory-ad-repository.js';
 import { TRADE_REPOSITORY } from '../../src/modules/trading/index.js';
 import { InMemoryTradeRepository } from '../../src/modules/trading/testing/in-memory-trade-repository.js';
@@ -107,6 +110,7 @@ export const testConfig = loadConfig({
   REDIS_URL: 'redis://localhost:6379',
   HIBP_ENABLED: 'false',
   METADATA_REFRESH_ENABLED: 'false',
+  NEWS_REFRESH_ENABLED: 'false',
   MEDIA_PURGE_ENABLED: 'false',
 });
 
@@ -141,6 +145,8 @@ export interface TestApp {
   readonly importQueue: InlineImportQueue;
   readonly exportJobs: InMemoryExportJobRepository;
   readonly profiles: InMemoryProfileRepository;
+  /** Descargas de feeds programables (el agregador de noticias nunca sale a la red). */
+  readonly feeds: FakeFeedFetcher;
   readonly follows: InMemoryFollowRepository;
   readonly activity: InMemoryActivityRepository;
   readonly comments: InMemoryCommentRepository;
@@ -179,6 +185,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   const importQueue = new InlineImportQueue();
   const exportJobs = new InMemoryExportJobRepository();
   const profiles = new InMemoryProfileRepository();
+  const feeds = new FakeFeedFetcher();
   const follows = new InMemoryFollowRepository(profiles);
   const activity = new InMemoryActivityRepository();
   const comments = new InMemoryCommentRepository();
@@ -253,6 +260,10 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(new InMemoryAuditLog())
     .overrideProvider(MESSAGING_REPOSITORY)
     .useValue(new InMemoryMessagingRepository())
+    .overrideProvider(NEWS_REPOSITORY)
+    .useValue(new InMemoryNewsRepository())
+    .overrideProvider(FEED_FETCHER)
+    .useValue(feeds)
     .overrideProvider(AD_REPOSITORY)
     .useValue(new InMemoryAdRepository())
     .overrideProvider(TRADE_REPOSITORY)
@@ -311,6 +322,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     importQueue,
     exportJobs,
     profiles,
+    feeds,
     follows,
     activity,
     comments,

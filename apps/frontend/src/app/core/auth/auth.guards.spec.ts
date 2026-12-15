@@ -7,7 +7,7 @@ import {
   type UrlTree,
 } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { authGuard, guestGuard, moderatorGuard } from './auth.guards';
+import { adminGuard, authGuard, guestGuard, moderatorGuard } from './auth.guards';
 import { SESSION_REFRESHER } from './session-refresher';
 import { aSession } from './session.testing';
 import { SessionStore } from './session.store';
@@ -93,6 +93,31 @@ describe('guards de autenticación', () => {
       await expect(run('/moderation')).resolves.toBe(true);
       as('admin');
       await expect(run('/moderation')).resolves.toBe(true);
+    });
+  });
+
+  describe('adminGuard', () => {
+    const run = (url: string) =>
+      TestBed.runInInjectionContext(() => adminGuard(route, state(url))) as Promise<
+        boolean | UrlTree
+      >;
+    const as = (role: 'user' | 'moderator' | 'admin') =>
+      TestBed.inject(SessionStore).start(aSession({ user: { ...aSession().user, role } }));
+
+    it('sin sesión manda al login', async () => {
+      expect(serialize(await run('/news/sources'))).toBe('/auth/login?returnUrl=%2Fnews%2Fsources');
+    });
+
+    it('moderación y personas normales vuelven al inicio', async () => {
+      as('moderator');
+      expect(serialize(await run('/news/sources'))).toBe('/');
+      as('user');
+      expect(serialize(await run('/news/sources'))).toBe('/');
+    });
+
+    it('administración pasa', async () => {
+      as('admin');
+      await expect(run('/news/sources')).resolves.toBe(true);
     });
   });
 });

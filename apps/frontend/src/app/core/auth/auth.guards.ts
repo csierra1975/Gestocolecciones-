@@ -39,3 +39,13 @@ export const moderatorGuard: CanActivateFn = async (_route, state): Promise<bool
   const role = session.user()?.role;
   return role === 'moderator' || role === 'admin' || router.createUrlTree(['/']);
 };
+
+/** Gestión de fuentes de noticias: solo `admin`. El servidor lo vuelve a comprobar en cada petición. */
+export const adminGuard: CanActivateFn = async (_route, state): Promise<boolean | UrlTree> => {
+  const router = inject(Router);
+  const session = inject(SessionStore);
+  if (!(await isAuthenticated())) {
+    return router.createUrlTree(['/auth/login'], { queryParams: { returnUrl: state.url } });
+  }
+  return session.user()?.role === 'admin' || router.createUrlTree(['/']);
+};
