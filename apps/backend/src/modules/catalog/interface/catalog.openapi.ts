@@ -8,15 +8,14 @@ export const CATALOG_OPERATIONS: readonly ApiOperation[] = [
     path: '/platforms',
     operationId: 'listPlatforms',
     tag: 'Platforms',
-    summary: 'Catálogo de plataformas',
-    auth: 'bearer',
+    summary: 'Catálogo de plataformas (sin cuenta)',
+    auth: 'none',
     responses: {
       200: {
         description: 'Plataformas ordenadas por fabricante, generación y nombre',
         body: { name: 'PlatformList', schema: platformListSchema },
       },
     },
-    errors: [401],
   },
   {
     method: 'get',

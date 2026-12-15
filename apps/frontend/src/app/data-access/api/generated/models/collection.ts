@@ -19,6 +19,7 @@ export interface Collection {
       | 'url'
       | 'rating';
     required: boolean;
+    public: boolean;
     options?: Array<{
       value: string;
       label: string;
@@ -33,8 +34,10 @@ export interface Collection {
   description: string | null;
   id: string;
   name: string;
+  publishedAt: string | null;
   typeId: string;
   typeVersion: number;
   updatedAt: string;
   version: number;
+  visibility: 'private' | 'unlisted' | 'public';
 }

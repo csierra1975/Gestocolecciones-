@@ -29,6 +29,7 @@ export interface ItemPatch {
   readonly purchasePlace?: string | null;
   readonly attributes?: Readonly<Record<string, unknown>>;
   readonly customValues?: Readonly<Record<string, unknown>>;
+  readonly hidden?: boolean;
 }
 
 export interface UpdateItemCommand extends ItemQuery {
@@ -108,5 +109,6 @@ function applyPatch(
     purchasePlace: 'purchasePlace' in patch ? (patch.purchasePlace ?? null) : current.purchasePlace,
     attributes,
     customValues,
+    hidden: patch.hidden ?? current.hidden,
   };
 }

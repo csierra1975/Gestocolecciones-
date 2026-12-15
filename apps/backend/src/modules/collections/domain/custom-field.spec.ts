@@ -31,6 +31,7 @@ describe('defineCustomFields', () => {
         label: 'Horas jugadas',
         dataType: 'number',
         required: false,
+        public: true,
         constraints: { min: 0, integer: true },
       },
       {
@@ -38,6 +39,7 @@ describe('defineCustomFields', () => {
         label: 'Estado',
         dataType: 'select',
         required: true,
+        public: true,
         options: [
           { value: 'o_00000003', label: 'Pendiente' },
           { value: 'o_00000004', label: 'Terminado' },
@@ -80,12 +82,37 @@ describe('defineCustomFields', () => {
         label: 'Progreso',
         dataType: 'select',
         required: false,
+        public: true,
         options: [
           { value: state?.options?.[0]?.value, label: 'Sin empezar' },
           { value: 'o_zzzzzzzz', label: 'Hecho' },
         ],
       },
     ]);
+  });
+
+  it('los importes son privados por defecto y la visibilidad se conserva al editar', () => {
+    const first = defineCustomFields(
+      [
+        { label: 'Valor', dataType: 'money' },
+        { label: 'Notas', dataType: 'text', public: false },
+      ],
+      [],
+      keys(),
+    );
+    if (!first.ok) throw new Error('fixture');
+    expect(first.value.map((f) => f.public)).toEqual([false, false]);
+
+    const [value, notes] = first.value;
+    const next = defineCustomFields(
+      [
+        { key: value?.key, label: 'Valor', dataType: 'money', public: true },
+        { key: notes?.key, label: 'Notas', dataType: 'text' },
+      ],
+      first.value,
+      keys(),
+    );
+    expect(next.ok && next.value.map((f) => f.public)).toEqual([true, false]);
   });
 
   it('no deja cambiar el tipo de un campo existente ni inventar claves', () => {

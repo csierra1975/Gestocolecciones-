@@ -31,6 +31,7 @@ export interface CollectionType {
       integer?: boolean;
       maxItems?: number;
     };
+    private?: boolean;
   }>;
   id: string;
   kinds: Array<{
@@ -75,6 +76,7 @@ export interface CollectionType {
         integer?: boolean;
         maxItems?: number;
       };
+      private?: boolean;
     }>;
   }>;
   labelKey: string;

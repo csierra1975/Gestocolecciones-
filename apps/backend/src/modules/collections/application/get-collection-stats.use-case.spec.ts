@@ -19,8 +19,8 @@ describe('GetCollectionStats', () => {
         .withId(COLLECTION)
         .ownedBy(ADA)
         .withCustomFields([
-          { key: 'cf_hours001', label: 'Horas', dataType: 'number', required: false },
-          { key: 'cf_value001', label: 'Valor', dataType: 'money', required: false },
+          { key: 'cf_hours001', label: 'Horas', dataType: 'number', required: false, public: true },
+          { key: 'cf_value001', label: 'Valor', dataType: 'money', required: false, public: false },
         ])
         .build(),
     );

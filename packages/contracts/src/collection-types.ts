@@ -38,6 +38,8 @@ export const fieldDefinitionSchema = z.object({
   required: z.boolean(),
   options: z.array(fieldOptionSchema).optional(),
   constraints: fieldConstraintsSchema.optional(),
+  /** Dato sensible (números de serie): nunca sale en las vistas públicas. */
+  private: z.boolean().optional(),
 });
 export type FieldDefinition = z.infer<typeof fieldDefinitionSchema>;
 

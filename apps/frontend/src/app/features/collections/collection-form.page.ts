@@ -9,7 +9,11 @@ import {
 } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import type { CollectionType, FieldDefinition } from '@gestocolecciones/contracts';
+import type {
+  CollectionType,
+  CollectionVisibility,
+  FieldDefinition,
+} from '@gestocolecciones/contracts';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
@@ -35,6 +39,12 @@ export const CURRENCIES = [
   'COP',
   'BRL',
 ] as const;
+
+/** Quién ve la colección; las nuevas nacen privadas y se comparten al editarlas. */
+export const VISIBILITIES: readonly CollectionVisibility[] = ['private', 'unlisted', 'public'];
+
+const isVisibility = (value: unknown): value is CollectionVisibility =>
+  VISIBILITIES.includes(value as CollectionVisibility);
 
 const asString = (value: unknown): string => (typeof value === 'string' ? value : '');
 
@@ -62,7 +72,21 @@ function collectionFields(types: readonly CollectionType[], isEdit: boolean): Fi
       constraints: { maxLength: 2000 },
     },
   ];
-  if (isEdit) return fields;
+  if (isEdit) {
+    return [
+      ...fields,
+      {
+        key: 'visibility',
+        labelKey: 'collections.fields.visibility',
+        dataType: 'select',
+        required: true,
+        options: VISIBILITIES.map((value) => ({
+          value,
+          labelKey: `collections.visibility.${value}`,
+        })),
+      },
+    ];
+  }
   return [
     {
       key: 'typeId',
@@ -135,6 +159,9 @@ function collectionFields(types: readonly CollectionType[], isEdit: boolean): Fi
                 [submitted]="submitted()"
                 [serverErrors]="serverErrors()"
               />
+              @if (store.isEdit()) {
+                <p class="visibility-hint">{{ 'collections.visibility.hint' | transloco }}</p>
+              }
               <div class="form-actions">
                 <p-button
                   type="submit"
@@ -168,6 +195,11 @@ function collectionFields(types: readonly CollectionType[], isEdit: boolean): Fi
       flex-direction: column;
       gap: 1rem;
     }
+    .visibility-hint {
+      margin: 0;
+      color: var(--p-text-muted-color);
+      font-size: 0.875rem;
+    }
     .form-actions {
       display: flex;
       flex-wrap: wrap;
@@ -197,6 +229,7 @@ export class CollectionFormPage implements OnInit {
           name: collection.name,
           currency: collection.currency,
           description: collection.description,
+          visibility: collection.visibility,
         }
       : { typeId: types.length === 1 ? types[0]?.id : undefined, currency: 'EUR' };
     return { fields, form: this.builder.build(fields, initial) };
@@ -232,6 +265,7 @@ export class CollectionFormPage implements OnInit {
       name: asString(value['name']),
       currency: asString(value['currency']),
       description: typeof value['description'] === 'string' ? value['description'] : null,
+      ...(isVisibility(value['visibility']) ? { visibility: value['visibility'] } : {}),
     });
     if (saved) await this.router.navigate(['/collections', saved.id]);
   }

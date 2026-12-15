@@ -199,6 +199,16 @@ const customErrorKey = (code: string): string =>
                         'customFields.required' | transloco
                       }}</label>
                     </div>
+                    <div class="control control--inline">
+                      <p-checkbox
+                        [inputId]="'cf-public-' + i"
+                        formControlName="public"
+                        [binary]="true"
+                      />
+                      <label [for]="'cf-public-' + i">{{
+                        'customFields.public' | transloco
+                      }}</label>
+                    </div>
                   </div>
 
                   @if (isChoice(group.controls.dataType.value)) {

@@ -1,11 +1,19 @@
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, inArray } from 'drizzle-orm';
 import type { Database } from '../../../../infrastructure/database/database.types.js';
 import type { CurrencyCode } from '../../../../shared-kernel/domain/currency.js';
 import type { CollectionRepository } from '../../application/ports/collection-repository.js';
-import { Collection } from '../../domain/collection.js';
+import {
+  Collection,
+  COLLECTION_VISIBILITIES,
+  type CollectionVisibility,
+} from '../../domain/collection.js';
+import { defaultFieldPublic } from '../../domain/custom-field.js';
 import { collections, type CollectionRow } from './collections.schema.js';
 
-/** Colecciones en PostgreSQL. Todas las consultas filtran por `owner_id`. */
+/**
+ * Colecciones en PostgreSQL. Todas las consultas filtran por `owner_id`, salvo las de las
+ * vistas públicas, que filtran por visibilidad.
+ */
 export class DrizzleCollectionRepository implements CollectionRepository {
   constructor(private readonly db: Database) {}
 
@@ -27,15 +35,51 @@ export class DrizzleCollectionRepository implements CollectionRepository {
     return rows.map(toCollection);
   }
 
+  async findShared(id: string): Promise<Collection | null> {
+    const [row] = await this.db
+      .select()
+      .from(collections)
+      .where(and(eq(collections.id, id), inArray(collections.visibility, ['unlisted', 'public'])))
+      .limit(1);
+    return row ? toCollection(row) : null;
+  }
+
+  async listPublicByOwner(ownerId: string): Promise<readonly Collection[]> {
+    const rows = await this.db
+      .select()
+      .from(collections)
+      .where(and(eq(collections.ownerId, ownerId), eq(collections.visibility, 'public')))
+      .orderBy(desc(collections.publishedAt), desc(collections.id));
+    return rows.map(toCollection);
+  }
+
   async insert(collection: Collection): Promise<void> {
     await this.db.insert(collections).values(toRow(collection));
   }
 
   async update(collection: Collection): Promise<boolean> {
-    const { name, description, currency, customFields, version, updatedAt } = toRow(collection);
+    const {
+      name,
+      description,
+      currency,
+      customFields,
+      visibility,
+      publishedAt,
+      version,
+      updatedAt,
+    } = toRow(collection);
     const updated = await this.db
       .update(collections)
-      .set({ name, description, currency, customFields, version, updatedAt })
+      .set({
+        name,
+        description,
+        currency,
+        customFields,
+        visibility,
+        publishedAt,
+        version,
+        updatedAt,
+      })
       .where(
         and(
           eq(collections.id, collection.id),
@@ -71,9 +115,21 @@ function toCollection(row: CollectionRow): Collection {
     description: row.description,
     // La restricción CHECK y el dominio garantizan un código ISO 4217 válido.
     currency: row.currency as CurrencyCode,
-    customFields: row.customFields,
+    customFields: row.customFields.map((field) => ({
+      ...field,
+      public: field.public ?? defaultFieldPublic(field.dataType),
+    })),
+    visibility: oneOfVisibility(row.visibility),
+    publishedAt: row.publishedAt,
     version: row.version,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   });
+}
+
+/** La restricción CHECK garantiza el valor; esto protege el tipo. */
+function oneOfVisibility(value: string): CollectionVisibility {
+  return (COLLECTION_VISIBILITIES as readonly string[]).includes(value)
+    ? (value as CollectionVisibility)
+    : 'private';
 }

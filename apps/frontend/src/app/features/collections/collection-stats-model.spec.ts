@@ -30,7 +30,9 @@ const STATS: CollectionStats = {
 };
 
 const collection = aCollection({
-  customFields: [{ key: 'cf_value001', label: 'Tasación', dataType: 'money', required: false }],
+  customFields: [
+    { key: 'cf_value001', label: 'Tasación', dataType: 'money', required: false, public: false },
+  ],
 });
 
 describe('statsView', () => {

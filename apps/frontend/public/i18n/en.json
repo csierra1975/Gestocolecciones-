@@ -336,7 +336,8 @@
       "type": "Type",
       "name": "Name",
       "currency": "Currency",
-      "description": "Description"
+      "description": "Description",
+      "visibility": "Who can see it"
     },
     "items": {
       "editCollection": "Edit collection",
@@ -351,6 +352,13 @@
       "stats": "Statistics",
       "import": "Import CSV",
       "export": "Export"
+    },
+    "visibility": {
+      "private": "Private",
+      "unlisted": "Link only",
+      "public": "Public",
+      "hint": "Private: only you. Link only: anyone with the link, without showing on your profile. Public: anyone, and it shows on your profile. Purchase prices, places and dates, and serial numbers, are never shared.",
+      "viewPublic": "View public page"
     }
   },
   "items": {
@@ -364,7 +372,8 @@
       "acquiredAt": "Purchase date",
       "purchasePlace": "Purchase place",
       "description": "Description",
-      "tags": "Tags (one per line)"
+      "tags": "Tags (one per line)",
+      "hidden": "Hide when I share the collection"
     },
     "status": {
       "owned": "In collection",
@@ -452,7 +461,8 @@
       "genres": "Genres",
       "attribution": "Data from {{provider}}",
       "updated": "updated on {{date}}"
-    }
+    },
+    "hiddenBadge": "Hidden when shared"
   },
   "customFields": {
     "title": "Your own fields",
@@ -502,7 +512,8 @@
       "invalid_constraints": "This field's limits aren't valid for its type.",
       "invalid_data_type": "Pick a data type from the list.",
       "invalid": "Check this field."
-    }
+    },
+    "public": "Shown when shared"
   },
   "photos": {
     "title": "Photos",
@@ -648,6 +659,20 @@
     "noCountry": "Not specified",
     "saved": "Profile saved.",
     "viewPublic": "See how others see it",
-    "memberSince": "Collector since"
+    "memberSince": "Collector since",
+    "publicCollections": "Public collections",
+    "publicItems": "Items on show",
+    "collectionsTitle": "Collections",
+    "noPublicCollections": "No shared collections yet."
+  },
+  "showcase": {
+    "sharedBy": "Collection by {{name}}",
+    "sharedAnonymously": "Shared collection",
+    "itemCount": "{{count}} items",
+    "empty": "This collection has no items on show.",
+    "collectionNotFound": "This collection does not exist or is not shared.",
+    "itemNotFound": "This item does not exist or is not on show.",
+    "customFields": "More details",
+    "tags": "Tags"
   }
 }

@@ -33,6 +33,7 @@ const CUSTOM_FIELDS = [
     label: 'Horas',
     dataType: 'number' as const,
     required: false,
+    public: true,
     constraints: { min: 0, integer: true },
   },
   {
@@ -40,6 +41,7 @@ const CUSTOM_FIELDS = [
     label: 'Estado de juego',
     dataType: 'select' as const,
     required: false,
+    public: true,
     options: [{ value: 'o_done0001', label: 'Terminado' }],
   },
 ];

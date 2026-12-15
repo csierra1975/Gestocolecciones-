@@ -60,6 +60,23 @@ export class InMemoryItemRepository implements ItemRepository, ItemReader {
     return Promise.resolve({ items, next });
   }
 
+  findVisible(collectionId: string, itemId: string): Promise<Item | null> {
+    const item = this.rows.get(itemId);
+    return Promise.resolve(
+      item && item.collectionId === collectionId && !item.hidden ? item : null,
+    );
+  }
+
+  countVisible(collectionIds: readonly string[]): Promise<ReadonlyMap<string, number>> {
+    const counts = new Map<string, number>();
+    for (const item of this.rows.values()) {
+      if (collectionIds.includes(item.collectionId) && !item.hidden) {
+        counts.set(item.collectionId, (counts.get(item.collectionId) ?? 0) + 1);
+      }
+    }
+    return Promise.resolve(counts);
+  }
+
   /** Borra los ítems de una colección (lo que hace la cascada de la base de datos). */
   deleteByCollection(collectionId: string): void {
     for (const [id, item] of this.rows) {

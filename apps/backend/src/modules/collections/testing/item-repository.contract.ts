@@ -6,6 +6,7 @@ import {
   attributeContains,
   customValueContains,
   inCollection,
+  notHidden,
   ofKind,
   onPlatform,
   ownedBy,
@@ -108,13 +109,14 @@ export function itemReaderContract(
     const [adaCollection, bobCollection] = CONTRACT_COLLECTIONS;
     const SWITCH_ID = '01940000-0000-7000-8000-000000000307';
     let reader: ItemReader;
+    let ctx: { repo: ItemRepository; reader: ItemReader };
     const base = and(ownedBy(CONTRACT_ADA), inCollection(adaCollection));
     const byDate = { field: 'createdAt', direction: 'desc' } as const;
     const ids = async (spec: ItemSpec) =>
       (await reader.list(spec, { sort: byDate, limit: 50 })).items.map((i) => i.id);
 
     beforeEach(async () => {
-      const ctx = await setup();
+      ctx = await setup();
       reader = ctx.reader;
       const day = (n: number) => new Date(Date.UTC(2026, 0, n));
       const seeds = [
@@ -167,6 +169,41 @@ export function itemReaderContract(
       await ctx.repo.insert(
         anItem().withId(itemId(9)).inCollection(bobCollection).ownedBy(CONTRACT_BOB).build(),
       );
+    });
+
+    it('las vistas públicas no ven los ítems ocultos', async () => {
+      // El ítem 2 se oculta: deja de verse en el listado, en el detalle y en los contadores.
+      const second = await ctx.repo.findOwned(adaCollection, itemId(2), CONTRACT_ADA);
+      if (!second) throw new Error('setup');
+      const hidden = second.edit(
+        { ...second.details(), hidden: true },
+        { conditionCatalog: { components: [], defects: [] }, platformId: second.platformId },
+        LATER,
+      );
+      if (!hidden.ok) throw new Error('setup');
+      await ctx.repo.update(hidden.value);
+
+      expect(await ids(and(inCollection(adaCollection), notHidden()))).toEqual([
+        itemId(4),
+        itemId(3),
+        itemId(1),
+      ]);
+      expect(await reader.findVisible(adaCollection, itemId(2))).toBeNull();
+      expect((await reader.findVisible(adaCollection, itemId(1)))?.id).toBe(itemId(1));
+      expect(await reader.findVisible(bobCollection, itemId(1))).toBeNull();
+      expect(
+        await reader.countVisible([
+          adaCollection,
+          bobCollection,
+          '00000000-0000-7000-8000-00000000c009',
+        ]),
+      ).toEqual(
+        new Map([
+          [adaCollection, 3],
+          [bobCollection, 1],
+        ]),
+      );
+      expect(await reader.countVisible([])).toEqual(new Map());
     });
 
     it('lista solo los ítems del usuario en la colección, del más reciente al más antiguo', async () => {

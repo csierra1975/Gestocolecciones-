@@ -37,8 +37,17 @@ describe('Item', () => {
       condition: null,
       tags: [],
       purchasePrice: null,
+      hidden: false,
       version: 1,
     });
+  });
+
+  it('se puede ocultar de las vistas públicas al darlo de alta o al editarlo', () => {
+    const hidden = add({ hidden: true });
+    expect(hidden.ok && hidden.value.hidden).toBe(true);
+    if (!hidden.ok) throw new Error('setup');
+    const shown = hidden.value.edit({ ...hidden.value.details(), hidden: false }, context, later);
+    expect(shown.ok && shown.value.hidden).toBe(false);
   });
 
   it('emite ItemAdded una sola vez', () => {

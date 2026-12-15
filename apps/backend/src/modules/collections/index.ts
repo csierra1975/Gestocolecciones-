@@ -13,6 +13,18 @@ export { AddItem, type AddItemCommand } from './application/add-item.use-case.js
 export { DeleteItem } from './application/delete-item.use-case.js';
 // Caso de uso que import-export usa para leer los ítems al exportar.
 export { ListItems } from './application/list-items.use-case.js';
+// Lecturas de las vistas públicas que usa showcase.
+export {
+  GetSharedCollection,
+  GetSharedItem,
+  ListPublicCollections,
+  ListSharedItems,
+  type SharedCollection,
+  type SharedItemPage,
+} from './application/shared-collections.use-cases.js';
+export { publicCustomFields, type SharedItemView } from './domain/shared-view.js';
+export { encodeCursor, decodeCursor } from './interface/item-cursor.js';
+export { toConditionDto } from './interface/item.mapper.js';
 export type { Item } from './domain/item.js';
 export type { Collection } from './domain/collection.js';
 export type { CustomField } from './domain/custom-field.js';

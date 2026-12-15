@@ -188,7 +188,8 @@
           "required": false,
           "constraints": {
             "maxLength": 50
-          }
+          },
+          "private": true
         },
         {
           "key": "languages",
@@ -450,7 +451,8 @@
           "required": false,
           "constraints": {
             "maxLength": 100
-          }
+          },
+          "private": true
         },
         {
           "key": "storage",

@@ -6,6 +6,13 @@ const name = z.string().max(200);
 const description = z.string().max(4000);
 const currency = z.string().length(3);
 
+/**
+ * Quién ve una colección: solo su dueña (`private`, por defecto), quien tenga el enlace
+ * (`unlisted`) o cualquiera, y entonces sale en el perfil y en el portal (`public`).
+ */
+export const collectionVisibilitySchema = z.enum(['private', 'unlisted', 'public']);
+export type CollectionVisibility = z.infer<typeof collectionVisibilitySchema>;
+
 /** POST /collections. Moneda por defecto: EUR. */
 export const createCollectionRequestSchema = z.strictObject({
   typeId: z.string().min(1).max(50),
@@ -23,6 +30,7 @@ export const updateCollectionRequestSchema = z.strictObject({
   name: name.optional(),
   description: description.nullable().optional(),
   currency: currency.optional(),
+  visibility: collectionVisibilitySchema.optional(),
 });
 export type UpdateCollectionRequest = z.infer<typeof updateCollectionRequestSchema>;
 
@@ -58,6 +66,8 @@ export const customFieldSchema = z.object({
   label: z.string(),
   dataType: customFieldDataTypeSchema,
   required: z.boolean(),
+  /** Si su valor se ve en la colección compartida. Los importes son privados por defecto. */
+  public: z.boolean(),
   options: z.array(z.object({ value: z.string(), label: z.string() })).optional(),
   constraints: customFieldConstraintsSchema.optional(),
 });
@@ -75,6 +85,7 @@ export const updateCustomFieldsRequestSchema = z.strictObject({
         label: z.string().max(200),
         dataType: z.string().max(20),
         required: z.boolean().optional(),
+        public: z.boolean().optional(),
         options: z
           .array(
             z.strictObject({ value: z.string().max(20).optional(), label: z.string().max(200) }),
@@ -96,6 +107,9 @@ export const collectionSchema = z.object({
   description: z.string().nullable(),
   currency: z.string(),
   customFields: z.array(customFieldSchema),
+  visibility: collectionVisibilitySchema,
+  /** Cuándo pasó a pública por primera vez; null si nunca lo ha sido. */
+  publishedAt: z.iso.datetime().nullable(),
   version: z.number().int(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),

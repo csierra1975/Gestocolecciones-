@@ -1,5 +1,5 @@
 import type { ItemStatus } from '@gestocolecciones/contracts';
-import { toneClass, type Tone } from '../../../shared/ui/tone';
+import { toneClass, type Tone } from './tone';
 
 /** Color de cada estado de un ítem; siempre acompaña al texto del estado. */
 const STATUS_TONES: Readonly<Record<ItemStatus, Tone>> = {

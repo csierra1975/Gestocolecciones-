@@ -34,5 +34,10 @@ export const routes: Routes = [
     loadChildren: () =>
       import('./features/profiles/profiles.routes').then((m) => m.PUBLIC_PROFILE_ROUTES),
   },
+  {
+    path: 'c',
+    loadChildren: () =>
+      import('./features/showcase/showcase.routes').then((m) => m.SHOWCASE_ROUTES),
+  },
   { path: '**', redirectTo: '' },
 ];

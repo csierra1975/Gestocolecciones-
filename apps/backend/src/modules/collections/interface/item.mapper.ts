@@ -28,13 +28,14 @@ export function toItemDto(item: Item): ItemDto {
     platformId: p.platformId,
     catalogEntryId: p.catalogEntryId,
     source: p.source,
+    hidden: p.hidden,
     version: p.version,
     createdAt: p.createdAt.toISOString(),
     updatedAt: p.updatedAt.toISOString(),
   };
 }
 
-function toConditionDto(report: ConditionReport): ConditionReportDto {
+export function toConditionDto(report: ConditionReport): ConditionReportDto {
   return {
     grade: report.grade,
     ...(report.seal ? { seal: report.seal } : {}),

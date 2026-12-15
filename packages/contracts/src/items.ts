@@ -74,6 +74,8 @@ export const createItemRequestSchema = z.strictObject({
   attributes: z.record(z.string(), z.unknown()),
   /** Campos personalizados de la colección; se validan contra sus definiciones. */
   customValues: z.record(z.string(), z.unknown()).optional(),
+  /** Oculta el ítem cuando la colección se comparte. */
+  hidden: z.boolean().optional(),
   /** Alta asistida: juego elegido en el buscador. Enlaza el ítem con su ficha del catálogo. */
   metadata: z
     .strictObject({ provider: z.string().max(40), externalId: z.string().max(40) })
@@ -97,6 +99,7 @@ export const updateItemRequestSchema = z.strictObject({
   purchasePlace: purchasePlace.nullable().optional(),
   attributes: z.record(z.string(), z.unknown()).optional(),
   customValues: z.record(z.string(), z.unknown()).optional(),
+  hidden: z.boolean().optional(),
 });
 export type UpdateItemRequest = z.infer<typeof updateItemRequestSchema>;
 
@@ -119,6 +122,8 @@ export const itemSchema = z.object({
   platformId: z.uuid().nullable(),
   catalogEntryId: z.uuid().nullable(),
   source: itemSourceSchema,
+  /** Oculto cuando la colección se comparte. */
+  hidden: z.boolean(),
   version: z.number().int(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),

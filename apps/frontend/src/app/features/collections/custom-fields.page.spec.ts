@@ -64,6 +64,7 @@ describe('CustomFieldsPage', () => {
       label: 'Edición',
       dataType: 'select',
       required: false,
+      public: true,
       options: [{ label: 'Coleccionista' }],
     });
     request.flush(aCollection({ version: 4 }));
@@ -90,6 +91,7 @@ describe('CustomFieldsPage', () => {
           label: 'Horas jugadas',
           dataType: 'number',
           required: false,
+          public: true,
           constraints: { integer: true, min: 0, max: 100000 },
         },
       ],

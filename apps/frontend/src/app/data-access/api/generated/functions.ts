@@ -91,3 +91,11 @@ export type { SearchGames$Params as SearchGames$Params } from './fn/metadata/sea
 export { searchGames as searchGames } from './fn/metadata/search-games';
 export type { ListPlatforms$Params as ListPlatforms$Params } from './fn/platforms/list-platforms';
 export { listPlatforms as listPlatforms } from './fn/platforms/list-platforms';
+export type { ListProfileCollections$Params as ListProfileCollections$Params } from './fn/showcase/list-profile-collections';
+export { listProfileCollections as listProfileCollections } from './fn/showcase/list-profile-collections';
+export type { GetPublicCollection$Params as GetPublicCollection$Params } from './fn/showcase/get-public-collection';
+export { getPublicCollection as getPublicCollection } from './fn/showcase/get-public-collection';
+export type { ListPublicItems$Params as ListPublicItems$Params } from './fn/showcase/list-public-items';
+export { listPublicItems as listPublicItems } from './fn/showcase/list-public-items';
+export type { GetPublicItem$Params as GetPublicItem$Params } from './fn/showcase/get-public-item';
+export { getPublicItem as getPublicItem } from './fn/showcase/get-public-item';

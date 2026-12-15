@@ -28,6 +28,7 @@ export interface UpdateItemRequest {
     [key: string]: any;
   };
   description?: string | null;
+  hidden?: boolean;
   purchasePlace?: string | null;
   purchasePrice?: {
     amountMinor: number;

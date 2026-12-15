@@ -1,9 +1,20 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { ItemKindDefinition } from '@gestocolecciones/contracts';
+import type { ConditionGrade, ItemKindDefinition, ItemStatus } from '@gestocolecciones/contracts';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { statusTone, statusToneClass } from './status-tone';
-import type { Item } from '../../../data-access/api/generated/models/item';
+
+/** Lo que la lista necesita de un ítem: vale para el propio y para el de la vista pública. */
+export interface ListedItem {
+  readonly id: string;
+  readonly collectionId: string;
+  readonly title: string;
+  readonly kind: string;
+  readonly status: ItemStatus;
+  readonly quantity: number;
+  readonly platformId: string | null;
+  readonly condition: { readonly grade: ConditionGrade } | null;
+}
 
 /** Lista de ítems de una colección: título, clase, plataforma, estado y conservación. */
 @Component({
@@ -17,7 +28,7 @@ import type { Item } from '../../../data-access/api/generated/models/item';
           <div class="item-row__main">
             <a
               class="item-row__title"
-              [routerLink]="['/collections', item.collectionId, 'items', item.id]"
+              [routerLink]="[linkBase(), item.collectionId, 'items', item.id]"
               >{{ item.title }}</a
             >
             <span class="item-row__meta">
@@ -133,7 +144,9 @@ import type { Item } from '../../../data-access/api/generated/models/item';
   `,
 })
 export class ItemListComponent {
-  readonly items = input.required<readonly Item[]>();
+  readonly items = input.required<readonly ListedItem[]>();
+  /** Ruta base de la ficha: la propia (`/collections`) o la pública (`/c`). */
+  readonly linkBase = input('/collections');
   readonly kinds = input.required<readonly ItemKindDefinition[]>();
   readonly platformNames = input.required<ReadonlyMap<string, string>>();
 

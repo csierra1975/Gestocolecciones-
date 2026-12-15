@@ -336,7 +336,8 @@
       "type": "Tipo",
       "name": "Nombre",
       "currency": "Moneda",
-      "description": "Descripción"
+      "description": "Descripción",
+      "visibility": "Quién la ve"
     },
     "items": {
       "editCollection": "Editar colección",
@@ -351,6 +352,13 @@
       "stats": "Estadísticas",
       "import": "Importar CSV",
       "export": "Exportar"
+    },
+    "visibility": {
+      "private": "Privada",
+      "unlisted": "Con enlace",
+      "public": "Pública",
+      "hint": "Privada: solo tú. Con enlace: quien tenga el enlace, sin aparecer en tu perfil. Pública: cualquiera, y sale en tu perfil. Nunca se comparten precios, lugares ni fechas de compra, ni números de serie.",
+      "viewPublic": "Ver la página pública"
     }
   },
   "items": {
@@ -364,7 +372,8 @@
       "acquiredAt": "Fecha de compra",
       "purchasePlace": "Lugar de compra",
       "description": "Descripción",
-      "tags": "Etiquetas (una por línea)"
+      "tags": "Etiquetas (una por línea)",
+      "hidden": "Ocultar cuando comparta la colección"
     },
     "status": {
       "owned": "En la colección",
@@ -452,7 +461,8 @@
       "genres": "Géneros",
       "attribution": "Datos de {{provider}}",
       "updated": "actualizados el {{date}}"
-    }
+    },
+    "hiddenBadge": "Oculto al compartir"
   },
   "customFields": {
     "title": "Campos propios",
@@ -502,7 +512,8 @@
       "invalid_constraints": "Los límites de este campo no son válidos para su tipo.",
       "invalid_data_type": "Elige un tipo de dato de la lista.",
       "invalid": "Revisa este campo."
-    }
+    },
+    "public": "Se ve al compartir"
   },
   "photos": {
     "title": "Fotos",
@@ -648,6 +659,20 @@
     "noCountry": "Sin indicar",
     "saved": "Perfil guardado.",
     "viewPublic": "Ver cómo lo ven los demás",
-    "memberSince": "Coleccionista desde"
+    "memberSince": "Coleccionista desde",
+    "publicCollections": "Colecciones públicas",
+    "publicItems": "Ítems a la vista",
+    "collectionsTitle": "Sus colecciones",
+    "noPublicCollections": "Todavía no ha compartido ninguna colección."
+  },
+  "showcase": {
+    "sharedBy": "Colección de {{name}}",
+    "sharedAnonymously": "Colección compartida",
+    "itemCount": "{{count}} ítems",
+    "empty": "Esta colección no tiene ítems a la vista.",
+    "collectionNotFound": "Esta colección no existe o no está compartida.",
+    "itemNotFound": "Este ítem no existe o no está a la vista.",
+    "customFields": "Más datos",
+    "tags": "Etiquetas"
   }
 }

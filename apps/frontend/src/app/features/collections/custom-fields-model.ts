@@ -37,6 +37,8 @@ export type CustomFieldGroup = FormGroup<{
   label: FormControl<string>;
   dataType: FormControl<CustomFieldDataType>;
   required: FormControl<boolean>;
+  /** Si su valor se ve cuando la colección se comparte. */
+  public: FormControl<boolean>;
   constraints: FormControl<Constraints | null>;
   options: FormArray<OptionGroup>;
 }>;
@@ -49,6 +51,7 @@ export interface CustomFieldDraft {
   readonly label: string;
   readonly dataType: CustomFieldDataType;
   readonly required?: boolean;
+  readonly public?: boolean;
   readonly options?: readonly { readonly value?: string; readonly label: string }[];
   readonly constraints?: Constraints;
 }
@@ -60,6 +63,9 @@ const labelValidators = [
 
 export const isChoice = (dataType: CustomFieldDataType): boolean =>
   dataType === 'select' || dataType === 'multiselect';
+
+/** Los importes son privados por defecto; el resto de campos, públicos (igual que la API). */
+export const defaultFieldPublic = (dataType: CustomFieldDataType): boolean => dataType !== 'money';
 
 export function optionGroup(option: { value?: string; label: string } = { label: '' }) {
   return new FormGroup({
@@ -74,14 +80,21 @@ export function customFieldGroup(draft: CustomFieldDraft): CustomFieldGroup {
     label: new FormControl(draft.label, { nonNullable: true, validators: labelValidators }),
     dataType: new FormControl(draft.dataType, { nonNullable: true }),
     required: new FormControl(draft.required ?? false, { nonNullable: true }),
+    public: new FormControl(draft.public ?? defaultFieldPublic(draft.dataType), {
+      nonNullable: true,
+    }),
     constraints: new FormControl<Constraints | null>(draft.constraints ?? null),
     options: new FormArray((draft.options ?? []).map((option) => optionGroup(option))),
   });
   // El tipo de un campo guardado no se puede cambiar.
   if (draft.key) group.controls.dataType.disable();
   // Los límites de una plantilla son de su tipo: si se cambia el tipo, dejan de valer.
-  group.controls.dataType.valueChanges.subscribe(() => {
+  // Mientras la persona no lo toque, la visibilidad sigue el valor por defecto del tipo.
+  group.controls.dataType.valueChanges.subscribe((dataType) => {
     group.controls.constraints.setValue(null);
+    if (group.controls.public.pristine) {
+      group.controls.public.setValue(defaultFieldPublic(dataType));
+    }
   });
   return group;
 }
@@ -125,6 +138,7 @@ export function customFieldsRequest(form: CustomFieldsForm): UpdateCustomFieldsR
         label: label.trim(),
         dataType,
         required,
+        public: group.controls.public.value,
         ...(isChoice(dataType)
           ? {
               options: options.map((o) => ({
