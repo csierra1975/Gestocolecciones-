@@ -4,6 +4,7 @@ import {
   check,
   index,
   integer,
+  primaryKey,
   pgTable,
   text,
   timestamp,
@@ -53,3 +54,28 @@ export const trades = pgTable(
 );
 
 export type TradeRow = typeof trades.$inferSelect;
+
+/**
+ * Valoración de la otra parte de un intercambio completado: una por persona y por intercambio.
+ * La clave foránea a `trades` va en el esquema; las de `reviewer_id` y `reviewee_id` a `users` (cascada), en la migración.
+ */
+export const tradeReviews = pgTable(
+  'trade_reviews',
+  {
+    tradeId: uuid('trade_id')
+      .notNull()
+      .references(() => trades.id, { onDelete: 'cascade' }),
+    reviewerId: uuid('reviewer_id').notNull(),
+    revieweeId: uuid('reviewee_id').notNull(),
+    rating: integer('rating').notNull(),
+    comment: text('comment'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.tradeId, table.reviewerId] }),
+    check('trade_reviews_rating_check', sql`${table.rating} between 1 and 5`),
+    index('trade_reviews_reviewee_idx').on(table.revieweeId),
+  ],
+);
+
+export type TradeReviewRow = typeof tradeReviews.$inferSelect;

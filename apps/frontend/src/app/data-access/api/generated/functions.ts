@@ -149,6 +149,10 @@ export type { ConfirmTrade$Params as ConfirmTrade$Params } from './fn/trading/co
 export { confirmTrade as confirmTrade } from './fn/trading/confirm-trade';
 export type { RejectTrade$Params as RejectTrade$Params } from './fn/trading/reject-trade';
 export { rejectTrade as rejectTrade } from './fn/trading/reject-trade';
+export type { ReviewTrade$Params as ReviewTrade$Params } from './fn/trading/review-trade';
+export { reviewTrade as reviewTrade } from './fn/trading/review-trade';
+export type { GetReputation$Params as GetReputation$Params } from './fn/trading/get-reputation';
+export { getReputation as getReputation } from './fn/trading/get-reputation';
 export type { GetGameDetails$Params as GetGameDetails$Params } from './fn/metadata/get-game-details';
 export { getGameDetails as getGameDetails } from './fn/metadata/get-game-details';
 export type { SearchGames$Params as SearchGames$Params } from './fn/metadata/search-games';

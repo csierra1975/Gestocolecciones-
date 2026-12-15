@@ -68,6 +68,23 @@ export const TradingStore = signalStore(
         }
       },
 
+      /** Valora a la otra parte de un intercambio completado. Devuelve si salió bien. */
+      async review(trade: Trade, rating: number, comment: string): Promise<boolean> {
+        patchState(store, { busyId: trade.id, errorKey: null });
+        try {
+          const updated = await firstValueFrom(api.review(trade, rating, comment.trim()));
+          patchState(store, {
+            trades: (store.trades() ?? []).map((t) => (t.id === updated.id ? updated : t)),
+          });
+          return true;
+        } catch (error) {
+          patchState(store, { errorKey: errorKeyOf(error) });
+          return false;
+        } finally {
+          patchState(store, { busyId: null });
+        }
+      },
+
       /** Aplica una transición; si otra persona se adelantó, recarga la lista. Devuelve si salió bien. */
       async act(trade: Trade, action: TradeAction, targetCollectionId?: string): Promise<boolean> {
         patchState(store, { busyId: trade.id, errorKey: null });

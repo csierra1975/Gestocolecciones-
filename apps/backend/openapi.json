@@ -3792,6 +3792,90 @@
         }
       }
     },
+    "/me/trades/{id}/review": {
+      "post": {
+        "operationId": "reviewTrade",
+        "tags": ["Trading"],
+        "summary": "Valora a la otra parte de un intercambio completado (una vez, de 1 a 5 y un comentario sin enlaces)",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewTradeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Intercambio con mi valoración",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trade"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada no válida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin autenticación válida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/media/{key}": {
       "get": {
         "operationId": "readMediaFile",
@@ -4936,6 +5020,46 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/profiles/{handle}/reputation": {
+      "get": {
+        "operationId": "getReputation",
+        "tags": ["Trading"],
+        "summary": "Reputación pública de una persona: intercambios completados y media de valoraciones",
+        "security": [],
+        "parameters": [
+          {
+            "name": "handle",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reputación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reputation"
                 }
               }
             }
@@ -9371,6 +9495,29 @@
         "required": ["items", "nextCursor"],
         "additionalProperties": false
       },
+      "Reputation": {
+        "type": "object",
+        "properties": {
+          "handle": {
+            "type": "string"
+          },
+          "completedTrades": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "reviewCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "averageRating": {
+            "type": ["number", "null"]
+          }
+        },
+        "required": ["handle", "completedTrades", "reviewCount", "averageRating"],
+        "additionalProperties": false
+      },
       "ResendVerificationRequest": {
         "type": "object",
         "properties": {
@@ -9420,6 +9567,22 @@
           }
         },
         "required": ["resolution"],
+        "additionalProperties": false
+      },
+      "ReviewTradeRequest": {
+        "type": "object",
+        "properties": {
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": ["rating"],
         "additionalProperties": false
       },
       "SelectImportRowRequest": {
@@ -9670,6 +9833,31 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "review": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "rating": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "comment": {
+                    "type": ["string", "null"]
+                  }
+                },
+                "required": ["rating", "comment"],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "canReview": {
+            "type": "boolean"
+          },
           "actions": {
             "type": "array",
             "items": {
@@ -9699,6 +9887,8 @@
           "confirmedByMe",
           "confirmedByThem",
           "version",
+          "review",
+          "canReview",
           "actions",
           "createdAt",
           "updatedAt"

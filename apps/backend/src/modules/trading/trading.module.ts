@@ -22,7 +22,7 @@ import {
   ReleaseTradedItem,
 } from '../collections/index.js';
 import { AreBlocked, ModerationModule } from '../moderation/index.js';
-import { FindProfiles, ProfilesModule } from '../profiles/index.js';
+import { FindProfiles, GetPublicProfile, ProfilesModule } from '../profiles/index.js';
 import {
   BLOCKS,
   DIRECTORY,
@@ -36,10 +36,12 @@ import {
   AcceptTrade,
   CancelTrade,
   ConfirmTrade,
+  GetReputation,
   GetTrade,
   ListTrades,
   ProposeTrade,
   RejectTrade,
+  ReviewTrade,
 } from './application/trading-use-cases.js';
 import { DrizzleTradeRepository } from './infrastructure/persistence/drizzle-trade-repository.js';
 import {
@@ -47,12 +49,12 @@ import {
   ModerationBlocks,
   ProfilesDirectory,
 } from './infrastructure/trading-adapters.js';
-import { TradingController } from './interface/trading.controller.js';
+import { ReputationController, TradingController } from './interface/trading.controller.js';
 
 /** Intercambios de ítems por ítems entre dos personas (ADR 044). */
 @Module({
   imports: [CollectionsModule, ProfilesModule, ModerationModule],
-  controllers: [TradingController],
+  controllers: [TradingController, ReputationController],
   providers: [
     {
       provide: TRADE_REPOSITORY,
@@ -78,8 +80,8 @@ import { TradingController } from './interface/trading.controller.js';
     },
     {
       provide: DIRECTORY,
-      inject: [FindProfiles],
-      useFactory: (find: FindProfiles) => new ProfilesDirectory(find),
+      inject: [FindProfiles, GetPublicProfile],
+      useFactory: (find: FindProfiles, get: GetPublicProfile) => new ProfilesDirectory(find, get),
     },
     {
       provide: BLOCKS,
@@ -151,6 +153,18 @@ import { TradingController } from './interface/trading.controller.js';
         clock: Clock,
         events: DomainEventPublisher,
       ) => new ConfirmTrade(trades, directory, inventory, clock, events),
+    },
+    {
+      provide: ReviewTrade,
+      inject: [TRADE_REPOSITORY, DIRECTORY, CLOCK],
+      useFactory: (trades: TradeRepository, directory: Directory, clock: Clock) =>
+        new ReviewTrade(trades, directory, clock),
+    },
+    {
+      provide: GetReputation,
+      inject: [TRADE_REPOSITORY, DIRECTORY],
+      useFactory: (trades: TradeRepository, directory: Directory) =>
+        new GetReputation(trades, directory),
     },
     {
       provide: GetTrade,

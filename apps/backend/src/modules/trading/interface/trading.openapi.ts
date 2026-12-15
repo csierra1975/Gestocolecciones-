@@ -2,6 +2,8 @@ import {
   acceptTradeRequestSchema,
   listTradesQuerySchema,
   proposeTradeRequestSchema,
+  reputationSchema,
+  reviewTradeRequestSchema,
   tradePageSchema,
   tradeSchema,
   tradeTransitionRequestSchema,
@@ -79,4 +81,28 @@ export const TRADING_OPERATIONS: readonly ApiOperation[] = [
     'Confirma el intercambio aceptado; al confirmar las dos partes se completa y cambian de manos los ítems',
     [400, 401, 403, 404, 409],
   ),
+  {
+    method: 'post',
+    path: '/me/trades/{id}/review',
+    operationId: 'reviewTrade',
+    tag,
+    summary:
+      'Valora a la otra parte de un intercambio completado (una vez, de 1 a 5 y un comentario sin enlaces)',
+    auth: 'bearer',
+    requestBody: { name: 'ReviewTradeRequest', schema: reviewTradeRequestSchema },
+    responses: { 201: { description: 'Intercambio con mi valoración', body: trade } },
+    errors: [400, 401, 404, 409],
+  },
+  {
+    method: 'get',
+    path: '/profiles/{handle}/reputation',
+    operationId: 'getReputation',
+    tag,
+    summary: 'Reputación pública de una persona: intercambios completados y media de valoraciones',
+    auth: 'none',
+    responses: {
+      200: { description: 'Reputación', body: { name: 'Reputation', schema: reputationSchema } },
+    },
+    errors: [404],
+  },
 ];

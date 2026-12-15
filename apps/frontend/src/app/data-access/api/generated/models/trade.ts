@@ -3,6 +3,7 @@
 
 export interface Trade {
   actions: Array<'accept' | 'reject' | 'cancel' | 'confirm'>;
+  canReview: boolean;
   confirmedByMe: boolean;
   confirmedByThem: boolean;
   createdAt: string;
@@ -16,6 +17,10 @@ export interface Trade {
     itemId: string;
     title: string;
   };
+  review: {
+    rating: number;
+    comment: string | null;
+  } | null;
   role: 'proposer' | 'receiver';
   status: 'proposed' | 'accepted' | 'rejected' | 'cancelled' | 'completed';
   updatedAt: string;

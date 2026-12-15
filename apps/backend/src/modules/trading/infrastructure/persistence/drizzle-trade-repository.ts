@@ -1,8 +1,14 @@
-import { and, desc, eq, or, sql, type SQL } from 'drizzle-orm';
+import { and, count, desc, eq, inArray, or, sql, sum, type SQL } from 'drizzle-orm';
 import type { Database } from '../../../../infrastructure/database/database.types.js';
-import type { Cursor, Page, TradeRepository } from '../../application/ports/trade-repository.js';
+import type {
+  Cursor,
+  Page,
+  ReputationSummary,
+  TradeRepository,
+} from '../../application/ports/trade-repository.js';
+import { TradeReview } from '../../domain/trade-review.js';
 import { Trade, type TradeStatus } from '../../domain/trade.js';
-import { trades, type TradeRow } from './trading.schema.js';
+import { tradeReviews, trades, type TradeRow } from './trading.schema.js';
 
 export class DrizzleTradeRepository implements TradeRepository {
   constructor(private readonly db: Database) {}
@@ -73,6 +79,50 @@ export class DrizzleTradeRepository implements TradeRepository {
     const items = rows.slice(0, limit).map(toTrade);
     const last = rows.length > limit ? rows[limit - 1] : undefined;
     return { items, next: last ? { value: last.updatedAt.toISOString(), id: last.id } : null };
+  }
+
+  async insertReview(review: TradeReview): Promise<boolean> {
+    const inserted = await this.db
+      .insert(tradeReviews)
+      .values(review.toProps())
+      .onConflictDoNothing()
+      .returning({ tradeId: tradeReviews.tradeId });
+    return inserted.length === 1;
+  }
+
+  async reviewsBy(
+    reviewerId: string,
+    tradeIds: readonly string[],
+  ): Promise<readonly TradeReview[]> {
+    if (tradeIds.length === 0) return [];
+    const rows = await this.db
+      .select()
+      .from(tradeReviews)
+      .where(
+        and(eq(tradeReviews.reviewerId, reviewerId), inArray(tradeReviews.tradeId, [...tradeIds])),
+      );
+    return rows.map((row) => TradeReview.restore(row));
+  }
+
+  async reputationOf(userId: string): Promise<ReputationSummary> {
+    const [completed] = await this.db
+      .select({ n: count() })
+      .from(trades)
+      .where(
+        and(
+          eq(trades.status, 'completed'),
+          or(eq(trades.proposerId, userId), eq(trades.receiverId, userId)),
+        ),
+      );
+    const [received] = await this.db
+      .select({ n: count(), total: sum(tradeReviews.rating) })
+      .from(tradeReviews)
+      .where(eq(tradeReviews.revieweeId, userId));
+    return {
+      completedTrades: completed?.n ?? 0,
+      reviewCount: received?.n ?? 0,
+      ratingSum: Number(received?.total ?? 0),
+    };
   }
 }
 

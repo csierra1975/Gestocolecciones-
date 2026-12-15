@@ -29,4 +29,4 @@ La comunidad quiere cambiar ítems entre personas (#46). Un intercambio involucr
 - Los intercambios no generan todavía avisos en la app: la persona los ve en `/trades`. Enlazarlos con las notificaciones (ADR 041) y el correo (#50) es un paso aparte.
 - Las colecciones dejan de reflejar al original como "en propiedad" tras un intercambio; `sold` se reutiliza porque el ítem sale de la colección, no se añade un estado nuevo.
 - Nadie puede reabrir un intercambio cerrado: hay que proponer otro.
-- La conversación sobre un intercambio y la reputación llegan con #47.
+- La conversación sobre un intercambio y la reputación se describen en el ADR 045.

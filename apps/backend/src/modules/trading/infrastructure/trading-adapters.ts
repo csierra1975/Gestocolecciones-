@@ -7,7 +7,7 @@ import type {
   ReleaseTradedItem,
 } from '../../collections/index.js';
 import type { AreBlocked } from '../../moderation/index.js';
-import type { FindProfiles } from '../../profiles/index.js';
+import type { FindProfiles, GetPublicProfile } from '../../profiles/index.js';
 import type {
   Blocks,
   CopiedItem,
@@ -63,7 +63,17 @@ export class CollectionsInventory implements Inventory {
 
 /** Perfiles públicos, a través del caso de uso que exporta profiles. */
 export class ProfilesDirectory implements Directory {
-  constructor(private readonly findProfiles: FindProfiles) {}
+  constructor(
+    private readonly findProfiles: FindProfiles,
+    private readonly getProfile: GetPublicProfile,
+  ) {}
+
+  async findByHandle(handle: string): Promise<PersonRef | null> {
+    const found = await this.getProfile.execute({ handle });
+    if (!found.ok) return null;
+    const p = found.value.toProps();
+    return { userId: p.userId, handle: p.handle, displayName: p.displayName, since: p.createdAt };
+  }
 
   async find(userIds: readonly string[]): Promise<PersonRef[]> {
     const profiles = await this.findProfiles.execute({ userIds });

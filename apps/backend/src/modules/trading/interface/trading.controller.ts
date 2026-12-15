@@ -13,15 +13,19 @@ import {
   acceptTradeRequestSchema,
   listTradesQuerySchema,
   proposeTradeRequestSchema,
+  reviewTradeRequestSchema,
   tradeTransitionRequestSchema,
   type AcceptTradeRequest,
   type ProposeTradeRequest,
+  type Reputation,
+  type ReviewTradeRequest,
   type Trade as TradeDto,
   type TradePage,
   type TradeTransitionRequest,
 } from '@gestocolecciones/contracts';
 import {
   CurrentUser,
+  Public,
   type AuthenticatedUser,
 } from '../../../shared-kernel/interface/http/auth-context.js';
 import { unwrapOrThrow } from '../../../shared-kernel/interface/http/domain-exception.js';
@@ -31,10 +35,12 @@ import {
   AcceptTrade,
   CancelTrade,
   ConfirmTrade,
+  GetReputation,
   GetTrade,
   ListTrades,
   ProposeTrade,
   RejectTrade,
+  ReviewTrade,
   type TradeView,
 } from '../application/trading-use-cases.js';
 import { decodeCursor, encodeCursor } from './trading-cursor.js';
@@ -43,9 +49,10 @@ const tradeIdPipe = new UuidParamPipe('trade_not_found');
 const listPipe = new ZodValidationPipe(listTradesQuerySchema);
 const proposePipe = new ZodValidationPipe(proposeTradeRequestSchema);
 const acceptPipe = new ZodValidationPipe(acceptTradeRequestSchema);
+const reviewPipe = new ZodValidationPipe(reviewTradeRequestSchema);
 const transitionPipe = new ZodValidationPipe(tradeTransitionRequestSchema);
 
-const toDto = ({ trade, other }: TradeView, userId: string): TradeDto => {
+const toDto = ({ trade, other, review }: TradeView, userId: string): TradeDto => {
   const p = trade.toProps();
   const mine = p.proposerId === userId;
   return {
@@ -59,6 +66,8 @@ const toDto = ({ trade, other }: TradeView, userId: string): TradeDto => {
     confirmedByMe: mine ? p.proposerConfirmed : p.receiverConfirmed,
     confirmedByThem: mine ? p.receiverConfirmed : p.proposerConfirmed,
     version: p.version,
+    review: review ? { rating: review.toProps().rating, comment: review.toProps().comment } : null,
+    canReview: p.status === 'completed' && !review,
     actions: [...trade.actionsFor(userId)],
     createdAt: p.createdAt.toISOString(),
     updatedAt: p.updatedAt.toISOString(),
@@ -76,6 +85,7 @@ export class TradingController {
     @Inject(ConfirmTrade) private readonly confirm: ConfirmTrade,
     @Inject(GetTrade) private readonly getTrade: GetTrade,
     @Inject(ListTrades) private readonly listTrades: ListTrades,
+    @Inject(ReviewTrade) private readonly review: ReviewTrade,
   ) {}
 
   @Get()
@@ -169,5 +179,30 @@ export class TradingController {
       await this.confirm.execute({ userId: user.userId, tradeId: id, ...body }),
     );
     return toDto(view, user.userId);
+  }
+
+  @Post(':id/review')
+  @HttpCode(HttpStatus.CREATED)
+  async reviews(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', tradeIdPipe) id: string,
+    @Body(reviewPipe) body: ReviewTradeRequest,
+  ): Promise<TradeDto> {
+    const view = unwrapOrThrow(
+      await this.review.execute({ userId: user.userId, tradeId: id, ...body }),
+    );
+    return toDto(view, user.userId);
+  }
+}
+
+/** Reputación pública de una persona como intercambiadora. */
+@Controller('profiles')
+export class ReputationController {
+  constructor(@Inject(GetReputation) private readonly reputation: GetReputation) {}
+
+  @Public()
+  @Get(':handle/reputation')
+  async get(@Param('handle') handle: string): Promise<Reputation> {
+    return unwrapOrThrow(await this.reputation.execute({ handle }));
   }
 }
