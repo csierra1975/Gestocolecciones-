@@ -54,4 +54,15 @@ describe('User', () => {
     expect(user.hasRole('admin')).toBe(true);
     expect(snapshot).not.toBe(user.toSnapshot());
   });
+
+  it('cambia de rol y solo toca la fecha si de verdad cambia', () => {
+    const user = aUser().build();
+    const now = new Date('2026-02-01T00:00:00.000Z');
+    user.changeRole('moderator', now);
+    expect(user.role).toBe('moderator');
+    expect(user.updatedAt).toEqual(now);
+
+    user.changeRole('moderator', new Date('2026-03-01T00:00:00.000Z'));
+    expect(user.updatedAt).toEqual(now);
+  });
 });
