@@ -81,6 +81,11 @@ export const NOTES_FIELDS: readonly FieldDefinition[] = [
   },
 ];
 
+/** Ocultar el ítem cuando la colección se comparte (solo en el formulario). */
+export const SHARING_FIELDS: readonly FieldDefinition[] = [
+  { key: 'hidden', labelKey: 'items.fields.hidden', dataType: 'boolean', required: false },
+];
+
 /** Selector de clase en el alta: la clase decide qué campos específicos hay. */
 export function kindField(kinds: readonly ItemKindDefinition[]): FieldDefinition {
   return {

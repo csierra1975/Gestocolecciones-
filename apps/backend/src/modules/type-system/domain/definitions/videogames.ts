@@ -51,6 +51,12 @@ const template = (
 const shortText = (key: string, maxLength = 100): FieldDefinition =>
   field(key, 'text', { constraints: { maxLength } });
 
+/** Texto sensible: identifica la unidad concreta y no se comparte nunca. */
+const privateText = (key: string, maxLength = 100): FieldDefinition => ({
+  ...shortText(key, maxLength),
+  private: true,
+});
+
 const conditionOptions = (list: string, values: readonly string[]) =>
   values.map((value) => ({ value, labelKey: `${PREFIX}.condition.${list}.${value}` }));
 
@@ -100,7 +106,7 @@ export const VIDEOGAMES_TYPE: CollectionTypeDefinition = {
         field('hasManual', 'boolean'),
         field('hasBox', 'boolean'),
         shortText('barcode', 32),
-        shortText('serialCode', 50),
+        privateText('serialCode', 50),
         choice(
           'languages',
           'language',
@@ -144,7 +150,7 @@ export const VIDEOGAMES_TYPE: CollectionTypeDefinition = {
         shortText('hardwareRevision'),
         shortText('edition'),
         region,
-        shortText('serialNumber'),
+        privateText('serialNumber'),
         shortText('storage', 50),
         field('includedItems', 'textList', { constraints: { maxItems: 30, maxLength: 100 } }),
         field('modded', 'boolean'),

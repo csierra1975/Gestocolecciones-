@@ -46,6 +46,8 @@ export interface FieldDefinition {
   readonly constraints?: FieldConstraints;
   /** Se promueve a una columna indexada (por ejemplo, la plataforma). */
   readonly promoted?: boolean;
+  /** Dato sensible (números de serie): nunca sale en las vistas públicas. */
+  readonly private?: boolean;
 }
 
 export const OPTION_TYPES: readonly DataType[] = ['select', 'multiselect'];

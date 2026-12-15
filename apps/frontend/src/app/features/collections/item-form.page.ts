@@ -40,6 +40,7 @@ import {
   itemValues,
   kindField,
   NOTES_FIELDS,
+  SHARING_FIELDS,
   PURCHASE_FIELDS,
 } from './item-form-model';
 
@@ -349,7 +350,7 @@ export class ItemFormPage implements OnInit {
   );
 
   protected readonly notes = computed<Section>(() =>
-    this.section(NOTES_FIELDS, this.initialValues()),
+    this.section([...NOTES_FIELDS, ...SHARING_FIELDS], this.initialValues()),
   );
 
   /** Campos propios de la colección; null si no tiene ninguno. */

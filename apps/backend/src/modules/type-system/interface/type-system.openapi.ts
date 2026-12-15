@@ -9,14 +9,13 @@ export const TYPE_SYSTEM_OPERATIONS: readonly ApiOperation[] = [
     operationId: 'listCollectionTypes',
     tag: 'CollectionTypes',
     summary: 'Tipos de colección con sus clases de ítem y campos',
-    auth: 'bearer',
+    auth: 'none',
     responses: {
       200: {
         description: 'Tipos disponibles',
         body: { name: 'CollectionTypeList', schema: collectionTypeListSchema },
       },
     },
-    errors: [401],
   },
   {
     method: 'get',
@@ -24,13 +23,13 @@ export const TYPE_SYSTEM_OPERATIONS: readonly ApiOperation[] = [
     operationId: 'getCollectionType',
     tag: 'CollectionTypes',
     summary: 'Esquema de un tipo de colección',
-    auth: 'bearer',
+    auth: 'none',
     responses: {
       200: {
         description: 'Tipo de colección',
         body: { name: 'CollectionType', schema: collectionTypeSchema },
       },
     },
-    errors: [401, 404],
+    errors: [404],
   },
 ];

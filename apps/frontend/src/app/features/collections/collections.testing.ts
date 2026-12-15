@@ -44,6 +44,7 @@ export const CUSTOM_FIELDS: Collection['customFields'] = [
     label: 'Horas',
     dataType: 'number',
     required: false,
+    public: true,
     constraints: { integer: true, min: 0 },
   },
   {
@@ -51,6 +52,7 @@ export const CUSTOM_FIELDS: Collection['customFields'] = [
     label: 'Balda',
     dataType: 'select',
     required: false,
+    public: true,
     options: [
       { value: 'o_top00001', label: 'Arriba' },
       { value: 'o_down0001', label: 'Abajo' },
@@ -67,6 +69,8 @@ export function aCollection(overrides: Partial<Collection> = {}): Collection {
     description: null,
     currency: 'EUR',
     customFields: [],
+    visibility: 'private',
+    publishedAt: null,
     version: 1,
     createdAt: '2026-12-01T10:00:00.000Z',
     updatedAt: '2026-12-01T10:00:00.000Z',
@@ -93,6 +97,7 @@ export function anItem(overrides: Partial<Item> = {}): Item {
     platformId: PS2,
     catalogEntryId: null,
     source: 'manual',
+    hidden: false,
     version: 1,
     createdAt: '2026-12-01T10:00:00.000Z',
     updatedAt: '2026-12-01T10:00:00.000Z',

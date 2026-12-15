@@ -86,6 +86,25 @@ describe('CollectionFormPage', () => {
     expect(screen.getByText('El texto es demasiado largo.')).toBeTruthy();
   });
 
+  it('al editar, comparte la colección cambiando quién la ve', async () => {
+    const user = userEvent.setup();
+    const { http, navigate } = await setup(COLLECTION_ID);
+    http.expectOne(`${API}/collection-types`).flush({ items: [VIDEOGAMES] });
+    http.expectOne(`${API}/collections/${COLLECTION_ID}`).flush(aCollection({ version: 2 }));
+
+    await user.click(await screen.findByRole('combobox', { name: /Quién la ve/ }));
+    await user.click(await screen.findByRole('option', { name: 'Pública' }));
+    expect(screen.getByText(/Nunca se comparten precios/)).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    const request = http.expectOne(`${API}/collections/${COLLECTION_ID}`);
+    expect(request.request.body).toMatchObject({ visibility: 'public' });
+    request.flush(aCollection({ version: 3, visibility: 'public' }));
+    await vi.waitFor(() => {
+      expect(navigate).toHaveBeenCalledWith(['/collections', COLLECTION_ID]);
+    });
+  });
+
   it('si la colección no existe, lo dice sin ofrecer reintentar', async () => {
     const { http } = await setup(COLLECTION_ID);
     http.expectOne(`${API}/collection-types`).flush({ items: [VIDEOGAMES] });

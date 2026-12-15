@@ -16,6 +16,20 @@ export class InMemoryCollectionRepository implements CollectionRepository {
     return Promise.resolve(owned);
   }
 
+  findShared(id: string): Promise<Collection | null> {
+    const found = this.rows.get(id);
+    return Promise.resolve(found?.isViewableByOthers() ? found : null);
+  }
+
+  listPublicByOwner(ownerId: string): Promise<readonly Collection[]> {
+    const found = [...this.rows.values()].filter(
+      (c) => c.isOwnedBy(ownerId) && c.visibility === 'public',
+    );
+    const time = (c: Collection) => c.publishedAt?.getTime() ?? 0;
+    found.sort((a, b) => time(b) - time(a) || b.id.localeCompare(a.id));
+    return Promise.resolve(found);
+  }
+
   insert(collection: Collection): Promise<void> {
     if (this.rows.has(collection.id)) {
       return Promise.reject(new Error(`Colección duplicada: ${collection.id}`));

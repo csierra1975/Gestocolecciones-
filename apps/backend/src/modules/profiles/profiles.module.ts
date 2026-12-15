@@ -34,6 +34,6 @@ import { MyProfileController, PublicProfilesController } from './interface/profi
       useFactory: (profiles: ProfileRepository) => new GetPublicProfile(profiles),
     },
   ],
-  exports: [GetPublicProfile],
+  exports: [GetPublicProfile, GetMyProfile],
 })
 export class ProfilesModule {}

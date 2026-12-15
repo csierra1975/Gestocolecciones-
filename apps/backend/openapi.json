@@ -471,11 +471,7 @@
         "operationId": "listCollectionTypes",
         "tags": ["CollectionTypes"],
         "summary": "Tipos de colección con sus clases de ítem y campos",
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
+        "security": [],
         "responses": {
           "200": {
             "description": "Tipos disponibles",
@@ -483,16 +479,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CollectionTypeList"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Sin autenticación válida",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -505,11 +491,7 @@
         "operationId": "getCollectionType",
         "tags": ["CollectionTypes"],
         "summary": "Esquema de un tipo de colección",
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
+        "security": [],
         "parameters": [
           {
             "name": "typeId",
@@ -527,16 +509,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CollectionType"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Sin autenticación válida",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -2760,12 +2732,8 @@
       "get": {
         "operationId": "listPlatforms",
         "tags": ["Platforms"],
-        "summary": "Catálogo de plataformas",
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
+        "summary": "Catálogo de plataformas (sin cuenta)",
+        "security": [],
         "responses": {
           "200": {
             "description": "Plataformas ordenadas por fabricante, generación y nombre",
@@ -2773,16 +2741,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PlatformList"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Sin autenticación válida",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -2813,6 +2771,224 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PublicProfile"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/profiles/{handle}/collections": {
+      "get": {
+        "operationId": "listProfileCollections",
+        "tags": ["Showcase"],
+        "summary": "Colecciones públicas de un coleccionista y sus contadores",
+        "security": [],
+        "parameters": [
+          {
+            "name": "handle",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Colecciones públicas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicCollectionList"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/public/collections/{collectionId}": {
+      "get": {
+        "operationId": "getPublicCollection",
+        "tags": ["Showcase"],
+        "summary": "Colección compartida por enlace o pública (404 si es privada)",
+        "security": [],
+        "parameters": [
+          {
+            "name": "collectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Colección compartida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicCollection"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/public/collections/{collectionId}/items": {
+      "get": {
+        "operationId": "listPublicItems",
+        "tags": ["Showcase"],
+        "summary": "Ítems no ocultos de una colección compartida, sin datos privados",
+        "security": [],
+        "parameters": [
+          {
+            "name": "collectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": "createdAt",
+              "type": "string",
+              "enum": ["createdAt", "updatedAt", "title"]
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": ["asc", "desc"]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 1000
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página de ítems",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicItemPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada no válida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/public/collections/{collectionId}/items/{itemId}": {
+      "get": {
+        "operationId": "getPublicItem",
+        "tags": ["Showcase"],
+        "summary": "Ítem no oculto de una colección compartida, sin datos privados",
+        "security": [],
+        "parameters": [
+          {
+            "name": "collectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ítem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicItem"
                 }
               }
             }
@@ -2997,6 +3173,9 @@
                 "required": {
                   "type": "boolean"
                 },
+                "public": {
+                  "type": "boolean"
+                },
                 "options": {
                   "type": "array",
                   "items": {
@@ -3034,9 +3213,25 @@
                   "additionalProperties": false
                 }
               },
-              "required": ["key", "label", "dataType", "required"],
+              "required": ["key", "label", "dataType", "required", "public"],
               "additionalProperties": false
             }
+          },
+          "visibility": {
+            "type": "string",
+            "enum": ["private", "unlisted", "public"]
+          },
+          "publishedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "version": {
             "type": "integer",
@@ -3062,6 +3257,8 @@
           "description",
           "currency",
           "customFields",
+          "visibility",
+          "publishedAt",
           "version",
           "createdAt",
           "updatedAt"
@@ -3397,6 +3594,9 @@
                           }
                         },
                         "additionalProperties": false
+                      },
+                      "private": {
+                        "type": "boolean"
                       }
                     },
                     "required": ["key", "labelKey", "dataType", "required"],
@@ -3484,6 +3684,9 @@
                     }
                   },
                   "additionalProperties": false
+                },
+                "private": {
+                  "type": "boolean"
                 }
               },
               "required": ["key", "labelKey", "dataType", "required"],
@@ -3744,6 +3947,9 @@
               "type": "string"
             },
             "additionalProperties": {}
+          },
+          "hidden": {
+            "type": "boolean"
           },
           "metadata": {
             "type": "object",
@@ -4598,6 +4804,9 @@
             "type": "string",
             "enum": ["manual", "igdb", "rawg"]
           },
+          "hidden": {
+            "type": "boolean"
+          },
           "version": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -4632,6 +4841,7 @@
           "platformId",
           "catalogEntryId",
           "source",
+          "hidden",
           "version",
           "createdAt",
           "updatedAt"
@@ -4881,6 +5091,400 @@
         "required": ["handle", "displayName", "bio", "country", "memberSince", "updatedAt"],
         "additionalProperties": false
       },
+      "PublicCollection": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "typeId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": ["string", "null"]
+          },
+          "itemCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "publishedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "visibility": {
+            "type": "string",
+            "enum": ["unlisted", "public"]
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "handle": {
+                    "type": "string"
+                  },
+                  "displayName": {
+                    "type": ["string", "null"]
+                  }
+                },
+                "required": ["handle", "displayName"],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "customFields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "dataType": {
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "longText",
+                    "number",
+                    "money",
+                    "date",
+                    "boolean",
+                    "select",
+                    "multiselect",
+                    "url",
+                    "rating"
+                  ]
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["value", "label"],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": ["key", "label", "dataType"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "typeId",
+          "name",
+          "description",
+          "itemCount",
+          "publishedAt",
+          "visibility",
+          "owner",
+          "customFields"
+        ],
+        "additionalProperties": false
+      },
+      "PublicCollectionList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "typeId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": ["string", "null"]
+                },
+                "itemCount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "publishedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": ["id", "typeId", "name", "description", "itemCount", "publishedAt"],
+              "additionalProperties": false
+            }
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "collections": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "items": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": ["collections", "items"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["items", "totals"],
+        "additionalProperties": false
+      },
+      "PublicItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "collectionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": ["string", "null"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["owned", "wishlist", "sold", "lent", "ordered"]
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "condition": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "grade": {
+                    "type": "string",
+                    "enum": ["sealed", "like_new", "very_good", "good", "fair", "poor", "for_parts"]
+                  },
+                  "seal": {
+                    "type": "string",
+                    "enum": ["factory", "resealed", "unknown"]
+                  },
+                  "components": {
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "component": {
+                          "type": "string",
+                          "maxLength": 50
+                        },
+                        "grade": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "sealed",
+                                "like_new",
+                                "very_good",
+                                "good",
+                                "fair",
+                                "poor",
+                                "for_parts"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "const": "missing"
+                            }
+                          ]
+                        }
+                      },
+                      "required": ["component", "grade"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "defects": {
+                    "maxItems": 50,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "defect": {
+                          "type": "string",
+                          "maxLength": 50
+                        },
+                        "component": {
+                          "type": "string",
+                          "maxLength": 50
+                        }
+                      },
+                      "required": ["defect"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "professionalGrading": {
+                    "type": "object",
+                    "properties": {
+                      "company": {
+                        "type": "string",
+                        "maxLength": 100
+                      },
+                      "grade": {
+                        "type": "string",
+                        "maxLength": 100
+                      }
+                    },
+                    "required": ["company", "grade"],
+                    "additionalProperties": false
+                  },
+                  "notes": {
+                    "type": "string",
+                    "maxLength": 4000
+                  }
+                },
+                "required": ["grade"],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "attributes": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "customValues": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "platformId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "catalogEntryId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "id",
+          "collectionId",
+          "kind",
+          "title",
+          "description",
+          "status",
+          "quantity",
+          "condition",
+          "tags",
+          "attributes",
+          "customValues",
+          "platformId",
+          "catalogEntryId",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "PublicItemPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicItem"
+            }
+          },
+          "nextCursor": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["items", "nextCursor"],
+        "additionalProperties": false
+      },
       "PublicProfile": {
         "type": "object",
         "properties": {
@@ -5065,6 +5669,10 @@
             "type": "string",
             "minLength": 3,
             "maxLength": 3
+          },
+          "visibility": {
+            "type": "string",
+            "enum": ["private", "unlisted", "public"]
           }
         },
         "additionalProperties": false
@@ -5091,6 +5699,9 @@
                   "maxLength": 20
                 },
                 "required": {
+                  "type": "boolean"
+                },
+                "public": {
                   "type": "boolean"
                 },
                 "options": {
@@ -5330,6 +5941,9 @@
               "type": "string"
             },
             "additionalProperties": {}
+          },
+          "hidden": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false

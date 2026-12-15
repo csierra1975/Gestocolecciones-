@@ -31,6 +31,7 @@ export interface Item {
     [key: string]: any;
   };
   description: string | null;
+  hidden: boolean;
   id: string;
   kind: string;
   platformId: string | null;

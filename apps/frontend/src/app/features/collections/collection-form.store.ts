@@ -1,5 +1,5 @@
 import { computed, inject } from '@angular/core';
-import type { CollectionType } from '@gestocolecciones/contracts';
+import type { CollectionType, CollectionVisibility } from '@gestocolecciones/contracts';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { firstValueFrom } from 'rxjs';
 import type { ApiError } from '../../core/http/api-error';
@@ -14,6 +14,8 @@ export interface CollectionFormValue {
   readonly name: string;
   readonly description: string | null;
   readonly currency: string;
+  /** Solo al editar: las colecciones nuevas nacen privadas. */
+  readonly visibility?: CollectionVisibility;
 }
 
 interface CollectionFormState {
@@ -63,8 +65,14 @@ export const CollectionFormStore = signalStore(
                 name: value.name,
                 description: value.description,
                 currency: value.currency,
+                ...(value.visibility ? { visibility: value.visibility } : {}),
               })
-            : api.createCollection(value),
+            : api.createCollection({
+                typeId: value.typeId,
+                name: value.name,
+                description: value.description,
+                currency: value.currency,
+              }),
         );
         patchState(store, { saving: false, collection: saved });
         return saved;

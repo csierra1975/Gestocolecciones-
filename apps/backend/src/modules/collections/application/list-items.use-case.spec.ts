@@ -17,18 +17,19 @@ async function fixture() {
       .withId(COLLECTION)
       .ownedBy(ADA)
       .withCustomFields([
-        { key: 'cf_hours001', label: 'Horas', dataType: 'number', required: false },
+        { key: 'cf_hours001', label: 'Horas', dataType: 'number', required: false, public: true },
         {
           key: 'cf_shelf001',
           label: 'Balda',
           dataType: 'multiselect',
           required: false,
+          public: true,
           options: [
             { value: 'o_top00001', label: 'Arriba' },
             { value: 'o_down0001', label: 'Abajo' },
           ],
         },
-        { key: 'cf_value001', label: 'Valor', dataType: 'money', required: false },
+        { key: 'cf_value001', label: 'Valor', dataType: 'money', required: false, public: false },
       ])
       .build(),
   );

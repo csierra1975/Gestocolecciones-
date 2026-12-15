@@ -7,6 +7,7 @@ export interface UpdateCustomFieldsRequest {
     label: string;
     dataType: string;
     required?: boolean;
+    public?: boolean;
     options?: Array<{
       value?: string;
       label: string;

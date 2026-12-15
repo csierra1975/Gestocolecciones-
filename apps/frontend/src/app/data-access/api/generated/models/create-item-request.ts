@@ -28,6 +28,7 @@ export interface CreateItemRequest {
     [key: string]: any;
   };
   description?: string | null;
+  hidden?: boolean;
   kind: string;
   metadata?: {
     provider: string;

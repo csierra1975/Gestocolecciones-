@@ -16,6 +16,10 @@ export interface ItemPage {
 /** Consultas de listado de ítems (lado de lectura). */
 export interface ItemReader {
   list(spec: ItemSpec, page: ItemPageRequest): Promise<ItemPage>;
+  /** Ítem no oculto de una colección, sin filtrar por propietario (vistas públicas). */
+  findVisible(collectionId: string, itemId: string): Promise<Item | null>;
+  /** Ítems no ocultos de cada colección; las que no tienen ninguno no aparecen. */
+  countVisible(collectionIds: readonly string[]): Promise<ReadonlyMap<string, number>>;
 }
 
 export const ITEM_READER = Symbol('ItemReader');

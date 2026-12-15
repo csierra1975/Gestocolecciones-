@@ -46,9 +46,14 @@ export interface CustomField {
   readonly label: string;
   readonly dataType: CustomFieldType;
   readonly required: boolean;
+  /** Se ve en las vistas públicas. Los de dinero nacen privados. */
+  readonly public: boolean;
   readonly options?: readonly CustomFieldOption[];
   readonly constraints?: CustomFieldConstraints;
 }
+
+/** Visibilidad por defecto de un campo nuevo: privado si es dinero, público si no. */
+export const defaultFieldPublic = (dataType: string): boolean => dataType !== 'money';
 
 /** Campo tal como llega para guardarse: sin clave si es nuevo, opciones nuevas sin valor. */
 export interface CustomFieldInput {
@@ -56,6 +61,7 @@ export interface CustomFieldInput {
   readonly label: string;
   readonly dataType: string;
   readonly required?: boolean;
+  readonly public?: boolean;
   readonly options?: readonly { readonly value?: string; readonly label: string }[];
   readonly constraints?: CustomFieldConstraints;
 }
@@ -128,6 +134,7 @@ export function defineCustomFields(
       label,
       dataType,
       required: input.required ?? false,
+      public: input.public ?? byKey.get(key)?.public ?? defaultFieldPublic(dataType),
       ...(options ? { options } : {}),
       ...(constraints ? { constraints } : {}),
     });

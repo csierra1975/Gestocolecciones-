@@ -23,9 +23,9 @@ describe('Tipos de colección (e2e)', () => {
     await t.close();
   });
 
-  it('exige autenticación', async () => {
+  it('es público: las vistas públicas lo usan sin cuenta', async () => {
     const res = await t.app.inject({ method: 'GET', url: '/api/v1/collection-types' });
-    expect(res.statusCode).toBe(401);
+    expect(res.statusCode).toBe(200);
   });
 
   it('lista los tipos con sus clases de ítem', async () => {

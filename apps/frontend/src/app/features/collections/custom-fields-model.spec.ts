@@ -20,6 +20,7 @@ describe('custom-fields-model', () => {
           label: 'Horas',
           dataType: 'number',
           required: false,
+          public: true,
           constraints: { integer: true, min: 0 },
         },
         {
@@ -27,6 +28,7 @@ describe('custom-fields-model', () => {
           label: 'Balda',
           dataType: 'select',
           required: false,
+          public: true,
           options: [
             { value: 'o_top00001', label: 'Arriba' },
             { value: 'o_down0001', label: 'Abajo' },
@@ -42,7 +44,13 @@ describe('custom-fields-model', () => {
     group.controls.options.push(optionGroup({ label: 'Grande ' }));
     form.push(group);
     expect(customFieldsRequest(form).fields).toEqual([
-      { label: 'Caja', dataType: 'multiselect', required: false, options: [{ label: 'Grande' }] },
+      {
+        label: 'Caja',
+        dataType: 'multiselect',
+        required: false,
+        public: true,
+        options: [{ label: 'Grande' }],
+      },
     ]);
   });
 
@@ -56,8 +64,22 @@ describe('custom-fields-model', () => {
     form.push(group);
     group.controls.dataType.setValue('text');
     expect(customFieldsRequest(form).fields).toEqual([
-      { label: 'Horas', dataType: 'text', required: false },
+      { label: 'Horas', dataType: 'text', required: false, public: true },
     ]);
+  });
+
+  it('los importes nacen privados y, si la persona no lo toca, la visibilidad sigue al tipo', () => {
+    const group = customFieldGroup({ label: 'Valor', dataType: 'money' });
+    expect(group.controls.public.value).toBe(false);
+    group.controls.dataType.setValue('text');
+    expect(group.controls.public.value).toBe(true);
+    group.controls.public.setValue(false);
+    group.controls.public.markAsDirty();
+    group.controls.dataType.setValue('number');
+    expect(group.controls.public.value).toBe(false);
+    expect(customFieldGroup({ label: 'Notas', dataType: 'text', public: false }).value.public).toBe(
+      false,
+    );
   });
 
   it('una plantilla se convierte en un campo nuevo con las etiquetas traducidas', () => {

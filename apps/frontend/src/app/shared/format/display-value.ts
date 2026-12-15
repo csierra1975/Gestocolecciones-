@@ -1,11 +1,23 @@
-import type { FieldDefinition } from '@gestocolecciones/contracts';
-import { formatMoney, type MinorMoney } from '../../../shared/format/money';
+import type { ConditionReport, FieldDefinition } from '@gestocolecciones/contracts';
+import { formatMoney, type MinorMoney } from './money';
 
 /** Cómo se muestra un valor en la ficha: claves que traducir, enlace o texto tal cual. */
 export interface DisplayValue {
   readonly keys?: readonly string[];
   readonly href?: string;
   readonly text?: string;
+}
+
+export interface DetailRow {
+  readonly labelKey: string;
+  readonly value: DisplayValue;
+  /** La etiqueta es texto de la persona (campo propio), no una clave de traducción. */
+  readonly literal?: boolean;
+}
+
+export interface DetailSection {
+  readonly titleKey: string;
+  readonly rows: readonly DetailRow[];
 }
 
 export interface DisplayContext {
@@ -63,4 +75,46 @@ export function displayValue(
     default:
       return { text: asText(value) };
   }
+}
+
+const keys = (...values: string[]): DisplayValue => ({ keys: values });
+
+/** Filas del estado de conservación; `componentLabels` traduce componentes y defectos. */
+export function conditionRows(
+  condition: ConditionReport | null,
+  componentLabels: ReadonlyMap<string, string>,
+): DetailRow[] {
+  if (!condition) return [];
+  const label = (value: string): string => componentLabels.get(value) ?? value;
+  return [
+    { labelKey: 'items.condition.grade', value: keys(`items.grades.${condition.grade}`) },
+    ...(condition.seal
+      ? [{ labelKey: 'items.condition.seal', value: keys(`items.seals.${condition.seal}`) }]
+      : []),
+    ...(condition.components ?? []).map(({ component, grade }) => ({
+      labelKey: label(component),
+      value: keys(`items.grades.${grade}`),
+    })),
+    ...(condition.defects && condition.defects.length > 0
+      ? [
+          {
+            labelKey: 'items.condition.defects',
+            value: keys(...condition.defects.map(({ defect }) => label(defect))),
+          },
+        ]
+      : []),
+    ...(condition.professionalGrading
+      ? [
+          {
+            labelKey: 'items.condition.professionalGrading',
+            value: {
+              text: `${condition.professionalGrading.company} ${condition.professionalGrading.grade}`,
+            },
+          },
+        ]
+      : []),
+    ...(condition.notes
+      ? [{ labelKey: 'items.condition.notes', value: { text: condition.notes } }]
+      : []),
+  ];
 }

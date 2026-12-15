@@ -31,5 +31,6 @@ function toFieldDto(field: FieldDefinition): CollectionType['kinds'][number]['fi
       ? { options: field.options.map(({ value, labelKey }) => ({ value, labelKey })) }
       : {}),
     ...(field.constraints ? { constraints: { ...field.constraints } } : {}),
+    ...(field.private ? { private: true } : {}),
   };
 }

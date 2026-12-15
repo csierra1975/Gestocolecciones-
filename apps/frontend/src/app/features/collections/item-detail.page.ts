@@ -28,59 +28,15 @@ import {
 } from './item-form-model';
 import { CatalogEntryCardComponent } from './ui/catalog-entry-card.component';
 import { ItemPhotosComponent } from './ui/item-photos.component';
-import { statusToneClass } from './ui/status-tone';
-import { displayValue, type DisplayContext, type DisplayValue } from './ui/attribute-value';
-
-interface DetailRow {
-  readonly labelKey: string;
-  readonly value: DisplayValue;
-  /** La etiqueta es texto de la persona (campo propio), no una clave de traducción. */
-  readonly literal?: boolean;
-}
-
-interface DetailSection {
-  readonly titleKey: string;
-  readonly rows: readonly DetailRow[];
-}
-
-const keys = (...values: string[]): DisplayValue => ({ keys: values });
-
-function conditionRows(item: Item, componentLabels: ReadonlyMap<string, string>): DetailRow[] {
-  const condition = item.condition;
-  if (!condition) return [];
-  const label = (value: string): string => componentLabels.get(value) ?? value;
-  return [
-    { labelKey: 'items.condition.grade', value: keys(`items.grades.${condition.grade}`) },
-    ...(condition.seal
-      ? [{ labelKey: 'items.condition.seal', value: keys(`items.seals.${condition.seal}`) }]
-      : []),
-    ...(condition.components ?? []).map(({ component, grade }) => ({
-      labelKey: label(component),
-      value: keys(`items.grades.${grade}`),
-    })),
-    ...(condition.defects && condition.defects.length > 0
-      ? [
-          {
-            labelKey: 'items.condition.defects',
-            value: keys(...condition.defects.map(({ defect }) => label(defect))),
-          },
-        ]
-      : []),
-    ...(condition.professionalGrading
-      ? [
-          {
-            labelKey: 'items.condition.professionalGrading',
-            value: {
-              text: `${condition.professionalGrading.company} ${condition.professionalGrading.grade}`,
-            },
-          },
-        ]
-      : []),
-    ...(condition.notes
-      ? [{ labelKey: 'items.condition.notes', value: { text: condition.notes } }]
-      : []),
-  ];
-}
+import { statusToneClass } from '../../shared/ui/status-tone';
+import {
+  conditionRows,
+  displayValue,
+  type DetailRow,
+  type DetailSection,
+  type DisplayContext,
+} from '../../shared/format/display-value';
+import { DetailSectionsComponent } from '../../shared/ui/detail-sections.component';
 
 /** Ficha de un ítem (`/collections/:collectionId/items/:itemId`). */
 @Component({
@@ -95,6 +51,7 @@ function conditionRows(item: Item, componentLabels: ReadonlyMap<string, string>)
     LoadErrorComponent,
     CatalogEntryCardComponent,
     ItemPhotosComponent,
+    DetailSectionsComponent,
   ],
   providers: [ItemDetailStore, ConfirmationService],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -136,6 +93,9 @@ function conditionRows(item: Item, componentLabels: ReadonlyMap<string, string>)
                   <span [class]="statusClass(item.status)">{{
                     'items.status.' + item.status | transloco
                   }}</span>
+                  @if (item.hidden) {
+                    <span class="page-kind">{{ 'items.hiddenBadge' | transloco }}</span>
+                  }
                 </div>
               </div>
               <div class="page-actions">
@@ -170,31 +130,7 @@ function conditionRows(item: Item, componentLabels: ReadonlyMap<string, string>)
               [itemTitle]="item.title"
             />
 
-            @for (section of sections(); track section.titleKey) {
-              <section class="detail-section panel gc-rise" [style.--i]="$index + 1">
-                <h2 class="detail-section__title">{{ section.titleKey | transloco }}</h2>
-                @if (section.rows.length === 0) {
-                  <p class="detail-empty">{{ 'items.detail.nothing' | transloco }}</p>
-                } @else {
-                  <dl class="detail-list">
-                    @for (row of section.rows; track $index) {
-                      <dt>{{ row.literal ? row.labelKey : (row.labelKey | transloco) }}</dt>
-                      <dd>
-                        @if (row.value.keys; as keys) {
-                          @for (key of keys; track $index; let last = $last) {
-                            {{ key | transloco }}{{ last ? '' : ', ' }}
-                          }
-                        } @else if (row.value.href; as href) {
-                          <a [href]="href" rel="noopener noreferrer" target="_blank">{{ href }}</a>
-                        } @else {
-                          {{ row.value.text }}
-                        }
-                      </dd>
-                    }
-                  </dl>
-                }
-              </section>
-            }
+            <app-detail-sections [sections]="sections()" />
           }
         }
       }
@@ -240,28 +176,6 @@ function conditionRows(item: Item, componentLabels: ReadonlyMap<string, string>)
       flex-direction: column;
       gap: 1rem;
     }
-    .detail-section__title {
-      margin: 0 0 1rem;
-      font-size: 1.25rem;
-    }
-    .detail-list {
-      display: grid;
-      grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr);
-      gap: 0.5rem 1.5rem;
-      margin: 0;
-    }
-    .detail-list dt {
-      color: var(--p-text-muted-color);
-    }
-    .detail-list dd {
-      margin: 0;
-      overflow-wrap: anywhere;
-      white-space: pre-line;
-    }
-    .detail-empty {
-      margin: 0;
-      color: var(--p-text-muted-color);
-    }
   `,
 })
 export class ItemDetailPage implements OnInit {
@@ -302,7 +216,7 @@ export class ItemDetailPage implements OnInit {
     );
     return [
       { titleKey: 'items.form.attributes', rows: rowsOf(kind?.fields ?? [], item.attributes) },
-      { titleKey: 'items.form.condition', rows: conditionRows(item, componentLabels) },
+      { titleKey: 'items.form.condition', rows: conditionRows(item.condition, componentLabels) },
       ...this.customSection(item, context),
       {
         titleKey: 'items.form.purchase',

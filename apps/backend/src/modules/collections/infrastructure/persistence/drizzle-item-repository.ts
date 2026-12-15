@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import type { Database } from '../../../../infrastructure/database/database.types.js';
 import { Money } from '../../../../shared-kernel/domain/money.js';
@@ -14,7 +14,10 @@ import {
 } from '../../domain/item.js';
 import { items, type ItemRow } from './collections.schema.js';
 
-/** Ítems en PostgreSQL. Todas las consultas filtran por colección y propietario. */
+/**
+ * Ítems en PostgreSQL. Todas las consultas filtran por colección y propietario, salvo las de
+ * las vistas públicas, que solo devuelven ítems no ocultos.
+ */
 export class DrizzleItemRepository implements ItemRepository, ItemReader {
   constructor(private readonly db: Database) {}
 
@@ -75,6 +78,27 @@ export class DrizzleItemRepository implements ItemRepository, ItemReader {
     };
   }
 
+  async findVisible(collectionId: string, itemId: string): Promise<Item | null> {
+    const [row] = await this.db
+      .select()
+      .from(items)
+      .where(
+        and(eq(items.id, itemId), eq(items.collectionId, collectionId), eq(items.hidden, false)),
+      )
+      .limit(1);
+    return row ? toItem(row) : null;
+  }
+
+  async countVisible(collectionIds: readonly string[]): Promise<ReadonlyMap<string, number>> {
+    if (collectionIds.length === 0) return new Map();
+    const rows = await this.db
+      .select({ collectionId: items.collectionId, total: count() })
+      .from(items)
+      .where(and(inArray(items.collectionId, [...collectionIds]), eq(items.hidden, false)))
+      .groupBy(items.collectionId);
+    return new Map(rows.map((row) => [row.collectionId, row.total]));
+  }
+
   async deleteOwned(collectionId: string, itemId: string, ownerId: string): Promise<boolean> {
     const deleted = await this.db
       .delete(items)
@@ -112,6 +136,8 @@ function toSql(spec: ItemSpec): SQL {
       return eq(items.platformId, spec.platformId);
     case 'withStatus':
       return eq(items.status, spec.status);
+    case 'notHidden':
+      return eq(items.hidden, false);
     case 'titleMatches':
       return sql`f_unaccent(lower(${items.title})) like '%' || f_unaccent(lower(${escapeLike(spec.text)})) || '%'`;
     case 'attributeContains':
@@ -160,6 +186,7 @@ function toRow(item: Item): ItemInsert {
     purchasePriceMinor: p.purchasePrice?.amountMinor ?? null,
     purchaseCurrency: p.purchasePrice?.currency ?? null,
     purchasePlace: p.purchasePlace,
+    hidden: p.hidden,
     version: p.version,
     createdAt: p.createdAt,
     updatedAt: p.updatedAt,
@@ -181,6 +208,7 @@ function toItem(row: ItemRow): Item {
     tags: row.tags,
     purchasePrice: toMoney(row.purchasePriceMinor, row.purchaseCurrency),
     purchasePlace: row.purchasePlace,
+    hidden: row.hidden,
     attributes: row.attributes,
     customValues: row.customValues,
     platformId: row.platformId,

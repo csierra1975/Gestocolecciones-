@@ -29,6 +29,12 @@ import {
 } from './application/ports/collection-stats-reader.js';
 import { DrizzleCollectionStatsReader } from './infrastructure/persistence/drizzle-collection-stats-reader.js';
 import { ListItems } from './application/list-items.use-case.js';
+import {
+  GetSharedCollection,
+  GetSharedItem,
+  ListPublicCollections,
+  ListSharedItems,
+} from './application/shared-collections.use-cases.js';
 import { ITEM_READER, type ItemReader } from './application/ports/item-reader.js';
 import { ItemContextResolver } from './application/item-context-resolver.js';
 import { ITEM_REPOSITORY, type ItemRepository } from './application/ports/item-repository.js';
@@ -177,7 +183,47 @@ import { CollectionsController } from './interface/collections.controller.js';
       inject: [ITEM_REPOSITORY],
       useFactory: (items: ItemRepository) => new DeleteItem(items),
     },
+    {
+      provide: GetSharedCollection,
+      inject: [COLLECTION_REPOSITORY, ITEM_READER],
+      useFactory: (collections: CollectionRepository, items: ItemReader) =>
+        new GetSharedCollection(collections, items),
+    },
+    {
+      provide: ListPublicCollections,
+      inject: [COLLECTION_REPOSITORY, ITEM_READER],
+      useFactory: (collections: CollectionRepository, items: ItemReader) =>
+        new ListPublicCollections(collections, items),
+    },
+    {
+      provide: ListSharedItems,
+      inject: [COLLECTION_REPOSITORY, ITEM_READER, GetCollectionType],
+      useFactory: (
+        collections: CollectionRepository,
+        items: ItemReader,
+        types: GetCollectionType,
+      ) => new ListSharedItems(collections, items, types),
+    },
+    {
+      provide: GetSharedItem,
+      inject: [COLLECTION_REPOSITORY, ITEM_READER, GetCollectionType],
+      useFactory: (
+        collections: CollectionRepository,
+        items: ItemReader,
+        types: GetCollectionType,
+      ) => new GetSharedItem(collections, items, types),
+    },
   ],
-  exports: [GetItem, GetCollection, AddItem, DeleteItem, ListItems],
+  exports: [
+    GetItem,
+    GetCollection,
+    AddItem,
+    DeleteItem,
+    ListItems,
+    GetSharedCollection,
+    ListPublicCollections,
+    ListSharedItems,
+    GetSharedItem,
+  ],
 })
 export class CollectionsModule {}

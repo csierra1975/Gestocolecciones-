@@ -50,6 +50,15 @@ describe('CollectionItemsPage', () => {
     expect(screen.getByText('Muy bueno')).toBeTruthy();
     expect(screen.getByText('2 unidades')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Cargar más' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Ver la página pública' })).toBeNull();
+  });
+
+  it('si la colección se comparte, lo indica y enlaza su página pública', async () => {
+    const { nextItems } = await setup(aCollection({ visibility: 'unlisted' }));
+    (await nextItems()).flush({ items: [], nextCursor: null });
+    expect(await screen.findByText('Con enlace')).toBeTruthy();
+    const link = screen.getByRole('link', { name: 'Ver la página pública' });
+    expect(link.getAttribute('href')).toBe(`/c/${COLLECTION_ID}`);
   });
 
   it('sin ítems, invita a añadir el primero', async () => {

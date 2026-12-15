@@ -25,6 +25,7 @@ export class ItemBuilder {
     platformId: PS2_ID,
     catalogEntryId: null,
     source: 'manual',
+    hidden: false,
     version: 1,
     createdAt: DEFAULT_NOW,
     updatedAt: DEFAULT_NOW,

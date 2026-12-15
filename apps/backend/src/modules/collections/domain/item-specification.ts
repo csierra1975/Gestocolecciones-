@@ -14,6 +14,8 @@ export type ItemSpec =
   | { readonly type: 'onPlatform'; readonly platformId: string }
   | { readonly type: 'withStatus'; readonly status: ItemStatus }
   | { readonly type: 'titleMatches'; readonly text: string }
+  /** Ítems que su dueña no ha ocultado (los únicos que salen en una colección compartida). */
+  | { readonly type: 'notHidden' }
   /** El atributo es igual al valor o, si es una lista, lo contiene. */
   | { readonly type: 'attributeContains'; readonly key: string; readonly value: unknown }
   /** Igual que `attributeContains`, sobre los valores de los campos propios de la colección. */
@@ -28,6 +30,7 @@ export const inCollection = (collectionId: string): ItemSpec => ({
 export const ofKind = (kind: string): ItemSpec => ({ type: 'ofKind', kind });
 export const onPlatform = (platformId: string): ItemSpec => ({ type: 'onPlatform', platformId });
 export const withStatus = (status: ItemStatus): ItemSpec => ({ type: 'withStatus', status });
+export const notHidden = (): ItemSpec => ({ type: 'notHidden' });
 export const titleMatches = (text: string): ItemSpec => ({ type: 'titleMatches', text });
 export const attributeContains = (key: string, value: unknown): ItemSpec => ({
   type: 'attributeContains',
@@ -67,6 +70,8 @@ export function isSatisfiedBy(spec: ItemSpec, item: Item): boolean {
       return p.platformId === spec.platformId;
     case 'withStatus':
       return p.status === spec.status;
+    case 'notHidden':
+      return !p.hidden;
     case 'titleMatches':
       return searchable(p.title).includes(searchable(spec.text));
     case 'attributeContains':

@@ -18,7 +18,7 @@ import { CollectionItemsStore } from './collection-items.store';
 import { errorKey, isNotFound } from './feedback';
 import { customFieldDefinitions } from './item-form-model';
 import { ItemFiltersComponent } from './ui/item-filters.component';
-import { ItemListComponent } from './ui/item-list.component';
+import { ItemListComponent } from '../../shared/ui/item-list.component';
 
 /** Una colección y sus ítems, con filtros y paginación por cursor («Cargar más»). */
 @Component({
@@ -65,6 +65,16 @@ import { ItemListComponent } from './ui/item-list.component';
                 <h1 class="page-title">{{ collection.name }}</h1>
                 @if (collection.description) {
                   <p class="page-description">{{ collection.description }}</p>
+                }
+                @if (collection.visibility !== 'private') {
+                  <p class="share">
+                    <span class="share__badge">{{
+                      'collections.visibility.' + collection.visibility | transloco
+                    }}</span>
+                    <a [routerLink]="['/c', collection.id]">{{
+                      'collections.visibility.viewPublic' | transloco
+                    }}</a>
+                  </p>
                 }
               </div>
               <div class="page-actions">
@@ -199,6 +209,25 @@ import { ItemListComponent } from './ui/item-list.component';
     .page-description {
       margin: 0.5rem 0 0;
       overflow-wrap: break-word;
+    }
+    .share {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 0.75rem 0 0;
+    }
+    .share__badge {
+      padding: 0.125rem 0.625rem;
+      border-radius: 999px;
+      background: var(--tone-tint);
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+    .share a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
     }
     .page-actions {
       display: flex;

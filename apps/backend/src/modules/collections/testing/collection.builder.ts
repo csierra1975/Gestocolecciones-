@@ -14,6 +14,8 @@ export class CollectionBuilder {
     description: null,
     currency: 'EUR' as CurrencyCode,
     customFields: [],
+    visibility: 'private',
+    publishedAt: null,
     version: 1,
     createdAt: DEFAULT_NOW,
     updatedAt: DEFAULT_NOW,
@@ -31,6 +33,11 @@ export class CollectionBuilder {
 
   withCustomFields(customFields: CollectionProps['customFields']): this {
     this.props = { ...this.props, customFields };
+    return this;
+  }
+
+  withVisibility(visibility: CollectionProps['visibility'], publishedAt: Date | null = null): this {
+    this.props = { ...this.props, visibility, publishedAt };
     return this;
   }
 
