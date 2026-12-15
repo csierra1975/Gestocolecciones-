@@ -105,3 +105,27 @@ export type Collection = z.infer<typeof collectionSchema>;
 /** GET /collections. */
 export const collectionListSchema = z.object({ items: z.array(collectionSchema) });
 export type CollectionList = z.infer<typeof collectionListSchema>;
+
+/** Recuento por un valor; `key` null agrupa los ítems sin ese dato. */
+export const countBySchema = z.object({ key: z.string().nullable(), count: z.number().int() });
+
+/** Suma de importes en una moneda (no se convierten monedas). */
+export const moneyTotalSchema = z.object({
+  currency: z.string(),
+  amountMinor: z.number().int(),
+  items: z.number().int(),
+});
+
+/** GET /collections/{collectionId}/stats. */
+export const collectionStatsSchema = z.object({
+  itemCount: z.number().int(),
+  unitCount: z.number().int(),
+  byStatus: z.array(countBySchema),
+  byKind: z.array(countBySchema),
+  byPlatform: z.array(countBySchema),
+  byGrade: z.array(countBySchema),
+  spent: z.array(moneyTotalSchema),
+  customMoney: z.array(z.object({ key: z.string(), totals: z.array(moneyTotalSchema) })),
+  addedByMonth: z.array(z.object({ month: z.string(), count: z.number().int() })),
+});
+export type CollectionStats = z.infer<typeof collectionStatsSchema>;

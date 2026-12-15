@@ -10,6 +10,7 @@ export { Api } from './api';
 export type { CatalogEntry } from './models/catalog-entry';
 export type { Collection } from './models/collection';
 export type { CollectionList } from './models/collection-list';
+export type { CollectionStats } from './models/collection-stats';
 export type { CollectionType } from './models/collection-type';
 export type { CollectionTypeList } from './models/collection-type-list';
 export type { CreateCollectionRequest } from './models/create-collection-request';
@@ -81,6 +82,8 @@ export type { UpdateCollection$Params as UpdateCollection$Params } from './fn/co
 export { updateCollection as updateCollection } from './fn/collections/update-collection';
 export type { UpdateCustomFields$Params as UpdateCustomFields$Params } from './fn/collections/update-custom-fields';
 export { updateCustomFields as updateCustomFields } from './fn/collections/update-custom-fields';
+export type { GetCollectionStats$Params as GetCollectionStats$Params } from './fn/collections/get-collection-stats';
+export { getCollectionStats as getCollectionStats } from './fn/collections/get-collection-stats';
 export type { ListItems$Params as ListItems$Params } from './fn/items/list-items';
 export { listItems as listItems } from './fn/items/list-items';
 export type { CreateItem$Params as CreateItem$Params } from './fn/items/create-item';

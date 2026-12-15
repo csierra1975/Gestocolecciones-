@@ -4,6 +4,7 @@
 export type { CatalogEntry } from './models/catalog-entry';
 export type { Collection } from './models/collection';
 export type { CollectionList } from './models/collection-list';
+export type { CollectionStats } from './models/collection-stats';
 export type { CollectionType } from './models/collection-type';
 export type { CollectionTypeList } from './models/collection-type-list';
 export type { CreateCollectionRequest } from './models/create-collection-request';

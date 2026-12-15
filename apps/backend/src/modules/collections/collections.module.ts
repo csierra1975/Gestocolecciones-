@@ -22,6 +22,12 @@ import {
 import { AddItem } from './application/add-item.use-case.js';
 import { DeleteItem } from './application/delete-item.use-case.js';
 import { GetItem } from './application/get-item.use-case.js';
+import { GetCollectionStats } from './application/get-collection-stats.use-case.js';
+import {
+  COLLECTION_STATS_READER,
+  type CollectionStatsReader,
+} from './application/ports/collection-stats-reader.js';
+import { DrizzleCollectionStatsReader } from './infrastructure/persistence/drizzle-collection-stats-reader.js';
 import { ListItems } from './application/list-items.use-case.js';
 import { ITEM_READER, type ItemReader } from './application/ports/item-reader.js';
 import { ItemContextResolver } from './application/item-context-resolver.js';
@@ -82,6 +88,17 @@ import { CollectionsController } from './interface/collections.controller.js';
       inject: [COLLECTION_REPOSITORY, CLOCK],
       useFactory: (repo: CollectionRepository, clock: Clock) =>
         new UpdateCustomFields(repo, randomKeyGenerator, clock),
+    },
+    {
+      provide: COLLECTION_STATS_READER,
+      inject: [DRIZZLE],
+      useFactory: (db: Database) => new DrizzleCollectionStatsReader(db),
+    },
+    {
+      provide: GetCollectionStats,
+      inject: [COLLECTION_REPOSITORY, COLLECTION_STATS_READER, CLOCK],
+      useFactory: (repo: CollectionRepository, reader: CollectionStatsReader, clock: Clock) =>
+        new GetCollectionStats(repo, reader, clock),
     },
     {
       provide: DeleteCollection,

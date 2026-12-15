@@ -334,7 +334,8 @@
       "loadMore": "Cargar más",
       "count": "{{count}} ítems en pantalla",
       "back": "Volver a la colección",
-      "customFields": "Campos propios"
+      "customFields": "Campos propios",
+      "stats": "Estadísticas"
     }
   },
   "items": {
@@ -507,5 +508,25 @@
       "delete": "No se ha podido borrar la foto. Inténtalo de nuevo.",
       "generic": "No se ha podido subir la foto. Inténtalo de nuevo."
     }
+  },
+  "stats": {
+    "title": "Estadísticas",
+    "summary": "Resumen",
+    "items": "Ítems",
+    "units": "Unidades",
+    "spent": "Gastado",
+    "currencyNote": "Cada moneda se suma por separado: no se convierten entre sí.",
+    "byStatus": "Por estado",
+    "byKind": "Por clase",
+    "byPlatform": "Por plataforma",
+    "byGrade": "Por estado de conservación",
+    "noPlatform": "Sin plataforma",
+    "noCondition": "Sin estado indicado",
+    "unknown": "Otro",
+    "addedByMonth": "Altas en los últimos 12 meses",
+    "showTable": "Ver como tabla",
+    "month": "Mes",
+    "added": "Ítems añadidos",
+    "empty": "Aún no hay nada que contar: añade ítems y aquí verás el resumen."
   }
 }

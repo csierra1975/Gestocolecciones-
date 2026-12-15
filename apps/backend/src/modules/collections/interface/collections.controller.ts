@@ -19,6 +19,7 @@ import {
   type UpdateCustomFieldsRequest,
   type Collection as CollectionDto,
   type CollectionList,
+  type CollectionStats as CollectionStatsDto,
   type CreateCollectionRequest,
   type UpdateCollectionRequest,
 } from '@gestocolecciones/contracts';
@@ -34,6 +35,7 @@ import { ZodValidationPipe } from '../../../shared-kernel/interface/http/zod-val
 import { CreateCollection } from '../application/create-collection.use-case.js';
 import { DeleteCollection } from '../application/delete-collection.use-case.js';
 import { GetCollection } from '../application/get-collection.use-case.js';
+import { GetCollectionStats } from '../application/get-collection-stats.use-case.js';
 import { ListCollections } from '../application/list-collections.use-case.js';
 import { UpdateCustomFields } from '../application/update-custom-fields.use-case.js';
 import { UpdateCollection } from '../application/update-collection.use-case.js';
@@ -52,6 +54,7 @@ export class CollectionsController {
     @Inject(UpdateCollection) private readonly updateCollection: UpdateCollection,
     @Inject(UpdateCustomFields) private readonly updateCustomFields: UpdateCustomFields,
     @Inject(DeleteCollection) private readonly deleteCollection: DeleteCollection,
+    @Inject(GetCollectionStats) private readonly getStats: GetCollectionStats,
   ) {}
 
   @Get()
@@ -103,6 +106,26 @@ export class CollectionsController {
       }),
     );
     return withEtag(reply, updated);
+  }
+
+  @Get(':collectionId/stats')
+  async stats(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('collectionId', collectionId) id: string,
+  ): Promise<CollectionStatsDto> {
+    const stats = unwrapOrThrow(
+      await this.getStats.execute({ userId: user.userId, collectionId: id }),
+    );
+    return {
+      ...stats,
+      byStatus: [...stats.byStatus],
+      byKind: [...stats.byKind],
+      byPlatform: [...stats.byPlatform],
+      byGrade: [...stats.byGrade],
+      spent: [...stats.spent],
+      customMoney: stats.customMoney.map(({ key, totals }) => ({ key, totals: [...totals] })),
+      addedByMonth: [...stats.addedByMonth],
+    };
   }
 
   @Put(':collectionId/custom-fields')
