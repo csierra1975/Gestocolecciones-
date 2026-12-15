@@ -6,5 +6,5 @@ export interface CurrentUser {
   emailVerified: boolean;
   id: string;
   locale: 'es' | 'en';
-  role: 'user' | 'admin';
+  role: 'user' | 'moderator' | 'admin';
 }
