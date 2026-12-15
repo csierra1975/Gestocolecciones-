@@ -20,7 +20,7 @@ export const ITEMS_OPERATIONS: readonly ApiOperation[] = [
     tag,
     summary: 'Ítems de una colección propia con filtros, orden y paginación por cursor',
     queryNote:
-      'Filtros por campos específicos del tipo con el prefijo `attr.` (p. ej. `attr.region=pal`, `attr.hasManual=true`, `attr.languages=es`). Las claves se validan contra el esquema: una clave desconocida da 400 `unknown_field`.',
+      'Filtros por campos específicos del tipo con el prefijo `attr.` (p. ej. `attr.region=pal`, `attr.hasManual=true`, `attr.languages=es`). Las claves se validan contra el esquema: una clave desconocida da 400 `unknown_field`. Los campos propios de la colección se filtran igual con el prefijo `cf.` y su clave (p. ej. `cf.cf_a1b2c3d4=o_x9y8z7w6`). Entre los dos prefijos se admiten como mucho 10 filtros.',
     auth: 'bearer',
     query: listItemsQuerySchema,
     responses: {

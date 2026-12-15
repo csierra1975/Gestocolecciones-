@@ -131,6 +131,9 @@ export type ItemSortField = z.infer<typeof itemSortFieldSchema>;
 /** Prefijo de los filtros por campos específicos en la URL: `attr.region=pal`. */
 export const ATTRIBUTE_FILTER_PREFIX = 'attr.';
 
+/** Prefijo de los filtros por campos propios de la colección: `cf.cf_a1b2c3d4=o_x9y8z7w6`. */
+export const CUSTOM_FIELD_FILTER_PREFIX = 'cf.';
+
 /**
  * GET /collections/{collectionId}/items. Además de estos parámetros admite filtros por campos
  * específicos con el prefijo `attr.` (p. ej. `attr.region=pal&attr.hasManual=true`).

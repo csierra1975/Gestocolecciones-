@@ -1,4 +1,5 @@
 import { and, asc, desc, eq, sql, type SQL } from 'drizzle-orm';
+import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import type { Database } from '../../../../infrastructure/database/database.types.js';
 import { Money } from '../../../../shared-kernel/domain/money.js';
 import type { ItemPage, ItemPageRequest, ItemReader } from '../../application/ports/item-reader.js';
@@ -113,13 +114,21 @@ function toSql(spec: ItemSpec): SQL {
       return eq(items.status, spec.status);
     case 'titleMatches':
       return sql`f_unaccent(lower(${items.title})) like '%' || f_unaccent(lower(${escapeLike(spec.text)})) || '%'`;
-    case 'attributeContains': {
-      // Contención JSONB (usa el índice GIN): igualdad para valores y pertenencia para listas.
-      const scalar = JSON.stringify({ [spec.key]: spec.value });
-      const list = JSON.stringify({ [spec.key]: [spec.value] });
-      return sql`(${items.attributes} @> ${scalar}::jsonb or ${items.attributes} @> ${list}::jsonb)`;
-    }
+    case 'attributeContains':
+      return jsonbContains(items.attributes, spec.key, spec.value);
+    case 'customValueContains':
+      return jsonbContains(items.customValues, spec.key, spec.value);
   }
+}
+
+/**
+ * Contención JSONB (usa el índice GIN): igualdad para valores y pertenencia para listas. La
+ * clave y el valor van como parámetro JSON, nunca concatenados en el SQL.
+ */
+function jsonbContains(column: AnyPgColumn, key: string, value: unknown): SQL {
+  const scalar = JSON.stringify({ [key]: value });
+  const list = JSON.stringify({ [key]: [value] });
+  return sql`(${column} @> ${scalar}::jsonb or ${column} @> ${list}::jsonb)`;
 }
 
 function escapeLike(text: string): string {

@@ -1,14 +1,13 @@
 import { ValidationError, type NotFoundError } from '../../../shared-kernel/domain/domain-error.js';
 import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
 import type {
-  FieldDefinition,
   FieldValues,
   ValidateFieldValues,
   ValidateItemAttributes,
 } from '../../type-system/index.js';
 import type { Collection } from '../domain/collection.js';
-import type { CustomField } from '../domain/custom-field.js';
 import type { ItemContext } from '../domain/item.js';
+import { customFieldDefinition } from './custom-field-definitions.js';
 
 /** Búsqueda de plataformas del catálogo (la implementa FindPlatform del módulo catalog). */
 export interface PlatformLookup {
@@ -46,7 +45,7 @@ export class ItemContextResolver {
       attributes,
     });
     const custom = this.validateCustomValues.execute({
-      fields: collection.customFields.map(toFieldDefinition),
+      fields: collection.customFields.map(customFieldDefinition),
       values: customValues,
       path: 'customValues',
     });
@@ -87,20 +86,4 @@ export class ItemContextResolver {
       },
     });
   }
-}
-
-/** El motor de validación trabaja con definiciones; la etiqueta de la persona no le afecta. */
-function toFieldDefinition(field: CustomField): FieldDefinition {
-  return {
-    key: field.key,
-    labelKey: field.label,
-    dataType: field.dataType,
-    required: field.required,
-    ...(field.options
-      ? {
-          options: field.options.map((option) => ({ value: option.value, labelKey: option.label })),
-        }
-      : {}),
-    ...(field.constraints ? { constraints: field.constraints } : {}),
-  };
 }

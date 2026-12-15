@@ -9,6 +9,7 @@ import { ITEM_STATUSES, type ItemStatus } from '../domain/item.js';
 import {
   and,
   attributeContains,
+  customValueContains,
   inCollection,
   ofKind,
   onPlatform,
@@ -20,6 +21,7 @@ import {
   type ItemSpec,
 } from '../domain/item-specification.js';
 import { collectionNotFound } from './collection-errors.js';
+import { customFieldDefinition } from './custom-field-definitions.js';
 import type { ItemPage, ItemReader } from './ports/item-reader.js';
 import type { CollectionRepository } from './ports/collection-repository.js';
 
@@ -33,6 +35,8 @@ export interface ItemFilters {
   readonly q?: string;
   /** Filtros por campos específicos: clave del campo y valor tal como llega en la URL. */
   readonly attributes?: Readonly<Record<string, string>>;
+  /** Filtros por campos propios de la colección (`cf.<clave>` en la URL). */
+  readonly customValues?: Readonly<Record<string, string>>;
 }
 
 export interface ListItemsQuery {
@@ -42,6 +46,14 @@ export interface ListItemsQuery {
   readonly sort: ItemSort;
   readonly limit: number;
   readonly after?: ItemCursor;
+}
+
+interface FieldFilter {
+  readonly key: string;
+  readonly raw: string;
+  readonly prefix: 'attr' | 'cf';
+  readonly fields: readonly FieldDefinition[];
+  readonly spec: (key: string, value: unknown) => ItemSpec;
 }
 
 type Parsed = { ok: true; value: unknown } | { ok: false; code: string };
@@ -80,8 +92,9 @@ function numeric(raw: string): Parsed {
 
 /**
  * Listado de ítems de una colección propia con filtros combinables, orden y paginación por
- * cursor. Las claves de atributos se validan contra el esquema del tipo antes de llegar al
- * repositorio, así que nunca se consulta una clave arbitraria del usuario.
+ * cursor. Las claves de atributos se validan contra el esquema del tipo, y las de campos propios
+ * contra la definición de la colección, antes de llegar al repositorio: nunca se consulta una
+ * clave arbitraria del usuario.
  */
 export class ListItems {
   constructor(
@@ -98,7 +111,7 @@ export class ListItems {
 
     const issues: FieldIssue[] = [];
     const specs: ItemSpec[] = [ownedBy(query.userId), inCollection(collection.id)];
-    const { kind, platformId, status, q, attributes = {} } = query.filters;
+    const { kind, platformId, status, q, attributes = {}, customValues = {} } = query.filters;
 
     let fields = type.value.kinds.flatMap((k) => k.fields);
     if (kind !== undefined) {
@@ -124,21 +137,38 @@ export class ListItems {
       else specs.push(titleMatches(text));
     }
 
-    const entries = Object.entries(attributes);
-    if (entries.length > MAX_ATTRIBUTE_FILTERS) {
+    // Los filtros por campos (del tipo y propios) comparten el límite.
+    const filters: FieldFilter[] = [
+      ...Object.entries(attributes).map(([key, raw]) => ({
+        key,
+        raw,
+        prefix: 'attr' as const,
+        fields,
+        spec: attributeContains,
+      })),
+      ...Object.entries(customValues).map(([key, raw]) => ({
+        key,
+        raw,
+        prefix: 'cf' as const,
+        fields: collection.customFields.map(customFieldDefinition),
+        spec: customValueContains,
+      })),
+    ];
+    if (filters.length > MAX_ATTRIBUTE_FILTERS) {
       issues.push({ path: 'attr', code: 'too_many_filters' });
     }
-    for (const [key, raw] of entries.slice(0, MAX_ATTRIBUTE_FILTERS)) {
-      const field = fields.find((f) => f.key === key);
+    for (const filter of filters.slice(0, MAX_ATTRIBUTE_FILTERS)) {
+      const path = `${filter.prefix}.${filter.key}`;
+      const field = filter.fields.find((f) => f.key === filter.key);
       const parser = field ? FILTER_PARSERS[field.dataType] : undefined;
       if (!field) {
-        issues.push({ path: `attr.${key}`, code: 'unknown_field' });
+        issues.push({ path, code: 'unknown_field' });
       } else if (!parser) {
-        issues.push({ path: `attr.${key}`, code: 'unsupported_filter' });
+        issues.push({ path, code: 'unsupported_filter' });
       } else {
-        const parsed = parser(raw, field);
-        if (parsed.ok) specs.push(attributeContains(key, parsed.value));
-        else issues.push({ path: `attr.${key}`, code: parsed.code });
+        const parsed = parser(filter.raw, field);
+        if (parsed.ok) specs.push(filter.spec(filter.key, parsed.value));
+        else issues.push({ path, code: parsed.code });
       }
     }
     if (issues.length > 0) return err(new ValidationError(issues));

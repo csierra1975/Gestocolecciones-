@@ -394,7 +394,8 @@
       "search": "Buscar por título",
       "all": "Todos",
       "sort": "Ordenar por",
-      "clear": "Quitar filtros"
+      "clear": "Quitar filtros",
+      "exact": "Valor exacto"
     },
     "sort": {
       "newest": "Más recientes",

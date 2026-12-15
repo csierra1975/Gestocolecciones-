@@ -14,6 +14,7 @@ import {
 } from '@nestjs/common';
 import {
   ATTRIBUTE_FILTER_PREFIX,
+  CUSTOM_FIELD_FILTER_PREFIX,
   createItemRequestSchema,
   listItemsQuerySchema,
   type ItemPage,
@@ -64,10 +65,14 @@ export class ItemsController {
     @Query() rawQuery: Record<string, unknown>,
   ): Promise<ItemPage> {
     const attributes: Record<string, string> = {};
+    const customValues: Record<string, string> = {};
     const rest: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(rawQuery)) {
       if (key.startsWith(ATTRIBUTE_FILTER_PREFIX)) {
         attributes[key.slice(ATTRIBUTE_FILTER_PREFIX.length)] = attributeValuePipe.transform(value);
+      } else if (key.startsWith(CUSTOM_FIELD_FILTER_PREFIX)) {
+        customValues[key.slice(CUSTOM_FIELD_FILTER_PREFIX.length)] =
+          attributeValuePipe.transform(value);
       } else {
         rest[key] = value;
       }
@@ -83,6 +88,7 @@ export class ItemsController {
           ...(query.status ? { status: query.status } : {}),
           ...(query.q ? { q: query.q } : {}),
           attributes,
+          customValues,
         },
         sort: { field: query.sort, direction: query.order },
         limit: query.limit,

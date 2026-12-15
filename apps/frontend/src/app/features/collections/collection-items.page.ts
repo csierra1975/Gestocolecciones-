@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject, input, type OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  type OnInit,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
@@ -9,6 +16,7 @@ import { toneClass, toneFor } from '../../shared/ui/tone';
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
 import { CollectionItemsStore } from './collection-items.store';
 import { errorKey, isNotFound } from './feedback';
+import { customFieldDefinitions } from './item-form-model';
 import { ItemFiltersComponent } from './ui/item-filters.component';
 import { ItemListComponent } from './ui/item-list.component';
 
@@ -83,6 +91,7 @@ import { ItemListComponent } from './ui/item-list.component';
             <app-item-filters
               class="panel"
               [kinds]="store.type()?.kinds ?? []"
+              [customFields]="customFields()"
               [platforms]="store.platforms()"
               [query]="store.query()"
               (queryChange)="search($event)"
@@ -206,6 +215,7 @@ export class CollectionItemsPage implements OnInit {
   readonly collectionId = input.required<string>();
 
   protected readonly store = inject(CollectionItemsStore);
+  protected readonly customFields = computed(() => customFieldDefinitions(this.store.collection()));
   protected readonly errorKey = errorKey;
   protected readonly toneOf = (id: string): string => toneClass(toneFor(id));
   protected readonly isNotFound = isNotFound;
