@@ -166,6 +166,9 @@ describe('PublicProfilePage', () => {
       (await vi.waitFor(() => http.expectOne(`${API}/profiles/ada_retro/follow`))).flush({
         following: false,
       });
+      (await vi.waitFor(() => http.expectOne(`${API}/profiles/ada_retro/block`))).flush({
+        blocked: false,
+      });
 
       await user.click(await screen.findByRole('button', { name: 'Seguir' }));
       const put = http.expectOne(`${API}/profiles/ada_retro/follow`);
@@ -182,6 +185,34 @@ describe('PublicProfilePage', () => {
       del.flush(null, { status: 204, statusText: 'No Content' });
       expect(await screen.findByRole('button', { name: 'Seguir' })).toBeTruthy();
       expect(screen.getByRole('link', { name: '3' })).toBeTruthy();
+    });
+
+    it('permite bloquear y desbloquear y ofrece denunciar a la persona', async () => {
+      const user = userEvent.setup();
+      const http = await setup('ada_retro');
+      TestBed.inject(SessionStore).start(aSession());
+      await flushProfile(http);
+      (await vi.waitFor(() => http.expectOne(`${API}/me/profile`))).flush(mine('bob'));
+      (await vi.waitFor(() => http.expectOne(`${API}/profiles/ada_retro/follow`))).flush({
+        following: false,
+      });
+      (await vi.waitFor(() => http.expectOne(`${API}/profiles/ada_retro/block`))).flush({
+        blocked: false,
+      });
+      expect(await screen.findByRole('button', { name: 'Denunciar' })).toBeTruthy();
+      expect(screen.getByRole('link', { name: 'Enviar mensaje' }).getAttribute('href')).toBe(
+        '/messages?to=ada_retro',
+      );
+
+      await user.click(await screen.findByRole('button', { name: 'Bloquear' }));
+      const put = http.expectOne(`${API}/profiles/ada_retro/block`);
+      expect(put.request.method).toBe('PUT');
+      put.flush(null, { status: 204, statusText: 'No Content' });
+      await user.click(await screen.findByRole('button', { name: 'Desbloquear' }));
+      const del = http.expectOne(`${API}/profiles/ada_retro/block`);
+      expect(del.request.method).toBe('DELETE');
+      del.flush(null, { status: 204, statusText: 'No Content' });
+      expect(await screen.findByRole('button', { name: 'Bloquear' })).toBeTruthy();
     });
 
     it('en el perfil propio ofrece editarlo en lugar de seguir', async () => {
@@ -205,6 +236,9 @@ describe('PublicProfilePage', () => {
       );
       (await vi.waitFor(() => http.expectOne(`${API}/profiles/ada_retro/follow`))).flush({
         following: false,
+      });
+      (await vi.waitFor(() => http.expectOne(`${API}/profiles/ada_retro/block`))).flush({
+        blocked: false,
       });
       await user.click(await screen.findByRole('button', { name: 'Seguir' }));
       http

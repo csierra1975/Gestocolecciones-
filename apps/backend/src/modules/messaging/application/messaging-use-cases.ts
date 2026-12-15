@@ -12,7 +12,7 @@ import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
 import { Conversation } from '../domain/conversation.js';
 import { Message } from '../domain/message.js';
 import { countLinks } from '../domain/message-body.js';
-import type { Directory, PersonRef } from './ports/directory.js';
+import type { Blocks, Directory, PersonRef } from './ports/directory.js';
 import type { Cursor, MessagingRepository, Page } from './ports/messaging-repository.js';
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -43,6 +43,7 @@ class MessageSender {
   constructor(
     private readonly repository: MessagingRepository,
     private readonly directory: Directory,
+    private readonly blocks: Blocks,
     private readonly limiter: RateLimiter,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
@@ -58,6 +59,10 @@ class MessageSender {
     existing: Conversation | null;
     rawBody: string;
   }): Promise<Result<{ conversation: Conversation; message: Message }, SendError>> {
+    // Un bloqueo en cualquier sentido impide escribir, sin decir quién bloqueó a quién.
+    if (await this.blocks.areBlocked(command.sender.userId, command.recipient.userId)) {
+      return err(new ForbiddenError('message_not_allowed'));
+    }
     const now = this.clock.now();
     const conversationId = command.existing?.id ?? this.ids.next();
     const created = Message.create({
@@ -137,11 +142,12 @@ export class StartConversation {
   constructor(
     private readonly repository: MessagingRepository,
     private readonly directory: Directory,
+    blocks: Blocks,
     limiter: RateLimiter,
     ids: IdGenerator,
     clock: Clock,
   ) {
-    this.sender = new MessageSender(repository, directory, limiter, ids, clock);
+    this.sender = new MessageSender(repository, directory, blocks, limiter, ids, clock);
   }
 
   async execute(command: {
@@ -184,11 +190,12 @@ export class SendMessage {
   constructor(
     private readonly repository: MessagingRepository,
     private readonly directory: Directory,
+    blocks: Blocks,
     limiter: RateLimiter,
     ids: IdGenerator,
     clock: Clock,
   ) {
-    this.sender = new MessageSender(repository, directory, limiter, ids, clock);
+    this.sender = new MessageSender(repository, directory, blocks, limiter, ids, clock);
   }
 
   async execute(command: {

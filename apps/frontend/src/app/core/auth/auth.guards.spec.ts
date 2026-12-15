@@ -7,7 +7,7 @@ import {
   type UrlTree,
 } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { authGuard, guestGuard } from './auth.guards';
+import { authGuard, guestGuard, moderatorGuard } from './auth.guards';
 import { SESSION_REFRESHER } from './session-refresher';
 import { aSession } from './session.testing';
 import { SessionStore } from './session.store';
@@ -69,5 +69,30 @@ describe('guards de autenticación', () => {
 
   it('sin sesión, las pantallas de invitado se muestran', async () => {
     await expect(runGuestGuard()).resolves.toBe(true);
+  });
+
+  describe('moderatorGuard', () => {
+    const run = (url: string) =>
+      TestBed.runInInjectionContext(() => moderatorGuard(route, state(url))) as Promise<
+        boolean | UrlTree
+      >;
+    const as = (role: 'user' | 'moderator' | 'admin') =>
+      TestBed.inject(SessionStore).start(aSession({ user: { ...aSession().user, role } }));
+
+    it('sin sesión manda al login', async () => {
+      expect(serialize(await run('/moderation'))).toBe('/auth/login?returnUrl=%2Fmoderation');
+    });
+
+    it('una persona normal vuelve al inicio', async () => {
+      as('user');
+      expect(serialize(await run('/moderation'))).toBe('/');
+    });
+
+    it('moderación y administración pasan', async () => {
+      as('moderator');
+      await expect(run('/moderation')).resolves.toBe(true);
+      as('admin');
+      await expect(run('/moderation')).resolves.toBe(true);
+    });
   });
 });

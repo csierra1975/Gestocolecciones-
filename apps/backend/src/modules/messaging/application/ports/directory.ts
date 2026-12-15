@@ -13,3 +13,10 @@ export interface Directory {
 }
 
 export const DIRECTORY = Symbol('Directory');
+
+/** Si alguna de las dos personas bloquea a la otra (lo sabe `moderation`). */
+export interface Blocks {
+  areBlocked(firstId: string, secondId: string): Promise<boolean>;
+}
+
+export const BLOCKS = Symbol('Blocks');

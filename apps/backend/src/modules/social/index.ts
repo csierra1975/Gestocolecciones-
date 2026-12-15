@@ -7,3 +7,5 @@ export { RATING_REPOSITORY } from './application/ports/rating-repository.js';
 export { SOCIAL_OPERATIONS } from './interface/social.openapi.js';
 // Evento que notifications convierte en un aviso.
 export type { CommentPosted } from './domain/social-events.js';
+// Casos de uso que moderation usa para denunciar y retirar comentarios.
+export { FindComment, RemoveComment } from './application/comment-use-cases.js';

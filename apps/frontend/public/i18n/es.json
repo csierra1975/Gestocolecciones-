@@ -10,7 +10,8 @@
     "portal": "Novedades",
     "feed": "Tu feed",
     "notifications": "Avisos",
-    "messages": "Mensajes"
+    "messages": "Mensajes",
+    "moderation": "Moderación"
   },
   "home": {
     "title": "Bienvenido",
@@ -803,5 +804,102 @@
       "message_flagged_as_spam": "Este mensaje parece spam y no se ha enviado.",
       "too_many_requests": "Has llegado al límite de mensajes de hoy. Inténtalo más tarde."
     }
+  },
+  "moderation": {
+    "title": "Moderación",
+    "intro": "Denuncias de la comunidad, las más antiguas primero. Cada acceso queda registrado.",
+    "tabs": "Estado",
+    "empty": "No hay denuncias aquí.",
+    "view": "Ver en contexto",
+    "note": "Nota (opcional)",
+    "dismiss": "Descartar",
+    "action": "Hay infracción",
+    "actionComment": "Hay infracción: retirar comentario",
+    "reporter": "Denuncia",
+    "owner": "Responsable",
+    "resolvedBy": "Resuelta por",
+    "block": "Bloquear",
+    "unblock": "Desbloquear",
+    "tab": {
+      "open": "Abiertas",
+      "dismissed": "Descartadas",
+      "actioned": "Con infracción",
+      "audit": "Diario"
+    },
+    "kinds": {
+      "comment": "Comentario",
+      "collection": "Colección",
+      "item": "Ítem",
+      "user": "Persona"
+    },
+    "reasons": {
+      "spam": "Spam",
+      "harassment": "Acoso o insultos",
+      "inappropriate": "Contenido inapropiado",
+      "illegal": "Contenido ilegal",
+      "other": "Otro motivo"
+    },
+    "audit": {
+      "list_reports": "Abrió la cola",
+      "view_report": "Abrió una denuncia",
+      "resolve_report": "Cerró una denuncia",
+      "view_audit": "Leyó el diario"
+    },
+    "report": {
+      "button": "Denunciar",
+      "collection": "Denunciar la colección",
+      "item": "Denunciar el ítem",
+      "user": "Denunciar",
+      "title": "Denunciar",
+      "reason": "¿Qué ocurre?",
+      "details": "Cuéntanos más (opcional)",
+      "send": "Enviar denuncia",
+      "close": "Cerrar",
+      "thanks": "Gracias, la revisaremos.",
+      "rules": "Normas de la comunidad"
+    },
+    "errors": {
+      "already_reported": "Ya has denunciado esto y sigue en revisión.",
+      "cannot_report_own": "No puedes denunciar tu propio contenido.",
+      "target_not_found": "Eso ya no está disponible.",
+      "text_too_long": "El texto es demasiado largo.",
+      "too_many_requests": "Has enviado demasiadas denuncias. Inténtalo más tarde."
+    },
+    "blocks": {
+      "title": "Personas bloqueadas",
+      "intro": "Las personas bloqueadas no pueden escribirte ni tú a ellas.",
+      "empty": "No has bloqueado a nadie.",
+      "link": "Personas bloqueadas"
+    }
+  },
+  "rules": {
+    "title": "Normas de la comunidad",
+    "intro": "Gestocolecciones es un sitio para compartir colecciones y hablar de ellas. Estas normas valen para todo lo que se publica.",
+    "items": {
+      "respect": {
+        "title": "Respeto.",
+        "text": "Nada de insultos, acoso, amenazas ni discriminación."
+      },
+      "spam": {
+        "title": "Sin spam.",
+        "text": "No se envían enlaces comerciales, ofertas repetidas ni mensajes masivos."
+      },
+      "legal": {
+        "title": "Contenido propio y legal.",
+        "text": "No se publica nada ilegal ni que vulnere derechos de terceros."
+      },
+      "impersonation": {
+        "title": "Sin suplantaciones.",
+        "text": "Nadie se hace pasar por otra persona o proyecto."
+      },
+      "privacy": {
+        "title": "Privacidad.",
+        "text": "No se publican datos personales de otras personas."
+      }
+    },
+    "reportTitle": "Cómo denunciar",
+    "reportText": "Desde un comentario, una colección, un ítem o un perfil puedes denunciar eligiendo un motivo. También puedes bloquear a alguien desde su perfil.",
+    "removalTitle": "Qué pasa después",
+    "removalText": "Quien modera revisa cada denuncia. Si hay infracción, los comentarios se retiran al momento; en lo demás se pide a la persona responsable que lo corrija y, si no lo hace, lo gestiona la administración. Quien modera nunca lee mensajes privados."
   }
 }

@@ -10,7 +10,8 @@
     "portal": "What's new",
     "feed": "Your feed",
     "notifications": "Notifications",
-    "messages": "Messages"
+    "messages": "Messages",
+    "moderation": "Moderation"
   },
   "home": {
     "title": "Welcome",
@@ -803,5 +804,102 @@
       "message_flagged_as_spam": "This message looks like spam and was not sent.",
       "too_many_requests": "You have reached today’s message limit. Try again later."
     }
+  },
+  "moderation": {
+    "title": "Moderation",
+    "intro": "Community reports, oldest first. Every access is logged.",
+    "tabs": "Status",
+    "empty": "There are no reports here.",
+    "view": "View in context",
+    "note": "Note (optional)",
+    "dismiss": "Dismiss",
+    "action": "Violation found",
+    "actionComment": "Violation found: remove comment",
+    "reporter": "Reported by",
+    "owner": "Responsible",
+    "resolvedBy": "Resolved by",
+    "block": "Block",
+    "unblock": "Unblock",
+    "tab": {
+      "open": "Open",
+      "dismissed": "Dismissed",
+      "actioned": "Violations",
+      "audit": "Log"
+    },
+    "kinds": {
+      "comment": "Comment",
+      "collection": "Collection",
+      "item": "Item",
+      "user": "Person"
+    },
+    "reasons": {
+      "spam": "Spam",
+      "harassment": "Harassment or insults",
+      "inappropriate": "Inappropriate content",
+      "illegal": "Illegal content",
+      "other": "Something else"
+    },
+    "audit": {
+      "list_reports": "Opened the queue",
+      "view_report": "Opened a report",
+      "resolve_report": "Closed a report",
+      "view_audit": "Read the log"
+    },
+    "report": {
+      "button": "Report",
+      "collection": "Report the collection",
+      "item": "Report the item",
+      "user": "Report",
+      "title": "Report",
+      "reason": "What is happening?",
+      "details": "Tell us more (optional)",
+      "send": "Send report",
+      "close": "Close",
+      "thanks": "Thank you, we will review it.",
+      "rules": "Community rules"
+    },
+    "errors": {
+      "already_reported": "You already reported this and it is still under review.",
+      "cannot_report_own": "You cannot report your own content.",
+      "target_not_found": "That is no longer available.",
+      "text_too_long": "The text is too long.",
+      "too_many_requests": "You have sent too many reports. Try again later."
+    },
+    "blocks": {
+      "title": "Blocked people",
+      "intro": "Blocked people cannot message you and you cannot message them.",
+      "empty": "You have not blocked anyone.",
+      "link": "Blocked people"
+    }
+  },
+  "rules": {
+    "title": "Community rules",
+    "intro": "Gestocolecciones is a place to share collections and talk about them. These rules apply to everything that is posted.",
+    "items": {
+      "respect": {
+        "title": "Respect.",
+        "text": "No insults, harassment, threats or discrimination."
+      },
+      "spam": {
+        "title": "No spam.",
+        "text": "No commercial links, repeated offers or mass messages."
+      },
+      "legal": {
+        "title": "Your own, legal content.",
+        "text": "Nothing illegal or that infringes the rights of others."
+      },
+      "impersonation": {
+        "title": "No impersonation.",
+        "text": "Nobody pretends to be another person or project."
+      },
+      "privacy": {
+        "title": "Privacy.",
+        "text": "No personal data of other people."
+      }
+    },
+    "reportTitle": "How to report",
+    "reportText": "From a comment, collection, item or profile you can report it by choosing a reason. You can also block someone from their profile.",
+    "removalTitle": "What happens next",
+    "removalText": "Moderators review every report. If there is a violation, comments are removed right away; for anything else the person responsible is asked to fix it and, if they do not, administrators handle it. Moderators never read private messages."
   }
 }
