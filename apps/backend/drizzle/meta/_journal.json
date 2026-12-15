@@ -176,6 +176,13 @@
       "when": 1797343722973,
       "tag": "0024_messaging",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797344514157,
+      "tag": "0025_moderation",
+      "breakpoints": true
     }
   ]
 }

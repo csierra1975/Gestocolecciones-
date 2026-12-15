@@ -58,6 +58,16 @@ import {
   LIKE_REPOSITORY,
   RATING_REPOSITORY,
 } from '../../src/modules/social/index.js';
+import {
+  AUDIT_LOG,
+  BLOCK_REPOSITORY,
+  REPORT_REPOSITORY,
+} from '../../src/modules/moderation/index.js';
+import {
+  InMemoryAuditLog,
+  InMemoryBlockRepository,
+  InMemoryReportRepository,
+} from '../../src/modules/moderation/testing/in-memory-moderation.js';
 import { MESSAGING_REPOSITORY } from '../../src/modules/messaging/index.js';
 import { InMemoryMessagingRepository } from '../../src/modules/messaging/testing/in-memory-messaging-repository.js';
 import { InMemoryCommentRepository } from '../../src/modules/social/testing/in-memory-comment-repository.js';
@@ -231,6 +241,12 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(likes)
     .overrideProvider(RATING_REPOSITORY)
     .useValue(ratings)
+    .overrideProvider(REPORT_REPOSITORY)
+    .useValue(new InMemoryReportRepository())
+    .overrideProvider(BLOCK_REPOSITORY)
+    .useValue(new InMemoryBlockRepository())
+    .overrideProvider(AUDIT_LOG)
+    .useValue(new InMemoryAuditLog())
     .overrideProvider(MESSAGING_REPOSITORY)
     .useValue(new InMemoryMessagingRepository())
     .overrideProvider(OUTBOX_REPOSITORY)

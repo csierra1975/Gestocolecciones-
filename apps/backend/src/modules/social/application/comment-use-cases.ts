@@ -162,3 +162,12 @@ export class RemoveComment {
     return ok(undefined);
   }
 }
+
+/** Un comentario por su id (para que moderation pueda denunciarlo y retirarlo). */
+export class FindComment {
+  constructor(private readonly comments: CommentRepository) {}
+
+  async execute(query: { commentId: string }): Promise<Comment | null> {
+    return this.comments.findById(query.commentId);
+  }
+}

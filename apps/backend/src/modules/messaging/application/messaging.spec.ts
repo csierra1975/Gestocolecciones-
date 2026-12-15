@@ -12,7 +12,7 @@ import {
   SendMessage,
   StartConversation,
 } from './messaging-use-cases.js';
-import type { Directory, PersonRef } from './ports/directory.js';
+import type { Blocks, Directory, PersonRef } from './ports/directory.js';
 
 const ADA = '00000000-0000-7000-8000-000000000001';
 const BOB = '00000000-0000-7000-8000-000000000002';
@@ -30,10 +30,20 @@ class FakeDirectory implements Directory {
   }
 }
 
+class FakeBlocks implements Blocks {
+  readonly pairs = new Set<string>();
+  areBlocked(first: string, second: string) {
+    return Promise.resolve(
+      this.pairs.has(`${first}>${second}`) || this.pairs.has(`${second}>${first}`),
+    );
+  }
+}
+
 function setup() {
   const clock = new FixedClock(new Date('2026-06-01T10:00:00.000Z'));
   const repository = new InMemoryMessagingRepository();
   const directory = new FakeDirectory();
+  const blocks = new FakeBlocks();
   const limiter = new InMemoryRateLimiter(clock);
   const ids = new SequentialIdGenerator('00000000-0000-7000-8000-0000000000');
   const old = new Date('2026-01-01T00:00:00.000Z');
@@ -54,9 +64,10 @@ function setup() {
   return {
     clock,
     directory,
+    blocks,
     repository,
-    start: new StartConversation(repository, directory, limiter, ids, clock),
-    send: new SendMessage(repository, directory, limiter, ids, clock),
+    start: new StartConversation(repository, directory, blocks, limiter, ids, clock),
+    send: new SendMessage(repository, directory, blocks, limiter, ids, clock),
     list: new ListConversations(repository, directory),
     messages: new ListMessages(repository),
     read: new MarkConversationRead(repository, clock),
@@ -218,5 +229,31 @@ describe('escribir, listar y leer', () => {
       ),
     ).toBe('recipient_unavailable');
     expect((await s.list.execute({ userId: ADA, limit: 10 })).views).toEqual([]);
+  });
+});
+
+describe('bloqueos', () => {
+  it('un bloqueo en cualquier sentido impide abrir y escribir, sin decir quién bloqueó', async () => {
+    const s = setup();
+    const opened = await s.start.execute({ userId: ADA, handle: 'bob', body: 'hola' });
+    if (!opened.ok) throw new Error('debería abrirse');
+    s.blocks.pairs.add(`${BOB}>${ADA}`);
+    expect(codeOf(await s.start.execute({ userId: ADA, handle: 'bob', body: 'otra vez' }))).toBe(
+      'message_not_allowed',
+    );
+    expect(codeOf(await s.start.execute({ userId: BOB, handle: 'ada', body: 'hola' }))).toBe(
+      'message_not_allowed',
+    );
+    expect(
+      codeOf(
+        await s.send.execute({
+          userId: ADA,
+          conversationId: opened.value.view.conversation.id,
+          body: 'x',
+        }),
+      ),
+    ).toBe('message_not_allowed');
+    s.blocks.pairs.clear();
+    expect((await s.start.execute({ userId: ADA, handle: 'bob', body: 'ya sí' })).ok).toBe(true);
   });
 });

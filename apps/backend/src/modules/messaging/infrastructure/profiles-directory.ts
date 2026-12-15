@@ -1,5 +1,6 @@
+import type { AreBlocked } from '../../moderation/index.js';
 import type { FindProfiles, GetPublicProfile } from '../../profiles/index.js';
-import type { Directory, PersonRef } from '../application/ports/directory.js';
+import type { Blocks, Directory, PersonRef } from '../application/ports/directory.js';
 
 /** Perfiles públicos, a través de los casos de uso que exporta profiles. */
 export class ProfilesDirectory implements Directory {
@@ -26,4 +27,13 @@ function toPerson(p: {
   createdAt: Date;
 }): PersonRef {
   return { userId: p.userId, handle: p.handle, displayName: p.displayName, since: p.createdAt };
+}
+
+/** Bloqueos, a través del caso de uso que exporta moderation. */
+export class ModerationBlocks implements Blocks {
+  constructor(private readonly query: AreBlocked) {}
+
+  areBlocked(firstId: string, secondId: string): Promise<boolean> {
+    return this.query.execute({ firstId, secondId });
+  }
 }

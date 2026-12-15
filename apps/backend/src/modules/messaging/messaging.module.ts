@@ -9,6 +9,7 @@ import {
   RATE_LIMITER,
   type RateLimiter,
 } from '../../shared-kernel/application/ports/rate-limiter.js';
+import { AreBlocked, ModerationModule } from '../moderation/index.js';
 import { FindProfiles, GetPublicProfile, ProfilesModule } from '../profiles/index.js';
 import {
   ListConversations,
@@ -17,18 +18,18 @@ import {
   SendMessage,
   StartConversation,
 } from './application/messaging-use-cases.js';
-import { DIRECTORY, type Directory } from './application/ports/directory.js';
+import { BLOCKS, DIRECTORY, type Blocks, type Directory } from './application/ports/directory.js';
 import {
   MESSAGING_REPOSITORY,
   type MessagingRepository,
 } from './application/ports/messaging-repository.js';
-import { ProfilesDirectory } from './infrastructure/profiles-directory.js';
+import { ModerationBlocks, ProfilesDirectory } from './infrastructure/profiles-directory.js';
 import { DrizzleMessagingRepository } from './infrastructure/persistence/drizzle-messaging-repository.js';
 import { MessagingController } from './interface/messaging.controller.js';
 
 /** Mensajes privados entre dos personas (ADR 042). */
 @Module({
-  imports: [ProfilesModule],
+  imports: [ProfilesModule, ModerationModule],
   controllers: [MessagingController],
   providers: [
     {
@@ -42,26 +43,33 @@ import { MessagingController } from './interface/messaging.controller.js';
       useFactory: (find: FindProfiles, get: GetPublicProfile) => new ProfilesDirectory(find, get),
     },
     {
+      provide: BLOCKS,
+      inject: [AreBlocked],
+      useFactory: (query: AreBlocked) => new ModerationBlocks(query),
+    },
+    {
       provide: StartConversation,
-      inject: [MESSAGING_REPOSITORY, DIRECTORY, RATE_LIMITER, ID_GENERATOR, CLOCK],
+      inject: [MESSAGING_REPOSITORY, DIRECTORY, BLOCKS, RATE_LIMITER, ID_GENERATOR, CLOCK],
       useFactory: (
         repository: MessagingRepository,
         directory: Directory,
+        blocks: Blocks,
         limiter: RateLimiter,
         ids: IdGenerator,
         clock: Clock,
-      ) => new StartConversation(repository, directory, limiter, ids, clock),
+      ) => new StartConversation(repository, directory, blocks, limiter, ids, clock),
     },
     {
       provide: SendMessage,
-      inject: [MESSAGING_REPOSITORY, DIRECTORY, RATE_LIMITER, ID_GENERATOR, CLOCK],
+      inject: [MESSAGING_REPOSITORY, DIRECTORY, BLOCKS, RATE_LIMITER, ID_GENERATOR, CLOCK],
       useFactory: (
         repository: MessagingRepository,
         directory: Directory,
+        blocks: Blocks,
         limiter: RateLimiter,
         ids: IdGenerator,
         clock: Clock,
-      ) => new SendMessage(repository, directory, limiter, ids, clock),
+      ) => new SendMessage(repository, directory, blocks, limiter, ids, clock),
     },
     {
       provide: ListConversations,

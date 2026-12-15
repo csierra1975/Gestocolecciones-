@@ -19,3 +19,4 @@ export * from './activity.js';
 export * from './social.js';
 export * from './notifications.js';
 export * from './messaging.js';
+export * from './moderation.js';

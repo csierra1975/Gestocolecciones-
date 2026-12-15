@@ -16,6 +16,8 @@ import { firstValueFrom } from 'rxjs';
 import type { ApiError } from '../../core/http/api-error';
 import { SessionStore } from '../../core/auth/session.store';
 import { injectActiveLang } from '../../core/i18n/active-lang';
+import { ModerationApi } from '../../data-access/moderation/moderation-api.service';
+import { Reporting } from '../../data-access/moderation/reporting.service';
 import { ProfilesApi, type PublicProfile } from '../../data-access/profiles/profiles-api.service';
 import {
   ShowcaseApi,
@@ -24,6 +26,7 @@ import {
 import { countryName } from '../../shared/countries';
 import { AvatarComponent } from '../../shared/ui/avatar.component';
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
+import { ReportButtonComponent } from '../../shared/ui/report-button.component';
 import { toneClass, toneFor } from '../../shared/ui/tone';
 import { profileErrorKey, toApiError } from './profile-feedback';
 
@@ -38,6 +41,7 @@ import { profileErrorKey, toApiError } from './profile-feedback';
     SkeletonModule,
     AvatarComponent,
     LoadErrorComponent,
+    ReportButtonComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -69,6 +73,20 @@ import { profileErrorKey, toApiError } from './profile-feedback';
                   [queryParams]="{ to: profile.handle }"
                   >{{ 'profile.message' | transloco }}</a
                 >
+                <app-report-button
+                  kind="user"
+                  [target]="profile.handle"
+                  [submit]="reporting.report"
+                  label="moderation.report.user"
+                />
+                <p-button
+                  severity="contrast"
+                  [text]="true"
+                  [label]="(blocked() ? 'moderation.unblock' : 'moderation.block') | transloco"
+                  [attr.aria-pressed]="blocked()"
+                  [loading]="blockBusy()"
+                  (onClick)="toggleBlock()"
+                />
                 <p-button
                   severity="contrast"
                   [outlined]="following()"
@@ -319,6 +337,10 @@ export class PublicProfilePage {
   /** Quién mira: sin cuenta, la propia persona u otra con cuenta. */
   protected readonly viewer = signal<'unknown' | 'anonymous' | 'self' | 'other'>('unknown');
   protected readonly following = signal(false);
+  protected readonly blocked = signal(false);
+  protected readonly blockBusy = signal(false);
+  protected readonly reporting = inject(Reporting);
+  private readonly moderation = inject(ModerationApi);
   protected readonly followBusy = signal(false);
   protected readonly followError = signal<string | null>(null);
   protected readonly followErrorKey = (code: string): string =>
@@ -363,10 +385,34 @@ export class PublicProfilePage {
     try {
       const status = await firstValueFrom(this.api.followStatus(handle));
       this.following.set(status.following);
+      this.blocked.set(
+        await firstValueFrom(this.moderation.blockStatus(handle)).then(
+          (block) => block.blocked,
+          () => false,
+        ),
+      );
       this.viewer.set('other');
     } catch {
       // Si no se puede saber, no se ofrece el botón.
       this.viewer.set('unknown');
+    }
+  }
+
+  protected async toggleBlock(): Promise<void> {
+    const profile = this.profile();
+    if (!profile || this.blockBusy()) return;
+    const block = !this.blocked();
+    this.blockBusy.set(true);
+    this.followError.set(null);
+    try {
+      await firstValueFrom(
+        block ? this.moderation.block(profile.handle) : this.moderation.unblock(profile.handle),
+      );
+      this.blocked.set(block);
+    } catch (error) {
+      this.followError.set(toApiError(error).code);
+    } finally {
+      this.blockBusy.set(false);
     }
   }
 

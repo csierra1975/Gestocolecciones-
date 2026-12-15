@@ -25,6 +25,8 @@ import {
 import { ProfilesApi } from '../../../data-access/profiles/profiles-api.service';
 import { relativeTime } from '../../../shared/format/relative-time';
 import { AvatarComponent } from '../../../shared/ui/avatar.component';
+import { Reporting } from '../../../data-access/moderation/reporting.service';
+import { ReportButtonComponent } from '../../../shared/ui/report-button.component';
 import { CommentBodyComponent } from './comment-body.component';
 import { RatingPanelComponent } from './rating-panel.component';
 
@@ -55,6 +57,7 @@ function errorKey(error: unknown): string {
     AvatarComponent,
     CommentBodyComponent,
     RatingPanelComponent,
+    ReportButtonComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -157,6 +160,13 @@ function errorKey(error: unknown): string {
                     <time [attr.datetime]="comment.createdAt">{{ when(comment.createdAt) }}</time>
                   </p>
                   <app-comment-body [body]="comment.body" />
+                  @if (session.isAuthenticated() && comment.author.handle !== myHandle()) {
+                    <app-report-button
+                      kind="comment"
+                      [target]="comment.id"
+                      [submit]="reporting.report"
+                    />
+                  }
                   @if (canRemove(comment)) {
                     <p-button
                       class="comment__remove"
@@ -181,6 +191,16 @@ function errorKey(error: unknown): string {
             (onClick)="loadMore()"
           />
         }
+      }
+      @if (session.isAuthenticated()) {
+        <app-report-button
+          [kind]="kind() === 'collections' ? 'collection' : 'item'"
+          [target]="targetId()"
+          [submit]="reporting.report"
+          [label]="
+            kind() === 'collections' ? 'moderation.report.collection' : 'moderation.report.item'
+          "
+        />
       }
     </section>
   `,
@@ -282,6 +302,7 @@ export class SocialPanelComponent {
 
   protected readonly session = inject(SessionStore);
   protected readonly router = inject(Router);
+  protected readonly reporting = inject(Reporting);
   private readonly api = inject(SocialApi);
   private readonly profiles = inject(ProfilesApi);
   private readonly transloco = inject(TranslocoService);

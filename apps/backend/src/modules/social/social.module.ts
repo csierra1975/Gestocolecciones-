@@ -15,7 +15,12 @@ import {
 } from '../../shared-kernel/application/ports/rate-limiter.js';
 import { CollectionsModule, FindPublicContent } from '../collections/index.js';
 import { FindProfiles, ProfilesModule } from '../profiles/index.js';
-import { ListComments, PostComment, RemoveComment } from './application/comment-use-cases.js';
+import {
+  FindComment,
+  ListComments,
+  PostComment,
+  RemoveComment,
+} from './application/comment-use-cases.js';
 import {
   GetLikeCount,
   GetLikeStatus,
@@ -54,6 +59,7 @@ import {
 @Module({
   imports: [CollectionsModule, ProfilesModule],
   controllers: [CommentsController, LikesController, RatingsController],
+  exports: [FindComment, RemoveComment],
   providers: [
     {
       provide: COMMENT_REPOSITORY,
@@ -137,6 +143,11 @@ import {
       provide: RemoveComment,
       inject: [COMMENT_REPOSITORY, CLOCK],
       useFactory: (comments: CommentRepository, clock: Clock) => new RemoveComment(comments, clock),
+    },
+    {
+      provide: FindComment,
+      inject: [COMMENT_REPOSITORY],
+      useFactory: (comments: CommentRepository) => new FindComment(comments),
     },
     {
       provide: LikeTarget,
