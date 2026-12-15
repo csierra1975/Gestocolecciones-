@@ -113,7 +113,11 @@ const parser = new XMLParser({
  * título y enlace válidos.
  */
 export function parseFeed(xml: string, now: Date): FeedEntry[] {
-  if (/<!\s*(DOCTYPE|ENTITY)/i.test(xml)) throw new FeedError('feed_forbidden_dtd');
+  // En XML, `<!DOCTYPE` y `<!ENTITY` van sin espacios: basta buscar el texto exacto.
+  const lowered = xml.toLowerCase();
+  if (lowered.includes('<!doctype') || lowered.includes('<!entity')) {
+    throw new FeedError('feed_forbidden_dtd');
+  }
   let document: unknown;
   try {
     SyntaxValidator.validate(xml);
