@@ -33,3 +33,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [035](035-visibilidad-y-vistas-publicas.md)        | Visibilidad de colecciones, ítems y campos, con vistas públicas de lista blanca         | Aceptada  |
 | [036](036-seguir-coleccionistas.md)                | Seguir a coleccionistas dentro del módulo de perfiles                                   | Aceptada  |
 | [037](037-portal-y-feed.md)                        | Portal de novedades y feed con una proyección de actividad alimentada por eventos       | Aceptada  |
+| [038](038-moderacion-inicial-y-rol-moderador.md)   | Moderación inicial: rol moderator y comando de administración                           | Aceptada  |

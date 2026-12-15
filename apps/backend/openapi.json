@@ -4503,7 +4503,7 @@
           },
           "role": {
             "type": "string",
-            "enum": ["user", "admin"]
+            "enum": ["user", "moderator", "admin"]
           },
           "locale": {
             "type": "string",

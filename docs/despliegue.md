@@ -143,3 +143,14 @@ Las fotos de los ítems se guardan detrás de un puerto de almacenamiento ([ADR 
 - **S3 y compatibles (`s3`)**: AWS S3, MinIO, Cloudflare R2, Backblaze B2, o Azure Blob a través de una pasarela compatible con S3. El bucket es privado (sin acceso público); el navegador recibe URLs prefirmadas de corta duración. En AWS, mejor un rol de IAM con permisos `s3:PutObject`, `s3:GetObject` y `s3:DeleteObject` sobre el bucket que claves fijas.
 
 Las fotos de ítems borrados se purgan en segundo plano (BullMQ sobre `REDIS_URL`, cada hora). La CSP de la web ya admite imágenes `https:`, así que las URLs del bucket se ven sin tocar nada.
+
+## Moderadores
+
+Al principio los moderadores se asignan desde el servidor, sin ningún endpoint público (ADR 038). Con `DATABASE_URL` disponible:
+
+```
+npm run user:role -- <email> moderator                                   # desde el repositorio
+node dist/modules/identity/interface/cli/user-role.cli.js <email> moderator   # con la imagen de la API
+```
+
+Los roles son `user`, `moderator` y `admin`; para quitar el permiso, usa `user`. El cambio se nota cuando la persona renueva su sesión.
