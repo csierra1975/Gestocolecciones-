@@ -3,6 +3,8 @@
 
 export type { AcceptTradeRequest } from './models/accept-trade-request';
 export type { ActivityPage } from './models/activity-page';
+export type { Ad } from './models/ad';
+export type { AdPage } from './models/ad-page';
 export type { AuditPage } from './models/audit-page';
 export type { BlockedPage } from './models/blocked-page';
 export type { BlockStatus } from './models/block-status';
@@ -16,6 +18,7 @@ export type { Comment } from './models/comment';
 export type { CommentPage } from './models/comment-page';
 export type { ConfirmImportRequest } from './models/confirm-import-request';
 export type { ConversationPage } from './models/conversation-page';
+export type { CreateAdRequest } from './models/create-ad-request';
 export type { CreateCollectionRequest } from './models/create-collection-request';
 export type { CreateCommentRequest } from './models/create-comment-request';
 export type { CreateItemRequest } from './models/create-item-request';
@@ -37,6 +40,7 @@ export type { Liveness } from './models/liveness';
 export type { LoginRequest } from './models/login-request';
 export type { Message } from './models/message';
 export type { MessagePage } from './models/message-page';
+export type { MyAdPage } from './models/my-ad-page';
 export type { MyRatings } from './models/my-ratings';
 export type { NotificationPage } from './models/notification-page';
 export type { Photo } from './models/photo';

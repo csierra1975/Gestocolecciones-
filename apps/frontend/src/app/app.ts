@@ -39,6 +39,13 @@ import { NotificationsStore } from './data-access/notifications/notifications.st
           ariaCurrentWhenActive="page"
           >{{ 'app.portal' | transloco }}</a
         >
+        <a
+          class="app-nav__link"
+          routerLink="/board"
+          routerLinkActive="app-nav__link--active"
+          ariaCurrentWhenActive="page"
+          >{{ 'app.board' | transloco }}</a
+        >
         @if (session.isAuthenticated()) {
           <a
             class="app-nav__link"

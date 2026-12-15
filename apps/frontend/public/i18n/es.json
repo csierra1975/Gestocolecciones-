@@ -12,7 +12,8 @@
     "notifications": "Avisos",
     "messages": "Mensajes",
     "moderation": "Moderación",
-    "trades": "Intercambios"
+    "trades": "Intercambios",
+    "board": "Tablón"
   },
   "home": {
     "title": "Bienvenido",
@@ -977,6 +978,60 @@
       "trades": "{{count}} intercambios completados",
       "rating": "Valoración media {{average}}/5 ({{count}})",
       "noReviews": "Sin valoraciones todavía"
+    }
+  },
+  "board": {
+    "title": "Tablón de anuncios",
+    "mineTitle": "Mis anuncios",
+    "intro": "Vende, compra o cambia coleccionables. El trato se hace por los mensajes de la plataforma.",
+    "publish": "Publicar un anuncio",
+    "viewBoard": "Ver el tablón",
+    "viewMine": "Mis anuncios",
+    "loginToPublish": "Inicia sesión para publicar",
+    "scamWarning": "Cuidado con las estafas: no pagues por adelantado a quien no conozcas, desconfía de precios demasiado buenos y no saques la conversación de la plataforma. Gestocolecciones no gestiona pagos ni envíos.",
+    "filterType": "Tipo",
+    "filterText": "Buscar en el título",
+    "search": "Buscar",
+    "empty": "No hay anuncios con esos filtros.",
+    "emptyMine": "Todavía no has publicado anuncios.",
+    "type": {
+      "all": "Todos",
+      "sell": "Vendo",
+      "buy": "Compro",
+      "swap": "Cambio"
+    },
+    "closed": "Cerrado",
+    "priceAgreed": "Precio a convenir",
+    "contact": "Contactar por mensaje",
+    "close": "Cerrar anuncio",
+    "delete": "Borrar",
+    "new": {
+      "title": "Publicar un anuncio",
+      "type": "Tipo de anuncio",
+      "adTitle": "Título",
+      "description": "Descripción (opcional)",
+      "hint": "Solo texto, sin enlaces ni correos: el trato se hace por mensajes. El anuncio caduca a los 60 días.",
+      "price": "Precio (opcional)",
+      "currency": "Moneda",
+      "submit": "Publicar",
+      "cancel": "Volver"
+    },
+    "errors": {
+      "load_failed": "No se han podido cargar los anuncios.",
+      "action_failed": "No se ha podido completar la acción.",
+      "profile_required": "Necesitas un perfil para publicar anuncios.",
+      "too_many_open_ads": "Ya tienes 20 anuncios abiertos. Cierra alguno para publicar otro.",
+      "too_many_requests": "Has llegado al límite de anuncios de hoy. Inténtalo más tarde.",
+      "required": "Falta el título.",
+      "too_long": "Es demasiado largo.",
+      "links_not_allowed": "No se admiten enlaces.",
+      "contact_info_not_allowed": "No se admiten correos: el trato se hace por mensajes.",
+      "not_allowed_in_swap": "Un cambio no lleva precio.",
+      "invalid_amount": "El precio no es válido.",
+      "invalid_currency": "La moneda no es válida.",
+      "invalid_value": "El valor no es válido.",
+      "catalog_entry_not_found": "Esa ficha del catálogo no existe.",
+      "validation_failed": "Revisa los campos."
     }
   }
 }
