@@ -1,6 +1,7 @@
 // API pública del módulo catalog: lo único que otros módulos pueden importar.
 export { CatalogModule } from './catalog.module.js';
 export { FindPlatform } from './application/find-platform.use-case.js';
+export { ListPlatforms } from './application/list-platforms.use-case.js';
 export { FindPlatformExternalId } from './application/find-platform-external-id.use-case.js';
 export {
   ImportCatalogEntry,

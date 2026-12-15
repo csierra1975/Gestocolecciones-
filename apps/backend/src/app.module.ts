@@ -10,6 +10,7 @@ import { CollectionsModule } from './modules/collections/index.js';
 import { CatalogModule } from './modules/catalog/index.js';
 import { HealthModule } from './modules/health/index.js';
 import { IdentityModule } from './modules/identity/index.js';
+import { ImportExportModule } from './modules/import-export/index.js';
 import { MediaModule } from './modules/media/index.js';
 import { MetadataModule } from './modules/metadata/index.js';
 import { TypeSystemModule } from './modules/type-system/index.js';
@@ -36,6 +37,7 @@ export class AppModule {
         CatalogModule,
         MetadataModule,
         MediaModule,
+        ImportExportModule,
       ],
     };
   }

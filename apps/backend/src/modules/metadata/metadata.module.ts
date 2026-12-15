@@ -205,6 +205,6 @@ function resilient(
           : null,
     },
   ],
-  exports: [GetGameDetails],
+  exports: [GetGameDetails, SearchGames],
 })
 export class MetadataModule {}

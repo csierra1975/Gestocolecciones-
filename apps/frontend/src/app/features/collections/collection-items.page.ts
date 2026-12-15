@@ -79,6 +79,13 @@ import { ItemListComponent } from './ui/item-list.component';
                   pButton
                   [text]="true"
                   severity="contrast"
+                  [routerLink]="['/collections', collection.id, 'import']"
+                  >{{ 'collections.items.import' | transloco }}</a
+                >
+                <a
+                  pButton
+                  [text]="true"
+                  severity="contrast"
                   [routerLink]="['/collections', collection.id, 'stats']"
                   >{{ 'collections.items.stats' | transloco }}</a
                 >

@@ -7,5 +7,11 @@ export { COLLECTION_STATS_READER } from './application/ports/collection-stats-re
 export type { ItemAdded } from './domain/item-events.js';
 // Caso de uso que media usa para comprobar que un ítem es de la persona.
 export { GetItem } from './application/get-item.use-case.js';
+// Casos de uso que import-export usa para leer la colección y crear o borrar ítems.
+export { GetCollection } from './application/get-collection.use-case.js';
+export { AddItem, type AddItemCommand } from './application/add-item.use-case.js';
+export { DeleteItem } from './application/delete-item.use-case.js';
+export type { Collection } from './domain/collection.js';
+export type { CustomField } from './domain/custom-field.js';
 export { COLLECTIONS_OPERATIONS } from './interface/collections.openapi.js';
 export { ITEMS_OPERATIONS } from './interface/items.openapi.js';

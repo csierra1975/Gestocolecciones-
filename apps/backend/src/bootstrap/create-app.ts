@@ -5,6 +5,7 @@ import type { IncomingMessage } from 'node:http';
 import {
   CORRELATION_ID_HEADER,
   PHOTO_ACCEPTED_TYPES,
+  IMPORT_MAX_BYTES,
   PHOTO_MAX_BYTES,
   XSRF_HEADER,
 } from '@gestocolecciones/contracts';
@@ -83,6 +84,14 @@ export async function configureApp(app: NestFastifyApplication, config: AppConfi
   fastify.addContentTypeParser(
     ['application/octet-stream', ...PHOTO_ACCEPTED_TYPES],
     { parseAs: 'buffer', bodyLimit: PHOTO_MAX_BYTES },
+    (_request, body, done) => {
+      done(null, body);
+    },
+  );
+  // Importación de CSV: el fichero tal cual, con su propio límite.
+  fastify.addContentTypeParser(
+    ['text/csv'],
+    { parseAs: 'buffer', bodyLimit: IMPORT_MAX_BYTES },
     (_request, body, done) => {
       done(null, body);
     },

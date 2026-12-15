@@ -37,6 +37,18 @@ export type { UpdateCustomFields$Params as UpdateCustomFields$Params } from './f
 export { updateCustomFields as updateCustomFields } from './fn/collections/update-custom-fields';
 export type { GetCollectionStats$Params as GetCollectionStats$Params } from './fn/collections/get-collection-stats';
 export { getCollectionStats as getCollectionStats } from './fn/collections/get-collection-stats';
+export type { StartImport$Params as StartImport$Params } from './fn/imports/start-import';
+export { startImport as startImport } from './fn/imports/start-import';
+export type { GetImport$Params as GetImport$Params } from './fn/imports/get-import';
+export { getImport as getImport } from './fn/imports/get-import';
+export type { ConfirmImport$Params as ConfirmImport$Params } from './fn/imports/confirm-import';
+export { confirmImport as confirmImport } from './fn/imports/confirm-import';
+export type { SelectImportRow$Params as SelectImportRow$Params } from './fn/imports/select-import-row';
+export { selectImportRow as selectImportRow } from './fn/imports/select-import-row';
+export type { UndoImport$Params as UndoImport$Params } from './fn/imports/undo-import';
+export { undoImport as undoImport } from './fn/imports/undo-import';
+export type { GetImportTemplate$Params as GetImportTemplate$Params } from './fn/imports/get-import-template';
+export { getImportTemplate as getImportTemplate } from './fn/imports/get-import-template';
 export type { ListItems$Params as ListItems$Params } from './fn/items/list-items';
 export { listItems as listItems } from './fn/items/list-items';
 export type { CreateItem$Params as CreateItem$Params } from './fn/items/create-item';
