@@ -48,7 +48,7 @@ describe('Perfiles públicos (e2e)', () => {
     const res = await t.app.inject({ method: 'GET', url: '/api/v1/profiles/ADA_RETRO' });
     expect(res.statusCode).toBe(200);
     expect(Object.keys(res.json<object>()).sort()).toEqual(
-      ['bio', 'country', 'displayName', 'handle', 'memberSince'].sort(),
+      ['bio', 'country', 'displayName', 'followers', 'following', 'handle', 'memberSince'].sort(),
     );
     expect(publicProfileSchema.parse(res.json()).handle).toBe('ada_retro');
     expect(res.body).not.toContain('ada@example.com');

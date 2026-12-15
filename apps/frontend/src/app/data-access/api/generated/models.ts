@@ -12,6 +12,7 @@ export type { CreateCollectionRequest } from './models/create-collection-request
 export type { CreateItemRequest } from './models/create-item-request';
 export type { CurrentUser } from './models/current-user';
 export type { ExportJob } from './models/export-job';
+export type { FollowStatus } from './models/follow-status';
 export type { ForgotPasswordRequest } from './models/forgot-password-request';
 export type { GameDetails } from './models/game-details';
 export type { GameSearchResult } from './models/game-search-result';
@@ -27,6 +28,7 @@ export type { PhotoList } from './models/photo-list';
 export type { PlatformList } from './models/platform-list';
 export type { ProblemDetails } from './models/problem-details';
 export type { Profile } from './models/profile';
+export type { ProfileSummaryPage } from './models/profile-summary-page';
 export type { PublicCollection } from './models/public-collection';
 export type { PublicCollectionList } from './models/public-collection-list';
 export type { PublicItem } from './models/public-item';

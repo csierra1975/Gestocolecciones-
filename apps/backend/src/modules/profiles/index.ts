@@ -2,6 +2,7 @@
 export { ProfilesModule } from './profiles.module.js';
 // Puerto que los tests de la aplicación completa sustituyen por un fake.
 export { PROFILE_REPOSITORY } from './application/ports/profile-repository.js';
+export { FOLLOW_REPOSITORY } from './application/ports/follow-repository.js';
 // Casos de uso que showcase usa para resolver el alias y mostrar quién comparte.
 export { GetMyProfile, GetPublicProfile } from './application/profile-use-cases.js';
 export type { Profile } from './domain/profile.js';

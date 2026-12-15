@@ -663,7 +663,23 @@
     "publicCollections": "Public collections",
     "publicItems": "Items on show",
     "collectionsTitle": "Collections",
-    "noPublicCollections": "No shared collections yet."
+    "noPublicCollections": "No shared collections yet.",
+    "followers": "Followers",
+    "following": "Following",
+    "follow": "Follow",
+    "unfollow": "Unfollow",
+    "signInToFollow": "Sign in to follow",
+    "editOwn": "Edit your profile",
+    "followNeedsProfile": "You need your own public profile to follow someone.",
+    "createOwn": "Create my profile",
+    "lists": {
+      "followers": "Followers",
+      "following": "Following",
+      "empty": {
+        "followers": "No followers yet.",
+        "following": "Not following anyone yet."
+      }
+    }
   },
   "showcase": {
     "sharedBy": "Collection by {{name}}",

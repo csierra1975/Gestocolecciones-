@@ -31,3 +31,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [033](033-exportacion-en-segundo-plano.md)         | Exportación CSV y JSON en segundo plano, guardada 24 horas en la base de datos          | Aceptada  |
 | [034](034-perfiles-publicos.md)                    | Perfiles públicos en su propio módulo, con alias único y vista pública propia           | Aceptada  |
 | [035](035-visibilidad-y-vistas-publicas.md)        | Visibilidad de colecciones, ítems y campos, con vistas públicas de lista blanca         | Aceptada  |
+| [036](036-seguir-coleccionistas.md)                | Seguir a coleccionistas dentro del módulo de perfiles                                   | Aceptada  |

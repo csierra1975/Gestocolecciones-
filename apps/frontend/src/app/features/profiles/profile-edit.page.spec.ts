@@ -18,6 +18,8 @@ const aProfile = (overrides: Partial<Profile> = {}): Profile => ({
   bio: 'Coleccionista de PS2',
   country: 'ES',
   memberSince: '2026-03-01T10:00:00.000Z',
+  followers: 0,
+  following: 0,
   updatedAt: '2026-03-01T10:00:00.000Z',
   ...overrides,
 });

@@ -663,7 +663,23 @@
     "publicCollections": "Colecciones públicas",
     "publicItems": "Ítems a la vista",
     "collectionsTitle": "Sus colecciones",
-    "noPublicCollections": "Todavía no ha compartido ninguna colección."
+    "noPublicCollections": "Todavía no ha compartido ninguna colección.",
+    "followers": "Seguidores",
+    "following": "Siguiendo",
+    "follow": "Seguir",
+    "unfollow": "Dejar de seguir",
+    "signInToFollow": "Entra para seguir",
+    "editOwn": "Editar tu perfil",
+    "followNeedsProfile": "Para seguir a alguien necesitas tu propio perfil público.",
+    "createOwn": "Crear mi perfil",
+    "lists": {
+      "followers": "Seguidores",
+      "following": "Siguiendo",
+      "empty": {
+        "followers": "Todavía no le sigue nadie.",
+        "following": "Todavía no sigue a nadie."
+      }
+    }
   },
   "showcase": {
     "sharedBy": "Colección de {{name}}",

@@ -85,6 +85,16 @@ export type { SaveMyProfile$Params as SaveMyProfile$Params } from './fn/profiles
 export { saveMyProfile as saveMyProfile } from './fn/profiles/save-my-profile';
 export type { GetPublicProfile$Params as GetPublicProfile$Params } from './fn/profiles/get-public-profile';
 export { getPublicProfile as getPublicProfile } from './fn/profiles/get-public-profile';
+export type { GetFollowStatus$Params as GetFollowStatus$Params } from './fn/profiles/get-follow-status';
+export { getFollowStatus as getFollowStatus } from './fn/profiles/get-follow-status';
+export type { FollowProfile$Params as FollowProfile$Params } from './fn/profiles/follow-profile';
+export { followProfile as followProfile } from './fn/profiles/follow-profile';
+export type { UnfollowProfile$Params as UnfollowProfile$Params } from './fn/profiles/unfollow-profile';
+export { unfollowProfile as unfollowProfile } from './fn/profiles/unfollow-profile';
+export type { ListFollowers$Params as ListFollowers$Params } from './fn/profiles/list-followers';
+export { listFollowers as listFollowers } from './fn/profiles/list-followers';
+export type { ListFollowing$Params as ListFollowing$Params } from './fn/profiles/list-following';
+export { listFollowing as listFollowing } from './fn/profiles/list-following';
 export type { GetGameDetails$Params as GetGameDetails$Params } from './fn/metadata/get-game-details';
 export { getGameDetails as getGameDetails } from './fn/metadata/get-game-details';
 export type { SearchGames$Params as SearchGames$Params } from './fn/metadata/search-games';

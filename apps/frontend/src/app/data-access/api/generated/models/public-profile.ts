@@ -5,6 +5,8 @@ export interface PublicProfile {
   bio: string | null;
   country: string | null;
   displayName: string | null;
+  followers: number;
+  following: number;
   handle: string;
   memberSince: string;
 }

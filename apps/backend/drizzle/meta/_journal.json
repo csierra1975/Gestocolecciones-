@@ -127,6 +127,13 @@
       "when": 1797323228507,
       "tag": "0017_visibility",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797324330062,
+      "tag": "0018_follows",
+      "breakpoints": true
     }
   ]
 }
