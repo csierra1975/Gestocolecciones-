@@ -45,6 +45,8 @@ import {
   RunExport,
   RunImport,
 } from '../../src/modules/import-export/index.js';
+import { ACTIVITY_REPOSITORY } from '../../src/modules/activity/index.js';
+import { InMemoryActivityRepository } from '../../src/modules/activity/testing/in-memory-activity-repository.js';
 import { FOLLOW_REPOSITORY, PROFILE_REPOSITORY } from '../../src/modules/profiles/index.js';
 import { InMemoryFollowRepository } from '../../src/modules/profiles/testing/in-memory-follow-repository.js';
 import { InMemoryProfileRepository } from '../../src/modules/profiles/testing/in-memory-profile-repository.js';
@@ -109,6 +111,7 @@ export interface TestApp {
   readonly exportJobs: InMemoryExportJobRepository;
   readonly profiles: InMemoryProfileRepository;
   readonly follows: InMemoryFollowRepository;
+  readonly activity: InMemoryActivityRepository;
   readonly clock: TestClock;
   /** Rutas registradas en Fastify (método y URL), para comprobar el contrato OpenAPI. */
   readonly routes: readonly { method: string; url: string }[];
@@ -140,6 +143,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   const exportJobs = new InMemoryExportJobRepository();
   const profiles = new InMemoryProfileRepository();
   const follows = new InMemoryFollowRepository(profiles);
+  const activity = new InMemoryActivityRepository();
 
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule.forRoot(testConfig)],
@@ -192,6 +196,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(profiles)
     .overrideProvider(FOLLOW_REPOSITORY)
     .useValue(follows)
+    .overrideProvider(ACTIVITY_REPOSITORY)
+    .useValue(activity)
     .overrideProvider(BREACHED_PASSWORD_CHECKER)
     .useValue(new FakeBreachedPasswordChecker())
     .compile();
@@ -241,6 +247,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     exportJobs,
     profiles,
     follows,
+    activity,
     clock,
     routes,
     close: () => app.close(),

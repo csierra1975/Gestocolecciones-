@@ -15,6 +15,7 @@ import { MediaModule } from './modules/media/index.js';
 import { MetadataModule } from './modules/metadata/index.js';
 import { ProfilesModule } from './modules/profiles/index.js';
 import { ShowcaseModule } from './modules/showcase/index.js';
+import { ActivityModule } from './modules/activity/index.js';
 import { TypeSystemModule } from './modules/type-system/index.js';
 import { SharedKernelModule } from './shared-kernel/shared-kernel.module.js';
 import { buildLoggerOptions } from './bootstrap/logger.options.js';
@@ -42,6 +43,7 @@ export class AppModule {
         ImportExportModule,
         ProfilesModule,
         ShowcaseModule,
+        ActivityModule,
       ],
     };
   }

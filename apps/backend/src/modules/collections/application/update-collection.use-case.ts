@@ -1,4 +1,5 @@
 import type { Clock } from '../../../shared-kernel/application/ports/clock.js';
+import type { DomainEventPublisher } from '../../../shared-kernel/application/ports/domain-event-publisher.js';
 import type {
   ConflictError,
   NotFoundError,
@@ -17,11 +18,12 @@ export interface UpdateCollectionCommand {
   readonly changes: CollectionChanges;
 }
 
-/** Edita nombre, descripción o moneda. El tipo no se puede cambiar. */
+/** Edita nombre, descripción, moneda o visibilidad. El tipo no se puede cambiar. */
 export class UpdateCollection {
   constructor(
     private readonly collections: CollectionRepository,
     private readonly clock: Clock,
+    private readonly events: DomainEventPublisher,
   ) {}
 
   async execute(
@@ -37,6 +39,7 @@ export class UpdateCollection {
     if (!(await this.collections.update(edited.value))) {
       return err(collectionVersionConflict());
     }
+    await this.events.publish(edited.value.pullEvents());
     return ok(edited.value);
   }
 }

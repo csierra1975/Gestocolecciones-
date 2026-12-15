@@ -128,6 +128,7 @@ export class Item {
       kind: item.kind,
       platformId: item.platformId,
       catalogEntryId: item.catalogEntryId,
+      hidden: item.hidden,
     };
     item.events.push(added);
     return ok(item);

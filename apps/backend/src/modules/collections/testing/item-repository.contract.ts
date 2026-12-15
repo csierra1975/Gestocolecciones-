@@ -204,6 +204,9 @@ export function itemReaderContract(
         ]),
       );
       expect(await reader.countVisible([])).toEqual(new Map());
+      const byIds = await reader.findVisibleByIds([itemId(1), itemId(2), itemId(9)]);
+      expect(byIds.map((i) => i.id).sort()).toEqual([itemId(1), itemId(9)].sort());
+      expect(await reader.findVisibleByIds([])).toEqual([]);
     });
 
     it('lista solo los ítems del usuario en la colección, del más reciente al más antiguo', async () => {

@@ -53,6 +53,8 @@ export function followRepositoryContract(
       expect(await follows.isFollowing(BOB, ADA)).toBe(false);
       expect(await follows.counts(ADA)).toEqual({ followers: 1, following: 1 });
       expect(await follows.counts(DAN)).toEqual({ followers: 0, following: 0 });
+      expect([...(await follows.followeeIds(CAROL))]).toEqual([ADA]);
+      expect(await follows.followeeIds(DAN)).toEqual([]);
     });
 
     it('lista seguidores y seguidos del más reciente al más antiguo, por páginas', async () => {

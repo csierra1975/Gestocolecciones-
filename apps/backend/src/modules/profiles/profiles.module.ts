@@ -9,11 +9,17 @@ import {
   FollowProfile,
   GetFollowCounts,
   GetFollowStatus,
+  ListFollowees,
   ListFollows,
   UnfollowProfile,
 } from './application/follow-use-cases.js';
 import { FOLLOW_REPOSITORY, type FollowRepository } from './application/ports/follow-repository.js';
-import { GetMyProfile, GetPublicProfile, SaveMyProfile } from './application/profile-use-cases.js';
+import {
+  FindProfiles,
+  GetMyProfile,
+  GetPublicProfile,
+  SaveMyProfile,
+} from './application/profile-use-cases.js';
 import { DrizzleFollowRepository } from './infrastructure/persistence/drizzle-follow-repository.js';
 import { DrizzleProfileRepository } from './infrastructure/persistence/drizzle-profile-repository.js';
 import {
@@ -80,7 +86,17 @@ import {
       useFactory: (profiles: ProfileRepository, follows: FollowRepository) =>
         new ListFollows(profiles, follows),
     },
+    {
+      provide: ListFollowees,
+      inject: [FOLLOW_REPOSITORY],
+      useFactory: (follows: FollowRepository) => new ListFollowees(follows),
+    },
+    {
+      provide: FindProfiles,
+      inject: [PROFILE_REPOSITORY],
+      useFactory: (profiles: ProfileRepository) => new FindProfiles(profiles),
+    },
   ],
-  exports: [GetPublicProfile, GetMyProfile],
+  exports: [GetPublicProfile, GetMyProfile, FindProfiles, ListFollowees],
 })
 export class ProfilesModule {}

@@ -57,3 +57,12 @@ export class GetPublicProfile {
     return profile ? ok(profile) : err(profileNotFound());
   }
 }
+
+/** Perfiles de varias personas a la vez (las que no tienen perfil no aparecen). */
+export class FindProfiles {
+  constructor(private readonly profiles: ProfileRepository) {}
+
+  execute(query: { userIds: readonly string[] }): Promise<readonly Profile[]> {
+    return this.profiles.findByUserIds([...new Set(query.userIds)]);
+  }
+}

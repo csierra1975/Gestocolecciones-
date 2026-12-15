@@ -5,7 +5,9 @@ import {
   type CurrencyCode,
 } from '../../../shared-kernel/domain/currency.js';
 import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
+import type { DomainEvent } from '../../../shared-kernel/domain/domain-event.js';
 import type { CustomField } from './custom-field.js';
+import type { CollectionPublished } from './item-events.js';
 
 export const NAME_MAX = 100;
 
@@ -62,6 +64,8 @@ export interface CollectionChanges {
  * `version` sirve para el bloqueo optimista: cada edición la incrementa.
  */
 export class Collection {
+  private readonly events: DomainEvent[] = [];
+
   private constructor(private readonly props: CollectionProps) {}
 
   static create(input: CreateCollectionProps): Result<Collection, ValidationError> {
@@ -105,16 +109,30 @@ export class Collection {
       return err(new ValidationError([{ path: 'visibility', code: 'invalid_value' }]));
     }
     const publishedAt = this.props.publishedAt ?? (visibility === 'public' ? now : null);
-    return ok(
-      new Collection({
-        ...this.props,
-        ...fields.value,
-        visibility,
-        publishedAt,
-        version: this.props.version + 1,
-        updatedAt: now,
-      }),
-    );
+    const edited = new Collection({
+      ...this.props,
+      ...fields.value,
+      visibility,
+      publishedAt,
+      version: this.props.version + 1,
+      updatedAt: now,
+    });
+    // Solo la primera publicación se anuncia: ir y volver de privada no llena el portal.
+    if (this.props.publishedAt === null && publishedAt !== null) {
+      const published: CollectionPublished = {
+        type: 'CollectionPublished',
+        occurredAt: now,
+        collectionId: this.props.id,
+        ownerId: this.props.ownerId,
+      };
+      edited.events.push(published);
+    }
+    return ok(edited);
+  }
+
+  /** Eventos pendientes de publicar; se vacían al leerlos. */
+  pullEvents(): DomainEvent[] {
+    return this.events.splice(0);
   }
 
   /** Sustituye los campos personalizados (ya validados con `defineCustomFields`). */

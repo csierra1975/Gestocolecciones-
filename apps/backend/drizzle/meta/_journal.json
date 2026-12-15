@@ -134,6 +134,13 @@
       "when": 1797324330062,
       "tag": "0018_follows",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797325020936,
+      "tag": "0019_activity",
+      "breakpoints": true
     }
   ]
 }

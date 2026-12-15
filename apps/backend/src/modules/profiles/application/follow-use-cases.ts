@@ -116,3 +116,12 @@ export class ListFollows {
     );
   }
 }
+
+/** A quién sigue una persona (ids), para componer su feed. */
+export class ListFollowees {
+  constructor(private readonly follows: FollowRepository) {}
+
+  execute(query: { userId: string }): Promise<readonly string[]> {
+    return this.follows.followeeIds(query.userId);
+  }
+}

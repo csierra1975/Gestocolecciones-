@@ -89,6 +89,15 @@ export class DrizzleItemRepository implements ItemRepository, ItemReader {
     return row ? toItem(row) : null;
   }
 
+  async findVisibleByIds(ids: readonly string[]): Promise<readonly Item[]> {
+    if (ids.length === 0) return [];
+    const rows = await this.db
+      .select()
+      .from(items)
+      .where(and(inArray(items.id, [...ids]), eq(items.hidden, false)));
+    return rows.map(toItem);
+  }
+
   async countVisible(collectionIds: readonly string[]): Promise<ReadonlyMap<string, number>> {
     if (collectionIds.length === 0) return new Map();
     const rows = await this.db

@@ -6,7 +6,9 @@
     "login": "Iniciar sesión",
     "register": "Crear cuenta",
     "logout": "Cerrar sesión",
-    "collections": "Mis colecciones"
+    "collections": "Mis colecciones",
+    "portal": "Novedades",
+    "feed": "Tu feed"
   },
   "home": {
     "title": "Bienvenido",
@@ -690,5 +692,27 @@
     "itemNotFound": "Este ítem no existe o no está a la vista.",
     "customFields": "Más datos",
     "tags": "Etiquetas"
+  },
+  "activity": {
+    "tabs": "Novedades",
+    "portal": {
+      "title": "Novedades",
+      "tab": "Todo",
+      "intro": "Lo último que comparten los coleccionistas.",
+      "empty": "Todavía no hay novedades. Comparte una colección y serás la primera persona en aparecer."
+    },
+    "feed": {
+      "title": "Tu feed",
+      "tab": "A quien sigues",
+      "intro": "Las novedades de la gente que sigues.",
+      "empty": "Aquí verás lo que comparte la gente que sigues.",
+      "discover": "Descubre coleccionistas en las novedades"
+    },
+    "entry": {
+      "item_added": "ha añadido {{count}} ítems a",
+      "item_added_one": "ha añadido un ítem a",
+      "collection_published": "ha compartido la colección",
+      "more": "y {{count}} más"
+    }
   }
 }

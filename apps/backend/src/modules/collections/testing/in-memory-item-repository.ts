@@ -67,6 +67,15 @@ export class InMemoryItemRepository implements ItemRepository, ItemReader {
     );
   }
 
+  findVisibleByIds(ids: readonly string[]): Promise<readonly Item[]> {
+    return Promise.resolve(
+      ids.flatMap((id) => {
+        const item = this.rows.get(id);
+        return item && !item.hidden ? [item] : [];
+      }),
+    );
+  }
+
   countVisible(collectionIds: readonly string[]): Promise<ReadonlyMap<string, number>> {
     const counts = new Map<string, number>();
     for (const item of this.rows.values()) {

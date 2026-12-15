@@ -7,6 +7,7 @@ export { RequestBuilder } from './request-builder';
 export type { StrictHttpResponse } from './strict-http-response';
 export { Api } from './api';
 
+export type { ActivityPage } from './models/activity-page';
 export type { CatalogEntry } from './models/catalog-entry';
 export type { Collection } from './models/collection';
 export type { CollectionList } from './models/collection-list';
@@ -62,6 +63,7 @@ export { ItemsService } from './services/items.service';
 export { PhotosService } from './services/photos.service';
 export { HealthService } from './services/health.service';
 export { MeService } from './services/me.service';
+export { ActivityService } from './services/activity.service';
 export { ProfilesService } from './services/profiles.service';
 export { MetadataService } from './services/metadata.service';
 export { PlatformsService } from './services/platforms.service';
@@ -145,6 +147,10 @@ export type { GetReadiness$Params as GetReadiness$Params } from './fn/health/get
 export { getReadiness as getReadiness } from './fn/health/get-readiness';
 export type { GetMe$Params as GetMe$Params } from './fn/me/get-me';
 export { getMe as getMe } from './fn/me/get-me';
+export type { GetMyFeed$Params as GetMyFeed$Params } from './fn/activity/get-my-feed';
+export { getMyFeed as getMyFeed } from './fn/activity/get-my-feed';
+export type { GetPortal$Params as GetPortal$Params } from './fn/activity/get-portal';
+export { getPortal as getPortal } from './fn/activity/get-portal';
 export type { GetMyProfile$Params as GetMyProfile$Params } from './fn/profiles/get-my-profile';
 export { getMyProfile as getMyProfile } from './fn/profiles/get-my-profile';
 export type { SaveMyProfile$Params as SaveMyProfile$Params } from './fn/profiles/save-my-profile';

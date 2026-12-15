@@ -6,7 +6,9 @@
     "login": "Log in",
     "register": "Sign up",
     "logout": "Log out",
-    "collections": "My collections"
+    "collections": "My collections",
+    "portal": "What's new",
+    "feed": "Your feed"
   },
   "home": {
     "title": "Welcome",
@@ -690,5 +692,27 @@
     "itemNotFound": "This item does not exist or is not on show.",
     "customFields": "More details",
     "tags": "Tags"
+  },
+  "activity": {
+    "tabs": "What's new",
+    "portal": {
+      "title": "What's new",
+      "tab": "Everyone",
+      "intro": "The latest from collectors.",
+      "empty": "Nothing yet. Share a collection and you'll be the first one here."
+    },
+    "feed": {
+      "title": "Your feed",
+      "tab": "People you follow",
+      "intro": "What the people you follow are sharing.",
+      "empty": "What the people you follow share will show up here.",
+      "discover": "Find collectors in What's new"
+    },
+    "entry": {
+      "item_added": "added {{count}} items to",
+      "item_added_one": "added an item to",
+      "collection_published": "shared the collection",
+      "more": "and {{count}} more"
+    }
   }
 }

@@ -42,6 +42,12 @@ export class InMemoryFollowRepository implements FollowRepository {
     });
   }
 
+  followeeIds(userId: string): Promise<readonly string[]> {
+    return Promise.resolve(
+      [...this.rows.values()].filter((f) => f.followerId === userId).map((f) => f.followeeId),
+    );
+  }
+
   followers(userId: string, page: FollowPageRequest): Promise<FollowPage> {
     return this.page(
       [...this.rows.values()].filter((f) => f.followeeId === userId),

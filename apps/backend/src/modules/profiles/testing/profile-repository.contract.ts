@@ -31,6 +31,8 @@ export function profileRepositoryContract(name: string, setup: () => Promise<Pro
       expect((await repo.findByHandle('ADA_RETRO'))?.userId).toBe(ADA);
       expect(await repo.findByHandle('nadie')).toBeNull();
       expect(await repo.findByUserId(BOB)).toBeNull();
+      expect((await repo.findByUserIds([ADA, BOB])).map((p) => p.userId)).toEqual([ADA]);
+      expect(await repo.findByUserIds([])).toEqual([]);
     });
 
     it('guarda los cambios y libera el alias anterior', async () => {
