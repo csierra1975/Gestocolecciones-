@@ -22,6 +22,8 @@ import { listCollections } from '../fn/collections/list-collections';
 import { ListCollections$Params } from '../fn/collections/list-collections';
 import { updateCollection } from '../fn/collections/update-collection';
 import { UpdateCollection$Params } from '../fn/collections/update-collection';
+import { updateCustomFields } from '../fn/collections/update-custom-fields';
+import { UpdateCustomFields$Params } from '../fn/collections/update-custom-fields';
 
 @Injectable({ providedIn: 'root' })
 export class CollectionsService extends BaseService {
@@ -209,6 +211,45 @@ export class CollectionsService extends BaseService {
    */
   updateCollection(params: UpdateCollection$Params, context?: HttpContext): Observable<Collection> {
     const resp = this.updateCollection$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<Collection>): Collection => r.body));
+  }
+
+  /** Path part for operation `updateCustomFields()` */
+  static readonly UpdateCustomFieldsPath = '/collections/{collectionId}/custom-fields';
+
+  /**
+   * Sustituye los campos personalizados de una colección (If-Match opcional).
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `updateCustomFields()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  updateCustomFields$Response(
+    params: UpdateCustomFields$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<Collection>> {
+    const obs = updateCustomFields(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Sustituye los campos personalizados de una colección (If-Match opcional).
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `updateCustomFields$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  updateCustomFields(
+    params: UpdateCustomFields$Params,
+    context?: HttpContext,
+  ): Observable<Collection> {
+    const resp = this.updateCustomFields$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<Collection>): Collection => r.body));
   }
 }

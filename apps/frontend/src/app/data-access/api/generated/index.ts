@@ -30,6 +30,7 @@ export type { ResendVerificationRequest } from './models/resend-verification-req
 export type { ResetPasswordRequest } from './models/reset-password-request';
 export type { SessionResponse } from './models/session-response';
 export type { UpdateCollectionRequest } from './models/update-collection-request';
+export type { UpdateCustomFieldsRequest } from './models/update-custom-fields-request';
 export type { UpdateItemRequest } from './models/update-item-request';
 export type { VerifyEmailRequest } from './models/verify-email-request';
 export { BaseService } from './base-service';
@@ -75,6 +76,8 @@ export type { DeleteCollection$Params as DeleteCollection$Params } from './fn/co
 export { deleteCollection as deleteCollection } from './fn/collections/delete-collection';
 export type { UpdateCollection$Params as UpdateCollection$Params } from './fn/collections/update-collection';
 export { updateCollection as updateCollection } from './fn/collections/update-collection';
+export type { UpdateCustomFields$Params as UpdateCustomFields$Params } from './fn/collections/update-custom-fields';
+export { updateCustomFields as updateCustomFields } from './fn/collections/update-custom-fields';
 export type { ListItems$Params as ListItems$Params } from './fn/items/list-items';
 export { listItems as listItems } from './fn/items/list-items';
 export type { CreateItem$Params as CreateItem$Params } from './fn/items/create-item';

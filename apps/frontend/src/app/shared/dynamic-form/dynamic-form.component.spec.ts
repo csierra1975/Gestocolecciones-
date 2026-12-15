@@ -23,7 +23,11 @@ const PS2 = '01940000-0000-7000-8000-000000000202';
       [form]="form"
       [submitted]="submitted()"
       [serverErrors]="serverErrors()"
-      [lookups]="{ platforms: [{ id: ps2, name: 'PlayStation 2' }], currency: 'EUR' }"
+      [lookups]="{
+        platforms: [{ id: ps2, name: 'PlayStation 2' }],
+        currency: 'EUR',
+        literalLabels: false,
+      }"
     />
   </form>`,
 })

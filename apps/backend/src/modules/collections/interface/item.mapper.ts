@@ -24,6 +24,7 @@ export function toItemDto(item: Item): ItemDto {
       : null,
     purchasePlace: p.purchasePlace,
     attributes: { ...p.attributes },
+    customValues: { ...p.customValues },
     platformId: p.platformId,
     catalogEntryId: p.catalogEntryId,
     source: p.source,

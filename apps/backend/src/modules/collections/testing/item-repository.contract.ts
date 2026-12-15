@@ -49,6 +49,7 @@ export function itemRepositoryContract(name: string, setup: () => Promise<ItemRe
           tags: ['rpg', 'joya'],
           purchasePrice: price.value,
           purchasePlace: 'Akihabara',
+          customValues: { cf_hours001: 40, cf_state001: 'o_done0001' },
           condition: {
             grade: 'very_good',
             components: [{ component: 'box', grade: 'good' }],

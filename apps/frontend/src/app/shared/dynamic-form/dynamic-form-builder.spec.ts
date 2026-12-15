@@ -8,7 +8,11 @@ const type = videogames as CollectionType;
 const fieldsOf = (kind: string): FieldDefinition[] =>
   type.kinds.find((k) => k.kind === kind)?.fields ?? [];
 const PS2 = '01940000-0000-7000-8000-000000000202';
-const lookups = { platforms: [{ id: PS2, name: 'PlayStation 2' }], currency: 'EUR' };
+const lookups = {
+  platforms: [{ id: PS2, name: 'PlayStation 2' }],
+  currency: 'EUR',
+  literalLabels: false,
+};
 
 describe('DynamicFormBuilder', () => {
   let builder: DynamicFormBuilder;

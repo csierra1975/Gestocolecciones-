@@ -100,6 +100,12 @@ describe('TypeRegistry', () => {
         ],
       }),
     ],
+    ['id', minimal({ id: 'Videojuegos' })],
+    ['id', minimal({ id: 'video-juegos' })],
+    [
+      'clase 9books',
+      minimal({ kinds: [{ kind: '9books', labelKey: 'a', condition: NO_CONDITION, fields: [] }] }),
+    ],
   ])('rechaza una definición incoherente (%s)', (reason, definition) => {
     expect(() => new TypeRegistry().register(definition)).toThrow(reason);
   });

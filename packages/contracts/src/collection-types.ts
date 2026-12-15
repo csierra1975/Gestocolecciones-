@@ -62,6 +62,8 @@ export const collectionTypeSchema = z.object({
   version: z.number().int(),
   labelKey: z.string(),
   kinds: z.array(itemKindDefinitionSchema),
+  /** Campos personalizados sugeridos para las colecciones de este tipo. */
+  customFieldTemplates: z.array(fieldDefinitionSchema),
 });
 export type CollectionType = z.infer<typeof collectionTypeSchema>;
 

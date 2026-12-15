@@ -4,6 +4,32 @@
 export interface Collection {
   createdAt: string;
   currency: string;
+  customFields: Array<{
+    key: string;
+    label: string;
+    dataType:
+      | 'text'
+      | 'longText'
+      | 'number'
+      | 'money'
+      | 'date'
+      | 'boolean'
+      | 'select'
+      | 'multiselect'
+      | 'url'
+      | 'rating';
+    required: boolean;
+    options?: Array<{
+      value: string;
+      label: string;
+    }>;
+    constraints?: {
+      maxLength?: number;
+      min?: number;
+      max?: number;
+      integer?: boolean;
+    };
+  }>;
   description: string | null;
   id: string;
   name: string;

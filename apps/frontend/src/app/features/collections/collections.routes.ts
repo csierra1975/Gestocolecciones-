@@ -19,6 +19,10 @@ export const COLLECTIONS_ROUTES: Routes = [
     loadComponent: () => import('./collection-form.page').then((m) => m.CollectionFormPage),
   },
   {
+    path: ':collectionId/fields',
+    loadComponent: () => import('./custom-fields.page').then((m) => m.CustomFieldsPage),
+  },
+  {
     path: ':collectionId/items/new',
     loadComponent: () => import('./item-form.page').then((m) => m.ItemFormPage),
   },

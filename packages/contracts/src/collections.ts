@@ -26,6 +26,68 @@ export const updateCollectionRequestSchema = z.strictObject({
 });
 export type UpdateCollectionRequest = z.infer<typeof updateCollectionRequestSchema>;
 
+/** Tipos de dato que admiten los campos personalizados. */
+export const customFieldDataTypeSchema = z.enum([
+  'text',
+  'longText',
+  'number',
+  'money',
+  'date',
+  'boolean',
+  'select',
+  'multiselect',
+  'url',
+  'rating',
+]);
+export type CustomFieldDataType = z.infer<typeof customFieldDataTypeSchema>;
+
+export const customFieldConstraintsSchema = z.strictObject({
+  maxLength: z.number().int().optional(),
+  min: z.number().optional(),
+  max: z.number().optional(),
+  integer: z.boolean().optional(),
+});
+
+/**
+ * Campo personalizado de una colección. La etiqueta la escribe la persona (no es una clave de
+ * traducción). `key` y los `value` de las opciones son inmutables: los ítems guardan sus
+ * valores por clave.
+ */
+export const customFieldSchema = z.object({
+  key: z.string(),
+  label: z.string(),
+  dataType: customFieldDataTypeSchema,
+  required: z.boolean(),
+  options: z.array(z.object({ value: z.string(), label: z.string() })).optional(),
+  constraints: customFieldConstraintsSchema.optional(),
+});
+export type CustomField = z.infer<typeof customFieldSchema>;
+
+/**
+ * PUT /collections/{id}/custom-fields con If-Match: la lista completa, en orden. Un campo sin
+ * `key` (u opción sin `value`) es nuevo; quitar uno de la lista lo elimina.
+ */
+export const updateCustomFieldsRequestSchema = z.strictObject({
+  fields: z
+    .array(
+      z.strictObject({
+        key: z.string().max(20).optional(),
+        label: z.string().max(200),
+        dataType: z.string().max(20),
+        required: z.boolean().optional(),
+        options: z
+          .array(
+            z.strictObject({ value: z.string().max(20).optional(), label: z.string().max(200) }),
+          )
+          .max(100)
+          .optional(),
+        constraints: customFieldConstraintsSchema.optional(),
+      }),
+    )
+    .max(100),
+});
+export type UpdateCustomFieldsRequest = z.infer<typeof updateCustomFieldsRequestSchema>;
+
 export const collectionSchema = z.object({
   id: z.uuid(),
   typeId: z.string(),
@@ -33,6 +95,7 @@ export const collectionSchema = z.object({
   name: z.string(),
   description: z.string().nullable(),
   currency: z.string(),
+  customFields: z.array(customFieldSchema),
   version: z.number().int(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),

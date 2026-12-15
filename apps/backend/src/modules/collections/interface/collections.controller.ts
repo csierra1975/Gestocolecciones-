@@ -8,12 +8,15 @@ import {
   Inject,
   Param,
   Patch,
+  Put,
   Post,
   Res,
 } from '@nestjs/common';
 import {
   createCollectionRequestSchema,
   updateCollectionRequestSchema,
+  updateCustomFieldsRequestSchema,
+  type UpdateCustomFieldsRequest,
   type Collection as CollectionDto,
   type CollectionList,
   type CreateCollectionRequest,
@@ -32,6 +35,7 @@ import { CreateCollection } from '../application/create-collection.use-case.js';
 import { DeleteCollection } from '../application/delete-collection.use-case.js';
 import { GetCollection } from '../application/get-collection.use-case.js';
 import { ListCollections } from '../application/list-collections.use-case.js';
+import { UpdateCustomFields } from '../application/update-custom-fields.use-case.js';
 import { UpdateCollection } from '../application/update-collection.use-case.js';
 import type { Collection } from '../domain/collection.js';
 import { toCollectionDto } from './collection.mapper.js';
@@ -46,6 +50,7 @@ export class CollectionsController {
     @Inject(ListCollections) private readonly listCollections: ListCollections,
     @Inject(GetCollection) private readonly getCollection: GetCollection,
     @Inject(UpdateCollection) private readonly updateCollection: UpdateCollection,
+    @Inject(UpdateCustomFields) private readonly updateCustomFields: UpdateCustomFields,
     @Inject(DeleteCollection) private readonly deleteCollection: DeleteCollection,
   ) {}
 
@@ -94,6 +99,26 @@ export class CollectionsController {
         userId: user.userId,
         collectionId: id,
         changes,
+        ...(expectedVersion === undefined ? {} : { expectedVersion }),
+      }),
+    );
+    return withEtag(reply, updated);
+  }
+
+  @Put(':collectionId/custom-fields')
+  async replaceCustomFields(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('collectionId', collectionId) id: string,
+    @Body(new ZodValidationPipe(updateCustomFieldsRequestSchema)) body: UpdateCustomFieldsRequest,
+    @Headers('if-match') ifMatch: string | undefined,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ): Promise<CollectionDto> {
+    const expectedVersion = expectedVersionFrom(ifMatch);
+    const updated = unwrapOrThrow(
+      await this.updateCustomFields.execute({
+        userId: user.userId,
+        collectionId: id,
+        fields: body.fields,
         ...(expectedVersion === undefined ? {} : { expectedVersion }),
       }),
     );

@@ -44,6 +44,7 @@ export class AddItem {
       collection,
       command.kind,
       command.details.attributes,
+      command.details.customValues ?? {},
     );
     if (!resolved.ok) return resolved;
     let origin: { catalogEntryId: string; source: 'igdb' | 'rawg' } | undefined;
@@ -68,7 +69,11 @@ export class AddItem {
       collectionId: collection.id,
       ownerId: command.userId,
       kind: command.kind,
-      details: { ...command.details, attributes: resolved.value.attributes },
+      details: {
+        ...command.details,
+        attributes: resolved.value.attributes,
+        customValues: resolved.value.customValues,
+      },
       context: resolved.value.context,
       now: this.clock.now(),
       ...(origin ? { origin } : {}),

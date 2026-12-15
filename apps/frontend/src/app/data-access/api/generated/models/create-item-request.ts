@@ -24,6 +24,9 @@ export interface CreateItemRequest {
     };
     notes?: string;
   } | null;
+  customValues?: {
+    [key: string]: any;
+  };
   description?: string | null;
   kind: string;
   metadata?: {

@@ -21,6 +21,7 @@ export class ItemBuilder {
     purchasePrice: null,
     purchasePlace: null,
     attributes: { platform: PS2_ID, format: 'physical' },
+    customValues: {},
     platformId: PS2_ID,
     catalogEntryId: null,
     source: 'manual',

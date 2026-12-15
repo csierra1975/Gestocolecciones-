@@ -236,6 +236,35 @@
           "missing_parts": "Missing parts",
           "label_damaged": "Damaged label"
         }
+      },
+      "templates": {
+        "hoursPlayed": {
+          "label": "Hours played"
+        },
+        "favorite": {
+          "label": "Favourite"
+        },
+        "difficultyPlayed": {
+          "label": "Difficulty played",
+          "options": {
+            "easy": "Easy",
+            "normal": "Normal",
+            "hard": "Hard",
+            "extreme": "Extreme"
+          }
+        },
+        "personalRating": {
+          "label": "My rating"
+        },
+        "estimatedValue": {
+          "label": "Estimated value"
+        },
+        "shelfLocation": {
+          "label": "Shelf location"
+        },
+        "lentTo": {
+          "label": "Lent to"
+        }
       }
     }
   },
@@ -304,7 +333,8 @@
       "noResults": "No items match the filters.",
       "loadMore": "Load more",
       "count": "{{count}} items shown",
-      "back": "Back to the collection"
+      "back": "Back to the collection",
+      "customFields": "Your own fields"
     }
   },
   "items": {
@@ -357,7 +387,8 @@
       "attributes": "Details",
       "condition": "Condition",
       "purchase": "Purchase",
-      "notes": "Notes"
+      "notes": "Notes",
+      "customFields": "Your own fields"
     },
     "filters": {
       "search": "Search by title",
@@ -404,6 +435,56 @@
       "genres": "Genres",
       "attribution": "Data from {{provider}}",
       "updated": "updated on {{date}}"
+    }
+  },
+  "customFields": {
+    "title": "Your own fields",
+    "intro": "Add the details you want to keep for the items in this collection. They will show up in each item's form and page.",
+    "fromTemplate": "Start from a suggestion",
+    "templatePlaceholder": "Pick a suggestion",
+    "addTemplate": "Add suggestion",
+    "fieldNumber": "Field {{n}}",
+    "label": "Field name",
+    "dataType": "Data type",
+    "typeLocked": "The type can't be changed once saved.",
+    "required": "Required",
+    "options": "Options",
+    "optionNumber": "Option {{n}}",
+    "noOptions": "Add at least one option.",
+    "addOption": "Add option",
+    "removeOption": "Remove option {{n}}",
+    "moveUp": "Move field {{n}} up",
+    "moveDown": "Move field {{n}} down",
+    "remove": "Remove",
+    "add": "Add field",
+    "empty": "This collection has no fields of its own yet.",
+    "removalWarning": "When you save, the values of the fields you removed will no longer show on your items.",
+    "dataTypes": {
+      "text": "Short text",
+      "longText": "Long text",
+      "number": "Number",
+      "money": "Amount",
+      "date": "Date",
+      "boolean": "Yes or no",
+      "select": "One option from a list",
+      "multiselect": "Several options from a list",
+      "url": "Link",
+      "rating": "Rating (1 to 5)"
+    },
+    "errors": {
+      "required": "This field is required.",
+      "too_long": "The text is too long.",
+      "optionLabel": "Each option needs a name of up to 60 characters.",
+      "duplicate_label": "Another field or option already has that name.",
+      "too_many_fields": "A collection can have at most 30 fields of its own.",
+      "too_many_options": "A field can have at most 50 options.",
+      "data_type_change": "The type of a saved field can't be changed.",
+      "unexpected_options": "This data type doesn't take options.",
+      "unknown_option": "That option no longer exists. Reload the page.",
+      "unknown_field": "That field no longer exists. Reload the page.",
+      "invalid_constraints": "This field's limits aren't valid for its type.",
+      "invalid_data_type": "Pick a data type from the list.",
+      "invalid": "Check this field."
     }
   }
 }

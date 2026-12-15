@@ -24,6 +24,9 @@ export interface UpdateItemRequest {
     };
     notes?: string;
   } | null;
+  customValues?: {
+    [key: string]: any;
+  };
   description?: string | null;
   purchasePlace?: string | null;
   purchasePrice?: {

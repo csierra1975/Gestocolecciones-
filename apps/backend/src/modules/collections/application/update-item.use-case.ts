@@ -15,7 +15,7 @@ import type { ItemRepository } from './ports/item-repository.js';
 
 /**
  * Cambios con semántica JSON Merge Patch: una clave ausente no cambia y `null` borra. En
- * `attributes` se aplica igual, clave a clave. La clase del ítem no se puede cambiar.
+ * `attributes` y `customValues` se aplica igual, clave a clave. La clase del ítem no se puede cambiar.
  */
 export interface ItemPatch {
   readonly title?: string;
@@ -28,6 +28,7 @@ export interface ItemPatch {
   readonly purchasePrice?: { readonly amountMinor: number; readonly currency: string } | null;
   readonly purchasePlace?: string | null;
   readonly attributes?: Readonly<Record<string, unknown>>;
+  readonly customValues?: Readonly<Record<string, unknown>>;
 }
 
 export interface UpdateItemCommand extends ItemQuery {
@@ -53,11 +54,22 @@ export class UpdateItem {
     if (command.expectedVersion !== undefined && command.expectedVersion !== current.version) {
       return err(itemVersionConflict());
     }
-    const merged = applyPatch(current, command.patch);
-    const resolved = await this.contexts.resolve(collection, current.kind, merged.attributes);
+    // Los valores de campos que la colección ya no define se descartan al editar.
+    const defined = new Set(collection.customFields.map((field) => field.key));
+    const merged = applyPatch(current, command.patch, defined);
+    const resolved = await this.contexts.resolve(
+      collection,
+      current.kind,
+      merged.attributes,
+      merged.customValues,
+    );
     if (!resolved.ok) return resolved;
     const edited = current.edit(
-      { ...merged, attributes: resolved.value.attributes },
+      {
+        ...merged,
+        attributes: resolved.value.attributes,
+        customValues: resolved.value.customValues,
+      },
       resolved.value.context,
       this.clock.now(),
     );
@@ -67,14 +79,20 @@ export class UpdateItem {
   }
 }
 
-function applyPatch(item: Item, patch: ItemPatch): ItemDetailsInput {
+function applyPatch(
+  item: Item,
+  patch: ItemPatch,
+  definedCustomKeys: ReadonlySet<string>,
+): ItemDetailsInput {
   const current = item.details();
   const price = current.purchasePrice;
-  const attributes = Object.fromEntries(
-    Object.entries({ ...current.attributes, ...patch.attributes }).filter(
-      ([, value]) => value !== null,
-    ),
+  const withoutNulls = (values: Readonly<Record<string, unknown>>) =>
+    Object.fromEntries(Object.entries(values).filter(([, value]) => value !== null));
+  const attributes = withoutNulls({ ...current.attributes, ...patch.attributes });
+  const kept = Object.fromEntries(
+    Object.entries(current.customValues).filter(([key]) => definedCustomKeys.has(key)),
   );
+  const customValues = withoutNulls({ ...kept, ...patch.customValues });
   return {
     title: patch.title ?? current.title,
     description: 'description' in patch ? (patch.description ?? null) : current.description,
@@ -89,5 +107,6 @@ function applyPatch(item: Item, patch: ItemPatch): ItemDetailsInput {
         : price && { amountMinor: price.amountMinor, currency: price.currency },
     purchasePlace: 'purchasePlace' in patch ? (patch.purchasePlace ?? null) : current.purchasePlace,
     attributes,
+    customValues,
   };
 }

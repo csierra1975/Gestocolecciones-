@@ -4,11 +4,13 @@ import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { provideTestingI18n } from '../../shared/testing/i18n.testing';
 import {
+  aCollection,
   anItem,
   API,
   backend,
   COLLECTION_ID,
   collectionsTestingProviders,
+  CUSTOM_FIELDS,
   flushCollectionContext,
   ITEM_ID,
   problem,
@@ -61,6 +63,24 @@ describe('ItemDetailPage', () => {
     expect(screen.getByRole('link', { name: 'Editar' }).getAttribute('href')).toBe(
       `/collections/${COLLECTION_ID}/items/${ITEM_ID}/edit`,
     );
+  });
+
+  it('muestra los campos propios que la colección define, con etiquetas literales', async () => {
+    const { http } = await setup();
+    http.expectOne(ITEM_URL).flush(
+      anItem({
+        customValues: { cf_hours001: 1200, cf_shelf001: 'o_down0001', cf_gone0001: 'x' },
+      }),
+    );
+    await flushCollectionContext(http, aCollection({ customFields: CUSTOM_FIELDS }));
+
+    const section = await screen.findByRole('heading', { name: 'Campos propios' });
+    const list = within(section.parentElement as HTMLElement);
+    expect(list.getByText('Horas')).toBeTruthy();
+    expect(list.getByText('1200')).toBeTruthy();
+    expect(list.getByText('Balda')).toBeTruthy();
+    expect(list.getByText('Abajo')).toBeTruthy();
+    expect(screen.queryByText('x')).toBeNull();
   });
 
   it('si el ítem no existe o es de otra persona, muestra el aviso sin reintentar', async () => {

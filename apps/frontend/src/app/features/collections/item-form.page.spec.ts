@@ -4,11 +4,13 @@ import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { provideTestingI18n } from '../../shared/testing/i18n.testing';
 import {
+  aCollection,
   anItem,
   API,
   backend,
   COLLECTION_ID,
   collectionsTestingProviders,
+  CUSTOM_FIELDS,
   flushCollectionContext,
   ITEM_ID,
   problem,
@@ -243,6 +245,82 @@ describe('ItemFormPage', () => {
       await setup(ITEM_ID);
       await screen.findByRole('textbox', { name: /Título/ });
       expect(screen.queryByRole('searchbox', { name: 'Título del juego' })).toBeNull();
+    });
+  });
+
+  describe('campos propios de la colección', () => {
+    async function setupCustom(itemId?: string) {
+      await render(ItemFormPage, {
+        imports: [provideTestingI18n()],
+        providers: collectionsTestingProviders(),
+        inputs: { collectionId: COLLECTION_ID, ...(itemId ? { itemId } : {}) },
+      });
+      vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      const http = backend();
+      if (itemId) {
+        http.expectOne(ITEM_URL).flush(
+          anItem({
+            version: 2,
+            // `cf_gone0001` es de un campo que ya se borró: no se muestra ni se envía.
+            customValues: { cf_hours001: 40, cf_gone0001: 'x' },
+          }),
+        );
+      }
+      await flushCollectionContext(http, aCollection({ customFields: CUSTOM_FIELDS }));
+      return http;
+    }
+
+    it('pinta los campos con sus etiquetas literales y envía customValues en el alta', async () => {
+      const user = userEvent.setup();
+      const http = await setupCustom();
+
+      expect(await screen.findByRole('group', { name: 'Campos propios' })).toBeTruthy();
+      await choose(/Clase/, 'Juego');
+      await user.type(await screen.findByRole('textbox', { name: /Título/ }), 'Ico');
+      await choose(/Plataforma/, 'PlayStation 2');
+      await choose(/Formato/, 'Físico');
+      expect(screen.getByRole('spinbutton', { name: 'Horas' })).toBeTruthy();
+      await choose('Balda', 'Arriba');
+      await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+      const request = http.expectOne(`${API}/collections/${COLLECTION_ID}/items`);
+      expect(request.request.body).toMatchObject({
+        customValues: { cf_shelf001: 'o_top00001' },
+      });
+    });
+
+    it('edición: parte de los valores definidos y vacía con null los que se borran', async () => {
+      const user = userEvent.setup();
+      const http = await setupCustom(ITEM_ID);
+
+      const hours = await screen.findByRole('spinbutton', { name: 'Horas' });
+      expect((hours as HTMLInputElement).value).toBe('40');
+      await user.clear(hours);
+      await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+      const request = http.expectOne(ITEM_URL);
+      expect(request.request.body.customValues).toEqual({
+        cf_hours001: null,
+        cf_shelf001: null,
+      });
+    });
+
+    it('muestra bajo el campo propio el error que da el servidor', async () => {
+      const user = userEvent.setup();
+      const http = await setupCustom(ITEM_ID);
+      await screen.findByRole('spinbutton', { name: 'Horas' });
+      await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+      http
+        .expectOne(ITEM_URL)
+        .flush(
+          problem(400, 'validation_failed', [
+            { path: 'customValues.cf_hours001', code: 'too_small' },
+          ]),
+          { status: 400, statusText: 'Bad Request' },
+        );
+
+      expect(await screen.findByText('El valor está fuera del rango permitido.')).toBeTruthy();
     });
   });
 });

@@ -830,6 +830,99 @@
         }
       }
     },
+    "/collections/{collectionId}/custom-fields": {
+      "put": {
+        "operationId": "updateCustomFields",
+        "tags": ["Collections"],
+        "summary": "Sustituye los campos personalizados de una colección (If-Match opcional)",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "collectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": false,
+            "description": "ETag de la versión editada (W/\"n\")",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCustomFieldsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Campos guardados; ETag con la nueva versión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Collection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada no válida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin autenticación válida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/collections/{collectionId}/items": {
       "get": {
         "operationId": "listItems",
@@ -1723,6 +1816,76 @@
           "currency": {
             "type": "string"
           },
+          "customFields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "dataType": {
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "longText",
+                    "number",
+                    "money",
+                    "date",
+                    "boolean",
+                    "select",
+                    "multiselect",
+                    "url",
+                    "rating"
+                  ]
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["value", "label"],
+                    "additionalProperties": false
+                  }
+                },
+                "constraints": {
+                  "type": "object",
+                  "properties": {
+                    "maxLength": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "max": {
+                      "type": "number"
+                    },
+                    "integer": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "required": ["key", "label", "dataType", "required"],
+              "additionalProperties": false
+            }
+          },
           "version": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -1746,6 +1909,7 @@
           "name",
           "description",
           "currency",
+          "customFields",
           "version",
           "createdAt",
           "updatedAt"
@@ -1915,9 +2079,91 @@
               "required": ["kind", "labelKey", "condition", "fields"],
               "additionalProperties": false
             }
+          },
+          "customFieldTemplates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "labelKey": {
+                  "type": "string"
+                },
+                "dataType": {
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "longText",
+                    "number",
+                    "money",
+                    "date",
+                    "boolean",
+                    "select",
+                    "multiselect",
+                    "url",
+                    "rating",
+                    "platform",
+                    "textList"
+                  ]
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "string"
+                      },
+                      "labelKey": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["value", "labelKey"],
+                    "additionalProperties": false
+                  }
+                },
+                "constraints": {
+                  "type": "object",
+                  "properties": {
+                    "minLength": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "maxLength": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "max": {
+                      "type": "number"
+                    },
+                    "integer": {
+                      "type": "boolean"
+                    },
+                    "maxItems": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "required": ["key", "labelKey", "dataType", "required"],
+              "additionalProperties": false
+            }
           }
         },
-        "required": ["id", "version", "labelKey", "kinds"],
+        "required": ["id", "version", "labelKey", "kinds", "customFieldTemplates"],
         "additionalProperties": false
       },
       "CollectionTypeList": {
@@ -2147,6 +2393,13 @@
             ]
           },
           "attributes": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "customValues": {
             "type": "object",
             "propertyNames": {
               "type": "string"
@@ -2593,6 +2846,13 @@
             },
             "additionalProperties": {}
           },
+          "customValues": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
           "platformId": {
             "anyOf": [
               {
@@ -2651,6 +2911,7 @@
           "purchasePrice",
           "purchasePlace",
           "attributes",
+          "customValues",
           "platformId",
           "catalogEntryId",
           "source",
@@ -2902,6 +3163,78 @@
         },
         "additionalProperties": false
       },
+      "UpdateCustomFieldsRequest": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "maxLength": 20
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "dataType": {
+                  "type": "string",
+                  "maxLength": 20
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "options": {
+                  "maxItems": 100,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "maxLength": 20
+                      },
+                      "label": {
+                        "type": "string",
+                        "maxLength": 200
+                      }
+                    },
+                    "required": ["label"],
+                    "additionalProperties": false
+                  }
+                },
+                "constraints": {
+                  "type": "object",
+                  "properties": {
+                    "maxLength": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "max": {
+                      "type": "number"
+                    },
+                    "integer": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "required": ["label", "dataType"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["fields"],
+        "additionalProperties": false
+      },
       "UpdateItemRequest": {
         "type": "object",
         "properties": {
@@ -3079,6 +3412,13 @@
             ]
           },
           "attributes": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "customValues": {
             "type": "object",
             "propertyNames": {
               "type": "string"

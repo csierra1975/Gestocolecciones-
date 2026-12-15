@@ -12,6 +12,10 @@ export {
 } from './application/ports/attributes-validator.js';
 export { GetCollectionType } from './application/get-collection-type.use-case.js';
 export {
+  ValidateFieldValues,
+  type ValidateFieldValuesCommand,
+} from './application/validate-field-values.use-case.js';
+export {
   ValidateItemAttributes,
   type ValidateItemAttributesCommand,
   type ValidatedAttributes,
@@ -23,5 +27,11 @@ export {
   type ConditionCatalog,
   type ItemKindDefinition,
 } from './domain/collection-type-definition.js';
-export type { DataType, FieldDefinition } from './domain/field-definition.js';
+export {
+  CUSTOM_FIELD_DATA_TYPES,
+  isCustomFieldDataType,
+  type CustomFieldDataType,
+  type DataType,
+  type FieldDefinition,
+} from './domain/field-definition.js';
 export { TYPE_SYSTEM_OPERATIONS } from './interface/type-system.openapi.js';

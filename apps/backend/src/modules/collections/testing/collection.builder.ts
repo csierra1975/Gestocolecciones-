@@ -13,6 +13,7 @@ export class CollectionBuilder {
     name: 'Mis videojuegos',
     description: null,
     currency: 'EUR' as CurrencyCode,
+    customFields: [],
     version: 1,
     createdAt: DEFAULT_NOW,
     updatedAt: DEFAULT_NOW,
@@ -25,6 +26,11 @@ export class CollectionBuilder {
 
   ownedBy(ownerId: string): this {
     this.props = { ...this.props, ownerId };
+    return this;
+  }
+
+  withCustomFields(customFields: CollectionProps['customFields']): this {
+    this.props = { ...this.props, customFields };
     return this;
   }
 
