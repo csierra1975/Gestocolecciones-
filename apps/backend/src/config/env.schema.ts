@@ -16,6 +16,12 @@ const optionalSecret = z.preprocess(
   z.string().trim().min(1).optional(),
 );
 
+/** URL opcional; vacía cuenta como ausente, igual que `optionalSecret`. */
+const optionalUrl = z.preprocess(
+  (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+  z.url().optional(),
+);
+
 /**
  * Proxies de confianza delante de la API (para la IP real del cliente en logs y rate limiting):
  * `false`, `true` (toda la cadena), un número de saltos o una lista de IPs/CIDR separadas por
@@ -112,7 +118,7 @@ export const envSchema = z
     S3_BUCKET: optionalSecret,
     S3_REGION: z.string().trim().min(1).default('us-east-1'),
     // Solo para servicios compatibles con S3 (p. ej. http://minio:9000).
-    S3_ENDPOINT: z.url().optional(),
+    S3_ENDPOINT: optionalUrl,
     S3_FORCE_PATH_STYLE: z.stringbool().default(false),
     // Sin claves se usa la cadena de credenciales estándar de AWS (rol de IAM, variables...).
     S3_ACCESS_KEY_ID: optionalSecret,

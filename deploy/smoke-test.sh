@@ -39,13 +39,16 @@ EOF
 
 BUILD_FLAG=--build
 [[ "${SKIP_BUILD:-false}" == "true" ]] && BUILD_FLAG=--no-build
-"${COMPOSE[@]}" up --detach "$BUILD_FLAG" --wait --wait-timeout 180
-
 fail() {
   echo "FALLO: $1" >&2
   "${COMPOSE[@]}" logs --tail 50 >&2
   exit 1
 }
+
+# Si un contenedor no arranca, sus logs dicen por qué.
+"${COMPOSE[@]}" up --detach "$BUILD_FLAG" --wait --wait-timeout 180 ||
+  fail "los contenedores no arrancan"
+
 
 echo "Readiness de la API a través de la web"
 curl --fail --silent "$WEB/api/v1/health/ready" | grep -q '"status":"up"' || fail "readiness"

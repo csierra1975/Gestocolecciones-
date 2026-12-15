@@ -117,4 +117,16 @@ describe('loadConfig', () => {
       loadConfig({ ...validEnv, MEDIA_STORAGE: 's3', S3_BUCKET: 'f', S3_ACCESS_KEY_ID: 'k' }),
     ).toThrow(/S3_ACCESS_KEY_ID/);
   });
+
+  it('las variables de S3 vacías (como las deja Docker Compose) cuentan como ausentes', () => {
+    const config = loadConfig({
+      ...validEnv,
+      S3_BUCKET: '',
+      S3_ENDPOINT: '',
+      S3_ACCESS_KEY_ID: '',
+      S3_SECRET_ACCESS_KEY: '',
+    });
+    expect(config.S3_ENDPOINT).toBeUndefined();
+    expect(() => loadConfig({ ...validEnv, S3_ENDPOINT: 'no es una url' })).toThrow(/S3_ENDPOINT/);
+  });
 });
