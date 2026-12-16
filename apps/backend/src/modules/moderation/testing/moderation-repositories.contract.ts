@@ -89,6 +89,32 @@ export function moderationRepositoriesContract(
       expect(two.next).toBeNull();
       expect((await reports.page('dismissed', 10)).items).toEqual([]);
     });
+
+    it('cuenta lo confirmado contra una persona, una vez por cosa denunciada', async () => {
+      const resolve = async (n: number, resolution: 'actioned' | 'dismissed') => {
+        const stored = await reports.findById(reportId(n));
+        const resolved = stored?.resolve({
+          resolution,
+          moderatorId: MOD_BOB,
+          note: null,
+          now: at(9),
+        });
+        if (!resolved?.ok) throw new Error('debería resolverse');
+        await reports.save(resolved.value);
+      };
+      await reports.save(aReport(1, MOD_ADA, 'mismo'));
+      await reports.save(aReport(2, MOD_BOB, 'mismo'));
+      await reports.save(aReport(3, MOD_ADA, 'otro'));
+      await reports.save(aReport(4, MOD_ADA, 'descartado'));
+      await reports.save(aReport(5, MOD_ADA, 'abierto'));
+      expect(await reports.countActionedAgainst(MOD_CAT)).toBe(0);
+      await resolve(1, 'actioned');
+      await resolve(2, 'actioned');
+      await resolve(3, 'actioned');
+      await resolve(4, 'dismissed');
+      expect(await reports.countActionedAgainst(MOD_CAT)).toBe(2);
+      expect(await reports.countActionedAgainst(MOD_ADA)).toBe(0);
+    });
   });
 
   describe(`BlockRepository (${name})`, () => {

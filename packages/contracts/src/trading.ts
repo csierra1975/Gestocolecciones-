@@ -97,12 +97,24 @@ export const reviewTradeRequestSchema = z.strictObject({
 });
 export type ReviewTradeRequest = z.infer<typeof reviewTradeRequestSchema>;
 
+/**
+ * Nivel de reputación, de menos a más confianza (ADR 058). Se muestra siempre con su desglose,
+ * nunca como una puntuación numérica.
+ */
+export const REPUTATION_LEVELS = ['newcomer', 'reliable', 'trusted', 'exemplary'] as const;
+export const reputationLevelSchema = z.enum(REPUTATION_LEVELS);
+export type ReputationLevel = z.infer<typeof reputationLevelSchema>;
+
 /** GET /profiles/{handle}/reputation: lo que cualquiera puede saber de cómo intercambia una persona. */
 export const reputationSchema = z.object({
   handle: z.string(),
+  /** Nivel compuesto de valoraciones, intercambios, antigüedad y denuncias confirmadas. */
+  level: reputationLevelSchema,
   completedTrades: z.number().int(),
   reviewCount: z.number().int(),
   /** Media de las valoraciones recibidas (1 a 5), o null si todavía no tiene. */
   averageRating: z.number().nullable(),
+  /** Desde cuándo tiene perfil en la comunidad. */
+  memberSince: z.iso.datetime(),
 });
 export type Reputation = z.infer<typeof reputationSchema>;

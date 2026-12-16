@@ -3,7 +3,7 @@ import { InMemoryRateLimiter } from '../../../shared-kernel/testing/in-memory-ra
 import { RecordingEventPublisher } from '../../../shared-kernel/testing/recording-event-publisher.js';
 import { SequentialIdGenerator } from '../../../shared-kernel/testing/sequential-id-generator.js';
 import { InMemoryTradeRepository } from '../testing/in-memory-trade-repository.js';
-import { FakeBlocks, FakeDirectory, FakeInventory } from '../testing/fakes.js';
+import { FakeBlocks, FakeConductRecord, FakeDirectory, FakeInventory } from '../testing/fakes.js';
 import {
   AcceptTrade,
   CancelTrade,
@@ -45,8 +45,10 @@ function fixture(people = [person(ADA), person(BOB), person(CAT)]) {
   const clock = new FixedClock(NOW);
   const limiter = new InMemoryRateLimiter(clock);
   const events = new RecordingEventPublisher();
+  const conduct = new FakeConductRecord();
   return {
     trades,
+    conduct,
     inventory,
     blocks,
     events,
@@ -65,7 +67,7 @@ function fixture(people = [person(ADA), person(BOB), person(CAT)]) {
     cancel: new CancelTrade(trades, directory, clock, events),
     confirm: new ConfirmTrade(trades, directory, inventory, clock, events),
     review: new ReviewTrade(trades, directory, clock),
-    reputation: new GetReputation(trades, directory),
+    reputation: new GetReputation(trades, directory, conduct, clock),
     get: new GetTrade(trades, directory),
     list: new ListTrades(trades, directory),
   };
@@ -398,13 +400,42 @@ describe('valorar y reputación', () => {
   it('la reputación pública cuenta intercambios y promedia con un decimal', async () => {
     const f = fixture();
     expect(await f.reputation.execute({ handle: 'bob' })).toMatchObject({
-      value: { completedTrades: 0, reviewCount: 0, averageRating: null },
+      value: {
+        level: 'newcomer',
+        completedTrades: 0,
+        reviewCount: 0,
+        averageRating: null,
+        memberSince: OLD,
+      },
     });
     const tradeId = await completed(f);
     await f.review.execute({ userId: ADA, tradeId, rating: 5 });
     expect(await f.reputation.execute({ handle: 'bob' })).toMatchObject({
-      value: { handle: 'bob', completedTrades: 1, reviewCount: 1, averageRating: 5 },
+      value: {
+        handle: 'bob',
+        level: 'reliable',
+        completedTrades: 1,
+        reviewCount: 1,
+        averageRating: 5,
+      },
     });
     expect(code(await f.reputation.execute({ handle: 'nadie' }))).toBe('profile_not_found');
+  });
+
+  it('las denuncias confirmadas bajan el nivel sin publicarse', async () => {
+    const f = fixture();
+    const tradeId = await completed(f);
+    await f.review.execute({ userId: ADA, tradeId, rating: 5 });
+    f.conduct.confirmed.set(BOB, 2);
+    const result = await f.reputation.execute({ handle: 'bob' });
+    expect(result.ok && result.value.level).toBe('newcomer');
+    expect(result.ok && Object.keys(result.value).sort()).toEqual([
+      'averageRating',
+      'completedTrades',
+      'handle',
+      'level',
+      'memberSince',
+      'reviewCount',
+    ]);
   });
 });

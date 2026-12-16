@@ -1016,7 +1016,13 @@
       "title": "Intercambios",
       "trades": "{{count}} intercambios completados",
       "rating": "Valoración media {{average}}/5 ({{count}})",
-      "noReviews": "Sin valoraciones todavía"
+      "noReviews": "Sin valoraciones todavía",
+      "level": {
+        "newcomer": "Recién llegado",
+        "reliable": "Fiable",
+        "trusted": "De confianza",
+        "exemplary": "Ejemplar"
+      }
     }
   },
   "board": {

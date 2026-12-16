@@ -271,9 +271,11 @@ describe('Intercambios (e2e)', () => {
     expect(res.statusCode).toBe(200);
     expect(reputationSchema.parse(res.json())).toEqual({
       handle: 'bob',
+      level: 'reliable',
       completedTrades: 1,
       reviewCount: 1,
       averageRating: 4,
+      memberSince: expect.any(String) as string,
     });
     expect(res.body).not.toContain(BOB_ID);
     const missing = await t.app.inject({ method: 'GET', url: '/api/v1/profiles/nadie/reputation' });

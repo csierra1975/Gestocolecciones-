@@ -204,6 +204,14 @@ export class ReputationController {
   @Public()
   @Get(':handle/reputation')
   async get(@Param('handle', new HandleParamPipe()) handle: string): Promise<Reputation> {
-    return unwrapOrThrow(await this.reputation.execute({ handle }));
+    const view = unwrapOrThrow(await this.reputation.execute({ handle }));
+    return {
+      handle: view.handle,
+      level: view.level,
+      completedTrades: view.completedTrades,
+      reviewCount: view.reviewCount,
+      averageRating: view.averageRating,
+      memberSince: view.memberSince.toISOString(),
+    };
   }
 }

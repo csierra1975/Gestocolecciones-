@@ -44,6 +44,16 @@ export class InMemoryReportRepository implements ReportRepository {
       next: last ? { value: iso(last.createdAt), id: last.id } : null,
     });
   }
+
+  countActionedAgainst(ownerId: string): Promise<number> {
+    const targets = new Set(
+      [...this.reports.values()]
+        .map((r) => r.toProps())
+        .filter((p) => p.ownerId === ownerId && p.status === 'actioned')
+        .map((p) => `${p.kind}:${p.target}`),
+    );
+    return Promise.resolve(targets.size);
+  }
 }
 
 /** Fake en memoria del puerto BlockRepository. */
