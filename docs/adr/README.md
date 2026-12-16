@@ -49,3 +49,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [051](051-fotos-por-componente-y-defectos.md)             | Fotos por componente y marcado de defectos                                              | Aceptada  |
 | [052](052-sets-por-completar-con-progreso.md)             | Sets por completar con progreso                                                         | Aceptada  |
 | [053](053-informe-de-coleccion-en-pdf.md)                 | Informe de colección en PDF                                                             | Aceptada  |
+| [054](054-pwa-y-escaner-de-codigos-con-indice-propio.md)  | PWA y escáner de códigos con índice propio                                              | Aceptada  |

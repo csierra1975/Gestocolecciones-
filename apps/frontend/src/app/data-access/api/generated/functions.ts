@@ -27,6 +27,10 @@ export type { VerifyEmail$Params as VerifyEmail$Params } from './fn/auth/verify-
 export { verifyEmail as verifyEmail } from './fn/auth/verify-email';
 export type { ResendVerification$Params as ResendVerification$Params } from './fn/auth/resend-verification';
 export { resendVerification as resendVerification } from './fn/auth/resend-verification';
+export type { FindBarcode$Params as FindBarcode$Params } from './fn/barcodes/find-barcode';
+export { findBarcode as findBarcode } from './fn/barcodes/find-barcode';
+export type { ConfirmBarcode$Params as ConfirmBarcode$Params } from './fn/barcodes/confirm-barcode';
+export { confirmBarcode as confirmBarcode } from './fn/barcodes/confirm-barcode';
 export type { ListAds$Params as ListAds$Params } from './fn/board/list-ads';
 export { listAds as listAds } from './fn/board/list-ads';
 export type { GetAd$Params as GetAd$Params } from './fn/board/get-ad';

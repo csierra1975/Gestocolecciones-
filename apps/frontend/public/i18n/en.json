@@ -464,7 +464,16 @@
       "unlink": "Remove",
       "unavailable": "The game search isn't responding right now. You can fill in the form by hand.",
       "notConfigured": "Game search isn't available on this server. Fill in the form by hand.",
-      "busy": "There are a lot of searches right now. Wait a few seconds and try again."
+      "busy": "There are a lot of searches right now. Wait a few seconds and try again.",
+      "scan": {
+        "open": "Scan a barcode",
+        "close": "Close the scanner",
+        "looking": "Looking that code up…",
+        "identified": "Code recognised: the record has been filled in.",
+        "unknown": "We don't know that code yet. Search for the game by title and, when you pick it, we'll remember it for next time.",
+        "invalid": "That code is not valid. Check the digits or scan it again.",
+        "failed": "The code could not be looked up. Try again."
+      }
     },
     "catalog": {
       "title": "About the game",
@@ -1201,6 +1210,18 @@
       "duplicate": "A title is repeated.",
       "links_not_allowed": "Links are not allowed.",
       "validation_failed": "Check the fields."
+    }
+  },
+  "scanner": {
+    "start": "Turn on the camera",
+    "stop": "Turn off the camera",
+    "videoLabel": "Camera image",
+    "pointing": "Point at the barcode on the box.",
+    "unsupported": "This browser cannot read barcodes with the camera. Type the number instead.",
+    "manual": "Or type the barcode number",
+    "use": "Use code",
+    "errors": {
+      "camera": "The camera could not be used. Check the browser permission or type the number."
     }
   }
 }

@@ -62,6 +62,8 @@ import { BullMqImportQueue } from './infrastructure/jobs/bullmq-import-queue.js'
 import { MetadataGameFinder } from './infrastructure/metadata-game-finder.js';
 import { DrizzleBarcodeIndex } from './infrastructure/persistence/drizzle-barcode-index.js';
 import { DrizzleImportJobRepository } from './infrastructure/persistence/drizzle-import-job-repository.js';
+import { ConfirmBarcode, LookupBarcode } from './application/barcode-use-cases.js';
+import { BarcodesController } from './interface/barcodes.controller.js';
 import { ExportsController } from './interface/exports.controller.js';
 import { ImportsController } from './interface/imports.controller.js';
 
@@ -71,7 +73,7 @@ import { ImportsController } from './interface/imports.controller.js';
  */
 @Module({
   imports: [CollectionsModule, TypeSystemModule, CatalogModule, MetadataModule],
-  controllers: [ImportsController, ExportsController],
+  controllers: [ImportsController, ExportsController, BarcodesController],
   providers: [
     {
       provide: IMPORT_JOB_REPOSITORY,
@@ -100,6 +102,16 @@ import { ImportsController } from './interface/imports.controller.js';
         deleteItem: DeleteItem,
       ) =>
         new CollectionsImportTarget({ getCollection, getType, listPlatforms, addItem, deleteItem }),
+    },
+    {
+      provide: LookupBarcode,
+      inject: [BARCODE_INDEX],
+      useFactory: (barcodes: BarcodeIndex) => new LookupBarcode(barcodes),
+    },
+    {
+      provide: ConfirmBarcode,
+      inject: [BARCODE_INDEX, CLOCK],
+      useFactory: (barcodes: BarcodeIndex, clock: Clock) => new ConfirmBarcode(barcodes, clock),
     },
     {
       provide: IdentifyImport,
