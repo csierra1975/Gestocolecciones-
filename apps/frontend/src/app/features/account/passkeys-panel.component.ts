@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
@@ -12,6 +12,9 @@ import { PasskeysStore } from './passkeys.store';
 
 const PASSKEY_ERRORS = new Set([
   'invalid_password',
+  'invalid_code',
+  'two_factor_code_required',
+  'login_locked',
   'passkey_cancelled',
   'passkey_limit_reached',
   'passkey_already_registered',
@@ -143,6 +146,23 @@ const PASSKEY_ERRORS = new Set([
                 <app-field-error id="passkey-password-error" messageKey="fieldErrors.required" />
               }
             </div>
+            @if (twoFactorEnabled()) {
+              <div class="form-field">
+                <label for="passkey-code">{{ 'account.security.codeLabel' | transloco }}</label>
+                <input
+                  pInputText
+                  id="passkey-code"
+                  formControlName="code"
+                  autocomplete="one-time-code"
+                  maxlength="32"
+                  [attr.aria-invalid]="codeError()"
+                  [attr.aria-describedby]="codeError() ? 'passkey-code-error' : null"
+                />
+                @if (codeError()) {
+                  <app-field-error id="passkey-code-error" messageKey="fieldErrors.required" />
+                }
+              </div>
+            }
             <div class="actions">
               <p-button
                 type="submit"
@@ -219,12 +239,15 @@ const PASSKEY_ERRORS = new Set([
   `,
 })
 export class PasskeysPanelComponent {
+  /** Con la verificación en dos pasos activa, añadir una passkey pide también un código. */
+  readonly twoFactorEnabled = input(false);
   protected readonly store = inject(PasskeysStore);
   private readonly transloco = inject(TranslocoService);
   protected readonly supported = this.store.supported();
   protected readonly form = inject(NonNullableFormBuilder).group({
     name: [''],
     password: ['', required],
+    code: [''],
   });
   private readonly submitted = signal(false);
 
@@ -247,17 +270,28 @@ export class PasskeysPanelComponent {
     return control.invalid && (control.touched || this.submitted());
   }
 
+  protected codeError(): boolean {
+    const control = this.form.controls.code;
+    return (
+      this.twoFactorEnabled() &&
+      control.value.trim() === '' &&
+      (control.touched || this.submitted())
+    );
+  }
+
   protected async add(): Promise<void> {
     this.submitted.set(true);
-    if (this.form.invalid) {
+    if (this.form.invalid || this.codeError()) {
       this.form.markAllAsTouched();
       return;
     }
-    const { password, name } = this.form.getRawValue();
-    if (await this.store.add(password, name)) {
+    const { password, name, code } = this.form.getRawValue();
+    const secondFactor = this.twoFactorEnabled() ? code.trim() : undefined;
+    if (await this.store.add(password, name, secondFactor)) {
       this.reset();
     } else {
       this.form.controls.password.reset();
+      this.form.controls.code.reset();
     }
   }
 

@@ -3,6 +3,7 @@ import { SequentialIdGenerator } from '../../../shared-kernel/testing/sequential
 import { EmailVerificationIssuer } from '../application/email-verification-issuer.js';
 import { NewPasswordValidator } from '../application/new-password-validator.js';
 import { LoginThrottle } from '../application/login-throttle.js';
+import { PasswordConfirmation } from '../application/password-confirmation.js';
 import { SessionIssuer } from '../application/session-issuer.js';
 import { MfaChallengeIssuer } from '../application/mfa-challenge-issuer.js';
 import { RecoveryCodeIssuer } from '../application/recovery-code-issuer.js';
@@ -79,6 +80,7 @@ export function identityFixture() {
   );
   const mfaThrottle = new LoginThrottle(loginAttempts, 'mfa:');
   const twoFactorGuard = new TwoFactorGuard(secondFactor, mfaThrottle);
+  const passwordConfirmation = new PasswordConfirmation(hasher, loginThrottle);
   const passkeys = new InMemoryPasskeyRepository();
   const passkeyChallenges = new InMemoryPasskeyChallengeStore(clock);
   // WebAuthn real (librería sin red ni estado) con un autenticador por software en los tests.
@@ -108,6 +110,7 @@ export function identityFixture() {
     secondFactor,
     mfaThrottle,
     twoFactorGuard,
+    passwordConfirmation,
     passkeys,
     passkeyChallenges,
     webAuthn,
