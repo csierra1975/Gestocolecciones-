@@ -14,7 +14,8 @@
     "moderation": "Moderation",
     "trades": "Trades",
     "board": "Board",
-    "news": "News"
+    "news": "News",
+    "wishlist": "Wishlist"
   },
   "home": {
     "title": "Welcome",
@@ -789,7 +790,8 @@
       "load_failed": "Could not load your preferences.",
       "save_failed": "Could not save your preferences.",
       "link": "Email notifications"
-    }
+    },
+    "wishlist_match": "posted an ad you were looking for"
   },
   "messages": {
     "title": "Messages",
@@ -1045,7 +1047,8 @@
       "invalid_value": "The value isn't valid.",
       "catalog_entry_not_found": "That catalog entry doesn't exist.",
       "validation_failed": "Check the fields."
-    }
+    },
+    "publishItem": "Post on the board"
   },
   "news": {
     "title": "News",
@@ -1082,6 +1085,37 @@
       "lastFetched": "Last download: {{ when }}",
       "failing": "Last error: {{ code }} ({{ count }} in a row)",
       "added": "Downloaded: {{ count }} new stories."
+    }
+  },
+  "wishlist": {
+    "title": "My wishlist",
+    "intro": "Note what you are looking for. If you add it from an item page, we tell you when someone posts a sale or swap of that entry on the board (and, if you set a maximum, at that price or less). Only you can see this list.",
+    "form": {
+      "title": "What are you looking for",
+      "note": "Note (optional)",
+      "maxPrice": "Maximum price (optional)",
+      "currency": "Currency",
+      "add": "Add",
+      "linked": "Linked to a catalog entry: you will get board alerts.",
+      "notLinked": "No catalog entry: it is only a note, with no alerts. To get alerts, add it from an item public page."
+    },
+    "withAlerts": "With alerts",
+    "upTo": "Up to {{ price }}",
+    "remove": "Remove",
+    "empty": "You have not noted anything yet.",
+    "viewBoard": "See the board",
+    "addFromItem": "Add to my wishlist",
+    "errors": {
+      "load_failed": "Could not load the list.",
+      "action_failed": "Could not complete the action.",
+      "too_many_wishes": "You reached the maximum of 200 wishes.",
+      "catalog_entry_not_found": "That catalog entry does not exist.",
+      "required": "The title is missing.",
+      "too_long": "It is too long.",
+      "links_not_allowed": "Links are not allowed.",
+      "invalid_amount": "The price is not valid.",
+      "invalid_currency": "The currency is not valid.",
+      "validation_failed": "Check the fields."
     }
   }
 }

@@ -11,7 +11,7 @@ import { NewAdPage } from './new-ad.page';
 
 const API = '/api/v1';
 
-async function setup() {
+async function setup(inputs: { entry?: string; title?: string } = {}) {
   await render(NewAdPage, {
     imports: [provideTestingI18n()],
     providers: [
@@ -20,6 +20,7 @@ async function setup() {
       provideApiConfiguration(API),
       provideRouter([]),
     ],
+    inputs,
   });
   return TestBed.inject(HttpTestingController);
 }
@@ -74,5 +75,16 @@ describe('NewAdPage', () => {
       { status: 400, statusText: 'Bad Request' },
     );
     expect(await screen.findByText('No se admiten enlaces.')).toBeTruthy();
+  });
+
+  it('llega relleno desde un ítem y publica ligado a su ficha de catálogo', async () => {
+    const entry = '01940000-0000-7000-8000-00000000e001';
+    const http = await setup({ entry, title: 'Chrono Trigger' });
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    expect(screen.getByLabelText<HTMLInputElement>('Título').value).toBe('Chrono Trigger');
+    await userEvent.click(screen.getByRole('button', { name: 'Publicar' }));
+    const req = http.expectOne(`${API}/me/ads`);
+    expect(req.request.body).toMatchObject({ title: 'Chrono Trigger', catalogEntryId: entry });
+    req.flush({}, { status: 201, statusText: 'Created' });
   });
 });

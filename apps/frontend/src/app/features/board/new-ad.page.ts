@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  input,
+  signal,
+  type OnInit,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -44,8 +51,8 @@ const CURRENCIES = ['EUR', 'USD', 'GBP', 'JPY'] as const;
           name="title"
           type="text"
           [maxlength]="titleMax"
-          [ngModel]="title()"
-          (ngModelChange)="title.set($event)"
+          [ngModel]="adTitle()"
+          (ngModelChange)="adTitle.set($event)"
         />
 
         <label for="ad-description">{{ 'board.new.description' | transloco }}</label>
@@ -89,7 +96,7 @@ const CURRENCIES = ['EUR', 'USD', 'GBP', 'JPY'] as const;
           <p-button
             type="submit"
             [label]="'board.new.submit' | transloco"
-            [disabled]="!title().trim()"
+            [disabled]="!adTitle().trim()"
             [loading]="sending()"
           />
           <a routerLink="/board">{{ 'board.new.cancel' | transloco }}</a>
@@ -130,7 +137,11 @@ const CURRENCIES = ['EUR', 'USD', 'GBP', 'JPY'] as const;
     }
   `,
 })
-export class NewAdPage {
+export class NewAdPage implements OnInit {
+  /** Ficha de catálogo y título con los que llega el formulario (query de la ruta). */
+  readonly entry = input<string | undefined>(undefined);
+  readonly title = input<string | undefined>(undefined);
+
   private readonly api = inject(BoardApi);
   private readonly router = inject(Router);
 
@@ -139,15 +150,20 @@ export class NewAdPage {
   protected readonly titleMax = AD_TITLE_MAX_LENGTH;
   protected readonly descriptionMax = AD_DESCRIPTION_MAX_LENGTH;
   protected readonly type = signal<AdType>('sell');
-  protected readonly title = signal('');
+  protected readonly adTitle = signal('');
   protected readonly description = signal('');
   protected readonly price = signal<number | null>(null);
   protected readonly currency = signal<string>('EUR');
   protected readonly sending = signal(false);
   protected readonly errorKey = signal<string | null>(null);
 
+  ngOnInit(): void {
+    const prefill = this.title();
+    if (prefill) this.adTitle.set(prefill.slice(0, AD_TITLE_MAX_LENGTH));
+  }
+
   protected async submit(): Promise<void> {
-    if (this.sending() || !this.title().trim()) return;
+    if (this.sending() || !this.adTitle().trim()) return;
     this.sending.set(true);
     this.errorKey.set(null);
     try {
@@ -156,7 +172,8 @@ export class NewAdPage {
       await firstValueFrom(
         this.api.create({
           type: this.type(),
-          title: this.title().trim(),
+          title: this.adTitle().trim(),
+          ...(this.entry() ? { catalogEntryId: this.entry() } : {}),
           ...(description ? { description } : {}),
           ...(this.type() !== 'swap' && price !== null
             ? { price: toMinorMoney(price, this.currency()) }

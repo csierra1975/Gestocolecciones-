@@ -1,10 +1,15 @@
-export const NOTIFICATION_TYPES = ['new_follower', 'new_comment'] as const;
+export const NOTIFICATION_TYPES = ['new_follower', 'new_comment', 'wishlist_match'] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
+/** Avisos que pueden llegar también por correo (ADR 048). */
+export type EmailableNotificationType = Exclude<NotificationType, 'wishlist_match'>;
 
 export interface NotificationPayload {
   readonly actor: { readonly handle: string; readonly displayName: string | null };
   readonly collectionId: string | null;
   readonly itemId: string | null;
+  /** En `wishlist_match`, el anuncio que encaja con un deseo y su título. */
+  readonly adId?: string | null;
+  readonly adTitle?: string | null;
 }
 
 export interface NotificationProps {

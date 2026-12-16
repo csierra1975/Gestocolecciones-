@@ -14,7 +14,8 @@
     "moderation": "Moderación",
     "trades": "Intercambios",
     "board": "Tablón",
-    "news": "Noticias"
+    "news": "Noticias",
+    "wishlist": "Deseos"
   },
   "home": {
     "title": "Bienvenido",
@@ -789,7 +790,8 @@
       "load_failed": "No se han podido cargar las preferencias.",
       "save_failed": "No se han podido guardar las preferencias.",
       "link": "Avisos por correo"
-    }
+    },
+    "wishlist_match": "ha publicado un anuncio que buscabas"
   },
   "messages": {
     "title": "Mensajes",
@@ -1045,7 +1047,8 @@
       "invalid_value": "El valor no es válido.",
       "catalog_entry_not_found": "Esa ficha del catálogo no existe.",
       "validation_failed": "Revisa los campos."
-    }
+    },
+    "publishItem": "Publicar en el tablón"
   },
   "news": {
     "title": "Noticias",
@@ -1082,6 +1085,37 @@
       "lastFetched": "Última descarga: {{ when }}",
       "failing": "Último error: {{ code }} ({{ count }} seguidos)",
       "added": "Descargado: {{ count }} noticias nuevas."
+    }
+  },
+  "wishlist": {
+    "title": "Mi lista de deseos",
+    "intro": "Anota lo que buscas. Si la apuntas desde la ficha de un ítem, te avisamos cuando alguien publique en el tablón una venta o un cambio de esa ficha (y, si pones un máximo, a ese precio o menos). Solo tú ves esta lista.",
+    "form": {
+      "title": "Qué buscas",
+      "note": "Nota (opcional)",
+      "maxPrice": "Precio máximo (opcional)",
+      "currency": "Moneda",
+      "add": "Añadir",
+      "linked": "Ligado a una ficha del catálogo: recibirás avisos del tablón.",
+      "notLinked": "Sin ficha del catálogo: es solo una anotación, sin avisos. Para recibir avisos, añádela desde la ficha pública de un ítem."
+    },
+    "withAlerts": "Con avisos",
+    "upTo": "Hasta {{ price }}",
+    "remove": "Quitar",
+    "empty": "Todavía no has anotado nada.",
+    "viewBoard": "Ver el tablón",
+    "addFromItem": "Añadir a mis deseos",
+    "errors": {
+      "load_failed": "No se ha podido cargar la lista.",
+      "action_failed": "No se ha podido completar la acción.",
+      "too_many_wishes": "Has llegado al máximo de 200 deseos.",
+      "catalog_entry_not_found": "Esa ficha del catálogo no existe.",
+      "required": "Falta el título.",
+      "too_long": "Es demasiado largo.",
+      "links_not_allowed": "No se admiten enlaces.",
+      "invalid_amount": "El precio no es válido.",
+      "invalid_currency": "La moneda no es válida.",
+      "validation_failed": "Revisa los campos."
     }
   }
 }

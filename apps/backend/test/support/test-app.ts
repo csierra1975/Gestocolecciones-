@@ -74,6 +74,8 @@ import {
 } from '../../src/modules/moderation/testing/in-memory-moderation.js';
 import { MESSAGING_REPOSITORY } from '../../src/modules/messaging/index.js';
 import { AD_REPOSITORY } from '../../src/modules/board/index.js';
+import { WISH_REPOSITORY } from '../../src/modules/wishlist/index.js';
+import { InMemoryWishRepository } from '../../src/modules/wishlist/testing/in-memory-wish-repository.js';
 import { FEED_FETCHER, NEWS_REPOSITORY } from '../../src/modules/news/index.js';
 import { FakeFeedFetcher } from '../../src/modules/news/testing/fake-feed-fetcher.js';
 import { InMemoryNewsRepository } from '../../src/modules/news/testing/in-memory-news-repository.js';
@@ -271,6 +273,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(new InMemoryPreferencesRepository())
     .overrideProvider(NOTIFICATION_MAILER)
     .useValue(notificationMails)
+    .overrideProvider(WISH_REPOSITORY)
+    .useValue(new InMemoryWishRepository())
     .overrideProvider(NEWS_REPOSITORY)
     .useValue(new InMemoryNewsRepository())
     .overrideProvider(FEED_FETCHER)

@@ -75,6 +75,12 @@ export const routes: Routes = [
     loadChildren: () => import('./features/board/board.routes').then((m) => m.BOARD_ROUTES),
   },
   {
+    path: 'wishlist',
+    canActivate: [authGuard],
+    loadChildren: () =>
+      import('./features/wishlist/wishlist.routes').then((m) => m.WISHLIST_ROUTES),
+  },
+  {
     path: 'news',
     loadChildren: () => import('./features/news/news.routes').then((m) => m.NEWS_ROUTES),
   },

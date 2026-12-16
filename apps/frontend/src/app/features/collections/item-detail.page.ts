@@ -99,6 +99,16 @@ import { DetailSectionsComponent } from '../../shared/ui/detail-sections.compone
                 </div>
               </div>
               <div class="page-actions">
+                @if (item.catalogEntryId) {
+                  <a
+                    pButton
+                    [text]="true"
+                    severity="contrast"
+                    routerLink="/board/new"
+                    [queryParams]="{ entry: item.catalogEntryId, title: item.title }"
+                    >{{ 'board.publishItem' | transloco }}</a
+                  >
+                }
                 <a
                   pButton
                   [text]="true"

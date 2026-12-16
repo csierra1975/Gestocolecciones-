@@ -1,8 +1,8 @@
-import type { NotificationType } from '../../domain/notification.js';
+import type { EmailableNotificationType } from '../../domain/notification.js';
 
 export interface NotificationEmail {
   readonly userId: string;
-  readonly type: NotificationType;
+  readonly type: EmailableNotificationType;
   /** Quien provoca el aviso (alias y nombre visible, nunca su correo). */
   readonly actor: { readonly handle: string; readonly displayName: string | null };
 }

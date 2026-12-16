@@ -1,7 +1,7 @@
 import * as z from 'zod';
 import { profileSummarySchema } from './profiles.js';
 
-export const notificationTypeSchema = z.enum(['new_follower', 'new_comment']);
+export const notificationTypeSchema = z.enum(['new_follower', 'new_comment', 'wishlist_match']);
 export type NotificationType = z.infer<typeof notificationTypeSchema>;
 
 /**
@@ -16,6 +16,9 @@ export const notificationSchema = z.object({
   actor: profileSummarySchema,
   collectionId: z.uuid().nullable(),
   itemId: z.uuid().nullable(),
+  /** En `wishlist_match`, el anuncio del tablón que encaja con un deseo, y su título. */
+  adId: z.uuid().nullable(),
+  adTitle: z.string().nullable(),
 });
 export type Notification = z.infer<typeof notificationSchema>;
 

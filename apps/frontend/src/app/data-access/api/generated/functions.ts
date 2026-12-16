@@ -179,6 +179,12 @@ export type { ReviewTrade$Params as ReviewTrade$Params } from './fn/trading/revi
 export { reviewTrade as reviewTrade } from './fn/trading/review-trade';
 export type { GetReputation$Params as GetReputation$Params } from './fn/trading/get-reputation';
 export { getReputation as getReputation } from './fn/trading/get-reputation';
+export type { ListWishes$Params as ListWishes$Params } from './fn/wishlist/list-wishes';
+export { listWishes as listWishes } from './fn/wishlist/list-wishes';
+export type { AddWish$Params as AddWish$Params } from './fn/wishlist/add-wish';
+export { addWish as addWish } from './fn/wishlist/add-wish';
+export type { RemoveWish$Params as RemoveWish$Params } from './fn/wishlist/remove-wish';
+export { removeWish as removeWish } from './fn/wishlist/remove-wish';
 export type { GetGameDetails$Params as GetGameDetails$Params } from './fn/metadata/get-game-details';
 export { getGameDetails as getGameDetails } from './fn/metadata/get-game-details';
 export type { SearchGames$Params as SearchGames$Params } from './fn/metadata/search-games';

@@ -86,6 +86,14 @@ interface Loaded {
             >{{ 'trading.propose' | transloco }}</a
           >
         }
+        @if (session.isAuthenticated() && data.item.catalogEntryId) {
+          <a
+            class="trade-link"
+            routerLink="/wishlist"
+            [queryParams]="{ entry: data.item.catalogEntryId, title: data.item.title }"
+            >{{ 'wishlist.addFromItem' | transloco }}</a
+          >
+        }
         <app-detail-sections [sections]="sections()" />
         <app-social-panel kind="items" [targetId]="data.item.id" />
       } @else if (error(); as error) {

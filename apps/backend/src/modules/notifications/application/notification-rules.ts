@@ -4,7 +4,11 @@ import { Notification } from '../domain/notification.js';
 import type { OutboxEvent } from '../domain/outbox-event.js';
 
 /** Tipos de evento de dominio que producen avisos: los únicos que entran al outbox. */
-export const NOTIFIABLE_EVENT_TYPES = ['FollowCreated', 'CommentPosted'] as const;
+export const NOTIFIABLE_EVENT_TYPES = [
+  'FollowCreated',
+  'CommentPosted',
+  'WishlistMatched',
+] as const;
 
 const actor = (handle: string, displayName: string | null) => ({ handle, displayName });
 
@@ -23,6 +27,15 @@ const commentPosted = z.object({
   targetId: z.uuid(),
   collectionId: z.uuid(),
   ownerId: z.uuid(),
+});
+
+const wishlistMatched = z.object({
+  wisherId: z.uuid(),
+  adId: z.uuid(),
+  adTitle: z.string(),
+  sellerId: z.uuid(),
+  sellerHandle: z.string(),
+  sellerDisplayName: z.string().nullable(),
 });
 
 /**
@@ -62,6 +75,27 @@ export function notificationsFor(event: OutboxEvent, newId: () => string): Notif
           actor: actor(e.authorHandle, e.authorDisplayName),
           collectionId: e.collectionId,
           itemId: e.targetKind === 'items' ? e.targetId : null,
+        },
+        outboxEventId: event.id,
+        createdAt: event.createdAt,
+      }),
+    ];
+  }
+  if (event.type === 'WishlistMatched') {
+    const parsed = wishlistMatched.safeParse(event.payload);
+    if (!parsed.success || parsed.data.wisherId === parsed.data.sellerId) return [];
+    const e = parsed.data;
+    return [
+      Notification.create({
+        id: newId(),
+        recipientId: e.wisherId,
+        type: 'wishlist_match',
+        payload: {
+          actor: actor(e.sellerHandle, e.sellerDisplayName),
+          collectionId: null,
+          itemId: null,
+          adId: e.adId,
+          adTitle: e.adTitle,
         },
         outboxEventId: event.id,
         createdAt: event.createdAt,

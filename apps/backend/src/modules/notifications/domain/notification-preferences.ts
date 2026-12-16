@@ -32,6 +32,8 @@ export class NotificationPreferences {
   }
 
   wantsEmailFor(type: NotificationType): boolean {
+    // Los avisos de la lista de deseos todavía no tienen correo (ADR 049).
+    if (type === 'wishlist_match') return false;
     return type === 'new_follower' ? this.props.emailNewFollower : this.props.emailNewComment;
   }
 

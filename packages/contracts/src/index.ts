@@ -24,3 +24,4 @@ export * from './trading.js';
 export * from './board.js';
 export * from './news.js';
 export * from './notification-preferences.js';
+export * from './wishlist.js';

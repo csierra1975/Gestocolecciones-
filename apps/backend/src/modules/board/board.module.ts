@@ -2,6 +2,10 @@ import { Module } from '@nestjs/common';
 import { DRIZZLE, type Database } from '../../infrastructure/database/database.module.js';
 import { CLOCK, type Clock } from '../../shared-kernel/application/ports/clock.js';
 import {
+  DOMAIN_EVENT_PUBLISHER,
+  type DomainEventPublisher,
+} from '../../shared-kernel/application/ports/domain-event-publisher.js';
+import {
   ID_GENERATOR,
   type IdGenerator,
 } from '../../shared-kernel/application/ports/id-generator.js';
@@ -47,7 +51,15 @@ import { BoardController, MyAdsController } from './interface/board.controller.j
     },
     {
       provide: CreateAd,
-      inject: [AD_REPOSITORY, DIRECTORY, CATALOG, RATE_LIMITER, ID_GENERATOR, CLOCK],
+      inject: [
+        AD_REPOSITORY,
+        DIRECTORY,
+        CATALOG,
+        RATE_LIMITER,
+        ID_GENERATOR,
+        CLOCK,
+        DOMAIN_EVENT_PUBLISHER,
+      ],
       useFactory: (
         ads: AdRepository,
         directory: Directory,
@@ -55,7 +67,8 @@ import { BoardController, MyAdsController } from './interface/board.controller.j
         limiter: RateLimiter,
         ids: IdGenerator,
         clock: Clock,
-      ) => new CreateAd(ads, directory, catalog, limiter, ids, clock),
+        events: DomainEventPublisher,
+      ) => new CreateAd(ads, directory, catalog, limiter, ids, clock, events),
     },
     {
       provide: ListAds,
