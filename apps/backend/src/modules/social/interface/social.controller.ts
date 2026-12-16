@@ -128,7 +128,7 @@ export class CommentsController {
     @CurrentUser() user: AuthenticatedUser,
     @Param('commentId', new UuidParamPipe('comment_not_found')) commentId: string,
   ): Promise<void> {
-    unwrapOrThrow(await this.removeComment.execute({ ...user, commentId }));
+    unwrapOrThrow(await this.removeComment.execute({ userId: user.userId, commentId }));
   }
 }
 

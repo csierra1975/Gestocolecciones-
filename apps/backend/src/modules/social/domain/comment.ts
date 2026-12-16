@@ -6,7 +6,7 @@ export const TARGET_KINDS = ['collections', 'items'] as const;
 export type TargetKind = (typeof TARGET_KINDS)[number];
 
 /** Quienes pueden retirar comentarios ajenos (ADR 038). */
-const MODERATOR_ROLES: readonly string[] = ['moderator', 'admin'];
+export const MODERATOR_ROLES: readonly string[] = ['moderator', 'admin'];
 
 export interface CommentProps {
   readonly id: string;
@@ -67,9 +67,8 @@ export class Comment {
     return this.props.deletedAt !== null;
   }
 
-  /** La autora o quien modera. */
-  canBeRemovedBy(user: { userId: string; role: string }): boolean {
-    return user.userId === this.props.authorId || MODERATOR_ROLES.includes(user.role);
+  isAuthoredBy(userId: string): boolean {
+    return userId === this.props.authorId;
   }
 
   /** Lo retira; repetirlo conserva la primera fecha. */

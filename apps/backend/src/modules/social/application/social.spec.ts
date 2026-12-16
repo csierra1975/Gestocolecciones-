@@ -66,6 +66,8 @@ function setup() {
   const events = new RecordingEventPublisher();
   const limiter = new InMemoryRateLimiter(clock);
   const blocks = new InMemoryBlockChecker();
+  const moderatorIds = new Set<string>();
+  const moderators = { isModerator: (userId: string) => Promise.resolve(moderatorIds.has(userId)) };
   const old = new Date('2026-01-01T00:00:00.000Z');
   world.profiles.set(ADA, { userId: ADA, handle: 'ada', displayName: 'Ada', since: old });
   world.profiles.set(BOB, { userId: BOB, handle: 'bob', displayName: null, since: clock.now() });
@@ -75,6 +77,7 @@ function setup() {
     comments,
     events,
     blocks,
+    moderators: moderatorIds,
     post: new PostComment(
       comments,
       world,
@@ -86,7 +89,7 @@ function setup() {
       events,
     ),
     list: new ListComments(comments, world, world),
-    remove: new RemoveComment(comments, clock),
+    remove: new RemoveComment(comments, moderators, clock),
     like: new LikeTarget(likes, world, blocks, limiter, clock),
     unlike: new UnlikeTarget(likes),
     count: new GetLikeCount(likes, world),
@@ -187,24 +190,27 @@ describe('comentarios', () => {
     const posted = await s.post.execute({ userId: ADA, kind, targetId: TARGET, body: 'hola' });
     const id = posted.ok ? posted.value.comment.id : '';
 
-    const other = await s.remove.execute({ userId: BOB, role: 'user', commentId: id });
+    const other = await s.remove.execute({ userId: BOB, commentId: id });
     expect(!other.ok && other.error.kind).toBe('forbidden');
-    expect((await s.remove.execute({ userId: BOB, role: 'moderator', commentId: id })).ok).toBe(
-      true,
-    );
+    s.moderators.add(BOB);
+    expect((await s.remove.execute({ userId: BOB, commentId: id })).ok).toBe(true);
 
-    const again = await s.remove.execute({ userId: ADA, role: 'user', commentId: id });
+    const again = await s.remove.execute({ userId: ADA, commentId: id });
     expect(!again.ok && again.error.code).toBe('comment_not_found');
-    const missing = await s.remove.execute({ userId: ADA, role: 'user', commentId: 'nada' });
+    const missing = await s.remove.execute({ userId: ADA, commentId: 'nada' });
     expect(!missing.ok && missing.error.code).toBe('comment_not_found');
     expect(s.comments.all()[0]?.isDeleted).toBe(true);
   });
 
-  it('quien es administrador también puede retirar', async () => {
+  it('quien ya no modera no puede retirar comentarios ajenos', async () => {
     const s = setup();
     const posted = await s.post.execute({ userId: ADA, kind, targetId: TARGET, body: 'hola' });
     const id = posted.ok ? posted.value.comment.id : '';
-    expect((await s.remove.execute({ userId: BOB, role: 'admin', commentId: id })).ok).toBe(true);
+    s.moderators.add(BOB);
+    s.moderators.delete(BOB);
+
+    const removed = await s.remove.execute({ userId: BOB, commentId: id });
+    expect(!removed.ok && removed.error.kind).toBe('forbidden');
   });
 });
 

@@ -654,6 +654,6 @@ async function createAccessTokens(config: AppConfig): Promise<JoseAccessTokens> 
     { provide: APP_GUARD, useClass: AccessTokenGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
   ],
-  exports: [FindAccountContact],
+  exports: [FindAccountContact, CheckUserRole],
 })
 export class IdentityModule {}

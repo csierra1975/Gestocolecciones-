@@ -4,6 +4,7 @@ export {
   FindAccountContact,
   type AccountContact,
 } from './application/find-account-contact.use-case.js';
+export { CheckUserRole } from './application/check-user-role.use-case.js';
 export { USER_ROLES, type UserRole, type Locale } from './domain/user.js';
 // Puertos que los tests de la aplicación completa sustituyen por fakes.
 export { ACCOUNT_MAILER } from './application/ports/account-mailer.js';
