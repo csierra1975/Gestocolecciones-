@@ -4,8 +4,10 @@ import {
   effect,
   inject,
   input,
+  signal,
   untracked,
 } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { MAX_PHOTOS_PER_ITEM, PHOTO_ACCEPTED_TYPES } from '@gestocolecciones/contracts';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ConfirmationService } from 'primeng/api';
@@ -14,7 +16,14 @@ import { ImageModule } from 'primeng/image';
 import { MessageModule } from 'primeng/message';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { SkeletonModule } from 'primeng/skeleton';
+import type { Photo } from '../../../data-access/media/photos-api.service';
 import { ItemPhotosStore } from '../item-photos.store';
+
+/** Una opción de componente o defecto de la clase del ítem. */
+export interface TagOption {
+  readonly value: string;
+  readonly labelKey: string;
+}
 
 /**
  * Galería de fotos de un ítem: miniaturas que se amplían, subida de varias a la vez y borrado
@@ -23,6 +32,7 @@ import { ItemPhotosStore } from '../item-photos.store';
 @Component({
   selector: 'app-item-photos',
   imports: [
+    FormsModule,
     TranslocoPipe,
     ButtonModule,
     ImageModule,
@@ -92,6 +102,27 @@ import { ItemPhotosStore } from '../item-photos.store';
                     imageClass="photo__img"
                     (onImageError)="store.refreshUrls()"
                   />
+                  @if (photo.component || photo.defects.length > 0) {
+                    <p class="photo__caption">
+                      @if (photo.component) {
+                        <strong>{{ labelOf(photo.component) | transloco }}</strong>
+                      }
+                      @for (defect of photo.defects; track defect) {
+                        <span class="photo__defect">{{ labelOf(defect) | transloco }}</span>
+                      }
+                    </p>
+                  }
+                  @if (hasOptions()) {
+                    <p-button
+                      class="photo__tag"
+                      icon="pi pi-tag"
+                      [rounded]="true"
+                      severity="secondary"
+                      size="small"
+                      [ariaLabel]="'photos.tag.open' | transloco: { n: i + 1 }"
+                      (onClick)="startTagging(photo)"
+                    />
+                  }
                   <p-button
                     class="photo__remove"
                     icon="pi pi-trash"
@@ -101,6 +132,46 @@ import { ItemPhotosStore } from '../item-photos.store';
                     [ariaLabel]="'photos.remove' | transloco: { n: i + 1 }"
                     (onClick)="confirmRemove(photo.id)"
                   />
+                </li>
+              }
+              @if (tagging(); as editing) {
+                <li class="tagger" role="group" [attr.aria-label]="'photos.tag.title' | transloco">
+                  <label for="photo-component">{{ 'photos.tag.component' | transloco }}</label>
+                  <select
+                    id="photo-component"
+                    [ngModel]="editing.component"
+                    (ngModelChange)="setComponent($event)"
+                  >
+                    <option [ngValue]="null">{{ 'photos.tag.general' | transloco }}</option>
+                    @for (option of components(); track option.value) {
+                      <option [ngValue]="option.value">{{ option.labelKey | transloco }}</option>
+                    }
+                  </select>
+                  <fieldset>
+                    <legend>{{ 'photos.tag.defects' | transloco }}</legend>
+                    @for (option of defects(); track option.value) {
+                      <label class="tagger__defect">
+                        <input
+                          type="checkbox"
+                          [checked]="editing.defects.includes(option.value)"
+                          (change)="toggleDefect(option.value)"
+                        />
+                        {{ option.labelKey | transloco }}
+                      </label>
+                    }
+                  </fieldset>
+                  <div class="tagger__actions">
+                    <p-button
+                      [label]="'photos.tag.save' | transloco"
+                      [loading]="savingTag()"
+                      (onClick)="saveTagging()"
+                    />
+                    <p-button
+                      [label]="'common.cancel' | transloco"
+                      [text]="true"
+                      (onClick)="tagging.set(null)"
+                    />
+                  </div>
                 </li>
               }
               @for (pending of uploadingSlots(); track $index) {
@@ -176,6 +247,55 @@ import { ItemPhotosStore } from '../item-photos.store';
       width: 100%;
       height: 100%;
     }
+    .photo__caption {
+      position: absolute;
+      inset: auto 0 0 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      margin: 0;
+      padding: 0.25rem 0.375rem;
+      background: color-mix(in srgb, var(--gc-card) 88%, transparent);
+      font-size: 0.8rem;
+      pointer-events: none;
+    }
+    .photo__defect::before {
+      content: '⚠ ';
+    }
+    .photo__tag {
+      position: absolute;
+      top: 0.375rem;
+      left: 0.375rem;
+    }
+    .tagger {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      grid-column: 1 / -1;
+      padding: 1rem;
+      border: var(--gc-outline);
+      border-radius: var(--gc-radius-panel);
+      background: var(--gc-card);
+    }
+    .tagger select {
+      min-height: 44px;
+    }
+    .tagger fieldset {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      margin: 0;
+    }
+    .tagger__defect {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 44px;
+    }
+    .tagger__actions {
+      display: flex;
+      gap: 0.5rem;
+    }
     .photo__remove {
       position: absolute;
       top: 0.375rem;
@@ -201,6 +321,9 @@ export class ItemPhotosComponent {
   readonly itemId = input.required<string>();
   /** Título del ítem, para el texto alternativo de cada foto. */
   readonly itemTitle = input.required<string>();
+  /** Componentes y defectos de la clase del ítem, para marcarlos en las fotos. */
+  readonly components = input<readonly TagOption[]>([]);
+  readonly defects = input<readonly TagOption[]>([]);
 
   protected readonly store = inject(ItemPhotosStore);
   private readonly confirmation = inject(ConfirmationService);
@@ -214,6 +337,57 @@ export class ItemPhotosComponent {
       const itemId = this.itemId();
       untracked(() => void this.store.load(collectionId, itemId));
     });
+  }
+
+  protected readonly tagging = signal<{
+    photoId: string;
+    component: string | null;
+    defects: string[];
+  } | null>(null);
+  protected readonly savingTag = signal(false);
+
+  protected hasOptions(): boolean {
+    return this.components().length > 0 || this.defects().length > 0;
+  }
+
+  protected labelOf(value: string): string {
+    return (
+      [...this.components(), ...this.defects()].find((o) => o.value === value)?.labelKey ?? value
+    );
+  }
+
+  protected startTagging(photo: Photo): void {
+    this.tagging.set({
+      photoId: photo.id,
+      component: photo.component,
+      defects: [...photo.defects],
+    });
+  }
+
+  protected setComponent(component: string | null): void {
+    this.tagging.update((t) => (t ? { ...t, component } : t));
+  }
+
+  protected toggleDefect(defect: string): void {
+    this.tagging.update((t) =>
+      t
+        ? {
+            ...t,
+            defects: t.defects.includes(defect)
+              ? t.defects.filter((d) => d !== defect)
+              : [...t.defects, defect],
+          }
+        : t,
+    );
+  }
+
+  protected async saveTagging(): Promise<void> {
+    const editing = this.tagging();
+    if (!editing) return;
+    this.savingTag.set(true);
+    const saved = await this.store.tag(editing.photoId, editing.component, editing.defects);
+    this.savingTag.set(false);
+    if (saved) this.tagging.set(null);
   }
 
   protected uploadingSlots(): number[] {

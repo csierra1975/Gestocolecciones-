@@ -542,7 +542,16 @@
       "invalid_image": "The image is damaged and can't be opened.",
       "too_many_photos": "An item can have at most {{max}} photos.",
       "delete": "The photo couldn't be deleted. Try again.",
-      "generic": "The photo couldn't be uploaded. Try again."
+      "generic": "The photo couldn't be uploaded. Try again.",
+      "tag": "The tag could not be saved. Try again."
+    },
+    "tag": {
+      "open": "Tag photo {{n}}",
+      "title": "Tag photo",
+      "component": "What it shows",
+      "general": "General photo",
+      "defects": "Visible defects",
+      "save": "Save"
     }
   },
   "stats": {

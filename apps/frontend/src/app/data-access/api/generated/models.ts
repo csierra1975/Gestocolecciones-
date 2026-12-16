@@ -82,6 +82,7 @@ export type { SessionResponse } from './models/session-response';
 export type { StartConversationRequest } from './models/start-conversation-request';
 export type { StartConversationResponse } from './models/start-conversation-response';
 export type { StartExportRequest } from './models/start-export-request';
+export type { TagPhotoRequest } from './models/tag-photo-request';
 export type { Trade } from './models/trade';
 export type { TradePage } from './models/trade-page';
 export type { TradeTransitionRequest } from './models/trade-transition-request';

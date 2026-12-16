@@ -50,6 +50,23 @@ export function photoRepositoryContract(
       expect(await f.repo.findOwned(photo.id, PHOTO_ITEM, PHOTO_OWNER)).toBeNull();
     });
 
+    it('guarda el componente y los defectos de una foto, y los conserva al listarla', async () => {
+      const photo = aPhoto();
+      await f.repo.insert(photo);
+      const tagged = photo.tagged('box', ['dented', 'faded']);
+      if (!tagged.ok) throw new Error('setup');
+      await f.repo.saveTags(tagged.value);
+      const found = await f.repo.findOwned(photo.id, PHOTO_ITEM, PHOTO_OWNER);
+      expect(found?.toProps()).toMatchObject({ component: 'box', defects: ['dented', 'faded'] });
+      const cleared = tagged.value.tagged(null, []);
+      if (!cleared.ok) throw new Error('setup');
+      await f.repo.saveTags(cleared.value);
+      expect((await f.repo.listByItem(PHOTO_ITEM, PHOTO_OWNER))[0]?.toProps()).toMatchObject({
+        component: null,
+        defects: [],
+      });
+    });
+
     it('al borrar el ítem, sus fotos pasan a la lista de huérfanas', async () => {
       const photo = aPhoto();
       const kept = aPhoto({ itemId: CONTRACT_OTHER_ITEM });

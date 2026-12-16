@@ -542,7 +542,16 @@
       "invalid_image": "La imagen está dañada y no se puede abrir.",
       "too_many_photos": "Un ítem puede tener como mucho {{max}} fotos.",
       "delete": "No se ha podido borrar la foto. Inténtalo de nuevo.",
-      "generic": "No se ha podido subir la foto. Inténtalo de nuevo."
+      "generic": "No se ha podido subir la foto. Inténtalo de nuevo.",
+      "tag": "No se ha podido guardar la marca. Inténtalo de nuevo."
+    },
+    "tag": {
+      "open": "Marcar la foto {{n}}",
+      "title": "Marcar foto",
+      "component": "Qué enseña",
+      "general": "Foto general",
+      "defects": "Defectos que se ven",
+      "save": "Guardar"
     }
   },
   "stats": {

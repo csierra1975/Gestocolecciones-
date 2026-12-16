@@ -19,6 +19,11 @@ export const itemPhotos = pgTable(
     height: integer('height').notNull(),
     sizeBytes: integer('size_bytes').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+    component: text('component'),
+    defects: text('defects')
+      .array()
+      .notNull()
+      .default(sql`'{}'`),
   },
   (table) => [
     index('item_photos_item_idx').on(table.itemId, table.createdAt),

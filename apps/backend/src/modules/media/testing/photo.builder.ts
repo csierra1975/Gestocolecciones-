@@ -21,6 +21,8 @@ export function aPhoto(overrides: Partial<PhotoProps> = {}): Photo {
     height: 480,
     sizeBytes: 1234,
     createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, sequence)),
+    component: null,
+    defects: [],
     ...overrides,
   });
 }

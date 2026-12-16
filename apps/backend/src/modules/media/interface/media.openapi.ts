@@ -1,4 +1,4 @@
-import { photoListSchema, photoSchema } from '@gestocolecciones/contracts';
+import { photoListSchema, photoSchema, tagPhotoRequestSchema } from '@gestocolecciones/contracts';
 import type { ApiOperation } from '../../../openapi/api-operation.js';
 
 const tag = 'Photos';
@@ -32,6 +32,20 @@ export const MEDIA_OPERATIONS: readonly ApiOperation[] = [
       201: { description: 'Foto guardada', body: { name: 'Photo', schema: photoSchema } },
     },
     errors: [400, 401, 404, 409, 413],
+  },
+  {
+    method: 'patch',
+    path: `${base}/{photoId}`,
+    operationId: 'tagItemPhoto',
+    tag,
+    summary:
+      'Marca qué componente enseña una foto y qué defectos se ven en ella (sustituye lo anterior)',
+    auth: 'bearer',
+    requestBody: { name: 'TagPhotoRequest', schema: tagPhotoRequestSchema },
+    responses: {
+      200: { description: 'Foto marcada', body: { name: 'Photo', schema: photoSchema } },
+    },
+    errors: [400, 401, 404],
   },
   {
     method: 'delete',

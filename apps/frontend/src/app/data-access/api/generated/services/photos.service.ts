@@ -18,6 +18,8 @@ import { Photo } from '../models/photo';
 import { PhotoList } from '../models/photo-list';
 import { readMediaFile } from '../fn/photos/read-media-file';
 import { ReadMediaFile$Params } from '../fn/photos/read-media-file';
+import { tagItemPhoto } from '../fn/photos/tag-item-photo';
+import { TagItemPhoto$Params } from '../fn/photos/tag-item-photo';
 import { uploadItemPhoto } from '../fn/photos/upload-item-photo';
 import { UploadItemPhoto$Params } from '../fn/photos/upload-item-photo';
 
@@ -134,6 +136,42 @@ export class PhotosService extends BaseService {
   deleteItemPhoto(params: DeleteItemPhoto$Params, context?: HttpContext): Observable<void> {
     const resp = this.deleteItemPhoto$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<void>): void => r.body));
+  }
+
+  /** Path part for operation `tagItemPhoto()` */
+  static readonly TagItemPhotoPath = '/collections/{collectionId}/items/{itemId}/photos/{photoId}';
+
+  /**
+   * Marca qué componente enseña una foto y qué defectos se ven en ella (sustituye lo anterior).
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `tagItemPhoto()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  tagItemPhoto$Response(
+    params: TagItemPhoto$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<Photo>> {
+    const obs = tagItemPhoto(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Marca qué componente enseña una foto y qué defectos se ven en ella (sustituye lo anterior).
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `tagItemPhoto$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  tagItemPhoto(params: TagItemPhoto$Params, context?: HttpContext): Observable<Photo> {
+    const resp = this.tagItemPhoto$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<Photo>): Photo => r.body));
   }
 
   /** Path part for operation `readMediaFile()` */

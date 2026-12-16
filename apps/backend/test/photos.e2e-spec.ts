@@ -95,6 +95,34 @@ describe('Fotos de los ítems (e2e)', () => {
     expect(t.photoStorage.files.size).toBe(0);
   });
 
+  it('marca el componente y los defectos de una foto, y se ven al listarla', async () => {
+    const photo = photoSchema.parse((await upload(await jpeg())).json());
+    expect(photo).toMatchObject({ component: null, defects: [] });
+    const patch = (payload: object, headers = ada, id = photo.id) =>
+      t.app.inject({ method: 'PATCH', url: `${photosUrl}/${id}`, headers, payload });
+
+    const tagged = await patch({ component: 'box', defects: ['dented', 'faded'] });
+    expect(tagged.statusCode).toBe(200);
+    expect(photoSchema.parse(tagged.json())).toMatchObject({
+      component: 'box',
+      defects: ['dented', 'faded'],
+    });
+    const list = photoListSchema.parse(
+      (await t.app.inject({ method: 'GET', url: photosUrl, headers: ada })).json(),
+    );
+    expect(list.items[0]).toMatchObject({ component: 'box', defects: ['dented', 'faded'] });
+
+    expect((await patch({ component: 'Caja!', defects: [] })).statusCode).toBe(400);
+    expect((await patch({ component: null, defects: ['a', 'a'] })).statusCode).toBe(400);
+    expect((await patch({ component: null })).statusCode).toBe(400);
+    expect((await patch({ component: null, defects: [], extra: 1 })).statusCode).toBe(400);
+    expect(
+      (await patch({ component: null, defects: [] }, ada, '00000000-0000-7000-8000-0000000000aa'))
+        .statusCode,
+    ).toBe(404);
+    expect((await patch({ component: null, defects: [] }, {} as typeof ada)).statusCode).toBe(401);
+  });
+
   it('rechaza por su firma lo que no es una imagen aunque diga serlo', async () => {
     const res = await upload(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>'), 'image/png');
     expect(res.statusCode).toBe(400);

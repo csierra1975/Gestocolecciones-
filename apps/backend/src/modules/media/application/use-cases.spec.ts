@@ -9,6 +9,7 @@ import { DeletePhoto } from './delete-photo.use-case.js';
 import { ListPhotos } from './list-photos.use-case.js';
 import type { ItemAccess } from './ports/item-access.js';
 import { PurgeOrphanPhotos } from './purge-orphan-photos.use-case.js';
+import { TagPhoto } from './tag-photo.use-case.js';
 import { UploadPhoto } from './upload-photo.use-case.js';
 
 const JPEG = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
@@ -164,5 +165,54 @@ describe('PurgeOrphanPhotos', () => {
     f.storage.failingDeletes.clear();
     expect(await purge.execute()).toEqual({ purged: 1, failed: 0 });
     expect([...f.storage.files.keys()]).toEqual([alive.storageKey]);
+  });
+});
+
+describe('TagPhoto', () => {
+  it('marca componente y defectos de una foto propia, y los puede quitar', async () => {
+    const f = fixture();
+    const photo = aPhoto();
+    await f.photos.insert(photo);
+    const tag = new TagPhoto(items, f.photos, f.storage, f.clock, 120);
+
+    const marked = await tag.execute({
+      ...f.command,
+      photoId: photo.id,
+      component: 'box',
+      defects: ['dented'],
+    });
+    expect(marked.ok && marked.value.photo.toProps()).toMatchObject({
+      component: 'box',
+      defects: ['dented'],
+    });
+    const stored = await f.photos.findOwned(photo.id, PHOTO_ITEM, PHOTO_OWNER);
+    expect(stored?.toProps()).toMatchObject({ component: 'box', defects: ['dented'] });
+
+    const cleared = await tag.execute({
+      ...f.command,
+      photoId: photo.id,
+      component: null,
+      defects: [],
+    });
+    expect(cleared.ok && cleared.value.photo.toProps()).toMatchObject({ component: null });
+  });
+
+  it('rechaza claves raras, repetidas o demasiadas, y fotos o ítems ajenos', async () => {
+    const f = fixture();
+    const photo = aPhoto();
+    await f.photos.insert(photo);
+    const tag = new TagPhoto(items, f.photos, f.storage, f.clock, 120);
+    const base = { ...f.command, photoId: photo.id, component: null, defects: [] as string[] };
+
+    const bad = await tag.execute({ ...base, component: 'Caja!', defects: ['a', 'a'] });
+    expect(!bad.ok && bad.error.code).toBe('validation_failed');
+    const many = await tag.execute({
+      ...base,
+      defects: Array.from({ length: 11 }, (_, i) => `d${String(i)}`),
+    });
+    expect(many.ok).toBe(false);
+    expect(((await tag.execute({ ...base, userId: BOB })) as { ok: boolean }).ok).toBe(false);
+    const missing = await tag.execute({ ...base, photoId: 'nope' });
+    expect(!missing.ok && missing.error.code).toBe('photo_not_found');
   });
 });

@@ -9,6 +9,7 @@ import {
 } from '../../shared-kernel/application/ports/id-generator.js';
 import { CollectionsModule, GetItem } from '../collections/index.js';
 import { DeletePhoto } from './application/delete-photo.use-case.js';
+import { TagPhoto } from './application/tag-photo.use-case.js';
 import { ListPhotos } from './application/list-photos.use-case.js';
 import { IMAGE_PROCESSOR, type ImageProcessor } from './application/ports/image-processor.js';
 import { ITEM_ACCESS, type ItemAccess } from './application/ports/item-access.js';
@@ -117,6 +118,17 @@ function photoStorage(config: AppConfig, clock: Clock): PhotoStorage {
         storage: PhotoStorage,
         clock: Clock,
       ) => new ListPhotos(items, photos, storage, clock, config.MEDIA_URL_TTL_SECONDS),
+    },
+    {
+      provide: TagPhoto,
+      inject: [APP_CONFIG, ITEM_ACCESS, PHOTO_REPOSITORY, PHOTO_STORAGE, CLOCK],
+      useFactory: (
+        config: AppConfig,
+        items: ItemAccess,
+        photos: PhotoRepository,
+        storage: PhotoStorage,
+        clock: Clock,
+      ) => new TagPhoto(items, photos, storage, clock, config.MEDIA_URL_TTL_SECONDS),
     },
     {
       provide: DeletePhoto,

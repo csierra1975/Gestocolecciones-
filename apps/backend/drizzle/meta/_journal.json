@@ -232,6 +232,13 @@
       "when": 1797407292570,
       "tag": "0032_loans",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797407769110,
+      "tag": "0033_photo_tags",
+      "breakpoints": true
     }
   ]
 }

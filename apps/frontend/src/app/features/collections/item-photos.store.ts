@@ -110,6 +110,24 @@ export const ItemPhotosStore = signalStore(
         // En orden, para que la galería quede como se eligieron.
         for (const file of valid.slice(0, Math.max(room, 0))) await uploadOne(file);
       },
+      /** Marca qué componente enseña la foto y qué defectos se ven en ella. */
+      async tag(photoId: string, component: string | null, defects: string[]): Promise<boolean> {
+        const target = ids();
+        if (!target) return false;
+        patchState(store, { errorKey: null });
+        try {
+          const updated = await firstValueFrom(
+            api.tag(target.collectionId, target.itemId, photoId, { component, defects }),
+          );
+          patchState(store, {
+            photos: store.photos().map((p) => (p.id === photoId ? updated : p)),
+          });
+          return true;
+        } catch {
+          patchState(store, { errorKey: 'photos.errors.tag' });
+          return false;
+        }
+      },
       async remove(photoId: string): Promise<void> {
         const target = ids();
         if (!target) return;

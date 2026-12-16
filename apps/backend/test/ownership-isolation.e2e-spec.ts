@@ -117,6 +117,14 @@ const CASES: readonly IsolationCase[] = [
     expectedCode: 'item_not_found',
   },
   {
+    method: 'patch',
+    path: '/collections/{collectionId}/items/{itemId}/photos/{photoId}',
+    url: (o) =>
+      `/collections/${o.collectionId}/items/${o.itemId}/photos/00000000-0000-7000-8000-0000000f0001`,
+    payload: { component: 'box', defects: [] },
+    expectedCode: 'item_not_found',
+  },
+  {
     method: 'delete',
     path: '/collections/{collectionId}/items/{itemId}/photos/{photoId}',
     url: (o) =>

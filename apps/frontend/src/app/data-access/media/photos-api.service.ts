@@ -19,6 +19,16 @@ export class PhotosApi {
     return this.photos.uploadItemPhoto({ collectionId, itemId, body: file });
   }
 
+  /** Marca el componente que enseña la foto y los defectos que se ven en ella. */
+  tag(
+    collectionId: string,
+    itemId: string,
+    photoId: string,
+    body: { component: string | null; defects: string[] },
+  ): Observable<Photo> {
+    return this.photos.tagItemPhoto({ collectionId, itemId, photoId, body });
+  }
+
   remove(collectionId: string, itemId: string, photoId: string): Observable<void> {
     return this.photos.deleteItemPhoto({ collectionId, itemId, photoId });
   }
