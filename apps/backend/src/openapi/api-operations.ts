@@ -3,7 +3,7 @@ import { COLLECTIONS_OPERATIONS, ITEMS_OPERATIONS } from '../modules/collections
 import { CATALOG_OPERATIONS } from '../modules/catalog/index.js';
 import { HEALTH_OPERATIONS } from '../modules/health/index.js';
 import { IDENTITY_OPERATIONS } from '../modules/identity/index.js';
-import { IMPORT_EXPORT_OPERATIONS } from '../modules/import-export/index.js';
+import { BARCODES_OPERATIONS, IMPORT_EXPORT_OPERATIONS } from '../modules/import-export/index.js';
 import { PROFILES_OPERATIONS } from '../modules/profiles/index.js';
 import { SHOWCASE_OPERATIONS } from '../modules/showcase/index.js';
 import { ACTIVITY_OPERATIONS } from '../modules/activity/index.js';
@@ -35,6 +35,7 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
   ...METADATA_OPERATIONS,
   ...MEDIA_OPERATIONS,
   ...IMPORT_EXPORT_OPERATIONS,
+  ...BARCODES_OPERATIONS,
   ...PROFILES_OPERATIONS,
   ...SHOWCASE_OPERATIONS,
   ...ACTIVITY_OPERATIONS,

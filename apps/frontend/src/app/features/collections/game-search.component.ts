@@ -16,7 +16,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { SelectModule } from 'primeng/select';
 import { SkeletonModule } from 'primeng/skeleton';
-import { debounceTime, Subject } from 'rxjs';
+import { debounceTime, firstValueFrom, Subject } from 'rxjs';
 import type { Platform } from '../../data-access/collections/collections-api.service';
 import type { GameCandidate, GameDetails } from '../../data-access/metadata/metadata-api.service';
 import {
@@ -25,6 +25,10 @@ import {
   providerName,
   searchErrorKey,
 } from './game-search.store';
+import { BarcodesApi } from '../../data-access/barcodes/barcodes-api.service';
+import { MetadataApi } from '../../data-access/metadata/metadata-api.service';
+import { BarcodeScannerComponent } from '../../shared/ui/barcode-scanner.component';
+import { toApiError } from './feedback';
 import { SEARCH_DEBOUNCE_MS } from './ui/item-filters.component';
 
 /** Juego elegido en el buscador, con la plataforma con la que se buscó. */
@@ -41,6 +45,7 @@ export interface PickedGame {
 @Component({
   selector: 'app-game-search',
   imports: [
+    BarcodeScannerComponent,
     FormsModule,
     TranslocoPipe,
     ButtonModule,
@@ -93,6 +98,25 @@ export interface PickedGame {
           />
         </div>
       </form>
+
+      <div class="game-search__scan">
+        <p-button
+          type="button"
+          icon="pi pi-barcode"
+          [text]="true"
+          [label]="(scanOpen() ? 'items.search.scan.close' : 'items.search.scan.open') | transloco"
+          [attr.aria-expanded]="scanOpen()"
+          (onClick)="scanOpen.set(!scanOpen())"
+        />
+        @if (scanOpen()) {
+          <app-barcode-scanner (code)="onCode($event)" />
+        }
+        <div aria-live="polite">
+          @if (scanMessageKey(); as key) {
+            <p-message [severity]="scanSeverity()">{{ key | transloco }}</p-message>
+          }
+        </div>
+      </div>
 
       <div aria-live="polite" class="game-search__results">
         @switch (store.status()) {
@@ -173,6 +197,12 @@ export interface PickedGame {
     </section>
   `,
   styles: `
+    .game-search__scan {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      align-items: flex-start;
+    }
     .game-search {
       display: flex;
       flex-direction: column;
@@ -290,6 +320,14 @@ export class GameSearchComponent {
     () => new Map(this.platforms().map((platform) => [platform.id, platform.name])),
   );
   private readonly typed = new Subject<string>();
+  private readonly barcodes = inject(BarcodesApi);
+  private readonly metadata = inject(MetadataApi);
+
+  protected readonly scanOpen = signal(false);
+  protected readonly scanMessageKey = signal<string | null>(null);
+  protected readonly scanSeverity = signal<'info' | 'warn'>('info');
+  /** Código leído que aún no conocemos: si la persona elige un juego, lo recordamos. */
+  private scanned: string | null = null;
 
   constructor() {
     this.typed
@@ -315,6 +353,55 @@ export class GameSearchComponent {
 
   protected async pick(game: GameCandidate): Promise<void> {
     const details = await this.store.pick(game);
-    if (details) this.picked.emit({ details, platformId: this.platformId() });
+    if (!details) return;
+    this.picked.emit({ details, platformId: this.platformId() });
+    await this.rememberScanned(details, this.platformId());
+  }
+
+  /** Un código leído con la cámara (o escrito): lo busca en el índice propio. */
+  protected async onCode(code: string): Promise<void> {
+    this.scanned = null;
+    this.scanSeverity.set('info');
+    this.scanMessageKey.set('items.search.scan.looking');
+    try {
+      const mapping = await firstValueFrom(this.barcodes.find(code));
+      const details = await firstValueFrom(
+        this.metadata.details(mapping.provider, mapping.externalId),
+      );
+      this.scanOpen.set(false);
+      this.scanMessageKey.set('items.search.scan.identified');
+      this.picked.emit({ details, platformId: mapping.platformId ?? this.platformId() });
+    } catch (error) {
+      const status = toApiError(error).status;
+      this.scanSeverity.set('warn');
+      if (status === 404) {
+        this.scanned = code;
+        this.scanMessageKey.set('items.search.scan.unknown');
+      } else if (status === 400) {
+        this.scanMessageKey.set('items.search.scan.invalid');
+      } else {
+        this.scanMessageKey.set('items.search.scan.failed');
+      }
+    }
+  }
+
+  /** Si veníamos de un código desconocido, la ficha elegida lo identifica para la próxima vez. */
+  private async rememberScanned(details: GameDetails, platformId: string | null): Promise<void> {
+    const code = this.scanned;
+    if (!code) return;
+    this.scanned = null;
+    this.scanMessageKey.set(null);
+    try {
+      await firstValueFrom(
+        this.barcodes.confirm(code, {
+          provider: details.provider,
+          externalId: details.externalId,
+          title: details.title,
+          ...(platformId ? { platformId } : {}),
+        }),
+      );
+    } catch {
+      // Es un extra: si no se puede recordar, el alta sigue como siempre.
+    }
   }
 }

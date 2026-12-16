@@ -464,7 +464,16 @@
       "unlink": "Quitar",
       "unavailable": "El buscador de juegos no responde ahora mismo. Puedes rellenar el formulario a mano.",
       "notConfigured": "El buscador de juegos no está disponible en este servidor. Rellena el formulario a mano.",
-      "busy": "Hay muchas búsquedas ahora mismo. Espera unos segundos y vuelve a probar."
+      "busy": "Hay muchas búsquedas ahora mismo. Espera unos segundos y vuelve a probar.",
+      "scan": {
+        "open": "Escanear código de barras",
+        "close": "Cerrar el escáner",
+        "looking": "Buscando ese código…",
+        "identified": "Código reconocido: hemos precargado la ficha.",
+        "unknown": "Todavía no conocemos ese código. Busca el juego por título y, al elegirlo, lo recordaremos para la próxima vez.",
+        "invalid": "Ese código no es válido. Revisa los números o vuelve a escanearlo.",
+        "failed": "No se ha podido consultar el código. Inténtalo de nuevo."
+      }
     },
     "catalog": {
       "title": "Sobre el juego",
@@ -1201,6 +1210,18 @@
       "duplicate": "Hay un título repetido.",
       "links_not_allowed": "No se admiten enlaces.",
       "validation_failed": "Revisa los campos."
+    }
+  },
+  "scanner": {
+    "start": "Activar la cámara",
+    "stop": "Apagar la cámara",
+    "videoLabel": "Imagen de la cámara",
+    "pointing": "Apunta al código de barras de la caja.",
+    "unsupported": "Este navegador no puede leer códigos con la cámara. Escribe el número del código.",
+    "manual": "O escribe el número del código",
+    "use": "Usar código",
+    "errors": {
+      "camera": "No se ha podido usar la cámara. Revisa el permiso del navegador o escribe el número."
     }
   }
 }

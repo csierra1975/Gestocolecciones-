@@ -1,10 +1,12 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
+  isDevMode,
   provideBrowserGlobalErrorListeners,
   provideZonelessChangeDetection,
   type ApplicationConfig,
 } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideServiceWorker } from '@angular/service-worker';
 import { providePrimeNG } from 'primeng/config';
 import { API_PREFIX } from '@gestocolecciones/contracts';
 import { routes } from './app.routes';
@@ -31,5 +33,11 @@ export const appConfig: ApplicationConfig = {
     // Cliente generado desde OpenAPI: mismas rutas que API_BASE_URL.
     provideApiConfiguration(API_PREFIX),
     provideAuth(AuthSessionService),
+    // PWA instalable (ADR 054): solo la aplicación se guarda para abrirla al instante; los datos
+    // (`/api`) nunca pasan por la caché del service worker.
+    provideServiceWorker('ngsw-worker.js', {
+      enabled: !isDevMode(),
+      registrationStrategy: 'registerWhenStable:30000',
+    }),
   ],
 };

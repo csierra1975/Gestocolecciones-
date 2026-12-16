@@ -195,6 +195,73 @@ describe('ItemFormPage', () => {
       });
     });
 
+    describe('escáner de códigos', () => {
+      const BARCODE = '4006381333931';
+      const CODE_URL = `${API}/barcodes/${BARCODE}`;
+
+      async function scan(code: string) {
+        const user = userEvent.setup();
+        const ctx = await setup();
+        await user.click(await screen.findByRole('button', { name: 'Escanear código de barras' }));
+        await user.type(await screen.findByRole('textbox', { name: /escribe el número/ }), code);
+        await user.click(screen.getByRole('button', { name: 'Usar código' }));
+        return { user, ...ctx };
+      }
+
+      it('un código conocido precarga la ficha sin buscar por título', async () => {
+        const { http } = await scan(BARCODE);
+        (await vi.waitFor(() => http.expectOne(CODE_URL))).flush({
+          barcode: BARCODE,
+          provider: 'igdb',
+          externalId: '1001',
+          title: 'Shadow of the Colossus',
+          platformId: PS2,
+        });
+        (await vi.waitFor(() => http.expectOne(DETAILS_URL))).flush(SHADOW_DETAILS);
+
+        expect(await screen.findByText(/Juego elegido: Shadow of the Colossus/)).toBeTruthy();
+      });
+
+      it('un código desconocido se recuerda al elegir el juego por título', async () => {
+        const { user, http } = await scan(BARCODE);
+        (await vi.waitFor(() => http.expectOne(CODE_URL))).flush(
+          problem(404, 'barcode_not_found'),
+          { status: 404, statusText: 'Not Found' },
+        );
+        expect(await screen.findByText(/Todavía no conocemos ese código/)).toBeTruthy();
+
+        await user.type(
+          await screen.findByRole('searchbox', { name: 'Título del juego' }),
+          'shadow',
+        );
+        const search = await vi.waitFor(() => http.expectOne((req) => req.url === SEARCH_URL));
+        search.flush({ provider: 'igdb', items: [SHADOW] });
+        await user.click(
+          await screen.findByRole('button', { name: 'Usar este juego: Shadow of the Colossus' }),
+        );
+        http.expectOne(DETAILS_URL).flush(SHADOW_DETAILS);
+
+        const confirm = await vi.waitFor(() =>
+          http.expectOne((req) => req.method === 'PUT' && req.url === CODE_URL),
+        );
+        expect(confirm.request.body).toMatchObject({
+          provider: 'igdb',
+          externalId: '1001',
+          title: 'Shadow of the Colossus',
+        });
+        confirm.flush({});
+      });
+
+      it('un código inválido avisa y no busca nada más', async () => {
+        const { http } = await scan('123');
+        (await vi.waitFor(() => http.expectOne(`${API}/barcodes/123`))).flush(
+          problem(400, 'invalid_barcode'),
+          { status: 400, statusText: 'Bad Request' },
+        );
+        expect(await screen.findByText(/Ese código no es válido/)).toBeTruthy();
+      });
+    });
+
     it('al quitar el juego elegido el alta vuelve a ser manual', async () => {
       const user = userEvent.setup();
       const { http } = await setup();

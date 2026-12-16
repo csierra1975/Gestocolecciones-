@@ -10,3 +10,4 @@ export { IdentifyImport } from './application/identify-import.use-case.js';
 export { RunImport } from './application/run-import.use-case.js';
 export { RunExport } from './application/export.use-cases.js';
 export { IMPORT_EXPORT_OPERATIONS } from './interface/import-export.openapi.js';
+export { BARCODES_OPERATIONS } from './interface/barcodes.openapi.js';
