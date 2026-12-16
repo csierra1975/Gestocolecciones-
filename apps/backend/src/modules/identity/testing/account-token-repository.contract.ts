@@ -44,6 +44,20 @@ export function accountTokenRepositoryContract(
       expect((await tokens.findByHash('password_reset', 'h2'))?.usedAt).toEqual(now);
     });
 
+    it('gasta un token una sola vez y nunca uno caducado (consume)', async () => {
+      const id = '00000000-0000-7000-8000-000000000105';
+      await tokens.save(token(id, 'h5', 'password_reset'));
+      const expiredId = '00000000-0000-7000-8000-000000000106';
+      await tokens.save(token(expiredId, 'h6', 'password_reset'));
+      const muchLater = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+
+      expect(await tokens.consume(id, now)).toBe(true);
+      expect(await tokens.consume(id, now)).toBe(false);
+      expect(await tokens.consume(expiredId, muchLater)).toBe(false);
+      expect((await tokens.findByHash('password_reset', 'h5'))?.usedAt).toEqual(now);
+      expect((await tokens.findByHash('password_reset', 'h6'))?.usedAt).toBeNull();
+    });
+
     it('invalida solo los tokens pendientes del usuario y propósito indicados', async () => {
       await tokens.save(token('00000000-0000-7000-8000-000000000103', 'a', 'email_verification'));
       await tokens.save(token('00000000-0000-7000-8000-000000000104', 'b', 'password_reset'));

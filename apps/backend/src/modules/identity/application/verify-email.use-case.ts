@@ -25,19 +25,16 @@ export class VerifyEmail {
       'email_verification',
       this.generator.hash(command.token),
     );
-    if (!token) {
+    if (!token?.isUsable(now)) {
       return err(invalidTokenError());
-    }
-    const consumed = token.consume(now);
-    if (!consumed.ok) {
-      return consumed;
     }
     const user = await this.users.findById(token.userId);
     if (!user) {
       return err(invalidTokenError());
     }
-
-    await this.tokens.save(token);
+    if (!(await this.tokens.consume(token.id, now))) {
+      return err(invalidTokenError());
+    }
     user.verifyEmail(now);
     await this.users.save(user);
     return ok(undefined);
