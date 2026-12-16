@@ -73,6 +73,16 @@ export class DrizzleReportRepository implements ReportRepository {
       next: last ? { value: last.createdAt.toISOString(), id: last.id } : null,
     };
   }
+
+  async countActionedAgainst(ownerId: string): Promise<number> {
+    const [row] = await this.db
+      .select({
+        count: sql<number>`count(distinct (${reports.kind}, ${reports.target}))::int`,
+      })
+      .from(reports)
+      .where(and(eq(reports.ownerId, ownerId), eq(reports.status, 'actioned')));
+    return row?.count ?? 0;
+  }
 }
 
 export class DrizzleBlockRepository implements BlockRepository {

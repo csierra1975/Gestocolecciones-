@@ -21,13 +21,15 @@ import {
   GetCollection,
   ReleaseTradedItem,
 } from '../collections/index.js';
-import { AreBlocked, ModerationModule } from '../moderation/index.js';
+import { AreBlocked, CountConfirmedReports, ModerationModule } from '../moderation/index.js';
 import { FindProfiles, GetPublicProfile, ProfilesModule } from '../profiles/index.js';
 import {
   BLOCKS,
+  CONDUCT_RECORD,
   DIRECTORY,
   INVENTORY,
   type Blocks,
+  type ConductRecord,
   type Directory,
   type Inventory,
 } from './application/ports/inventory.js';
@@ -47,6 +49,7 @@ import { DrizzleTradeRepository } from './infrastructure/persistence/drizzle-tra
 import {
   CollectionsInventory,
   ModerationBlocks,
+  ModerationConductRecord,
   ProfilesDirectory,
 } from './infrastructure/trading-adapters.js';
 import { ReputationController, TradingController } from './interface/trading.controller.js';
@@ -161,10 +164,19 @@ import { ReputationController, TradingController } from './interface/trading.con
         new ReviewTrade(trades, directory, clock),
     },
     {
+      provide: CONDUCT_RECORD,
+      inject: [CountConfirmedReports],
+      useFactory: (query: CountConfirmedReports) => new ModerationConductRecord(query),
+    },
+    {
       provide: GetReputation,
-      inject: [TRADE_REPOSITORY, DIRECTORY],
-      useFactory: (trades: TradeRepository, directory: Directory) =>
-        new GetReputation(trades, directory),
+      inject: [TRADE_REPOSITORY, DIRECTORY, CONDUCT_RECORD, CLOCK],
+      useFactory: (
+        trades: TradeRepository,
+        directory: Directory,
+        conduct: ConductRecord,
+        clock: Clock,
+      ) => new GetReputation(trades, directory, conduct, clock),
     },
     {
       provide: GetTrade,

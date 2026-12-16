@@ -63,3 +63,10 @@ export interface Blocks {
 }
 
 export const BLOCKS = Symbol('Blocks');
+
+/** Denuncias contra una persona que la moderación confirmó (lo sabe `moderation`). */
+export interface ConductRecord {
+  confirmedReportsAgainst(userId: string): Promise<number>;
+}
+
+export const CONDUCT_RECORD = Symbol('ConductRecord');

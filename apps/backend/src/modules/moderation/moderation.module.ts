@@ -33,6 +33,7 @@ import {
 } from './application/ports/moderation-sources.js';
 import { REPORT_REPOSITORY, type ReportRepository } from './application/ports/report-repository.js';
 import {
+  CountConfirmedReports,
   CreateReport,
   GetReport,
   ListReports,
@@ -59,7 +60,7 @@ import {
 @Module({
   imports: [BlockCheckerModule, CollectionsModule, ProfilesModule, SocialModule],
   controllers: [ReportsController, ModerationController, BlocksController],
-  exports: [BlockCheckerModule],
+  exports: [BlockCheckerModule, CountConfirmedReports],
   providers: [
     {
       provide: REPORT_REPOSITORY,
@@ -91,6 +92,11 @@ import {
       provide: COMMENT_REMOVER,
       inject: [RemoveComment],
       useFactory: (remove: RemoveComment) => new SocialCommentRemover(remove),
+    },
+    {
+      provide: CountConfirmedReports,
+      inject: [REPORT_REPOSITORY],
+      useFactory: (reports: ReportRepository) => new CountConfirmedReports(reports),
     },
     {
       provide: CreateReport,

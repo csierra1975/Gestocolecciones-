@@ -1,3 +1,4 @@
+import type { ReputationLevel } from '@gestocolecciones/contracts';
 import type { Clock } from '../../../shared-kernel/application/ports/clock.js';
 import type { DomainEventPublisher } from '../../../shared-kernel/application/ports/domain-event-publisher.js';
 import type { IdGenerator } from '../../../shared-kernel/application/ports/id-generator.js';
@@ -10,9 +11,17 @@ import {
   ValidationError,
 } from '../../../shared-kernel/domain/domain-error.js';
 import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
+import { reputationLevel } from '../domain/reputation.js';
 import { TradeReview } from '../domain/trade-review.js';
 import { Trade, type TradeStatus } from '../domain/trade.js';
-import type { Blocks, CopiedItem, Directory, Inventory, PersonRef } from './ports/inventory.js';
+import type {
+  Blocks,
+  ConductRecord,
+  CopiedItem,
+  Directory,
+  Inventory,
+  PersonRef,
+} from './ports/inventory.js';
 import type { Cursor, TradeRepository } from './ports/trade-repository.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -464,24 +473,40 @@ export class ReviewTrade extends TradeUseCase {
 
 export interface ReputationView {
   readonly handle: string;
+  readonly level: ReputationLevel;
   readonly completedTrades: number;
   readonly reviewCount: number;
   readonly averageRating: number | null;
+  readonly memberSince: Date;
 }
 
-/** Lo público de cómo intercambia una persona: intercambios completados y media de valoraciones. */
+/**
+ * Lo público de cómo intercambia una persona (ADR 058): un nivel compuesto y su desglose. Las
+ * denuncias confirmadas cuentan para el nivel, pero no se publican.
+ */
 export class GetReputation {
   constructor(
     private readonly trades: TradeRepository,
     private readonly directory: Directory,
+    private readonly conduct: ConductRecord,
+    private readonly clock: Clock,
   ) {}
 
   async execute(query: { handle: string }): Promise<Result<ReputationView, NotFoundError>> {
     const person = await this.directory.findByHandle(query.handle);
     if (!person) return err(new NotFoundError('profile_not_found'));
-    const summary = await this.trades.reputationOf(person.userId);
+    const [summary, confirmedReports] = await Promise.all([
+      this.trades.reputationOf(person.userId),
+      this.conduct.confirmedReportsAgainst(person.userId),
+    ]);
+    const level = reputationLevel(
+      { ...summary, memberSince: person.since, confirmedReports },
+      this.clock.now(),
+    );
     return ok({
       handle: person.handle,
+      level,
+      memberSince: person.since,
       completedTrades: summary.completedTrades,
       reviewCount: summary.reviewCount,
       averageRating:

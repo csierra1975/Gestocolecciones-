@@ -2,6 +2,7 @@ import { NotFoundError } from '../../../shared-kernel/domain/domain-error.js';
 import { err, ok } from '../../../shared-kernel/domain/result.js';
 import type {
   Blocks,
+  ConductRecord,
   CopiedItem,
   Directory,
   Inventory,
@@ -97,5 +98,14 @@ export class FakeBlocks implements Blocks {
         ([a, b]) => (a === firstId && b === secondId) || (a === secondId && b === firstId),
       ),
     );
+  }
+}
+
+/** Denuncias confirmadas por persona. */
+export class FakeConductRecord implements ConductRecord {
+  readonly confirmed = new Map<string, number>();
+
+  confirmedReportsAgainst(userId: string): Promise<number> {
+    return Promise.resolve(this.confirmed.get(userId) ?? 0);
   }
 }

@@ -5,5 +5,7 @@ export interface Reputation {
   averageRating: number | null;
   completedTrades: number;
   handle: string;
+  level: 'newcomer' | 'reliable' | 'trusted' | 'exemplary';
+  memberSince: string;
   reviewCount: number;
 }

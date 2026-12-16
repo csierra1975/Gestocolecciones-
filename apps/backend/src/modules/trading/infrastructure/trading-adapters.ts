@@ -6,10 +6,11 @@ import type {
   GetCollection,
   ReleaseTradedItem,
 } from '../../collections/index.js';
-import type { AreBlocked } from '../../moderation/index.js';
+import type { AreBlocked, CountConfirmedReports } from '../../moderation/index.js';
 import type { FindProfiles, GetPublicProfile } from '../../profiles/index.js';
 import type {
   Blocks,
+  ConductRecord,
   CopiedItem,
   Directory,
   Inventory,
@@ -90,5 +91,14 @@ export class ModerationBlocks implements Blocks {
 
   areBlocked(firstId: string, secondId: string): Promise<boolean> {
     return this.query.execute({ firstId, secondId });
+  }
+}
+
+/** Denuncias confirmadas, a través del caso de uso que exporta moderation. */
+export class ModerationConductRecord implements ConductRecord {
+  constructor(private readonly query: CountConfirmedReports) {}
+
+  confirmedReportsAgainst(userId: string): Promise<number> {
+    return this.query.execute({ userId });
   }
 }

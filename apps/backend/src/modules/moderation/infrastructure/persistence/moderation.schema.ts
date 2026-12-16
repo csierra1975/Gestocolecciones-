@@ -52,6 +52,10 @@ export const reports = pgTable(
       .on(table.reporterId, table.kind, table.target)
       .where(sql`${table.status} = 'open'`),
     index('reports_status_idx').on(table.status, table.createdAt, table.id),
+    // Denuncias confirmadas contra una persona, para su reputación (ADR 058).
+    index('reports_owner_actioned_idx')
+      .on(table.ownerId)
+      .where(sql`${table.status} = 'actioned'`),
   ],
 );
 

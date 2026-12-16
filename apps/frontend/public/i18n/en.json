@@ -1016,7 +1016,13 @@
       "title": "Trading",
       "trades": "{{count}} completed trades",
       "rating": "Average rating {{average}}/5 ({{count}})",
-      "noReviews": "No reviews yet"
+      "noReviews": "No reviews yet",
+      "level": {
+        "newcomer": "Newcomer",
+        "reliable": "Reliable",
+        "trusted": "Trusted",
+        "exemplary": "Exemplary"
+      }
     }
   },
   "board": {

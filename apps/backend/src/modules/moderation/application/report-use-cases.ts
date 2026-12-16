@@ -233,3 +233,15 @@ export class ResolveReport {
     return view ? ok(view) : err(reportNotFound());
   }
 }
+
+/**
+ * Cuántas denuncias contra una persona confirmó la moderación (ADR 058). La reputación de
+ * trading lo resta, sin publicar la cifra.
+ */
+export class CountConfirmedReports {
+  constructor(private readonly reports: ReportRepository) {}
+
+  execute(query: { userId: string }): Promise<number> {
+    return this.reports.countActionedAgainst(query.userId);
+  }
+}

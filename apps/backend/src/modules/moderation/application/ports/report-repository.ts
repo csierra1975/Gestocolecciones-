@@ -20,6 +20,11 @@ export interface ReportRepository {
   hasOpen(reporterId: string, kind: ReportKind, target: string): Promise<boolean>;
   /** Denuncias de un estado, de la más antigua a la más reciente. */
   page(status: ReportStatus, limit: number, after?: Cursor): Promise<Page<Report>>;
+  /**
+   * Cuántas cosas distintas de una persona (comentarios, colecciones, ítems o ella misma) tienen
+   * alguna denuncia confirmada (`actioned`). Varias denuncias sobre lo mismo cuentan una vez.
+   */
+  countActionedAgainst(ownerId: string): Promise<number>;
 }
 
 export const REPORT_REPOSITORY = Symbol('ReportRepository');

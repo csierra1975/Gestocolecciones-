@@ -35,11 +35,14 @@ describe('PublicProfilePage', () => {
     });
     (await vi.waitFor(() => http.expectOne(`${API}/profiles/ada_retro/reputation`))).flush({
       handle: 'ada_retro',
+      level: 'trusted',
       completedTrades: 3,
       reviewCount: 2,
       averageRating: 4.5,
+      memberSince: '2026-03-01T10:00:00.000Z',
     });
     expect(await screen.findByText('3 intercambios completados')).toBeTruthy();
+    expect(screen.getByText('De confianza')).toBeTruthy();
     expect(screen.getByText('Valoración media 4.5/5 (2)')).toBeTruthy();
   });
 

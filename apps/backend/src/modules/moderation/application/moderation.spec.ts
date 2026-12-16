@@ -23,6 +23,7 @@ import type {
   ReportTargets,
 } from './ports/moderation-sources.js';
 import {
+  CountConfirmedReports,
   CreateReport,
   GetReport,
   ListReports,
@@ -111,6 +112,7 @@ function setup() {
     status: new GetBlockStatus(blocks, people),
     listBlocks: new ListBlocks(blocks, people),
     areBlocked: new AreBlocked(blocks),
+    confirmed: new CountConfirmedReports(reports),
   };
 }
 
@@ -231,6 +233,20 @@ describe('cola de moderación', () => {
     expect((await s.list.execute({ moderatorId: MOD, status: 'open', limit: 10 })).views).toEqual(
       [],
     );
+  });
+
+  it('cuenta las denuncias confirmadas contra el dueño de lo denunciado', async () => {
+    const s = setup();
+    const id = await open(s);
+    expect(await s.confirmed.execute({ userId: BOB })).toBe(0);
+    await s.resolve.execute({
+      moderatorId: MOD,
+      role: 'moderator',
+      reportId: id,
+      resolution: 'actioned',
+    });
+    expect(await s.confirmed.execute({ userId: BOB })).toBe(1);
+    expect(await s.confirmed.execute({ userId: ADA })).toBe(0);
   });
 
   it('descartar no retira nada y una denuncia solo se cierra una vez', async () => {
