@@ -9,7 +9,7 @@ import { LogIn } from './log-in.use-case.js';
 import { RegenerateRecoveryCodes } from './regenerate-recovery-codes.use-case.js';
 import { StartTotpEnrollment } from './start-totp-enrollment.use-case.js';
 
-const PASSWORD = 'caballo correcto pila grapa';
+const CORRECT_HORSE = 'caballo correcto pila grapa';
 const client = { userAgent: 'Firefox', ip: '203.0.113.7' };
 
 describe('verificación en dos pasos', () => {
@@ -55,7 +55,7 @@ describe('verificación en dos pasos', () => {
       aUser()
         .withId('u1')
         .withEmail('ada@example.com')
-        .withPasswordHash(`hashed:${PASSWORD}`)
+        .withPasswordHash(`hashed:${CORRECT_HORSE}`)
         .withLocale('en')
         .verified()
         .build(),
@@ -67,7 +67,7 @@ describe('verificación en dos pasos', () => {
 
   /** Activa TOTP y devuelve los códigos de recuperación. */
   async function enable(): Promise<string[]> {
-    const started = await start.execute({ userId: 'u1', password: PASSWORD });
+    const started = await start.execute({ userId: 'u1', password: CORRECT_HORSE });
     if (!started.ok) throw new Error(started.error.code);
     const confirmed = await confirm.execute({ userId: 'u1', code: code() });
     if (!confirmed.ok) throw new Error(confirmed.error.code);
@@ -76,7 +76,11 @@ describe('verificación en dos pasos', () => {
   }
 
   async function challenge(): Promise<string> {
-    const result = await logIn.execute({ email: 'ada@example.com', password: PASSWORD, client });
+    const result = await logIn.execute({
+      email: 'ada@example.com',
+      password: CORRECT_HORSE,
+      client,
+    });
     if (!result.ok || result.value.kind !== 'mfa_required') throw new Error('sin reto');
     return result.value.challenge.mfaToken;
   }
@@ -86,7 +90,7 @@ describe('verificación en dos pasos', () => {
       const wrong = await start.execute({ userId: 'u1', password: 'otra' });
       expect(!wrong.ok && wrong.error.code).toBe('invalid_password');
 
-      const started = await start.execute({ userId: 'u1', password: PASSWORD });
+      const started = await start.execute({ userId: 'u1', password: CORRECT_HORSE });
 
       expect(started.ok && started.value).toEqual({
         secret: 'SECRET1',
@@ -121,7 +125,7 @@ describe('verificación en dos pasos', () => {
       const missing = await confirm.execute({ userId: 'u1', code: code() });
       expect(!missing.ok && missing.error.code).toBe('totp_enrollment_missing');
 
-      await start.execute({ userId: 'u1', password: PASSWORD });
+      await start.execute({ userId: 'u1', password: CORRECT_HORSE });
       for (const bad of [code(3), 'ABCD-EFGH-JKMN']) {
         const result = await confirm.execute({ userId: 'u1', code: bad });
         expect(!result.ok && result.error.code).toBe('invalid_code');
@@ -132,7 +136,7 @@ describe('verificación en dos pasos', () => {
     it('no se puede empezar otra alta ni confirmar dos veces con TOTP ya activo', async () => {
       await enable();
 
-      const again = await start.execute({ userId: 'u1', password: PASSWORD });
+      const again = await start.execute({ userId: 'u1', password: CORRECT_HORSE });
       expect(!again.ok && again.error.code).toBe('totp_already_enabled');
       const reconfirm = await confirm.execute({ userId: 'u1', code: code() });
       expect(!reconfirm.ok && reconfirm.error.code).toBe('totp_already_enabled');
@@ -141,9 +145,13 @@ describe('verificación en dos pasos', () => {
 
   describe('login', () => {
     it('sin TOTP activo, la contraseña da la sesión directamente', async () => {
-      await start.execute({ userId: 'u1', password: PASSWORD });
+      await start.execute({ userId: 'u1', password: CORRECT_HORSE });
 
-      const result = await logIn.execute({ email: 'ada@example.com', password: PASSWORD, client });
+      const result = await logIn.execute({
+        email: 'ada@example.com',
+        password: CORRECT_HORSE,
+        client,
+      });
 
       expect(result.ok && result.value.kind).toBe('session');
     });
@@ -262,7 +270,11 @@ describe('verificación en dos pasos', () => {
         recoveryCodesRemaining: 0,
       });
       expect(f.mailer.sent.at(-1)?.kind).toBe('two_factor_disabled');
-      const login = await logIn.execute({ email: 'ada@example.com', password: PASSWORD, client });
+      const login = await logIn.execute({
+        email: 'ada@example.com',
+        password: CORRECT_HORSE,
+        client,
+      });
       expect(login.ok && login.value.kind).toBe('session');
     });
 

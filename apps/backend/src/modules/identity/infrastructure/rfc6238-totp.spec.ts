@@ -1,8 +1,8 @@
 import { decodeBase32, encodeBase32, hotp, Rfc6238Totp } from './rfc6238-totp.js';
 
 // Secreto de los vectores de prueba de la RFC 6238 (apéndice B) para SHA-1.
-const RFC_SECRET = Buffer.from('12345678901234567890');
-const RFC_SECRET_BASE32 = encodeBase32(RFC_SECRET);
+const RFC_SEED = Buffer.from('12345678901234567890');
+const RFC_SEED_BASE32 = encodeBase32(RFC_SEED);
 
 describe('Rfc6238Totp', () => {
   const totp = new Rfc6238Totp('Gestocolecciones');
@@ -15,19 +15,19 @@ describe('Rfc6238Totp', () => {
     [2000000000, '69279037'],
     [20000000000, '65353130'],
   ])('cumple el vector de la RFC en t=%i', (seconds, expected) => {
-    expect(hotp(RFC_SECRET, Math.floor(seconds / 30), 8)).toBe(expected);
+    expect(hotp(RFC_SEED, Math.floor(seconds / 30), 8)).toBe(expected);
   });
 
   it('acepta el código del paso actual y uno de desfase a cada lado, y devuelve el paso', () => {
     const now = new Date(1111111109 * 1000);
     const step = Math.floor(1111111109 / 30);
-    const codeAt = (offset: number) => hotp(RFC_SECRET, step + offset, 6);
+    const codeAt = (offset: number) => hotp(RFC_SEED, step + offset, 6);
 
-    expect(totp.matchingStep(RFC_SECRET_BASE32, codeAt(0), now)).toBe(step);
-    expect(totp.matchingStep(RFC_SECRET_BASE32, codeAt(-1), now)).toBe(step - 1);
-    expect(totp.matchingStep(RFC_SECRET_BASE32, codeAt(1), now)).toBe(step + 1);
-    expect(totp.matchingStep(RFC_SECRET_BASE32, codeAt(2), now)).toBeNull();
-    expect(totp.matchingStep(RFC_SECRET_BASE32, 'abcdef', now)).toBeNull();
+    expect(totp.matchingStep(RFC_SEED_BASE32, codeAt(0), now)).toBe(step);
+    expect(totp.matchingStep(RFC_SEED_BASE32, codeAt(-1), now)).toBe(step - 1);
+    expect(totp.matchingStep(RFC_SEED_BASE32, codeAt(1), now)).toBe(step + 1);
+    expect(totp.matchingStep(RFC_SEED_BASE32, codeAt(2), now)).toBeNull();
+    expect(totp.matchingStep(RFC_SEED_BASE32, 'abcdef', now)).toBeNull();
   });
 
   it('genera secretos de 160 bits en Base32 y la URI del QR', () => {

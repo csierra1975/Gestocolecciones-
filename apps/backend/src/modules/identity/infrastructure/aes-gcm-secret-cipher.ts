@@ -4,6 +4,8 @@ import type { SecretCipher } from '../application/ports/secret-cipher.js';
 const VERSION = 'v1';
 const IV_BYTES = 12;
 const KEY_BYTES = 32;
+/** Etiqueta completa de 128 bits: no se aceptan etiquetas truncadas. */
+const TAG_BYTES = 16;
 
 /**
  * AES-256-GCM con IV aleatorio por mensaje. Formato `v1.<iv>.<tag>.<datos>` en base64url;
@@ -26,7 +28,7 @@ export class AesGcmSecretCipher implements SecretCipher {
 
   encrypt(plaintext: string): string {
     const iv = randomBytes(IV_BYTES);
-    const cipher = createCipheriv('aes-256-gcm', this.key, iv);
+    const cipher = createCipheriv('aes-256-gcm', this.key, iv, { authTagLength: TAG_BYTES });
     const data = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
     const tag = cipher.getAuthTag();
     return [VERSION, iv, tag, data]
@@ -39,7 +41,9 @@ export class AesGcmSecretCipher implements SecretCipher {
     if (version !== VERSION || !iv || !tag || data === undefined) {
       throw new Error('Secreto cifrado con un formato desconocido');
     }
-    const decipher = createDecipheriv('aes-256-gcm', this.key, Buffer.from(iv, 'base64url'));
+    const decipher = createDecipheriv('aes-256-gcm', this.key, Buffer.from(iv, 'base64url'), {
+      authTagLength: TAG_BYTES,
+    });
     decipher.setAuthTag(Buffer.from(tag, 'base64url'));
     return Buffer.concat([
       decipher.update(Buffer.from(data, 'base64url')),

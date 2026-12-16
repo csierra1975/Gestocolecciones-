@@ -10,7 +10,7 @@ import { FakeTotp } from '../src/modules/identity/testing/fake-totp.js';
 import { signInAs } from './support/auth.js';
 import { createTestApp, type TestApp } from './support/test-app.js';
 
-const PASSWORD = 'caballo correcto pila grapa';
+const CORRECT_HORSE = 'caballo correcto pila grapa';
 const ADA = { id: '00000000-0000-7000-8000-000000000001', email: 'ada@example.com' };
 
 describe('Verificación en dos pasos (e2e)', () => {
@@ -31,10 +31,10 @@ describe('Verificación en dos pasos (e2e)', () => {
   const post = (url: string, payload: object, headers: object = auth) =>
     t.app.inject({ method: 'POST', url: `/api/v1${url}`, payload, headers: { ...headers } });
 
-  const login = () => post('/auth/login', { email: ADA.email, password: PASSWORD }, {});
+  const login = () => post('/auth/login', { email: ADA.email, password: CORRECT_HORSE }, {});
 
   async function enable(): Promise<string[]> {
-    const setup = await post('/me/two-factor/totp/setup', { password: PASSWORD });
+    const setup = await post('/me/two-factor/totp/setup', { password: CORRECT_HORSE });
     expect(setup.statusCode).toBe(200);
     totpSetupResponseSchema.parse(setup.json());
     const confirmed = await post('/me/two-factor/totp/confirm', { code: code(-1) });
@@ -119,7 +119,7 @@ describe('Verificación en dos pasos (e2e)', () => {
     const disable = await post('/me/two-factor/totp/disable', { code: code() }, bea);
     expect(disable.statusCode).toBe(409);
 
-    const anonymous = await post('/me/two-factor/totp/setup', { password: PASSWORD }, {});
+    const anonymous = await post('/me/two-factor/totp/setup', { password: CORRECT_HORSE }, {});
     expect(anonymous.statusCode).toBe(401);
   });
 });
