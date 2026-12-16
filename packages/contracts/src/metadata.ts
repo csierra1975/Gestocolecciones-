@@ -38,3 +38,17 @@ export const gameDetailsSchema = gameCandidateSchema.extend({
   publishers: z.array(z.string()),
 });
 export type GameDetails = z.infer<typeof gameDetailsSchema>;
+
+/**
+ * POST /metadata/cover-identifications: lo que se ha leído en la foto de una portada y los
+ * juegos que encaja. `query` es el texto con el que se encontraron (o el primero que se probó);
+ * `titles`, todos los textos candidatos, para que la persona pruebe otro.
+ */
+export const coverIdentificationSchema = z.object({
+  titles: z.array(z.string()),
+  query: z.string().nullable(),
+  platformId: z.uuid().nullable(),
+  provider: z.string().nullable(),
+  items: z.array(gameCandidateSchema),
+});
+export type CoverIdentification = z.infer<typeof coverIdentificationSchema>;

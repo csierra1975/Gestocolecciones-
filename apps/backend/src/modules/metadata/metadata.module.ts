@@ -10,11 +10,15 @@ import {
 import {
   CatalogModule,
   FindPlatformExternalId,
+  ListPlatforms,
   ListStaleCatalogEntries,
   RefreshCatalogEntry,
   ResolveExternalPlatforms,
 } from '../catalog/index.js';
 import { GetGameDetails } from './application/get-game-details.use-case.js';
+import { IdentifyGameFromCover } from './application/identify-game-from-cover.use-case.js';
+import { PLATFORM_SLUGS, type PlatformSlugs } from './application/ports/platform-slugs.js';
+import { TEXT_RECOGNIZER, type TextRecognizer } from './application/ports/text-recognizer.js';
 import {
   METADATA_PROVIDER_CHAIN,
   MetadataProviderChain,
@@ -30,6 +34,7 @@ import { SearchGames } from './application/search-games.use-case.js';
 import { allowlistedFetch } from './infrastructure/http/allowlisted-fetch.js';
 import { IGDB_HOSTS, IgdbMetadataProvider } from './infrastructure/igdb/igdb-metadata-provider.js';
 import { TwitchAppToken } from './infrastructure/igdb/twitch-app-token.js';
+import { TesseractTextRecognizer } from './infrastructure/ocr/tesseract-text-recognizer.js';
 import { CatalogRefreshScheduler } from './infrastructure/jobs/catalog-refresh-scheduler.js';
 import { CachedMetadataProvider } from './infrastructure/resilience/cached-metadata-provider.js';
 import { CircuitBreakerMetadataProvider } from './infrastructure/resilience/circuit-breaker-metadata-provider.js';
@@ -165,6 +170,38 @@ function resilient(
       provide: GetGameDetails,
       inject: [METADATA_PROVIDER_CHAIN],
       useFactory: (chain: MetadataProviderChain) => new GetGameDetails(chain),
+    },
+    {
+      provide: TEXT_RECOGNIZER,
+      inject: [APP_CONFIG],
+      useFactory: (config: AppConfig): TextRecognizer =>
+        new TesseractTextRecognizer({ timeoutMs: config.COVER_OCR_TIMEOUT_MS }),
+    },
+    {
+      provide: PLATFORM_SLUGS,
+      inject: [ListPlatforms],
+      useFactory: (listPlatforms: ListPlatforms): PlatformSlugs => ({
+        idOf: async (slug) =>
+          (await listPlatforms.execute()).find((platform) => platform.slug === slug)?.id ?? null,
+      }),
+    },
+    {
+      provide: IdentifyGameFromCover,
+      inject: [TEXT_RECOGNIZER, SearchGames, PLATFORM_SLUGS, RATE_LIMITER, APP_CONFIG],
+      useFactory: (
+        recognizer: TextRecognizer,
+        searchGames: SearchGames,
+        platforms: PlatformSlugs,
+        limiter: RateLimiter,
+        config: AppConfig,
+      ) =>
+        new IdentifyGameFromCover({
+          recognizer,
+          searchGames,
+          platforms,
+          limiter,
+          scansPerDay: config.COVER_SCANS_PER_DAY,
+        }),
     },
     {
       provide: REFRESHABLE_CATALOG,

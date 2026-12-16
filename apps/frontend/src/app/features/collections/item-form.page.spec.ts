@@ -53,6 +53,8 @@ async function setup(itemId?: string) {
   return { http, navigate };
 }
 
+type Http = Awaited<ReturnType<typeof setup>>['http'];
+
 async function choose(label: RegExp | string, option: string): Promise<void> {
   await userEvent.click(await screen.findByRole('combobox', { name: label }));
   await userEvent.click(await screen.findByRole('option', { name: option }));
@@ -259,6 +261,119 @@ describe('ItemFormPage', () => {
           { status: 400, statusText: 'Bad Request' },
         );
         expect(await screen.findByText(/Ese código no es válido/)).toBeTruthy();
+      });
+    });
+
+    describe('foto de la portada', () => {
+      const COVER_URL = `${API}/metadata/cover-identifications`;
+      const PHOTOS_URL = `${API}/collections/${COLLECTION_ID}/items/${ITEM_ID}/photos`;
+      const photo = new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0])], 'portada.jpg', {
+        type: 'image/jpeg',
+      });
+
+      /** Hace la «foto» con la cámara y responde la identificación del servidor. */
+      async function identify(response: object, init?: { status: number; statusText: string }) {
+        const user = userEvent.setup();
+        const ctx = await setup();
+        await screen.findByRole('button', { name: 'Hacer foto' });
+        const camera = document.querySelector<HTMLInputElement>('input[capture]');
+        if (!camera) throw new Error('falta el selector de la cámara');
+        await user.upload(camera, photo);
+        const request = await vi.waitFor(() => ctx.http.expectOne(COVER_URL));
+        expect(request.request.method).toBe('POST');
+        expect(request.request.body).toBe(photo);
+        request.flush(response, init);
+        return { user, ...ctx };
+      }
+
+      async function pickAndSave(user: ReturnType<typeof userEvent.setup>, http: Http) {
+        await user.click(
+          await screen.findByRole('button', { name: 'Usar este juego: Shadow of the Colossus' }),
+        );
+        http.expectOne(DETAILS_URL).flush(SHADOW_DETAILS);
+        await screen.findByText(/Juego elegido: Shadow of the Colossus/);
+      }
+
+      async function save(user: ReturnType<typeof userEvent.setup>, http: Http) {
+        await choose(/Formato/, 'Físico');
+        await choose(/Estado general/, 'Muy bueno');
+        await user.click(screen.getByRole('button', { name: 'Guardar' }));
+        const request = http.expectOne(`${API}/collections/${COLLECTION_ID}/items`);
+        request.flush(anItem());
+        return request;
+      }
+
+      const IDENTIFIED = {
+        titles: ['SHADOW OF THE COLOSSUS', 'COLOSSUS'],
+        query: 'SHADOW OF THE COLOSSUS',
+        platformId: PS2,
+        provider: 'igdb',
+        items: [SHADOW],
+      };
+
+      it('lee la portada, propone los juegos y guarda la foto en el ítem si se pide', async () => {
+        const { user, http, navigate } = await identify(IDENTIFIED);
+
+        expect(
+          await screen.findByText('Hemos leído «SHADOW OF THE COLOSSUS» en la portada.'),
+        ).toBeTruthy();
+        expect(screen.getByRole('button', { name: 'COLOSSUS' })).toBeTruthy();
+        await pickAndSave(user, http);
+        await user.click(
+          screen.getByRole('checkbox', { name: 'Guardar la foto de la portada en el ítem' }),
+        );
+        const created = await save(user, http);
+
+        expect(created.request.body).toMatchObject({
+          title: 'Shadow of the Colossus',
+          attributes: { platform: PS2 },
+          metadata: { provider: 'igdb', externalId: '1001' },
+        });
+        const upload = await vi.waitFor(() => http.expectOne(PHOTOS_URL));
+        expect(upload.request.body).toBe(photo);
+        upload.flush({});
+        await vi.waitFor(() => {
+          expect(navigate).toHaveBeenCalled();
+        });
+      });
+
+      it('sin marcarlo, la foto no se guarda', async () => {
+        const { user, http, navigate } = await identify(IDENTIFIED);
+        await pickAndSave(user, http);
+        await save(user, http);
+
+        await vi.waitFor(() => {
+          expect(navigate).toHaveBeenCalled();
+        });
+        http.expectNone(PHOTOS_URL);
+      });
+
+      it('prueba otro de los textos leídos si el primero no era el título', async () => {
+        const { user, http } = await identify(IDENTIFIED);
+
+        await user.click(await screen.findByRole('button', { name: 'COLOSSUS' }));
+
+        const search = await vi.waitFor(() => http.expectOne((req) => req.url === SEARCH_URL));
+        expect(search.request.params.get('text')).toBe('COLOSSUS');
+        expect(search.request.params.get('platform')).toBe(PS2);
+      });
+
+      it('si no lee texto lo dice y deja buscar por título', async () => {
+        await identify({ titles: [], query: null, platformId: null, provider: null, items: [] });
+
+        expect(await screen.findByText(/No hemos podido leer el título en la foto/)).toBeTruthy();
+        expect(screen.getByRole('searchbox', { name: 'Título del juego' })).toBeTruthy();
+      });
+
+      it('avisa cuando se acaba el cupo diario de fotos', async () => {
+        await identify(problem(429, 'cover.daily_limit'), {
+          status: 429,
+          statusText: 'Too Many Requests',
+        });
+
+        expect(
+          await screen.findByText(/Has llegado al máximo de fotos de portada por hoy/),
+        ).toBeTruthy();
       });
     });
 

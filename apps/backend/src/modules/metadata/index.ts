@@ -14,4 +14,5 @@ export {
   type MetadataProviderId,
 } from './domain/game-metadata.js';
 export { GameQuery, type GameQueryInput } from './domain/game-query.js';
+export { TEXT_RECOGNIZER } from './application/ports/text-recognizer.js';
 export { METADATA_OPERATIONS } from './interface/metadata.openapi.js';

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { API, backend, collectionsTestingProviders, problem } from './collections.testing';
-import { GameSearchStore, providerName, searchErrorKey } from './game-search.store';
+import { coverErrorKey, GameSearchStore, providerName, searchErrorKey } from './game-search.store';
 
 const SEARCH_URL = `${API}/metadata/search`;
 const candidate = (externalId: string, title: string) => ({
@@ -70,5 +70,68 @@ describe('textos del buscador', () => {
     expect(searchErrorKey('metadata.rate_limited')).toBe('items.search.busy');
     expect(searchErrorKey('too_many_requests')).toBe('items.search.busy');
     expect(searchErrorKey('metadata.unavailable')).toBe('items.search.unavailable');
+  });
+});
+
+describe('GameSearchStore: foto de la portada', () => {
+  const COVER_URL = `${API}/metadata/cover-identifications`;
+  const photo = new Blob([new Uint8Array([0xff, 0xd8, 0xff])], { type: 'image/jpeg' });
+
+  it('muestra los juegos identificados como resultados y guarda los textos leídos', async () => {
+    const { store, http } = setup();
+    const identify = store.identifyCover(photo);
+    http.expectOne(COVER_URL).flush({
+      titles: ['ICO', 'Edición especial'],
+      query: 'ICO',
+      platformId: null,
+      provider: 'igdb',
+      items: [candidate('1002', 'Ico')],
+    });
+    const result = await identify;
+
+    expect(result?.query).toBe('ICO');
+    expect(store.status()).toBe('ready');
+    expect(store.cover()).toBe('done');
+    expect(store.coverTitles()).toEqual(['ICO', 'Edición especial']);
+    expect(store.results().map((game) => game.title)).toEqual(['Ico']);
+  });
+
+  it('una búsqueda por título posterior gana a una identificación que llega tarde', async () => {
+    const { store, http } = setup();
+    const identify = store.identifyCover(photo);
+    const search = store.search('shadow', null);
+    http
+      .expectOne((req) => req.url === SEARCH_URL)
+      .flush({ provider: 'igdb', items: [candidate('1001', 'Shadow')] });
+    await search;
+    http.expectOne(COVER_URL).flush({
+      titles: ['ICO'],
+      query: 'ICO',
+      platformId: null,
+      provider: 'igdb',
+      items: [candidate('1002', 'Ico')],
+    });
+
+    expect(await identify).toBeNull();
+    expect(store.results().map((game) => game.title)).toEqual(['Shadow']);
+  });
+
+  it('guarda el código del error para avisar', async () => {
+    const { store, http } = setup();
+    const identify = store.identifyCover(photo);
+    http
+      .expectOne(COVER_URL)
+      .flush(problem(503, 'cover.ocr_unavailable'), { status: 503, statusText: 'Unavailable' });
+
+    expect(await identify).toBeNull();
+    expect(store.cover()).toBe('error');
+    expect(coverErrorKey(store.coverErrorCode())).toBe('items.search.cover.unavailable');
+  });
+
+  it('traduce cada error de la identificación a su aviso', () => {
+    expect(coverErrorKey('cover.daily_limit')).toBe('items.search.cover.dailyLimit');
+    expect(coverErrorKey('too_many_requests')).toBe('items.search.cover.busy');
+    expect(coverErrorKey('validation_failed')).toBe('items.search.cover.invalid');
+    expect(coverErrorKey('metadata.not_configured')).toBe('items.search.notConfigured');
   });
 });

@@ -1,4 +1,5 @@
 import {
+  coverIdentificationSchema,
   gameDetailsSchema,
   gameSearchResultSchema,
   searchGamesQuerySchema,
@@ -39,5 +40,24 @@ export const METADATA_OPERATIONS: readonly ApiOperation[] = [
       },
     },
     errors: [400, 401, 404, 429, 503],
+  },
+  {
+    method: 'post',
+    path: '/metadata/cover-identifications',
+    operationId: 'identifyGameFromCover',
+    tag,
+    summary:
+      'Identifica un juego por la foto de su portada (OCR en el servidor); la foto no se guarda',
+    auth: 'bearer',
+    // El servidor también acepta image/jpeg, image/png e image/webp; el tipo real lo decide la
+    // firma del fichero.
+    binaryRequestBody: ['application/octet-stream'],
+    responses: {
+      200: {
+        description: 'Títulos leídos, plataforma reconocida y juegos que encajan',
+        body: { name: 'CoverIdentification', schema: coverIdentificationSchema },
+      },
+    },
+    errors: [400, 401, 413, 429, 503],
   },
 ];

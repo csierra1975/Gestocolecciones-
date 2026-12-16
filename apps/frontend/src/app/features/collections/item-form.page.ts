@@ -9,11 +9,12 @@ import {
   signal,
   type OnInit,
 } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import type { FieldDefinition, ItemKindDefinition } from '@gestocolecciones/contracts';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
+import { CheckboxModule } from 'primeng/checkbox';
 import { MessageModule } from 'primeng/message';
 import { SkeletonModule } from 'primeng/skeleton';
 import type { CreateItemRequest } from '../../data-access/api/generated/models/create-item-request';
@@ -69,10 +70,12 @@ interface KindSections {
 @Component({
   selector: 'app-item-form-page',
   imports: [
+    FormsModule,
     ReactiveFormsModule,
     RouterLink,
     TranslocoPipe,
     ButtonModule,
+    CheckboxModule,
     MessageModule,
     SkeletonModule,
     DynamicFormComponent,
@@ -117,8 +120,21 @@ interface KindSections {
                   [text]="true"
                   severity="contrast"
                   [label]="'items.search.unlink' | transloco"
-                  (onClick)="pickedGame.set(null)"
+                  (onClick)="unlink()"
                 />
+                @if (pickedPhoto()) {
+                  <div class="picked__photo">
+                    <p-checkbox
+                      inputId="picked-save-photo"
+                      [binary]="true"
+                      [ngModel]="savePhoto()"
+                      (ngModelChange)="savePhoto.set($event)"
+                    />
+                    <label for="picked-save-photo">{{
+                      'items.search.cover.savePhoto' | transloco
+                    }}</label>
+                  </div>
+                }
               </div>
             } @else {
               <app-game-search [platforms]="store.platforms()" (picked)="applyPick($event)" />
@@ -286,6 +302,13 @@ interface KindSections {
       border-radius: var(--gc-radius-panel);
       background: var(--gc-mint-tint);
     }
+    .picked__photo {
+      display: flex;
+      flex-basis: 100%;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 44px;
+    }
     .picked__text {
       display: flex;
       flex-wrap: wrap;
@@ -403,6 +426,10 @@ export class ItemFormPage implements OnInit {
     readonly sourceUrl: string;
   } | null>(null);
 
+  /** Foto de la portada con la que se identificó el juego; solo se guarda si se pide. */
+  protected readonly pickedPhoto = signal<Blob | null>(null);
+  protected readonly savePhoto = signal(false);
+
   protected readonly serverErrors = computed(() => fieldErrorsAt(this.store.saveError()));
   protected readonly attributeErrors = computed(() =>
     fieldErrorsAt(this.store.saveError(), 'attributes.'),
@@ -458,7 +485,15 @@ export class ItemFormPage implements OnInit {
    * Precarga el formulario con la ficha elegida: título, clase y plataforma. El resto son
    * datos de la copia (estado, precio, conservación) y se quedan para la persona.
    */
-  protected applyPick({ details, platformId }: PickedGame): void {
+  protected unlink(): void {
+    this.pickedGame.set(null);
+    this.pickedPhoto.set(null);
+    this.savePhoto.set(false);
+  }
+
+  protected applyPick({ details, platformId, photo }: PickedGame): void {
+    this.pickedPhoto.set(photo);
+    this.savePhoto.set(false);
     this.general()?.form.get('title')?.setValue(details.title);
     const kinds = this.store.type()?.kinds ?? [];
     if (kinds.some((k) => k.kind === ASSISTED_KIND)) {
@@ -520,6 +555,10 @@ export class ItemFormPage implements OnInit {
           kind: kindSections.kind.kind,
           ...this.metadataLink(),
         } as CreateItemRequest);
+    const photo = this.pickedPhoto();
+    if (saved && !item && photo && this.savePhoto()) {
+      await this.store.attachPhoto(saved, photo);
+    }
     if (saved) {
       await this.router.navigate(['/collections', saved.collectionId, 'items', saved.id]);
     }

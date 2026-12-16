@@ -27,6 +27,10 @@ x-api-environment: &api-environment
   # Respaldo con RAWG (opcional, ADR 028) y su presupuesto mensual de peticiones.
   RAWG_API_KEY: ${RAWG_API_KEY:-}
   RAWG_MONTHLY_BUDGET: ${RAWG_MONTHLY_BUDGET:-15000}
+  # Identificación por foto de la portada (ADR 065): fotos por persona y día, y tiempo
+  # máximo de cada lectura OCR.
+  COVER_SCANS_PER_DAY: ${COVER_SCANS_PER_DAY:-20}
+  COVER_OCR_TIMEOUT_MS: ${COVER_OCR_TIMEOUT_MS:-15000}
   # Refresco de las fichas del catálogo en segundo plano (ADR 029).
   METADATA_REFRESH_ENABLED: ${METADATA_REFRESH_ENABLED:-true}
   # Agregador de noticias (ADR 047): pasada periódica sobre las fuentes que registra un admin.
