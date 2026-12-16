@@ -21,7 +21,7 @@ export async function registerAndLogIn(page: Page, prefix: string): Promise<stri
   await page.goto('/auth/login');
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Contraseña', { exact: true }).fill(CORRECT_HORSE);
-  await page.getByRole('button', { name: 'Entrar' }).click();
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
   await expect(page.getByRole('link', { name: email })).toBeVisible();
   return email;
 }

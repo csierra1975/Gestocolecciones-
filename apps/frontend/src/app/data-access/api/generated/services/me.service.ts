@@ -13,17 +13,28 @@ import { StrictHttpResponse } from '../strict-http-response';
 import { confirmTotpSetup } from '../fn/me/confirm-totp-setup';
 import { ConfirmTotpSetup$Params } from '../fn/me/confirm-totp-setup';
 import { CurrentUser } from '../models/current-user';
+import { deleteWebAuthnCredential } from '../fn/me/delete-web-authn-credential';
+import { DeleteWebAuthnCredential$Params } from '../fn/me/delete-web-authn-credential';
 import { disableTotp } from '../fn/me/disable-totp';
 import { DisableTotp$Params } from '../fn/me/disable-totp';
+import { finishWebAuthnRegistration } from '../fn/me/finish-web-authn-registration';
+import { FinishWebAuthnRegistration$Params } from '../fn/me/finish-web-authn-registration';
 import { getMe } from '../fn/me/get-me';
 import { GetMe$Params } from '../fn/me/get-me';
 import { getTwoFactorStatus } from '../fn/me/get-two-factor-status';
 import { GetTwoFactorStatus$Params } from '../fn/me/get-two-factor-status';
+import { listWebAuthnCredentials } from '../fn/me/list-web-authn-credentials';
+import { ListWebAuthnCredentials$Params } from '../fn/me/list-web-authn-credentials';
+import { Passkey } from '../models/passkey';
+import { PasskeyCeremony } from '../models/passkey-ceremony';
+import { PasskeyList } from '../models/passkey-list';
 import { RecoveryCodesResponse } from '../models/recovery-codes-response';
 import { regenerateRecoveryCodes } from '../fn/me/regenerate-recovery-codes';
 import { RegenerateRecoveryCodes$Params } from '../fn/me/regenerate-recovery-codes';
 import { startTotpSetup } from '../fn/me/start-totp-setup';
 import { StartTotpSetup$Params } from '../fn/me/start-totp-setup';
+import { startWebAuthnRegistration } from '../fn/me/start-web-authn-registration';
+import { StartWebAuthnRegistration$Params } from '../fn/me/start-web-authn-registration';
 import { TotpSetupResponse } from '../models/totp-setup-response';
 import { TwoFactorStatus } from '../models/two-factor-status';
 
@@ -67,6 +78,162 @@ export class MeService extends BaseService {
   getMe(params?: GetMe$Params, context?: HttpContext): Observable<CurrentUser> {
     const resp = this.getMe$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<CurrentUser>): CurrentUser => r.body));
+  }
+
+  /** Path part for operation `listWebAuthnCredentials()` */
+  static readonly ListWebAuthnCredentialsPath = '/me/passkeys';
+
+  /**
+   * Passkeys de la cuenta.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listWebAuthnCredentials()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listWebAuthnCredentials$Response(
+    params?: ListWebAuthnCredentials$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<PasskeyList>> {
+    const obs = listWebAuthnCredentials(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Passkeys de la cuenta.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listWebAuthnCredentials$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listWebAuthnCredentials(
+    params?: ListWebAuthnCredentials$Params,
+    context?: HttpContext,
+  ): Observable<PasskeyList> {
+    const resp = this.listWebAuthnCredentials$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<PasskeyList>): PasskeyList => r.body));
+  }
+
+  /** Path part for operation `deleteWebAuthnCredential()` */
+  static readonly DeleteWebAuthnCredentialPath = '/me/passkeys/{id}';
+
+  /**
+   * Borra una passkey propia.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `deleteWebAuthnCredential()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  deleteWebAuthnCredential$Response(
+    params: DeleteWebAuthnCredential$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<void>> {
+    const obs = deleteWebAuthnCredential(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Borra una passkey propia.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `deleteWebAuthnCredential$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  deleteWebAuthnCredential(
+    params: DeleteWebAuthnCredential$Params,
+    context?: HttpContext,
+  ): Observable<void> {
+    const resp = this.deleteWebAuthnCredential$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<void>): void => r.body));
+  }
+
+  /** Path part for operation `startWebAuthnRegistration()` */
+  static readonly StartWebAuthnRegistrationPath = '/me/passkeys/registration/options';
+
+  /**
+   * Opciones para añadir una passkey (pide la contraseña).
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `startWebAuthnRegistration()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  startWebAuthnRegistration$Response(
+    params: StartWebAuthnRegistration$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<PasskeyCeremony>> {
+    const obs = startWebAuthnRegistration(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Opciones para añadir una passkey (pide la contraseña).
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `startWebAuthnRegistration$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  startWebAuthnRegistration(
+    params: StartWebAuthnRegistration$Params,
+    context?: HttpContext,
+  ): Observable<PasskeyCeremony> {
+    const resp = this.startWebAuthnRegistration$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<PasskeyCeremony>): PasskeyCeremony => r.body));
+  }
+
+  /** Path part for operation `finishWebAuthnRegistration()` */
+  static readonly FinishWebAuthnRegistrationPath = '/me/passkeys/registration/verify';
+
+  /**
+   * Guarda la passkey creada por el navegador.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `finishWebAuthnRegistration()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  finishWebAuthnRegistration$Response(
+    params: FinishWebAuthnRegistration$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<Passkey>> {
+    const obs = finishWebAuthnRegistration(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Guarda la passkey creada por el navegador.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `finishWebAuthnRegistration$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  finishWebAuthnRegistration(
+    params: FinishWebAuthnRegistration$Params,
+    context?: HttpContext,
+  ): Observable<Passkey> {
+    const resp = this.finishWebAuthnRegistration$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<Passkey>): Passkey => r.body));
   }
 
   /** Path part for operation `getTwoFactorStatus()` */

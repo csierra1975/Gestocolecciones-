@@ -1,9 +1,11 @@
 import { sql } from 'drizzle-orm';
 import {
   bigint,
+  boolean,
   check,
   customType,
   index,
+  jsonb,
   pgTable,
   text,
   primaryKey,
@@ -112,3 +114,32 @@ export const userRecoveryCodes = pgTable(
   },
   (table) => [primaryKey({ columns: [table.userId, table.codeHash] })],
 );
+
+/** Passkeys (credenciales WebAuthn) para entrar sin contraseña (ADR 064). */
+export const userPasskeys = pgTable(
+  'user_passkeys',
+  {
+    id: uuid('id').primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    credentialId: text('credential_id').notNull().unique('user_passkeys_credential_id_unique'),
+    publicKey: text('public_key').notNull(),
+    counter: bigint('counter', { mode: 'number' }).notNull(),
+    transports: jsonb('transports').$type<string[]>().notNull(),
+    deviceType: text('device_type').notNull(),
+    backedUp: boolean('backed_up').notNull(),
+    name: text('name').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+    lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
+  },
+  (table) => [
+    index('user_passkeys_user_id_idx').on(table.userId),
+    check(
+      'user_passkeys_device_type_check',
+      sql`${table.deviceType} in ('singleDevice', 'multiDevice')`,
+    ),
+  ],
+);
+
+export type UserPasskeyRow = typeof userPasskeys.$inferSelect;

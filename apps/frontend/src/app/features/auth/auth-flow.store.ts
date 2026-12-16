@@ -1,6 +1,6 @@
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { firstValueFrom, tap, type Observable } from 'rxjs';
+import { defer, firstValueFrom, tap, type Observable } from 'rxjs';
 import { ApiError } from '../../core/http/api-error';
 import type { ForgotPasswordRequest } from '../../data-access/api/generated/models/forgot-password-request';
 import type { LoginRequest } from '../../data-access/api/generated/models/login-request';
@@ -10,6 +10,7 @@ import type { ResetPasswordRequest } from '../../data-access/api/generated/model
 import type { VerifyEmailRequest } from '../../data-access/api/generated/models/verify-email-request';
 import { AuthService } from '../../data-access/api/generated/services/auth.service';
 import { AuthSessionService, isMfaChallenge } from '../../data-access/auth/auth-session.service';
+import { PasskeysService } from '../../data-access/auth/passkeys.service';
 
 export type FlowStatus = 'idle' | 'pending' | 'done' | 'error';
 
@@ -47,72 +48,84 @@ export const AuthFlowStore = signalStore(
       Object.fromEntries((error()?.problem?.errors ?? []).map((issue) => [issue.path, issue.code])),
     ),
   })),
-  withMethods((store, api = inject(AuthService), session = inject(AuthSessionService)) => {
-    async function run(request: () => Observable<unknown>): Promise<boolean> {
-      patchState(store, { status: 'pending', error: null, verificationResent: false });
-      try {
-        await firstValueFrom(request(), { defaultValue: undefined });
-        patchState(store, { status: 'done' });
-        return true;
-      } catch (error) {
-        const apiError = error instanceof ApiError ? error : new ApiError(0, 'unexpected_error');
-        patchState(store, { status: 'error', error: apiError });
-        if (apiError.code === 'mfa_challenge_expired') {
-          // Caducado o ya usado: hay que volver a escribir la contraseña.
-          patchState(store, { mfaToken: null });
-        }
-        return false;
-      }
-    }
-
-    return {
-      async logIn(body: LoginRequest): Promise<LogInOutcome> {
-        patchState(store, { mfaToken: null });
-        const done = await run(() =>
-          session.logIn(body).pipe(
-            tap((response) => {
-              if (isMfaChallenge(response)) {
-                patchState(store, { mfaToken: response.mfaToken });
-              }
-            }),
-          ),
-        );
-        if (!done) {
-          return 'failed';
-        }
-        if (store.mfaToken() !== null) {
-          patchState(store, { status: 'idle' });
-          return 'mfa';
-        }
-        return 'session';
-      },
-      /** Segundo paso del login con un código TOTP o de recuperación. */
-      completeMfa(code: string): Promise<boolean> {
-        const mfaToken = store.mfaToken();
-        return mfaToken === null
-          ? Promise.resolve(false)
-          : run(() => session.completeMfa({ mfaToken, code }));
-      },
-      register: (body: RegisterRequest) => run(() => api.register({ body })),
-      verifyEmail: (body: VerifyEmailRequest) => run(() => api.verifyEmail({ body })),
-      requestVerificationEmail: (body: ResendVerificationRequest) =>
-        run(() => api.resendVerification({ body })),
-      requestPasswordReset: (body: ForgotPasswordRequest) =>
-        run(() => api.requestResetLink({ body })),
-      resetPassword: (body: ResetPasswordRequest) => run(() => api.completeReset({ body })),
-      /** Reenvío desde el login cuando la cuenta no está verificada: conserva el error. */
-      async resendVerification(body: ResendVerificationRequest): Promise<void> {
+  withMethods(
+    (
+      store,
+      api = inject(AuthService),
+      session = inject(AuthSessionService),
+      passkeys = inject(PasskeysService),
+    ) => {
+      async function run(request: () => Observable<unknown>): Promise<boolean> {
+        patchState(store, { status: 'pending', error: null, verificationResent: false });
         try {
-          await firstValueFrom(api.resendVerification({ body }), { defaultValue: undefined });
-          patchState(store, { verificationResent: true });
+          await firstValueFrom(request(), { defaultValue: undefined });
+          patchState(store, { status: 'done' });
+          return true;
         } catch (error) {
           const apiError = error instanceof ApiError ? error : new ApiError(0, 'unexpected_error');
           patchState(store, { status: 'error', error: apiError });
+          if (apiError.code === 'mfa_challenge_expired') {
+            // Caducado o ya usado: hay que volver a escribir la contraseña.
+            patchState(store, { mfaToken: null });
+          }
+          return false;
         }
-      },
-      reset(): void {
-        patchState(store, initialState);
-      },
-    };
-  }),
+      }
+
+      return {
+        async logIn(body: LoginRequest): Promise<LogInOutcome> {
+          patchState(store, { mfaToken: null });
+          const done = await run(() =>
+            session.logIn(body).pipe(
+              tap((response) => {
+                if (isMfaChallenge(response)) {
+                  patchState(store, { mfaToken: response.mfaToken });
+                }
+              }),
+            ),
+          );
+          if (!done) {
+            return 'failed';
+          }
+          if (store.mfaToken() !== null) {
+            patchState(store, { status: 'idle' });
+            return 'mfa';
+          }
+          return 'session';
+        },
+        /** Entra con una passkey: el navegador pregunta cuál, sin escribir el email (ADR 064). */
+        logInWithPasskey: () => run(() => defer(() => passkeys.logIn())),
+        /** El navegador sabe usar passkeys (WebAuthn). */
+        passkeysSupported: () => passkeys.supported(),
+        /** Segundo paso del login con un código TOTP o de recuperación. */
+        completeMfa(code: string): Promise<boolean> {
+          const mfaToken = store.mfaToken();
+          return mfaToken === null
+            ? Promise.resolve(false)
+            : run(() => session.completeMfa({ mfaToken, code }));
+        },
+        register: (body: RegisterRequest) => run(() => api.register({ body })),
+        verifyEmail: (body: VerifyEmailRequest) => run(() => api.verifyEmail({ body })),
+        requestVerificationEmail: (body: ResendVerificationRequest) =>
+          run(() => api.resendVerification({ body })),
+        requestPasswordReset: (body: ForgotPasswordRequest) =>
+          run(() => api.requestResetLink({ body })),
+        resetPassword: (body: ResetPasswordRequest) => run(() => api.completeReset({ body })),
+        /** Reenvío desde el login cuando la cuenta no está verificada: conserva el error. */
+        async resendVerification(body: ResendVerificationRequest): Promise<void> {
+          try {
+            await firstValueFrom(api.resendVerification({ body }), { defaultValue: undefined });
+            patchState(store, { verificationResent: true });
+          } catch (error) {
+            const apiError =
+              error instanceof ApiError ? error : new ApiError(0, 'unexpected_error');
+            patchState(store, { status: 'error', error: apiError });
+          }
+        },
+        reset(): void {
+          patchState(store, initialState);
+        },
+      };
+    },
+  ),
 );

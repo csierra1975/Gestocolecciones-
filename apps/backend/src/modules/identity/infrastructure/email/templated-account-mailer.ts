@@ -68,6 +68,13 @@ export class TemplatedAccountMailer implements AccountMailer {
     await this.sender.send({ to: to.email.value, ...content });
   }
 
+  async sendPasskeyAdded(to: AccountEmailRecipient): Promise<void> {
+    const content = ACCOUNT_EMAIL_TEMPLATES[to.locale].passkeyAdded(
+      this.link(ACCOUNT_LINKS.security),
+    );
+    await this.sender.send({ to: to.email.value, ...content });
+  }
+
   private link(path: string, token?: string): string {
     const query = token === undefined ? '' : `?token=${encodeURIComponent(token)}`;
     return `${this.baseUrl}${path}${query}`;

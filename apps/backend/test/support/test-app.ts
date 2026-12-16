@@ -15,6 +15,8 @@ import {
   ACCOUNT_TOKEN_REPOSITORY,
   BREACHED_PASSWORD_CHECKER,
   LOGIN_ATTEMPT_STORE,
+  PASSKEY_CHALLENGE_STORE,
+  PASSKEY_REPOSITORY,
   PASSWORD_HASHER,
   RECOVERY_CODE_REPOSITORY,
   REFRESH_SESSION_REPOSITORY,
@@ -122,6 +124,8 @@ import { FakeMetadataProvider } from '../../src/modules/metadata/testing/fake-me
 import { FakeHealthIndicator } from '../../src/modules/health/testing/fake-health-indicator.js';
 import { FakeAccountMailer } from '../../src/modules/identity/testing/fake-account-mailer.js';
 import { FakeTotp } from '../../src/modules/identity/testing/fake-totp.js';
+import { InMemoryPasskeyChallengeStore } from '../../src/modules/identity/testing/in-memory-passkey-challenge-store.js';
+import { InMemoryPasskeyRepository } from '../../src/modules/identity/testing/in-memory-passkey-repository.js';
 import { InMemoryRecoveryCodeRepository } from '../../src/modules/identity/testing/in-memory-recovery-code-repository.js';
 import { InMemoryTotpFactorRepository } from '../../src/modules/identity/testing/in-memory-totp-factor-repository.js';
 
@@ -270,6 +274,10 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(mailer)
     .overrideProvider(PASSWORD_HASHER)
     .useValue(new FakePasswordHasher())
+    .overrideProvider(PASSKEY_REPOSITORY)
+    .useValue(new InMemoryPasskeyRepository())
+    .overrideProvider(PASSKEY_CHALLENGE_STORE)
+    .useValue(new InMemoryPasskeyChallengeStore(clock))
     .overrideProvider(TOTP)
     .useValue(new FakeTotp(clock))
     .overrideProvider(TOTP_FACTOR_REPOSITORY)

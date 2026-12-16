@@ -13,6 +13,9 @@ import { FakeSecretCipher } from './fake-secret-cipher.js';
 import { FakeTotp } from './fake-totp.js';
 import { InMemoryRecoveryCodeRepository } from './in-memory-recovery-code-repository.js';
 import { InMemoryTotpFactorRepository } from './in-memory-totp-factor-repository.js';
+import { SimpleWebAuthn } from '../infrastructure/simple-web-authn.js';
+import { InMemoryPasskeyChallengeStore } from './in-memory-passkey-challenge-store.js';
+import { InMemoryPasskeyRepository } from './in-memory-passkey-repository.js';
 import { InMemoryLoginAttemptStore } from './in-memory-login-attempt-store.js';
 import { FakeAccessTokens } from './fake-access-tokens.js';
 import { InMemoryRefreshSessionRepository } from './in-memory-refresh-session-repository.js';
@@ -22,6 +25,12 @@ import { FakeOpaqueTokenGenerator } from './fake-opaque-token-generator.js';
 import { FakePasswordHasher } from './fake-password-hasher.js';
 import { InMemoryAccountTokenRepository } from './in-memory-account-token-repository.js';
 import { InMemoryUserRepository } from './in-memory-user-repository.js';
+
+export const WEB_AUTHN_TEST_SETTINGS = {
+  rpName: 'Gestocolecciones',
+  rpId: 'colecciones.example.com',
+  origins: ['https://colecciones.example.com'],
+};
 
 export const REFRESH_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -70,6 +79,10 @@ export function identityFixture() {
   );
   const mfaThrottle = new LoginThrottle(loginAttempts, 'mfa:');
   const twoFactorGuard = new TwoFactorGuard(secondFactor, mfaThrottle);
+  const passkeys = new InMemoryPasskeyRepository();
+  const passkeyChallenges = new InMemoryPasskeyChallengeStore(clock);
+  // WebAuthn real (librería sin red ni estado) con un autenticador por software en los tests.
+  const webAuthn = new SimpleWebAuthn(WEB_AUTHN_TEST_SETTINGS);
   return {
     clock,
     ids,
@@ -95,6 +108,9 @@ export function identityFixture() {
     secondFactor,
     mfaThrottle,
     twoFactorGuard,
+    passkeys,
+    passkeyChallenges,
+    webAuthn,
   };
 }
 

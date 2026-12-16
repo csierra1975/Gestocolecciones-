@@ -19,6 +19,7 @@ import { LoginMfa$Params } from '../fn/auth/login-mfa';
 import { LoginResponse } from '../models/login-response';
 import { logout } from '../fn/auth/logout';
 import { Logout$Params } from '../fn/auth/logout';
+import { PasskeyCeremony } from '../models/passkey-ceremony';
 import { refreshSession } from '../fn/auth/refresh-session';
 import { RefreshSession$Params } from '../fn/auth/refresh-session';
 import { register } from '../fn/auth/register';
@@ -30,6 +31,10 @@ import { ResendVerification$Params } from '../fn/auth/resend-verification';
 import { SessionResponse } from '../models/session-response';
 import { verifyEmail } from '../fn/auth/verify-email';
 import { VerifyEmail$Params } from '../fn/auth/verify-email';
+import { webAuthnLogin } from '../fn/auth/web-authn-login';
+import { WebAuthnLogin$Params } from '../fn/auth/web-authn-login';
+import { webAuthnLoginOptions } from '../fn/auth/web-authn-login-options';
+import { WebAuthnLoginOptions$Params } from '../fn/auth/web-authn-login-options';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService extends BaseService {
@@ -143,6 +148,81 @@ export class AuthService extends BaseService {
   logout(params?: Logout$Params, context?: HttpContext): Observable<void> {
     const resp = this.logout$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<void>): void => r.body));
+  }
+
+  /** Path part for operation `webAuthnLoginOptions()` */
+  static readonly WebAuthnLoginOptionsPath = '/auth/passkey/options';
+
+  /**
+   * Opciones para entrar con passkey (sin escribir el email).
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `webAuthnLoginOptions()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  webAuthnLoginOptions$Response(
+    params?: WebAuthnLoginOptions$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<PasskeyCeremony>> {
+    const obs = webAuthnLoginOptions(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Opciones para entrar con passkey (sin escribir el email).
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `webAuthnLoginOptions$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  webAuthnLoginOptions(
+    params?: WebAuthnLoginOptions$Params,
+    context?: HttpContext,
+  ): Observable<PasskeyCeremony> {
+    const resp = this.webAuthnLoginOptions$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<PasskeyCeremony>): PasskeyCeremony => r.body));
+  }
+
+  /** Path part for operation `webAuthnLogin()` */
+  static readonly WebAuthnLoginPath = '/auth/passkey/verify';
+
+  /**
+   * Entra con una passkey.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `webAuthnLogin()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  webAuthnLogin$Response(
+    params: WebAuthnLogin$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<SessionResponse>> {
+    const obs = webAuthnLogin(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Entra con una passkey.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `webAuthnLogin$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  webAuthnLogin(params: WebAuthnLogin$Params, context?: HttpContext): Observable<SessionResponse> {
+    const resp = this.webAuthnLogin$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<SessionResponse>): SessionResponse => r.body));
   }
 
   /** Path part for operation `requestResetLink()` */

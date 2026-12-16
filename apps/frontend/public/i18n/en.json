@@ -65,7 +65,12 @@
     "mfa_challenge_expired": "Too much time has passed. Enter your password again.",
     "totp_already_enabled": "Two-step verification is already on.",
     "totp_not_enabled": "Two-step verification isn't on.",
-    "totp_enrollment_missing": "Start the setup again."
+    "totp_enrollment_missing": "Start the setup again.",
+    "passkey_cancelled": "The passkey wasn't completed. Try again whenever you like.",
+    "passkey_login_failed": "We couldn't sign you in with that passkey.",
+    "passkey_limit_reached": "You already have the maximum of 10 passkeys. Delete one to add another.",
+    "passkey_already_registered": "That passkey is already added.",
+    "invalid_passkey": "The passkey isn't valid or took too long. Try again."
   },
   "auth": {
     "links": "More options",
@@ -93,7 +98,9 @@
         "useRecovery": "Use a recovery code",
         "useApp": "Use the authenticator app",
         "back": "Back"
-      }
+      },
+      "or": "or",
+      "passkey": "Sign in with a passkey"
     },
     "register": {
       "title": "Create account",
@@ -183,6 +190,22 @@
       "regenerate": {
         "hint": "New codes replace the old ones. Enter a code from your app or a recovery code.",
         "confirm": "Generate codes"
+      },
+      "passkeys": {
+        "title": "Passkeys",
+        "intro": "Sign in without a password using your phone's or computer's fingerprint, face or PIN, or a security key.",
+        "unsupported": "This browser can't use passkeys.",
+        "empty": "You haven't added any passkeys yet.",
+        "unnamed": "Unnamed passkey",
+        "createdAt": "Added on {{date}}",
+        "lastUsedAt": "last used on {{date}}",
+        "neverUsed": "not used yet",
+        "remove": "Delete {{name}}",
+        "name": "Name (optional)",
+        "namePlaceholder": "For example, Phone or Laptop",
+        "create": "Create passkey",
+        "add": "Add a passkey",
+        "added": "Passkey added. You can now use it to sign in."
       }
     }
   },

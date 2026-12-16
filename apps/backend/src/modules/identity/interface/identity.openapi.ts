@@ -4,6 +4,12 @@ import {
   loginRequestSchema,
   loginResponseSchema,
   mfaLoginRequestSchema,
+  passkeyCeremonySchema,
+  passkeyListSchema,
+  passkeyLoginFinishSchema,
+  passkeyRegistrationFinishSchema,
+  passkeyRegistrationStartSchema,
+  passkeySchema,
   recoveryCodesResponseSchema,
   totpSetupRequestSchema,
   totpSetupResponseSchema,
@@ -21,6 +27,10 @@ import { REFRESH_COOKIE } from './session-cookies.js';
 
 const session = { name: 'SessionResponse', schema: sessionResponseSchema };
 const sessionCookies = [REFRESH_COOKIE, XSRF_COOKIE];
+const PASSKEY_CEREMONY = {
+  description: 'Reto y opciones para el navegador',
+  body: { name: 'PasskeyCeremony', schema: passkeyCeremonySchema },
+};
 const CODE_BODY = { name: 'TwoFactorCodeRequest', schema: twoFactorCodeRequestSchema };
 const RECOVERY_CODES = {
   description: 'Códigos de recuperación (solo se muestran esta vez)',
@@ -110,6 +120,29 @@ export const IDENTITY_OPERATIONS: readonly ApiOperation[] = [
     summary: 'Completa el login con un código TOTP o de recuperación',
     auth: 'none',
     requestBody: { name: 'MfaLoginRequest', schema: mfaLoginRequestSchema },
+    responses: {
+      200: { description: 'Sesión iniciada', body: session, setsCookies: sessionCookies },
+    },
+    errors: [400, 401, 429],
+  },
+  {
+    method: 'post',
+    path: '/auth/passkey/options',
+    operationId: 'webAuthnLoginOptions',
+    tag: 'Auth',
+    summary: 'Opciones para entrar con passkey (sin escribir el email)',
+    auth: 'none',
+    responses: { 200: PASSKEY_CEREMONY },
+    errors: [429],
+  },
+  {
+    method: 'post',
+    path: '/auth/passkey/verify',
+    operationId: 'webAuthnLogin',
+    tag: 'Auth',
+    summary: 'Entra con una passkey',
+    auth: 'none',
+    requestBody: { name: 'PasskeyLoginFinish', schema: passkeyLoginFinishSchema },
     responses: {
       200: { description: 'Sesión iniciada', body: session, setsCookies: sessionCookies },
     },
@@ -212,5 +245,51 @@ export const IDENTITY_OPERATIONS: readonly ApiOperation[] = [
     requestBody: CODE_BODY,
     responses: { 200: RECOVERY_CODES },
     errors: [400, 401, 404, 409, 429],
+  },
+  {
+    method: 'get',
+    path: '/me/passkeys',
+    operationId: 'listWebAuthnCredentials',
+    tag: 'Me',
+    summary: 'Passkeys de la cuenta',
+    auth: 'bearer',
+    responses: {
+      200: { description: 'Passkeys', body: { name: 'PasskeyList', schema: passkeyListSchema } },
+    },
+    errors: [401, 429],
+  },
+  {
+    method: 'post',
+    path: '/me/passkeys/registration/options',
+    operationId: 'startWebAuthnRegistration',
+    tag: 'Me',
+    summary: 'Opciones para añadir una passkey (pide la contraseña)',
+    auth: 'bearer',
+    requestBody: { name: 'PasskeyRegistrationStart', schema: passkeyRegistrationStartSchema },
+    responses: { 200: PASSKEY_CEREMONY },
+    errors: [400, 401, 404, 409, 429],
+  },
+  {
+    method: 'post',
+    path: '/me/passkeys/registration/verify',
+    operationId: 'finishWebAuthnRegistration',
+    tag: 'Me',
+    summary: 'Guarda la passkey creada por el navegador',
+    auth: 'bearer',
+    requestBody: { name: 'PasskeyRegistrationFinish', schema: passkeyRegistrationFinishSchema },
+    responses: {
+      201: { description: 'Passkey añadida', body: { name: 'Passkey', schema: passkeySchema } },
+    },
+    errors: [400, 401, 404, 409, 429],
+  },
+  {
+    method: 'delete',
+    path: '/me/passkeys/{id}',
+    operationId: 'deleteWebAuthnCredential',
+    tag: 'Me',
+    summary: 'Borra una passkey propia',
+    auth: 'bearer',
+    responses: { 204: { description: 'Passkey borrada' } },
+    errors: [401, 404, 429],
   },
 ];

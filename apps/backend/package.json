@@ -44,6 +44,7 @@
     "@opentelemetry/sdk-node": "^0.302.0",
     "@opentelemetry/sdk-trace": "^3.1.2",
     "@opentelemetry/semantic-conventions": "^1.45.0",
+    "@simplewebauthn/server": "^14.2.1",
     "bullmq": "^6.7.14",
     "csv-parse": "^7.0.3",
     "csv-stringify": "^6.9.0",
