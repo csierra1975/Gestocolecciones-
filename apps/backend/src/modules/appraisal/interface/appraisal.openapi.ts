@@ -15,6 +15,6 @@ export const APPRAISAL_OPERATIONS: readonly ApiOperation[] = [
     responses: {
       200: { description: 'Fichero PDF', binaryContentType: 'application/pdf' },
     },
-    errors: [400, 401, 404],
+    errors: [400, 401, 404, 429],
   },
 ];

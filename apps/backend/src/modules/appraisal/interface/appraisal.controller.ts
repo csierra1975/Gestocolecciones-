@@ -6,6 +6,7 @@ import {
   type AuthenticatedUser,
 } from '../../../shared-kernel/interface/http/auth-context.js';
 import { unwrapOrThrow } from '../../../shared-kernel/interface/http/domain-exception.js';
+import { RateLimit } from '../../../shared-kernel/interface/http/rate-limit.js';
 import { UuidParamPipe } from '../../../shared-kernel/interface/http/uuid-param.pipe.js';
 import { ZodValidationPipe } from '../../../shared-kernel/interface/http/zod-validation.pipe.js';
 import { GenerateAppraisal } from '../application/generate-appraisal.use-case.js';
@@ -16,6 +17,8 @@ export class AppraisalController {
   constructor(@Inject(GenerateAppraisal) private readonly generate: GenerateAppraisal) {}
 
   @Get()
+  // Generar el PDF es caro: un límite propio, además del global (#145).
+  @RateLimit({ name: 'appraisal', limit: 10, windowSeconds: 60 })
   async report(
     @CurrentUser() user: AuthenticatedUser,
     @Param('collectionId', new UuidParamPipe('collection_not_found')) collectionId: string,

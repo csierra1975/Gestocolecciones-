@@ -29,6 +29,7 @@ import {
   type AuthenticatedUser,
 } from '../../../shared-kernel/interface/http/auth-context.js';
 import { unwrapOrThrow } from '../../../shared-kernel/interface/http/domain-exception.js';
+import { HandleParamPipe } from '../../../shared-kernel/interface/http/handle-param.pipe.js';
 import { UuidParamPipe } from '../../../shared-kernel/interface/http/uuid-param.pipe.js';
 import { ZodValidationPipe } from '../../../shared-kernel/interface/http/zod-validation.pipe.js';
 import {
@@ -202,7 +203,7 @@ export class ReputationController {
 
   @Public()
   @Get(':handle/reputation')
-  async get(@Param('handle') handle: string): Promise<Reputation> {
+  async get(@Param('handle', new HandleParamPipe()) handle: string): Promise<Reputation> {
     return unwrapOrThrow(await this.reputation.execute({ handle }));
   }
 }

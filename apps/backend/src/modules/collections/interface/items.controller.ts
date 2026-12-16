@@ -29,7 +29,11 @@ import {
   CurrentUser,
   type AuthenticatedUser,
 } from '../../../shared-kernel/interface/http/auth-context.js';
-import { unwrapOrThrow } from '../../../shared-kernel/interface/http/domain-exception.js';
+import { ValidationError } from '../../../shared-kernel/domain/domain-error.js';
+import {
+  DomainException,
+  unwrapOrThrow,
+} from '../../../shared-kernel/interface/http/domain-exception.js';
 import { expectedVersionFrom, versionEtag } from '../../../shared-kernel/interface/http/etag.js';
 import { UuidParamPipe } from '../../../shared-kernel/interface/http/uuid-param.pipe.js';
 import { ZodValidationPipe } from '../../../shared-kernel/interface/http/zod-validation.pipe.js';
@@ -46,6 +50,8 @@ const collectionIdPipe = new UuidParamPipe('collection_not_found');
 const itemIdPipe = new UuidParamPipe('item_not_found');
 const listQueryPipe = new ZodValidationPipe(listItemsQuerySchema);
 const attributeValuePipe = new ZodValidationPipe(z.string().max(100));
+/** Filtros por campo (`attr.*` y `cf.*`) que admite un listado: más no aportan y encarecen la consulta. */
+export const MAX_FIELD_FILTERS = 10;
 
 /** Ítems de una colección propia. El propietario sale siempre del token. */
 @Controller('collections/:collectionId/items')
@@ -76,6 +82,9 @@ export class ItemsController {
       } else {
         rest[key] = value;
       }
+    }
+    if (Object.keys(attributes).length + Object.keys(customValues).length > MAX_FIELD_FILTERS) {
+      throw new DomainException(new ValidationError([{ path: 'query', code: 'too_many_filters' }]));
     }
     const query = listQueryPipe.transform(rest);
     const page = unwrapOrThrow(
