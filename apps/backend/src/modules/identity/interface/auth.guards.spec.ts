@@ -60,7 +60,7 @@ describe('AccessTokenGuard', () => {
 
 describe('RolesGuard', () => {
   const ADMIN_ID = '00000000-0000-7000-8000-000000000001';
-  const USER_ID = '00000000-0000-7000-8000-000000000002';
+  const ADA_ID = '00000000-0000-7000-8000-000000000002';
   let users: InMemoryUserRepository;
   let guard: RolesGuard;
 
@@ -69,7 +69,7 @@ describe('RolesGuard', () => {
     await users.save(
       aUser().withId(ADMIN_ID).withEmail('admin@example.com').withRole('admin').build(),
     );
-    await users.save(aUser().withId(USER_ID).withEmail('ada@example.com').withRole('user').build());
+    await users.save(aUser().withId(ADA_ID).withEmail('ada@example.com').withRole('user').build());
     guard = new RolesGuard(new Reflector(), new CheckUserRole(users));
   });
 
@@ -88,7 +88,7 @@ describe('RolesGuard', () => {
       true,
     );
     expect(
-      await codeOf(() => guard.canActivate(withUser(['admin'], { userId: USER_ID, role: 'user' }))),
+      await codeOf(() => guard.canActivate(withUser(['admin'], { userId: ADA_ID, role: 'user' }))),
     ).toBe('forbidden');
     expect(await codeOf(() => guard.canActivate(withUser(['admin'])))).toBe('forbidden');
   });
@@ -96,9 +96,7 @@ describe('RolesGuard', () => {
   it('no se fía del rol del token: manda el guardado', async () => {
     // El token dice admin, pero la cuenta ya es usuaria normal.
     expect(
-      await codeOf(() =>
-        guard.canActivate(withUser(['admin'], { userId: USER_ID, role: 'admin' })),
-      ),
+      await codeOf(() => guard.canActivate(withUser(['admin'], { userId: ADA_ID, role: 'admin' }))),
     ).toBe('forbidden');
   });
 });
