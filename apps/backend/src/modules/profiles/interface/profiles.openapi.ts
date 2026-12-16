@@ -71,7 +71,7 @@ export const PROFILES_OPERATIONS: readonly ApiOperation[] = [
     summary: 'Seguir a un coleccionista (idempotente; hace falta perfil propio)',
     auth: 'bearer',
     responses: { 204: { description: 'Siguiendo' } },
-    errors: [400, 401, 404, 409],
+    errors: [400, 401, 403, 404, 409],
   },
   {
     method: 'delete',

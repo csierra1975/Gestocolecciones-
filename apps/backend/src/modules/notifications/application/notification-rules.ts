@@ -47,6 +47,23 @@ const loanOverdue = z.object({
   itemTitle: z.string(),
 });
 
+const actorOnly = z.object({
+  followerId: z.uuid().optional(),
+  authorId: z.uuid().optional(),
+  sellerId: z.uuid().optional(),
+});
+
+/**
+ * Quién provoca el aviso (quien sigue, comenta o anuncia), para no avisar entre personas
+ * bloqueadas (ADR 057). Los recordatorios propios (préstamos) no tienen a otra persona: null.
+ */
+export function actorIdOf(event: OutboxEvent): string | null {
+  if (event.type === 'LoanOverdue') return null;
+  const parsed = actorOnly.safeParse(event.payload);
+  if (!parsed.success) return null;
+  return parsed.data.followerId ?? parsed.data.authorId ?? parsed.data.sellerId ?? null;
+}
+
 /**
  * A quién avisa cada evento y de qué. Un evento mal formado no produce avisos (y se da por
  * procesado: reintentarlo no lo arreglaría). Nadie recibe avisos de lo que hace él mismo.

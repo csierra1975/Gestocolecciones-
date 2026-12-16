@@ -1,3 +1,4 @@
+import type { BlockChecker } from '../../../shared-kernel/application/ports/block-checker.js';
 import type { Clock } from '../../../shared-kernel/application/ports/clock.js';
 import type { DomainEventPublisher } from '../../../shared-kernel/application/ports/domain-event-publisher.js';
 import type { IdGenerator } from '../../../shared-kernel/application/ports/id-generator.js';
@@ -24,6 +25,9 @@ export const COMMENT_WINDOW_MS = 10 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const targetNotFound = (): NotFoundError => new NotFoundError('target_not_found');
+/** Entre personas bloqueadas no hay interacción; no se dice quién bloqueó a quién (ADR 057). */
+export const interactionNotAllowed = (): ForbiddenError =>
+  new ForbiddenError('interaction_not_allowed');
 
 export interface CommentView {
   readonly comment: Comment;
@@ -39,6 +43,7 @@ export class PostComment {
     private readonly comments: CommentRepository,
     private readonly targets: PublicTargets,
     private readonly authors: Authors,
+    private readonly blocks: BlockChecker,
     private readonly limiter: RateLimiter,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
@@ -51,7 +56,10 @@ export class PostComment {
     targetId: string;
     body: string;
   }): Promise<
-    Result<CommentView, ValidationError | NotFoundError | ConflictError | TooManyRequestsError>
+    Result<
+      CommentView,
+      ValidationError | NotFoundError | ConflictError | ForbiddenError | TooManyRequestsError
+    >
   > {
     const now = this.clock.now();
     const created = Comment.create({
@@ -72,6 +80,9 @@ export class PostComment {
     const target = await this.targets.locate(command.kind, command.targetId);
     if (!target) {
       return err(targetNotFound());
+    }
+    if (await this.blocks.areBlocked(command.userId, target.ownerId)) {
+      return err(interactionNotAllowed());
     }
     const isNew = now.getTime() - author.since.getTime() < NEW_ACCOUNT_DAYS * DAY_MS;
     const decision = await this.limiter.hit(

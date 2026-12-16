@@ -19,6 +19,9 @@ const STARS = [1, 2, 3, 4, 5] as const;
 
 function errorKey(error: unknown): string {
   if (error instanceof ApiError && error.code === 'cannot_rate_own') return 'social.ratings.own';
+  if (error instanceof ApiError && error.code === 'interaction_not_allowed') {
+    return 'errors.interaction_not_allowed';
+  }
   if (error instanceof ApiError && error.code === 'too_many_requests') {
     return 'errors.too_many_requests';
   }

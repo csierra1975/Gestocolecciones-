@@ -1,4 +1,5 @@
 import { FixedClock } from '../../../shared-kernel/testing/fixed-clock.js';
+import { InMemoryBlockChecker } from '../../../shared-kernel/testing/in-memory-block-checker.js';
 import { RecordingEventPublisher } from '../../../shared-kernel/testing/recording-event-publisher.js';
 import { InMemoryFollowRepository } from '../testing/in-memory-follow-repository.js';
 import { InMemoryProfileRepository } from '../testing/in-memory-profile-repository.js';
@@ -7,6 +8,7 @@ import {
   GetFollowCounts,
   GetFollowStatus,
   ListFollows,
+  SeverFollows,
   UnfollowProfile,
 } from './follow-use-cases.js';
 import { SaveMyProfile } from './profile-use-cases.js';
@@ -30,9 +32,12 @@ async function setup() {
     });
   }
   const events = new RecordingEventPublisher();
+  const blocks = new InMemoryBlockChecker();
   return {
     events,
-    follow: new FollowProfile(profiles, follows, clock, events),
+    blocks,
+    follow: new FollowProfile(profiles, follows, blocks, clock, events),
+    sever: new SeverFollows(follows),
     unfollow: new UnfollowProfile(profiles, follows),
     status: new GetFollowStatus(profiles, follows),
     counts: new GetFollowCounts(follows),
@@ -101,5 +106,26 @@ describe('seguir a coleccionistas', () => {
     ]) {
       expect(result).toMatchObject({ ok: false, error: { code: 'profile_not_found' } });
     }
+  });
+});
+
+describe('seguir y bloqueos (ADR 057)', () => {
+  it('no se puede seguir a quien te bloqueó ni a quien bloqueaste', async () => {
+    const s = await setup();
+    s.blocks.block(ADA, BOB);
+    const bobFollows = await s.follow.execute({ userId: BOB, handle: 'ada_retro' });
+    expect(!bobFollows.ok && bobFollows.error.code).toBe('interaction_not_allowed');
+    const adaFollows = await s.follow.execute({ userId: ADA, handle: 'bob_snes' });
+    expect(!adaFollows.ok && adaFollows.error.code).toBe('interaction_not_allowed');
+    expect(s.events.published).toEqual([]);
+  });
+
+  it('cortar seguimientos los quita en los dos sentidos', async () => {
+    const s = await setup();
+    await s.follow.execute({ userId: BOB, handle: 'ada_retro' });
+    await s.follow.execute({ userId: ADA, handle: 'bob_snes' });
+    await s.sever.execute({ firstId: ADA, secondId: BOB });
+    expect(await s.counts.execute({ userId: ADA })).toMatchObject({ followers: 0, following: 0 });
+    expect(await s.counts.execute({ userId: BOB })).toMatchObject({ followers: 0, following: 0 });
   });
 });

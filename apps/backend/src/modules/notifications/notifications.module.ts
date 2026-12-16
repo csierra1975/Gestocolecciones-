@@ -1,6 +1,10 @@
 import { Inject, Logger, Module, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { APP_CONFIG, type AppConfig } from '../../config/env.schema.js';
 import { DRIZZLE, type Database } from '../../infrastructure/database/database.module.js';
+import {
+  BLOCK_CHECKER,
+  type BlockChecker,
+} from '../../shared-kernel/application/ports/block-checker.js';
 import { CLOCK, type Clock } from '../../shared-kernel/application/ports/clock.js';
 import {
   ID_GENERATOR,
@@ -89,6 +93,7 @@ const logger = new Logger('Notifications');
         NOTIFICATION_HUB,
         ID_GENERATOR,
         CLOCK,
+        BLOCK_CHECKER,
         NOTIFICATION_MAILER,
         PREFERENCES_REPOSITORY,
       ],
@@ -98,6 +103,7 @@ const logger = new Logger('Notifications');
         hub: NotificationHub,
         ids: IdGenerator,
         clock: Clock,
+        blocks: BlockChecker,
         mailer: NotificationMailer,
         preferences: PreferencesRepository,
       ) =>
@@ -107,6 +113,7 @@ const logger = new Logger('Notifications');
           hub,
           ids,
           clock,
+          blocks,
           (message) => logger.error(message),
           { mailer, preferences },
         ),

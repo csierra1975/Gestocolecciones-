@@ -4,6 +4,7 @@ import {
   collectionSchema,
   commentPageSchema,
   commentSchema,
+  followStatusSchema,
   itemSchema,
   profileSummaryPageSchema,
   reportCreatedSchema,
@@ -245,5 +246,28 @@ describe('Denuncias, bloqueos y moderación (e2e)', () => {
 
     expect((await block(ada, 'DELETE', 'bob')).statusCode).toBe(204);
     expect((await write(bob, 'ada_retro')).statusCode).toBe(201);
+  });
+
+  it('bloquear corta los seguimientos e impide seguir, comentar, dar me gusta y valorar', async () => {
+    const call = (headers: Auth, method: 'PUT' | 'POST', url: string, payload?: object) =>
+      t.app.inject({ method, url: `/api/v1${url}`, headers, ...(payload ? { payload } : {}) });
+    expect((await call(bob, 'PUT', '/profiles/ada_retro/follow')).statusCode).toBe(204);
+
+    expect((await call(ada, 'PUT', '/profiles/bob/block')).statusCode).toBe(204);
+
+    expect(
+      followStatusSchema.parse((await get(bob, '/api/v1/profiles/ada_retro/follow')).json()),
+    ).toEqual({ following: false });
+    const denied = [
+      await call(bob, 'PUT', '/profiles/ada_retro/follow'),
+      await call(ada, 'PUT', '/profiles/bob/follow'),
+      await call(bob, 'POST', `/social/items/${itemId}/comments`, { body: 'otra vez' }),
+      await call(bob, 'PUT', `/social/items/${itemId}/like`),
+      await call(bob, 'PUT', `/social/items/${itemId}/rating`, { dimension: 'rarity', value: 1 }),
+    ];
+    for (const res of denied) {
+      expect(res.statusCode).toBe(403);
+      expect(res.json()).toMatchObject({ code: 'interaction_not_allowed' });
+    }
   });
 });

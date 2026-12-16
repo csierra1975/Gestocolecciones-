@@ -1,5 +1,9 @@
 import { Module } from '@nestjs/common';
 import { DRIZZLE, type Database } from '../../infrastructure/database/database.module.js';
+import {
+  BLOCK_CHECKER,
+  type BlockChecker,
+} from '../../shared-kernel/application/ports/block-checker.js';
 import { CLOCK, type Clock } from '../../shared-kernel/application/ports/clock.js';
 import {
   DOMAIN_EVENT_PUBLISHER,
@@ -15,6 +19,7 @@ import {
   GetFollowStatus,
   ListFollowees,
   ListFollows,
+  SeverFollows,
   UnfollowProfile,
 } from './application/follow-use-cases.js';
 import { FOLLOW_REPOSITORY, type FollowRepository } from './application/ports/follow-repository.js';
@@ -63,13 +68,19 @@ import {
     },
     {
       provide: FollowProfile,
-      inject: [PROFILE_REPOSITORY, FOLLOW_REPOSITORY, CLOCK, DOMAIN_EVENT_PUBLISHER],
+      inject: [PROFILE_REPOSITORY, FOLLOW_REPOSITORY, BLOCK_CHECKER, CLOCK, DOMAIN_EVENT_PUBLISHER],
       useFactory: (
         profiles: ProfileRepository,
         follows: FollowRepository,
+        blocks: BlockChecker,
         clock: Clock,
         events: DomainEventPublisher,
-      ) => new FollowProfile(profiles, follows, clock, events),
+      ) => new FollowProfile(profiles, follows, blocks, clock, events),
+    },
+    {
+      provide: SeverFollows,
+      inject: [FOLLOW_REPOSITORY],
+      useFactory: (follows: FollowRepository) => new SeverFollows(follows),
     },
     {
       provide: UnfollowProfile,
@@ -105,6 +116,6 @@ import {
       useFactory: (profiles: ProfileRepository) => new FindProfiles(profiles),
     },
   ],
-  exports: [GetPublicProfile, GetMyProfile, FindProfiles, ListFollowees],
+  exports: [GetPublicProfile, GetMyProfile, FindProfiles, ListFollowees, SeverFollows],
 })
 export class ProfilesModule {}

@@ -62,7 +62,7 @@ export class BarcodesService extends BaseService {
   static readonly ConfirmBarcodePath = '/barcodes/{barcode}';
 
   /**
-   * Confirma que un código es una ficha; alimenta el índice y la última confirmación manda.
+   * Confirma que un código nuevo es una ficha; un código ya identificado no se reescribe (409).
    *
    *
    *
@@ -80,7 +80,7 @@ export class BarcodesService extends BaseService {
   }
 
   /**
-   * Confirma que un código es una ficha; alimenta el índice y la última confirmación manda.
+   * Confirma que un código nuevo es una ficha; un código ya identificado no se reescribe (409).
    *
    *
    *

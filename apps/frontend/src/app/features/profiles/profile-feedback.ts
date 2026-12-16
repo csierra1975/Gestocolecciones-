@@ -4,6 +4,7 @@ import { ApiError } from '../../core/http/api-error';
 const ERROR_CODES = new Set([
   'profile_not_found',
   'handle_taken',
+  'interaction_not_allowed',
   'validation_failed',
   'network_error',
   'internal_error',

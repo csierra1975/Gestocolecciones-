@@ -1,5 +1,9 @@
 import { Module } from '@nestjs/common';
 import { DRIZZLE, type Database } from '../../infrastructure/database/database.module.js';
+import {
+  BLOCK_CHECKER,
+  type BlockChecker,
+} from '../../shared-kernel/application/ports/block-checker.js';
 import { CLOCK, type Clock } from '../../shared-kernel/application/ports/clock.js';
 import {
   DOMAIN_EVENT_PUBLISHER,
@@ -78,13 +82,14 @@ import {
     },
     {
       provide: RateTarget,
-      inject: [RATING_REPOSITORY, PUBLIC_TARGETS, RATE_LIMITER, CLOCK],
+      inject: [RATING_REPOSITORY, PUBLIC_TARGETS, BLOCK_CHECKER, RATE_LIMITER, CLOCK],
       useFactory: (
         ratings: RatingRepository,
         targets: PublicTargets,
+        blocks: BlockChecker,
         limiter: RateLimiter,
         clock: Clock,
-      ) => new RateTarget(ratings, targets, limiter, clock),
+      ) => new RateTarget(ratings, targets, blocks, limiter, clock),
     },
     {
       provide: UnrateTarget,
@@ -118,6 +123,7 @@ import {
         COMMENT_REPOSITORY,
         PUBLIC_TARGETS,
         AUTHORS,
+        BLOCK_CHECKER,
         RATE_LIMITER,
         ID_GENERATOR,
         CLOCK,
@@ -127,11 +133,12 @@ import {
         comments: CommentRepository,
         targets: PublicTargets,
         authors: Authors,
+        blocks: BlockChecker,
         limiter: RateLimiter,
         ids: IdGenerator,
         clock: Clock,
         events: DomainEventPublisher,
-      ) => new PostComment(comments, targets, authors, limiter, ids, clock, events),
+      ) => new PostComment(comments, targets, authors, blocks, limiter, ids, clock, events),
     },
     {
       provide: ListComments,
@@ -151,13 +158,14 @@ import {
     },
     {
       provide: LikeTarget,
-      inject: [LIKE_REPOSITORY, PUBLIC_TARGETS, RATE_LIMITER, CLOCK],
+      inject: [LIKE_REPOSITORY, PUBLIC_TARGETS, BLOCK_CHECKER, RATE_LIMITER, CLOCK],
       useFactory: (
         likes: LikeRepository,
         targets: PublicTargets,
+        blocks: BlockChecker,
         limiter: RateLimiter,
         clock: Clock,
-      ) => new LikeTarget(likes, targets, limiter, clock),
+      ) => new LikeTarget(likes, targets, blocks, limiter, clock),
     },
     {
       provide: UnlikeTarget,

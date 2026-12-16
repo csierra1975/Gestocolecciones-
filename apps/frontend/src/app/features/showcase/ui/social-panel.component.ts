@@ -33,6 +33,7 @@ import { RatingPanelComponent } from './rating-panel.component';
 const ERROR_KEYS: Readonly<Partial<Record<string, string>>> = {
   comment_empty: 'social.errors.comment_empty',
   comment_too_long: 'social.errors.comment_too_long',
+  interaction_not_allowed: 'errors.interaction_not_allowed',
   profile_required: 'social.errors.profile_required',
   too_many_requests: 'errors.too_many_requests',
   target_not_found: 'social.errors.target_not_found',
@@ -86,8 +87,8 @@ function errorKey(error: unknown): string {
         <span class="like__count" aria-live="polite">{{
           'social.like.count' | transloco: { count: likeCount() }
         }}</span>
-        @if (likeFailed()) {
-          <span class="like__error" role="alert">{{ 'errors.unexpected_error' | transloco }}</span>
+        @if (likeError(); as key) {
+          <span class="like__error" role="alert">{{ key | transloco }}</span>
         }
       </div>
 
@@ -312,7 +313,8 @@ export class SocialPanelComponent {
   protected readonly likeCount = signal(0);
   protected readonly liked = signal(false);
   protected readonly liking = signal(false);
-  protected readonly likeFailed = signal(false);
+  /** Clave del error del me gusta, si el último falló. */
+  protected readonly likeError = signal<string | null>(null);
   protected readonly comments = signal<Comment[] | null>(null);
   protected readonly nextCursor = signal<string | null>(null);
   protected readonly loadFailed = signal(false);
@@ -386,13 +388,17 @@ export class SocialPanelComponent {
     const id = this.targetId();
     const next = !this.liked();
     this.liking.set(true);
-    this.likeFailed.set(false);
+    this.likeError.set(null);
     try {
       await firstValueFrom(next ? this.api.like(kind, id) : this.api.unlike(kind, id));
       this.liked.set(next);
       this.likeCount.set((await firstValueFrom(this.api.likeCount(kind, id))).count);
-    } catch {
-      this.likeFailed.set(true);
+    } catch (error) {
+      this.likeError.set(
+        error instanceof ApiError && error.code === 'interaction_not_allowed'
+          ? 'errors.interaction_not_allowed'
+          : 'errors.unexpected_error',
+      );
     } finally {
       this.liking.set(false);
     }

@@ -1,3 +1,4 @@
+import type { BlockChecker } from '../../../shared-kernel/application/ports/block-checker.js';
 import type { Clock } from '../../../shared-kernel/application/ports/clock.js';
 import type { RateLimiter } from '../../../shared-kernel/application/ports/rate-limiter.js';
 import {
@@ -9,7 +10,7 @@ import {
 import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
 import type { TargetKind } from '../domain/comment.js';
 import { dimensionsOf, isDimensionOf, isValidVote, publishableMedian } from '../domain/rating.js';
-import { targetNotFound } from './comment-use-cases.js';
+import { interactionNotAllowed, targetNotFound } from './comment-use-cases.js';
 import type { RatingRepository } from './ports/rating-repository.js';
 import type { PublicTargets } from './ports/social-sources.js';
 
@@ -32,6 +33,7 @@ export class RateTarget {
   constructor(
     private readonly ratings: RatingRepository,
     private readonly targets: PublicTargets,
+    private readonly blocks: BlockChecker,
     private readonly limiter: RateLimiter,
     private readonly clock: Clock,
   ) {}
@@ -53,6 +55,9 @@ export class RateTarget {
     }
     if (found.ownerId === command.userId) {
       return err(new ForbiddenError('cannot_rate_own'));
+    }
+    if (await this.blocks.areBlocked(command.userId, found.ownerId)) {
+      return err(interactionNotAllowed());
     }
     const decision = await this.limiter.hit(
       `ratings:${command.userId}`,

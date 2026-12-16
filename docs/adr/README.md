@@ -52,3 +52,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [054](054-pwa-y-escaner-de-codigos-con-indice-propio.md)         | PWA y escáner de códigos con índice propio                                              | Aceptada  |
 | [055](055-rol-releido-y-sesiones-revocadas-al-cambiar-el-rol.md) | Rol releído en rutas protegidas y sesiones revocadas al cambiar el rol                  | Aceptada  |
 | [056](056-indice-de-codigos-sin-reescritura.md)                  | Índice de códigos: la primera identificación se conserva                                | Aceptada  |
+| [057](057-bloqueos-en-toda-la-comunidad.md)                      | Los bloqueos se aplican en toda la comunidad                                            | Aceptada  |
