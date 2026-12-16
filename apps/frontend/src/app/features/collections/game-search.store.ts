@@ -26,6 +26,8 @@ interface GameSearchState {
   coverErrorCode: string | null;
   /** Textos leídos en la portada, para probar otro si el primero no era el título. */
   coverTitles: string[];
+  /** Los candidatos de la foto salieron de nuestro catálogo (juegos que ya tiene alguien). */
+  coverFromCatalog: boolean;
 }
 
 type CoverStatus = 'idle' | 'reading' | 'done' | 'error';
@@ -39,6 +41,7 @@ const initialState: GameSearchState = {
   cover: 'idle',
   coverErrorCode: null,
   coverTitles: [],
+  coverFromCatalog: false,
 };
 
 /**
@@ -90,6 +93,7 @@ export const GameSearchStore = signalStore(
           cover: 'reading',
           coverErrorCode: null,
           coverTitles: [],
+          coverFromCatalog: false,
         });
         try {
           const result = await firstValueFrom(api.identifyCover(photo));
@@ -100,6 +104,7 @@ export const GameSearchStore = signalStore(
             results: result.items,
             cover: 'done',
             coverTitles: result.titles,
+            coverFromCatalog: result.source === 'catalog',
           });
           return result;
         } catch (error) {

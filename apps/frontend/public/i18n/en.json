@@ -565,6 +565,7 @@
         "title": "Or take a photo of the cover",
         "reading": "Reading the cover…",
         "read": "We read “{{text}}” on the cover.",
+        "fromCatalog": "It’s already in our catalog.",
         "noText": "We couldn’t read the title in the photo. Try with more light and the cover facing the camera, or search by title.",
         "tryOther": "Not the title? Try:",
         "savePhoto": "Save the cover photo to the item",

@@ -147,6 +147,9 @@ export interface PickedGame {
               } @else {
                 <p class="game-search__hint">
                   {{ 'items.search.cover.read' | transloco: { text: text() } }}
+                  @if (store.coverFromCatalog()) {
+                    {{ 'items.search.cover.fromCatalog' | transloco }}
+                  }
                 </p>
               }
             }

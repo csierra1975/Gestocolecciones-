@@ -41,7 +41,7 @@ export type GameDetails = z.infer<typeof gameDetailsSchema>;
 
 /**
  * POST /metadata/cover-identifications: lo que se ha leído en la foto de una portada y los
- * juegos que encaja. `query` es el texto con el que se encontraron (o el primero que se probó);
+ * juegos que encaja (primero se busca en el catálogo compartido). `query` es el texto con el que se encontraron (o el primero que se probó);
  * `titles`, todos los textos candidatos, para que la persona pruebe otro.
  */
 export const coverIdentificationSchema = z.object({
@@ -49,6 +49,8 @@ export const coverIdentificationSchema = z.object({
   query: z.string().nullable(),
   platformId: z.uuid().nullable(),
   provider: z.string().nullable(),
+  /** `catalog`: juegos que ya están en nuestro catálogo compartido; `provider`: IGDB o RAWG. */
+  source: z.enum(['catalog', 'provider']).nullable(),
   items: z.array(gameCandidateSchema),
 });
 export type CoverIdentification = z.infer<typeof coverIdentificationSchema>;

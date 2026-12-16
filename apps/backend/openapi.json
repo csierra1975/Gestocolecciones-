@@ -11136,6 +11136,17 @@
           "provider": {
             "type": ["string", "null"]
           },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["catalog", "provider"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "items": {
             "type": "array",
             "items": {
@@ -11199,7 +11210,7 @@
             }
           }
         },
-        "required": ["titles", "query", "platformId", "provider", "items"],
+        "required": ["titles", "query", "platformId", "provider", "source", "items"],
         "additionalProperties": false
       },
       "CreateAdRequest": {

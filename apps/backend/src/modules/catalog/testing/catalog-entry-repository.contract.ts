@@ -107,5 +107,29 @@ export function catalogEntryRepositoryContract(
       expect(found?.fetchedAt?.toISOString()).toBe(at.toISOString());
       expect(await repo.findStale(new Date('2026-12-15'), 10)).toHaveLength(0);
     });
+
+    it('busca fichas por parecido del título, de la más parecida a la menos', async () => {
+      await repo.insertOrGetExisting(anEntry('01940000-0000-7000-8000-00000000e001', '1972'));
+      await repo.insertOrGetExisting(
+        anEntry('01940000-0000-7000-8000-00000000e002', '2001', 'Shadow of the Colossus HD'),
+      );
+      await repo.insertOrGetExisting(
+        anEntry('01940000-0000-7000-8000-00000000e003', '3003', 'Super Mario Galaxy'),
+      );
+      const search = (normalizedTitle: string, typeId = 'videogames') =>
+        repo.searchByTitle({ typeId, normalizedTitle, minSimilarity: 0.6, limit: 5 });
+
+      const found = await search('shadow of the colossus');
+
+      expect(found.map((entry) => entry.title)).toEqual([
+        'Shadow of the Colossus',
+        'Shadow of the Colossus HD',
+      ]);
+      expect(found[0]?.externalRefs[0]?.externalId).toBe('1972');
+      // Con errores de lectura sueltos sigue encontrando; con otro juego parecido, no.
+      expect((await search('shadow of the colosus'))[0]?.title).toBe('Shadow of the Colossus');
+      expect(await search('super mario odyssey')).toEqual([]);
+      expect(await search('shadow of the colossus', 'books')).toEqual([]);
+    });
   });
 }

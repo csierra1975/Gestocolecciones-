@@ -103,6 +103,7 @@ export class MetadataController {
       query: result.query,
       platformId: result.platformId,
       provider: result.provider,
+      source: result.source,
       items: result.items.map((item) => ({ ...item, platformIds: [...item.platformIds] })),
     };
   }

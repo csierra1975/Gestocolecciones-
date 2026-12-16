@@ -1,7 +1,10 @@
 import { and, asc, eq, exists, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 import type { Database } from '../../../../infrastructure/database/database.types.js';
 import { isUniqueViolation } from '../../../../infrastructure/database/pg-errors.js';
-import type { CatalogEntryRepository } from '../../application/ports/catalog-entry-repository.js';
+import type {
+  CatalogEntryRepository,
+  TitleSearch,
+} from '../../application/ports/catalog-entry-repository.js';
 import { CatalogEntry } from '../../domain/catalog-entry.js';
 import { catalogEntries, externalReferences } from './catalog.schema.js';
 
@@ -73,6 +76,25 @@ export class DrizzleCatalogEntryRepository implements CatalogEntryRepository {
         ),
       );
     return ref ? this.findById(ref.id) : null;
+  }
+
+  async searchByTitle(query: TitleSearch): Promise<CatalogEntry[]> {
+    const title = query.normalizedTitle;
+    const score = sql<number>`similarity(${catalogEntries.normalizedTitle}, ${title})`;
+    const rows = await this.db
+      .select()
+      .from(catalogEntries)
+      .where(
+        and(
+          eq(catalogEntries.typeId, query.typeId),
+          // `%` aprovecha el índice trigram; el umbral propio filtra después.
+          sql`${catalogEntries.normalizedTitle} % ${title}`,
+          sql`${score} >= ${query.minSimilarity}`,
+        ),
+      )
+      .orderBy(sql`${score} desc`, asc(catalogEntries.id))
+      .limit(query.limit);
+    return this.withReferences(rows);
   }
 
   async insertOrGetExisting(entry: CatalogEntry): Promise<CatalogEntry> {

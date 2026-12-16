@@ -565,6 +565,7 @@
         "title": "O haz una foto a la portada",
         "reading": "Leyendo la portada…",
         "read": "Hemos leído «{{text}}» en la portada.",
+        "fromCatalog": "Ya está en nuestro catálogo.",
         "noText": "No hemos podido leer el título en la foto. Prueba con más luz y la portada de frente, o busca por título.",
         "tryOther": "¿No era el título? Prueba con:",
         "savePhoto": "Guardar la foto de la portada en el ítem",

@@ -1,4 +1,4 @@
-import { CatalogEntry, normalizeTitle } from './catalog-entry.js';
+import { titleSimilarity, CatalogEntry, normalizeTitle } from './catalog-entry.js';
 
 describe('CatalogEntry', () => {
   const entry = CatalogEntry.restore({
@@ -77,5 +77,20 @@ describe('CatalogEntry.refreshed', () => {
     expect(refreshed.title).toBe(entry.title);
     expect(refreshed.data).toEqual(entry.data);
     expect(refreshed.fetchedAt).toEqual(at);
+  });
+});
+
+describe('titleSimilarity', () => {
+  it('es 1 con el mismo título, sin mirar mayúsculas, tildes ni signos', () => {
+    expect(titleSimilarity('Pokémon: Oro', 'POKEMON ORO')).toBe(1);
+  });
+
+  it('da un parecido alto con errores sueltos y bajo con otro juego', () => {
+    expect(titleSimilarity('Shadow of the Colossus', 'shadow of the colosus')).toBeGreaterThan(0.6);
+    expect(titleSimilarity('Super Mario Galaxy', 'Super Mario Odyssey')).toBeLessThan(0.6);
+  });
+
+  it('sin texto no se parece a nada', () => {
+    expect(titleSimilarity('', 'Ico')).toBe(0);
   });
 });

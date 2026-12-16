@@ -1,5 +1,8 @@
-import type { CatalogEntryRepository } from '../application/ports/catalog-entry-repository.js';
-import type { CatalogEntry } from '../domain/catalog-entry.js';
+import type {
+  CatalogEntryRepository,
+  TitleSearch,
+} from '../application/ports/catalog-entry-repository.js';
+import { titleSimilarity, type CatalogEntry } from '../domain/catalog-entry.js';
 
 /** Fichas en memoria para tests de casos de uso y e2e. */
 export class InMemoryCatalogEntryRepository implements CatalogEntryRepository {
@@ -14,6 +17,17 @@ export class InMemoryCatalogEntryRepository implements CatalogEntryRepository {
       (entry) => entry.referenceFor(provider)?.externalId === externalId,
     );
     return Promise.resolve(found ?? null);
+  }
+
+  searchByTitle(query: TitleSearch): Promise<CatalogEntry[]> {
+    const found = [...this.entries.values()]
+      .filter((entry) => entry.typeId === query.typeId)
+      .map((entry) => ({ entry, score: titleSimilarity(entry.title, query.normalizedTitle) }))
+      .filter(({ score }) => score >= query.minSimilarity)
+      .sort((a, b) => b.score - a.score || a.entry.id.localeCompare(b.entry.id))
+      .slice(0, query.limit)
+      .map(({ entry }) => entry);
+    return Promise.resolve(found);
   }
 
   async insertOrGetExisting(entry: CatalogEntry): Promise<CatalogEntry> {

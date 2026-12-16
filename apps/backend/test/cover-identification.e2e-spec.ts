@@ -5,6 +5,7 @@ import {
   problemDetailsSchema,
 } from '@gestocolecciones/contracts';
 import sharp from 'sharp';
+import { CatalogEntry } from '../src/modules/catalog/index.js';
 import { PS2 } from '../src/modules/catalog/testing/platform.fixtures.js';
 import { SHADOW_OF_THE_COLOSSUS } from '../src/modules/metadata/testing/game.fixtures.js';
 import { signInAs } from './support/auth.js';
@@ -58,9 +59,43 @@ describe('Identificación de juegos por la foto de la portada (e2e)', () => {
       query: 'SHADOW OF THE COLOSSUS',
       platformId: PS2.id,
       provider: 'igdb',
+      source: 'provider',
       items: [{ externalId: SHADOW_OF_THE_COLOSSUS.externalId }],
     });
     expect(body.items[0]?.sourceUrl).toBe(SHADOW_OF_THE_COLOSSUS.sourceUrl);
+  });
+
+  it('si el juego ya está en el catálogo compartido lo propone sin preguntar al proveedor', async () => {
+    const entry = CatalogEntry.restore({
+      id: '01940000-0000-7000-8000-00000000e001',
+      typeId: 'videogames',
+      kind: 'game',
+      title: 'Shadow of the Colossus',
+      data: { releaseDate: '2005-10-18', platformIds: [PS2.id], coverUrl: null },
+      externalRefs: [
+        { provider: 'igdb', externalId: '1001', url: 'https://www.igdb.com/games/sotc' },
+      ],
+      fetchedAt: null,
+    });
+    await t.catalogEntries.insertOrGetExisting(entry);
+    t.metadata.calls.length = 0;
+
+    const res = await send(await photo());
+    const details = await t.app.inject({
+      method: 'GET',
+      url: '/api/v1/metadata/games/igdb/1001',
+      headers,
+    });
+
+    expect(coverIdentificationSchema.parse(res.json())).toMatchObject({
+      source: 'catalog',
+      provider: 'igdb',
+      items: [
+        { externalId: '1001', releaseYear: 2005, sourceUrl: 'https://www.igdb.com/games/sotc' },
+      ],
+    });
+    expect(details.statusCode).toBe(200);
+    expect(t.metadata.calls).toEqual([]);
   });
 
   it('acepta la foto como application/octet-stream', async () => {

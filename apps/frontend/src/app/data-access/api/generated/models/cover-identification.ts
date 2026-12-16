@@ -14,5 +14,6 @@ export interface CoverIdentification {
   platformId: string | null;
   provider: string | null;
   query: string | null;
+  source: 'catalog' | 'provider' | null;
   titles: Array<string>;
 }

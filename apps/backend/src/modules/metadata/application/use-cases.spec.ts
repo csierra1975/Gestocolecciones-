@@ -1,4 +1,5 @@
 import { ExternalServiceUnavailableError } from '../../../shared-kernel/domain/domain-error.js';
+import { FakeLocalGameCatalog } from '../testing/fake-local-game-catalog.js';
 import { FakeMetadataProvider } from '../testing/fake-metadata-provider.js';
 import { GameQuery } from '../domain/game-query.js';
 import { SHADOW_OF_THE_COLOSSUS } from '../testing/game.fixtures.js';
@@ -34,6 +35,35 @@ describe('SearchGames', () => {
     const result = await new SearchGames(chainOf(provider)).execute({ text: 'colossus' });
 
     expect(result.ok ? null : result.error).toBeInstanceOf(ExternalServiceUnavailableError);
+  });
+});
+
+describe('GetGameDetails con catálogo local', () => {
+  it('si el juego ya está catalogado lo saca de ahí sin llamar al proveedor', async () => {
+    const provider = new FakeMetadataProvider();
+    const local = new FakeLocalGameCatalog([{ ...SHADOW_OF_THE_COLOSSUS, summary: 'Local' }]);
+    const details = new GetGameDetails(chainOf(provider), local);
+
+    const result = await details.execute({
+      provider: 'fake',
+      externalId: SHADOW_OF_THE_COLOSSUS.externalId,
+    });
+
+    expect(result.ok && result.value.summary).toBe('Local');
+    expect(provider.calls).toEqual([]);
+  });
+
+  it('si no está catalogado lo pide al proveedor', async () => {
+    const provider = new FakeMetadataProvider();
+    const details = new GetGameDetails(chainOf(provider), new FakeLocalGameCatalog());
+
+    const result = await details.execute({
+      provider: 'fake',
+      externalId: SHADOW_OF_THE_COLOSSUS.externalId,
+    });
+
+    expect(result.ok && result.value.developers).toEqual(['Team Ico']);
+    expect(provider.calls).toEqual([`details:${SHADOW_OF_THE_COLOSSUS.externalId}`]);
   });
 });
 

@@ -4,6 +4,7 @@ import { FixedClock } from '../../../shared-kernel/testing/fixed-clock.js';
 import { InMemoryRateLimiter } from '../../../shared-kernel/testing/in-memory-rate-limiter.js';
 import type { RecognizedLine } from '../domain/cover-text.js';
 import { FakeMetadataProvider } from '../testing/fake-metadata-provider.js';
+import { FakeLocalGameCatalog } from '../testing/fake-local-game-catalog.js';
 import { FakeTextRecognizer } from '../testing/fake-text-recognizer.js';
 import { ICO, SHADOW_OF_THE_COLOSSUS } from '../testing/game.fixtures.js';
 import { IdentifyGameFromCover } from './identify-game-from-cover.use-case.js';
@@ -30,14 +31,16 @@ function setup(lines: RecognizedLine[] = [], scansPerDay = 3) {
   const clock = new FixedClock();
   const recognizer = new FakeTextRecognizer(lines);
   const provider = new FakeMetadataProvider();
+  const local = new FakeLocalGameCatalog();
   const useCase = new IdentifyGameFromCover({
     recognizer,
+    local,
     searchGames: new SearchGames(new MetadataProviderChain([provider])),
     platforms,
     limiter: new InMemoryRateLimiter(clock),
     scansPerDay,
   });
-  return { clock, recognizer, provider, useCase };
+  return { clock, recognizer, provider, local, useCase };
 }
 
 describe('IdentifyGameFromCover', () => {
@@ -54,8 +57,29 @@ describe('IdentifyGameFromCover', () => {
       query: 'Shadow of the Colossus',
       platformId: PS2_ID,
       provider: 'fake',
+      source: 'provider',
       items: [{ externalId: SHADOW_OF_THE_COLOSSUS.externalId }],
     });
+  });
+
+  it('busca primero en el catálogo compartido y, si está, no llama al proveedor', async () => {
+    const { useCase, local, provider } = setup([
+      line('Coleccionista', 80, 0),
+      line('Ico', 70, 300),
+    ]);
+    local.games = [{ ...ICO, provider: 'igdb' }];
+
+    const result = await useCase.execute({ userId: 'ada', image: JPEG });
+
+    expect(result.ok && result.value).toMatchObject({
+      query: 'Ico',
+      provider: 'igdb',
+      source: 'catalog',
+      items: [{ externalId: ICO.externalId }],
+    });
+    // Prueba todos los títulos leídos en local antes de ir fuera.
+    expect(local.calls).toEqual(['search:Coleccionista Ico', 'search:Coleccionista', 'search:Ico']);
+    expect(provider.calls).toEqual([]);
   });
 
   it('prueba el siguiente título candidato si el primero no da resultados', async () => {
@@ -78,6 +102,7 @@ describe('IdentifyGameFromCover', () => {
       query: 'Juego Inexistente',
       platformId: null,
       provider: 'fake',
+      source: 'provider',
       items: [],
     });
   });
@@ -92,6 +117,7 @@ describe('IdentifyGameFromCover', () => {
       query: null,
       platformId: null,
       provider: null,
+      source: null,
       items: [],
     });
     expect(provider.calls).toEqual([]);

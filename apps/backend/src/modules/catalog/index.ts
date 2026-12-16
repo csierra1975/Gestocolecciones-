@@ -8,6 +8,10 @@ export {
   ImportCatalogEntry,
   type ImportCatalogEntryCommand,
 } from './application/import-catalog-entry.use-case.js';
+export {
+  FindCatalogEntryByExternalRef,
+  SearchCatalogEntries,
+} from './application/search-catalog-entries.use-case.js';
 export { ListStaleCatalogEntries } from './application/list-stale-catalog-entries.use-case.js';
 export {
   RefreshCatalogEntry,
