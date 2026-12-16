@@ -43,6 +43,8 @@ const OWNERSHIP: Readonly<Record<Key, 'own-scope' | `${string}.e2e-spec.ts`>> = 
   'put /me/profile': 'own-scope',
   'get /me/feed': 'own-scope',
   'get /me/blocks': 'own-scope',
+  'get /me/achievements': 'own-scope',
+  'put /me/achievements/{code}': 'achievements.e2e-spec.ts',
   'get /me/notification-preferences': 'own-scope',
   'put /me/notification-preferences': 'own-scope',
   'get /me/notifications': 'own-scope',

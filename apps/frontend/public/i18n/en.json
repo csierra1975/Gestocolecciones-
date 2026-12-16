@@ -17,7 +17,8 @@
     "news": "News",
     "wishlist": "Wishlist",
     "loans": "Loans",
-    "sets": "Sets"
+    "sets": "Sets",
+    "achievements": "Achievements"
   },
   "home": {
     "title": "Welcome",
@@ -815,7 +816,8 @@
       "link": "Email notifications"
     },
     "wishlist_match": "posted an ad you were looking for",
-    "loan_overdue": "The loan of \"{{title}}\" is overdue. Did you get it back?"
+    "loan_overdue": "The loan of \"{{title}}\" is overdue. Did you get it back?",
+    "achievement_unlocked": "You earned the “{{name}}” achievement"
   },
   "messages": {
     "title": "Messages",
@@ -1229,6 +1231,50 @@
     "use": "Use code",
     "errors": {
       "camera": "The camera could not be used. Check the browser permission or type the number."
+    }
+  },
+  "achievements": {
+    "title": "My achievements",
+    "intro": "Earn them by cataloguing, completing sets, trading and rating. Choose which ones appear on your public profile.",
+    "summary": "{{earned}} of {{total}} earned",
+    "earned": "Earned",
+    "locked": "Not yet",
+    "earnedOn": "Earned on {{date}}",
+    "hide": "Hide from profile",
+    "show": "Show on profile",
+    "hideNamed": "Hide “{{name}}” from profile",
+    "showNamed": "Show “{{name}}” on profile",
+    "retry": "Retry",
+    "profileTitle": "Badges",
+    "errors": {
+      "load_failed": "Your achievements could not be loaded.",
+      "save_failed": "The change could not be saved. Try again."
+    },
+    "codes": {
+      "first_item": {
+        "name": "First piece",
+        "description": "Catalogue your first item"
+      },
+      "catalog_100": {
+        "name": "Centurion",
+        "description": "Catalogue 100 items"
+      },
+      "set_completed": {
+        "name": "Set complete",
+        "description": "Complete a set"
+      },
+      "first_trade": {
+        "name": "First swap",
+        "description": "Complete your first trade"
+      },
+      "trader_10": {
+        "name": "Globetrotter",
+        "description": "Complete 10 trades"
+      },
+      "critic_50": {
+        "name": "Keen eye",
+        "description": "Rate 50 collections or items"
+      }
     }
   }
 }

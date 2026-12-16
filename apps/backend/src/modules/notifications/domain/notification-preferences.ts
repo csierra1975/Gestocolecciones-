@@ -33,7 +33,9 @@ export class NotificationPreferences {
 
   wantsEmailFor(type: NotificationType): boolean {
     // Los avisos de la lista de deseos y de préstamos todavía no tienen correo (ADR 049, 050).
-    if (type === 'wishlist_match' || type === 'loan_overdue') return false;
+    if (type === 'wishlist_match' || type === 'loan_overdue' || type === 'achievement_unlocked') {
+      return false;
+    }
     return type === 'new_follower' ? this.props.emailNewFollower : this.props.emailNewComment;
   }
 

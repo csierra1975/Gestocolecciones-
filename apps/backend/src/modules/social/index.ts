@@ -6,6 +6,8 @@ export { LIKE_REPOSITORY } from './application/ports/like-repository.js';
 export { RATING_REPOSITORY } from './application/ports/rating-repository.js';
 export { SOCIAL_OPERATIONS } from './interface/social.openapi.js';
 // Evento que notifications convierte en un aviso.
-export type { CommentPosted } from './domain/social-events.js';
+export type { CommentPosted, RatingGiven } from './domain/social-events.js';
+// Caso de uso que achievements usa para los logros de valorar.
+export { CountRatingsGiven } from './application/rating-use-cases.js';
 // Casos de uso que moderation usa para denunciar y retirar comentarios.
 export { FindComment, RemoveComment } from './application/comment-use-cases.js';

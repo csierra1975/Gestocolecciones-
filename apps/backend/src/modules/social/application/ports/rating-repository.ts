@@ -23,6 +23,8 @@ export interface RatingRepository {
   mine(userId: string, target: LikeTarget): Promise<{ dimension: string; value: number }[]>;
   /** Solo las dimensiones con algún voto. */
   aggregates(target: LikeTarget): Promise<RatingAggregate[]>;
+  /** En cuántas colecciones o ítems distintos ha votado una persona. */
+  countTargetsRatedBy(userId: string): Promise<number>;
 }
 
 export const RATING_REPOSITORY = Symbol('RatingRepository');

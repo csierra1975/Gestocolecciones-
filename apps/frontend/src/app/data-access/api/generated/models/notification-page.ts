@@ -4,7 +4,8 @@
 export interface NotificationPage {
   items: Array<{
     id: string;
-    type: 'new_follower' | 'new_comment' | 'wishlist_match' | 'loan_overdue';
+    type:
+      'new_follower' | 'new_comment' | 'wishlist_match' | 'loan_overdue' | 'achievement_unlocked';
     createdAt: string;
     read: boolean;
     actor: {
@@ -15,6 +16,14 @@ export interface NotificationPage {
     itemId: string | null;
     adId: string | null;
     adTitle: string | null;
+    achievement:
+      | 'first_item'
+      | 'catalog_100'
+      | 'set_completed'
+      | 'first_trade'
+      | 'trader_10'
+      | 'critic_50'
+      | null;
   }>;
   nextCursor: string | null;
   unread: number;

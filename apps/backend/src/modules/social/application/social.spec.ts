@@ -21,6 +21,7 @@ import {
   UnlikeTarget,
 } from './like-use-cases.js';
 import {
+  CountRatingsGiven,
   GetMyRatings,
   GetRatings,
   RATINGS_PER_MINUTE,
@@ -90,7 +91,8 @@ function setup() {
     unlike: new UnlikeTarget(likes),
     count: new GetLikeCount(likes, world),
     status: new GetLikeStatus(likes),
-    rate: new RateTarget(ratings, world, blocks, limiter, clock),
+    rate: new RateTarget(ratings, world, blocks, limiter, clock, events),
+    given: new CountRatingsGiven(ratings),
     unrate: new UnrateTarget(ratings),
     ratings: new GetRatings(ratings, world),
     mine: new GetMyRatings(ratings),
@@ -274,6 +276,15 @@ describe('valoraciones', () => {
     await vote(s, 'b5', 5);
     await vote(s, 'b6', 5);
     expect((await summary(s))[0]?.median).toBe(3);
+  });
+
+  it('votar publica RatingGiven y cuenta los destinos valorados', async () => {
+    const s = setup();
+    await vote(s, 'b1', 4);
+    await vote(s, 'b1', 5, 'variety');
+    expect(s.events.published.filter((e) => e.type === 'RatingGiven')).toHaveLength(2);
+    expect(await s.given.execute({ userId: 'b1' })).toBe(1);
+    expect(await s.given.execute({ userId: 'b2' })).toBe(0);
   });
 
   it('un voto por persona: votar otra vez lo cambia, y quitarlo lo borra', async () => {

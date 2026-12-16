@@ -17,3 +17,4 @@ export * from '../../../modules/news/infrastructure/persistence/news.schema.js';
 export * from '../../../modules/wishlist/infrastructure/persistence/wishlist.schema.js';
 export * from '../../../modules/loans/infrastructure/persistence/loans.schema.js';
 export * from '../../../modules/sets/infrastructure/persistence/sets.schema.js';
+export * from '../../../modules/achievements/infrastructure/persistence/achievements.schema.js';

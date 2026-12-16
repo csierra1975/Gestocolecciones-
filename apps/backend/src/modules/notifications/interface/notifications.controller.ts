@@ -12,7 +12,9 @@ import {
   Res,
 } from '@nestjs/common';
 import {
+  achievementCodeSchema,
   listNotificationsQuerySchema,
+  type AchievementCode,
   type Notification as NotificationDto,
   type NotificationPage,
 } from '@gestocolecciones/contracts';
@@ -127,6 +129,11 @@ function toPageDto(view: NotificationsView): NotificationPage {
   };
 }
 
+const achievementOf = (code: string | null | undefined): AchievementCode | null => {
+  const parsed = achievementCodeSchema.safeParse(code);
+  return parsed.success ? parsed.data : null;
+};
+
 /** Campo a campo: el id de la destinataria y el del evento no salen. */
 function toDto(notification: Notification, read: boolean): NotificationDto {
   const p = notification.toProps();
@@ -140,5 +147,6 @@ function toDto(notification: Notification, read: boolean): NotificationDto {
     itemId: p.payload.itemId,
     adId: p.payload.adId ?? null,
     adTitle: p.payload.adTitle ?? null,
+    achievement: achievementOf(p.payload.achievement),
   };
 }

@@ -22,6 +22,7 @@ import { NewsModule } from './modules/news/index.js';
 import { AppraisalModule } from './modules/appraisal/index.js';
 import { SetsModule } from './modules/sets/index.js';
 import { LoansModule } from './modules/loans/index.js';
+import { AchievementsModule } from './modules/achievements/index.js';
 import { WishlistModule } from './modules/wishlist/index.js';
 import { TradingModule } from './modules/trading/index.js';
 import { ModerationModule } from './modules/moderation/index.js';
@@ -64,6 +65,7 @@ export class AppModule {
         WishlistModule,
         LoansModule,
         SetsModule,
+        AchievementsModule,
         AppraisalModule,
         ModerationModule,
       ],

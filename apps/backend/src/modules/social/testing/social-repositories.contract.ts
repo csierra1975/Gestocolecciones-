@@ -133,6 +133,17 @@ export function socialRepositoriesContract(
       expect(await ratings.mine(SOCIAL_BOB, target)).toEqual([]);
     });
 
+    it('cuenta en cuántos destinos distintos ha votado una persona', async () => {
+      const other = { kind: 'collections', id: TARGET } as const;
+      expect(await ratings.countTargetsRatedBy(SOCIAL_ADA)).toBe(0);
+      await ratings.upsert(SOCIAL_ADA, target, 'appeal', 2, at(0));
+      await ratings.upsert(SOCIAL_ADA, target, 'rarity', 3, at(0));
+      await ratings.upsert(SOCIAL_ADA, other, 'curation', 4, at(0));
+      await ratings.upsert(SOCIAL_BOB, target, 'appeal', 4, at(0));
+      expect(await ratings.countTargetsRatedBy(SOCIAL_ADA)).toBe(2);
+      expect(await ratings.countTargetsRatedBy(SOCIAL_BOB)).toBe(1);
+    });
+
     it('agrega por dimensión: mediana exacta, también con un número par de votos', async () => {
       await ratings.upsert(SOCIAL_ADA, target, 'appeal', 1, at(0));
       await ratings.upsert(SOCIAL_BOB, target, 'appeal', 4, at(0));

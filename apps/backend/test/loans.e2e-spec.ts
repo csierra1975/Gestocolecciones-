@@ -66,6 +66,8 @@ describe('Préstamos (e2e)', () => {
         })
       ).json(),
     ).id;
+    // Los logros de catalogar avisan: se empieza sin esos avisos.
+    await t.settleNotifications();
   });
 
   afterEach(async () => {

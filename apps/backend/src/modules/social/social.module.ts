@@ -38,6 +38,7 @@ import {
 import { LIKE_REPOSITORY, type LikeRepository } from './application/ports/like-repository.js';
 import { RATING_REPOSITORY, type RatingRepository } from './application/ports/rating-repository.js';
 import {
+  CountRatingsGiven,
   GetMyRatings,
   GetRatings,
   RateTarget,
@@ -63,7 +64,7 @@ import {
 @Module({
   imports: [CollectionsModule, ProfilesModule],
   controllers: [CommentsController, LikesController, RatingsController],
-  exports: [FindComment, RemoveComment],
+  exports: [FindComment, RemoveComment, CountRatingsGiven],
   providers: [
     {
       provide: COMMENT_REPOSITORY,
@@ -82,14 +83,27 @@ import {
     },
     {
       provide: RateTarget,
-      inject: [RATING_REPOSITORY, PUBLIC_TARGETS, BLOCK_CHECKER, RATE_LIMITER, CLOCK],
+      inject: [
+        RATING_REPOSITORY,
+        PUBLIC_TARGETS,
+        BLOCK_CHECKER,
+        RATE_LIMITER,
+        CLOCK,
+        DOMAIN_EVENT_PUBLISHER,
+      ],
       useFactory: (
         ratings: RatingRepository,
         targets: PublicTargets,
         blocks: BlockChecker,
         limiter: RateLimiter,
         clock: Clock,
-      ) => new RateTarget(ratings, targets, blocks, limiter, clock),
+        events: DomainEventPublisher,
+      ) => new RateTarget(ratings, targets, blocks, limiter, clock, events),
+    },
+    {
+      provide: CountRatingsGiven,
+      inject: [RATING_REPOSITORY],
+      useFactory: (ratings: RatingRepository) => new CountRatingsGiven(ratings),
     },
     {
       provide: UnrateTarget,

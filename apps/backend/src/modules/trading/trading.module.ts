@@ -38,6 +38,7 @@ import {
   AcceptTrade,
   CancelTrade,
   ConfirmTrade,
+  CountCompletedTrades,
   GetReputation,
   GetTrade,
   ListTrades,
@@ -58,6 +59,7 @@ import { ReputationController, TradingController } from './interface/trading.con
 @Module({
   imports: [CollectionsModule, ProfilesModule, ModerationModule],
   controllers: [TradingController, ReputationController],
+  exports: [CountCompletedTrades],
   providers: [
     {
       provide: TRADE_REPOSITORY,
@@ -162,6 +164,11 @@ import { ReputationController, TradingController } from './interface/trading.con
       inject: [TRADE_REPOSITORY, DIRECTORY, CLOCK],
       useFactory: (trades: TradeRepository, directory: Directory, clock: Clock) =>
         new ReviewTrade(trades, directory, clock),
+    },
+    {
+      provide: CountCompletedTrades,
+      inject: [TRADE_REPOSITORY],
+      useFactory: (trades: TradeRepository) => new CountCompletedTrades(trades),
     },
     {
       provide: CONDUCT_RECORD,

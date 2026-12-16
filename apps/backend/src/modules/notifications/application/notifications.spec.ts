@@ -113,6 +113,26 @@ describe('reglas de avisos', () => {
     });
   });
 
+  it('un logro conseguido avisa a la propia persona con el código del logro', () => {
+    const unlocked = {
+      type: 'AchievementUnlocked',
+      occurredAt: at,
+      userId: ADA,
+      handle: 'ada',
+      displayName: 'Ada',
+      code: 'first_trade',
+    };
+    const [notification] = notificationsFor(event('AchievementUnlocked', unlocked), id);
+    expect(notification?.toProps()).toMatchObject({
+      recipientId: ADA,
+      type: 'achievement_unlocked',
+      payload: { actor: { handle: 'ada' }, achievement: 'first_trade' },
+    });
+    expect(
+      notificationsFor(event('AchievementUnlocked', { ...unlocked, code: 'no_existe' }), id),
+    ).toEqual([]);
+  });
+
   it('nadie recibe avisos de lo que hace él mismo, ni de eventos mal formados o desconocidos', () => {
     expect(notificationsFor(event('CommentPosted', { ...comment, ownerId: BOB }), id)).toEqual([]);
     expect(notificationsFor(event('FollowCreated', { ...follow, followeeId: BOB }), id)).toEqual(

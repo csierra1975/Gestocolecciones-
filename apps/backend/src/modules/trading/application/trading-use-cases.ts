@@ -516,3 +516,12 @@ export class GetReputation {
     });
   }
 }
+
+/** Cuántos intercambios ha completado una persona. Lo usa achievements. */
+export class CountCompletedTrades {
+  constructor(private readonly trades: TradeRepository) {}
+
+  async execute(query: { userId: string }): Promise<number> {
+    return (await this.trades.reputationOf(query.userId)).completedTrades;
+  }
+}

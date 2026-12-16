@@ -137,6 +137,11 @@ export class InMemoryNotificationStore implements OutboxRepository, Notification
     return Promise.resolve();
   }
 
+  /** Olvida los avisos ya creados (los tests que preparan datos no quieren ver sus logros). */
+  forgetNotifications(): void {
+    this.rows.clear();
+  }
+
   /** Estado del outbox para comprobarlo en tests. */
   outboxState(): { id: string; attempts: number; processed: boolean; failed: boolean }[] {
     return [...this.events.values()].map((e) => ({

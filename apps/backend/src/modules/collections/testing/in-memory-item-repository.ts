@@ -90,6 +90,14 @@ export class InMemoryItemRepository implements ItemRepository, ItemReader {
     return Promise.resolve(counts);
   }
 
+  countCatalogued(ownerId: string): Promise<number> {
+    return Promise.resolve(
+      [...this.rows.values()].filter(
+        (i) => i.ownerId === ownerId && i.details().status !== 'wishlist',
+      ).length,
+    );
+  }
+
   /** Borra los ítems de una colección (lo que hace la cascada de la base de datos). */
   deleteByCollection(collectionId: string): void {
     for (const [id, item] of this.rows) {

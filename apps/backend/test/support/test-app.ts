@@ -77,6 +77,8 @@ import { AD_REPOSITORY } from '../../src/modules/board/index.js';
 import { SET_REPOSITORY } from '../../src/modules/sets/index.js';
 import { InMemorySetRepository } from '../../src/modules/sets/testing/in-memory-set-repository.js';
 import { LOAN_REPOSITORY, RemindOverdueLoans } from '../../src/modules/loans/index.js';
+import { ACHIEVEMENT_REPOSITORY } from '../../src/modules/achievements/index.js';
+import { InMemoryAchievementRepository } from '../../src/modules/achievements/testing/in-memory-achievement-repository.js';
 import { InMemoryLoanRepository } from '../../src/modules/loans/testing/in-memory-loan-repository.js';
 import { WISH_REPOSITORY } from '../../src/modules/wishlist/index.js';
 import { InMemoryWishRepository } from '../../src/modules/wishlist/testing/in-memory-wish-repository.js';
@@ -168,6 +170,8 @@ export interface TestApp {
   /** Outbox y avisos en memoria; el procesador no corre solo: `drainOutbox()` lo ejecuta. */
   readonly notifications: InMemoryNotificationStore;
   drainOutbox(): Promise<{ delivered: number; failed: number }>;
+  /** Entrega lo pendiente y olvida los avisos: para empezar un test sin los de la preparación. */
+  settleNotifications(): Promise<void>;
   /** Préstamos en memoria, para envejecerlos sin esperar días. */
   readonly loans: InMemoryLoanRepository;
   /** Lanza a mano la pasada de avisos de préstamos vencidos; devuelve cuántos avisó. */
@@ -287,6 +291,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(new InMemorySetRepository())
     .overrideProvider(LOAN_REPOSITORY)
     .useValue(loans)
+    .overrideProvider(ACHIEVEMENT_REPOSITORY)
+    .useValue(new InMemoryAchievementRepository())
     .overrideProvider(WISH_REPOSITORY)
     .useValue(new InMemoryWishRepository())
     .overrideProvider(NEWS_REPOSITORY)
@@ -361,6 +367,10 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     ratings,
     notifications,
     drainOutbox: () => moduleRef.get(DispatchOutbox).drain(),
+    settleNotifications: async () => {
+      await moduleRef.get(DispatchOutbox).drain();
+      notifications.forgetNotifications();
+    },
     remindLoans: () => moduleRef.get(RemindOverdueLoans).execute(),
     clock,
     routes,
