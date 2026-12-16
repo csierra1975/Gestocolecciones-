@@ -22,7 +22,7 @@ test('registro, verificación por email, login y sesión que sobrevive a la reca
   await page.goto('/auth/login');
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Contraseña', { exact: true }).fill(CORRECT_HORSE);
-  await page.getByRole('button', { name: 'Entrar' }).click();
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
   await expect(page.getByText('Tienes que verificar tu email antes de entrar.')).toBeVisible();
 
   await page.goto(await waitForEmailLink(email, '/auth/verify-email'));
@@ -32,7 +32,7 @@ test('registro, verificación por email, login y sesión que sobrevive a la reca
   await expect(page).toHaveURL(/\/auth\/login$/);
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Contraseña', { exact: true }).fill(CORRECT_HORSE);
-  await page.getByRole('button', { name: 'Entrar' }).click();
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
   await expect(page.getByRole('link', { name: email })).toBeVisible();
 
   // El token de acceso vive en memoria: tras recargar, la sesión se restaura con la cookie.
@@ -50,7 +50,7 @@ test('el login con una contraseña incorrecta muestra un error genérico', async
   await page.goto('/auth/login');
   await page.getByLabel('Email', { exact: true }).fill(uniqueEmail('nadie'));
   await page.getByLabel('Contraseña', { exact: true }).fill('no es la buena frase');
-  await page.getByRole('button', { name: 'Entrar' }).click();
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
 
   await expect(page.getByText('El email o la contraseña no son correctos.')).toBeVisible();
   await expect(page).toHaveURL(/\/auth\/login/);
