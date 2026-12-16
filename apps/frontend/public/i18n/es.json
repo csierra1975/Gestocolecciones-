@@ -15,7 +15,8 @@
     "trades": "Intercambios",
     "board": "Tablón",
     "news": "Noticias",
-    "wishlist": "Deseos"
+    "wishlist": "Deseos",
+    "loans": "Préstamos"
   },
   "home": {
     "title": "Bienvenido",
@@ -791,7 +792,8 @@
       "save_failed": "No se han podido guardar las preferencias.",
       "link": "Avisos por correo"
     },
-    "wishlist_match": "ha publicado un anuncio que buscabas"
+    "wishlist_match": "ha publicado un anuncio que buscabas",
+    "loan_overdue": "Ha vencido el préstamo de «{{title}}». ¿Te lo han devuelto?"
   },
   "messages": {
     "title": "Mensajes",
@@ -1117,5 +1119,42 @@
       "invalid_currency": "La moneda no es válida.",
       "validation_failed": "Revisa los campos."
     }
+  },
+  "loans": {
+    "title": "Mis préstamos",
+    "intro": "Apunta a quién has prestado un ítem. Si pones una fecha de devolución, te avisamos una vez cuando pase sin devolverse. Solo tú ves esto.",
+    "form": {
+      "borrower": "A quién se lo prestas",
+      "note": "Nota (opcional)",
+      "due": "Devolver antes del (opcional)",
+      "lend": "Prestar"
+    },
+    "tabs": {
+      "active": "Prestados",
+      "returned": "Historial"
+    },
+    "since": "Prestado el {{ date }}",
+    "dueOn": "Devolver el {{ date }}",
+    "overdue": "Vencido",
+    "returnedOn": "Devuelto el {{ date }}",
+    "giveBack": "Marcar como devuelto",
+    "empty": "No tienes nada prestado.",
+    "emptyReturned": "Todavía no hay préstamos devueltos.",
+    "lendFromItem": "Prestar este ítem",
+    "errors": {
+      "load_failed": "No se han podido cargar los préstamos.",
+      "action_failed": "No se ha podido completar la acción.",
+      "item_not_found": "Ese ítem no existe o no es tuyo.",
+      "item_already_lent": "Ese ítem ya está prestado.",
+      "loan_already_returned": "Ese préstamo ya estaba devuelto.",
+      "required": "Falta el nombre.",
+      "too_long": "Es demasiado largo.",
+      "links_not_allowed": "No se admiten enlaces.",
+      "invalid_date": "La fecha no es válida.",
+      "in_the_past": "La fecha no puede ser anterior a hoy.",
+      "validation_failed": "Revisa los campos."
+    },
+    "lendHint": "Para prestar un ítem, ábrelo desde tu colección y pulsa «Prestar este ítem».",
+    "lending": "Vas a prestar: {{ title }}"
   }
 }

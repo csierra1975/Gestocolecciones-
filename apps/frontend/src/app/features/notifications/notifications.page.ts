@@ -56,10 +56,14 @@ import { AvatarComponent } from '../../shared/ui/avatar.component';
                 <app-avatar [handle]="n.actor.handle" [name]="n.actor.displayName" size="2.75rem" />
                 <div class="entry__body">
                   <p class="entry__headline">
-                    <a class="entry__actor" [routerLink]="['/u', n.actor.handle]">{{
-                      n.actor.displayName || '@' + n.actor.handle
-                    }}</a>
-                    {{ messageKey(n) | transloco }}
+                    @if (n.type === 'loan_overdue') {
+                      {{ messageKey(n) | transloco: { title: n.adTitle } }}
+                    } @else {
+                      <a class="entry__actor" [routerLink]="['/u', n.actor.handle]">{{
+                        n.actor.displayName || '@' + n.actor.handle
+                      }}</a>
+                      {{ messageKey(n) | transloco }}
+                    }
                   </p>
                   <time class="entry__time" [attr.datetime]="n.createdAt">{{
                     when(n.createdAt)
@@ -214,11 +218,13 @@ export class NotificationsPage {
   protected messageKey(n: AppNotification): string {
     if (n.type === 'new_follower') return 'notifications.new_follower';
     if (n.type === 'wishlist_match') return 'notifications.wishlist_match';
+    if (n.type === 'loan_overdue') return 'notifications.loan_overdue';
     return n.itemId ? 'notifications.new_comment_item' : 'notifications.new_comment_collection';
   }
 
   protected link(n: AppNotification): string[] {
     if (n.type === 'wishlist_match') return ['/board'];
+    if (n.type === 'loan_overdue') return ['/loans'];
     if (n.type === 'new_follower' || !n.collectionId) return ['/u', n.actor.handle];
     return n.itemId ? ['/c', n.collectionId, 'items', n.itemId] : ['/c', n.collectionId];
   }

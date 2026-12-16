@@ -8,6 +8,7 @@ export const NOTIFIABLE_EVENT_TYPES = [
   'FollowCreated',
   'CommentPosted',
   'WishlistMatched',
+  'LoanOverdue',
 ] as const;
 
 const actor = (handle: string, displayName: string | null) => ({ handle, displayName });
@@ -36,6 +37,14 @@ const wishlistMatched = z.object({
   sellerId: z.uuid(),
   sellerHandle: z.string(),
   sellerDisplayName: z.string().nullable(),
+});
+
+const loanOverdue = z.object({
+  ownerId: z.uuid(),
+  ownerHandle: z.string(),
+  ownerDisplayName: z.string().nullable(),
+  itemId: z.uuid(),
+  itemTitle: z.string(),
 });
 
 /**
@@ -96,6 +105,28 @@ export function notificationsFor(event: OutboxEvent, newId: () => string): Notif
           itemId: null,
           adId: e.adId,
           adTitle: e.adTitle,
+        },
+        outboxEventId: event.id,
+        createdAt: event.createdAt,
+      }),
+    ];
+  }
+  if (event.type === 'LoanOverdue') {
+    const parsed = loanOverdue.safeParse(event.payload);
+    if (!parsed.success) return [];
+    const e = parsed.data;
+    // Es un recordatorio para quien prestó: el «actor» es la propia persona.
+    return [
+      Notification.create({
+        id: newId(),
+        recipientId: e.ownerId,
+        type: 'loan_overdue',
+        payload: {
+          actor: actor(e.ownerHandle, e.ownerDisplayName),
+          collectionId: null,
+          itemId: e.itemId,
+          adId: null,
+          adTitle: e.itemTitle,
         },
         outboxEventId: event.id,
         createdAt: event.createdAt,

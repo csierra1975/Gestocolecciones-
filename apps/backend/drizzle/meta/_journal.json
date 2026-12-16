@@ -225,6 +225,13 @@
       "when": 1797406171705,
       "tag": "0031_wishlist",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797407292570,
+      "tag": "0032_loans",
+      "breakpoints": true
     }
   ]
 }

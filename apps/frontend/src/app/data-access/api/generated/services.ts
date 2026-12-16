@@ -16,6 +16,7 @@ export { MeService } from './services/me.service';
 export { ModerationService } from './services/moderation.service';
 export { MessagingService } from './services/messaging.service';
 export { ActivityService } from './services/activity.service';
+export { LoansService } from './services/loans.service';
 export { NotificationsService } from './services/notifications.service';
 export { ProfilesService } from './services/profiles.service';
 export { TradingService } from './services/trading.service';

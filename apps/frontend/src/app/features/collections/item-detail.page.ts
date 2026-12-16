@@ -113,6 +113,14 @@ import { DetailSectionsComponent } from '../../shared/ui/detail-sections.compone
                   pButton
                   [text]="true"
                   severity="contrast"
+                  routerLink="/loans"
+                  [queryParams]="{ item: item.id, title: item.title }"
+                  >{{ 'loans.lendFromItem' | transloco }}</a
+                >
+                <a
+                  pButton
+                  [text]="true"
+                  severity="contrast"
                   [routerLink]="['/collections', item.collectionId, 'items', item.id, 'edit']"
                   >{{ 'common.edit' | transloco }}</a
                 >
