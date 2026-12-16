@@ -61,3 +61,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [063](063-verificacion-en-dos-pasos-con-totp.md)                 | Verificación en dos pasos con TOTP y códigos de recuperación                            | Aceptada  |
 | [064](064-passkeys-con-webauthn.md)                              | Passkeys con WebAuthn para entrar sin contraseña                                        | Aceptada  |
 | [065](065-identificar-juegos-por-foto-con-ocr-propio.md)         | Identificar juegos por la foto de la portada con OCR propio                             | Aceptada  |
+| [066](066-bloqueo-de-login-por-cuenta-e-ip.md)                   | Bloqueo de login por cuenta e IP, con IP de confianza                                   | Aceptada  |
