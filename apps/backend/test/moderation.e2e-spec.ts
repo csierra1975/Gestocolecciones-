@@ -113,6 +113,16 @@ describe('Denuncias, bloqueos y moderación (e2e)', () => {
     expect((await get(mod, '/api/v1/moderation/audit')).statusCode).toBe(403);
   });
 
+  it('quitar el rol de moderación corta el acceso al momento, aunque el token diga otra cosa', async () => {
+    expect((await get(mod, '/api/v1/moderation/reports')).statusCode).toBe(200);
+    const stored = await t.users.findById(ids.mod);
+    stored?.changeRole('user', t.clock.now());
+    if (stored) await t.users.save(stored);
+
+    // El token aún dice moderator, pero manda lo guardado.
+    expect((await get(mod, '/api/v1/moderation/reports')).statusCode).toBe(403);
+  });
+
   it('denuncia comentarios, contenido y personas y rechaza lo que no procede', async () => {
     expect((await report(ada, 'comment', commentId)).statusCode).toBe(201);
     expect((await report(ada, 'collection', collectionId)).statusCode).toBe(403); // es suya

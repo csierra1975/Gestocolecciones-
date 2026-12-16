@@ -3,6 +3,7 @@ import { NotFoundError, type ValidationError } from '../../../shared-kernel/doma
 import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
 import { Email } from '../domain/email.js';
 import type { UserRole } from '../domain/user.js';
+import type { RefreshSessionRepository } from './ports/refresh-session-repository.js';
 import type { UserRepository } from './ports/user-repository.js';
 
 export interface ChangeUserRoleCommand {
@@ -17,11 +18,13 @@ export interface ChangeUserRoleResult {
 
 /**
  * Cambia el rol de una cuenta. No tiene endpoint público: lo usa el comando de administración
- * (`user:role`), que solo se ejecuta con acceso al servidor (ADR 038).
+ * (`user:role`), que solo se ejecuta con acceso al servidor (ADR 038). Si el rol cambia, se
+ * revocan todas sus sesiones: así nadie sigue renovando un token con el rol anterior (ADR 055).
  */
 export class ChangeUserRole {
   constructor(
     private readonly users: UserRepository,
+    private readonly sessions: RefreshSessionRepository,
     private readonly clock: Clock,
   ) {}
 
@@ -37,8 +40,12 @@ export class ChangeUserRole {
       return err(new NotFoundError('user_not_found'));
     }
     const previous = user.role;
-    user.changeRole(command.role, this.clock.now());
-    await this.users.save(user);
+    if (previous !== command.role) {
+      const now = this.clock.now();
+      user.changeRole(command.role, now);
+      await this.users.save(user);
+      await this.sessions.revokeAllForUser(user.id, now, 'role_changed');
+    }
     return ok({ previous, role: command.role });
   }
 }

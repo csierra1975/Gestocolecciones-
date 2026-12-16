@@ -6,6 +6,7 @@ import * as schema from '../../../../infrastructure/database/schema/index.js';
 import { SystemClock } from '../../../../shared-kernel/infrastructure/system-clock.js';
 import { ChangeUserRole } from '../../application/change-user-role.use-case.js';
 import { USER_ROLES } from '../../domain/user.js';
+import { DrizzleRefreshSessionRepository } from '../../infrastructure/persistence/drizzle-refresh-session-repository.js';
 import { DrizzleUserRepository } from '../../infrastructure/persistence/drizzle-user-repository.js';
 
 /**
@@ -31,8 +32,10 @@ if (!env.success) {
 } else {
   const pool = new pg.Pool({ connectionString: env.data.DATABASE_URL, max: 1 });
   try {
+    const db = drizzle(pool, { schema });
     const change = new ChangeUserRole(
-      new DrizzleUserRepository(drizzle(pool, { schema })),
+      new DrizzleUserRepository(db),
+      new DrizzleRefreshSessionRepository(db),
       new SystemClock(),
     );
     const result = await change.execute({ email, role: parsedRole.data });

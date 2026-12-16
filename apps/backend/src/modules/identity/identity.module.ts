@@ -13,6 +13,7 @@ import {
   ID_GENERATOR,
   type IdGenerator,
 } from '../../shared-kernel/application/ports/id-generator.js';
+import { CheckUserRole } from './application/check-user-role.use-case.js';
 import { EmailVerificationIssuer } from './application/email-verification-issuer.js';
 import { FindAccountContact } from './application/find-account-contact.use-case.js';
 import { GetCurrentUser } from './application/get-current-user.use-case.js';
@@ -269,6 +270,11 @@ async function createAccessTokens(config: AppConfig): Promise<JoseAccessTokens> 
         generator: OpaqueTokenGenerator,
         clock: Clock,
       ) => new LogOut(sessions, generator, clock),
+    },
+    {
+      provide: CheckUserRole,
+      inject: [USER_REPOSITORY],
+      useFactory: (users: UserRepository) => new CheckUserRole(users),
     },
     {
       provide: GetCurrentUser,

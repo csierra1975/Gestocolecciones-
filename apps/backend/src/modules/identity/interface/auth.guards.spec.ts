@@ -6,7 +6,10 @@ import {
   REQUIRED_ROLES,
 } from '../../../shared-kernel/interface/http/auth-context.js';
 import { DomainException } from '../../../shared-kernel/interface/http/domain-exception.js';
+import { CheckUserRole } from '../application/check-user-role.use-case.js';
 import { FakeAccessTokens } from '../testing/fake-access-tokens.js';
+import { InMemoryUserRepository } from '../testing/in-memory-user-repository.js';
+import { aUser } from '../testing/user.builder.js';
 import { AccessTokenGuard, RolesGuard } from './auth.guards.js';
 
 function contextWith(metadata: Record<string, unknown>, headers: Record<string, string> = {}) {
@@ -56,22 +59,46 @@ describe('AccessTokenGuard', () => {
 });
 
 describe('RolesGuard', () => {
-  const guard = new RolesGuard(new Reflector());
+  const ADMIN_ID = '00000000-0000-7000-8000-000000000001';
+  const USER_ID = '00000000-0000-7000-8000-000000000002';
+  let users: InMemoryUserRepository;
+  let guard: RolesGuard;
 
-  it('no actúa en rutas sin @Roles', () => {
-    expect(guard.canActivate(contextWith({}).context)).toBe(true);
+  beforeEach(async () => {
+    users = new InMemoryUserRepository();
+    await users.save(
+      aUser().withId(ADMIN_ID).withEmail('admin@example.com').withRole('admin').build(),
+    );
+    await users.save(aUser().withId(USER_ID).withEmail('ada@example.com').withRole('user').build());
+    guard = new RolesGuard(new Reflector(), new CheckUserRole(users));
+  });
+
+  const withUser = (roles: string[], authUser?: { userId: string; role: string }) => {
+    const ctx = contextWith({ [REQUIRED_ROLES]: roles });
+    if (authUser) (ctx.request as { authUser?: unknown }).authUser = authUser;
+    return ctx.context;
+  };
+
+  it('no actúa en rutas sin @Roles', async () => {
+    expect(await guard.canActivate(contextWith({}).context)).toBe(true);
   });
 
   it('permite el rol exigido y rechaza los demás con 403', async () => {
-    const admin = contextWith({ [REQUIRED_ROLES]: ['admin'] });
-    (admin.request as { authUser?: unknown }).authUser = { userId: 'u1', role: 'admin' };
-    expect(guard.canActivate(admin.context)).toBe(true);
+    expect(await guard.canActivate(withUser(['admin'], { userId: ADMIN_ID, role: 'admin' }))).toBe(
+      true,
+    );
+    expect(
+      await codeOf(() => guard.canActivate(withUser(['admin'], { userId: USER_ID, role: 'user' }))),
+    ).toBe('forbidden');
+    expect(await codeOf(() => guard.canActivate(withUser(['admin'])))).toBe('forbidden');
+  });
 
-    const user = contextWith({ [REQUIRED_ROLES]: ['admin'] });
-    (user.request as { authUser?: unknown }).authUser = { userId: 'u2', role: 'user' };
-    expect(await codeOf(() => guard.canActivate(user.context))).toBe('forbidden');
-
-    const anonymous = contextWith({ [REQUIRED_ROLES]: ['admin'] });
-    expect(await codeOf(() => guard.canActivate(anonymous.context))).toBe('forbidden');
+  it('no se fía del rol del token: manda el guardado', async () => {
+    // El token dice admin, pero la cuenta ya es usuaria normal.
+    expect(
+      await codeOf(() =>
+        guard.canActivate(withUser(['admin'], { userId: USER_ID, role: 'admin' })),
+      ),
+    ).toBe('forbidden');
   });
 });
