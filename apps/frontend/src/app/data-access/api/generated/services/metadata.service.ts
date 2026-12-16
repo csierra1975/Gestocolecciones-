@@ -10,10 +10,13 @@ import { BaseService } from '../base-service';
 import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
+import { CoverIdentification } from '../models/cover-identification';
 import { GameDetails } from '../models/game-details';
 import { GameSearchResult } from '../models/game-search-result';
 import { getGameDetails } from '../fn/metadata/get-game-details';
 import { GetGameDetails$Params } from '../fn/metadata/get-game-details';
+import { identifyGameFromCover } from '../fn/metadata/identify-game-from-cover';
+import { IdentifyGameFromCover$Params } from '../fn/metadata/identify-game-from-cover';
 import { searchGames } from '../fn/metadata/search-games';
 import { SearchGames$Params } from '../fn/metadata/search-games';
 
@@ -21,6 +24,47 @@ import { SearchGames$Params } from '../fn/metadata/search-games';
 export class MetadataService extends BaseService {
   constructor(config: ApiConfiguration, http: HttpClient) {
     super(config, http);
+  }
+
+  /** Path part for operation `identifyGameFromCover()` */
+  static readonly IdentifyGameFromCoverPath = '/metadata/cover-identifications';
+
+  /**
+   * Identifica un juego por la foto de su portada (OCR en el servidor); la foto no se guarda.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `identifyGameFromCover()` instead.
+   *
+   * This method sends `application/octet-stream` and handles request body of type `application/octet-stream`.
+   */
+  identifyGameFromCover$Response(
+    params: IdentifyGameFromCover$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<CoverIdentification>> {
+    const obs = identifyGameFromCover(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Identifica un juego por la foto de su portada (OCR en el servidor); la foto no se guarda.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `identifyGameFromCover$Response()` instead.
+   *
+   * This method sends `application/octet-stream` and handles request body of type `application/octet-stream`.
+   */
+  identifyGameFromCover(
+    params: IdentifyGameFromCover$Params,
+    context?: HttpContext,
+  ): Observable<CoverIdentification> {
+    const resp = this.identifyGameFromCover$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<CoverIdentification>): CoverIdentification => r.body),
+    );
   }
 
   /** Path part for operation `getGameDetails()` */

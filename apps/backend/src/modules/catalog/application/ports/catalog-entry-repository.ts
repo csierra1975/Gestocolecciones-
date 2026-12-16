@@ -1,9 +1,22 @@
 import type { CatalogEntry } from '../../domain/catalog-entry.js';
 
+export interface TitleSearch {
+  readonly typeId: string;
+  /** Título ya normalizado con `normalizeTitle`. */
+  readonly normalizedTitle: string;
+  readonly minSimilarity: number;
+  readonly limit: number;
+}
+
 /** Fichas compartidas de obras (ADR 005). */
 export interface CatalogEntryRepository {
   findById(id: string): Promise<CatalogEntry | null>;
   findByExternalRef(provider: string, externalId: string): Promise<CatalogEntry | null>;
+  /**
+   * Fichas de un tipo cuyo título se parece al buscado (parecido por trigramas ≥
+   * `minSimilarity`, ya normalizados), de la más parecida a la menos, como mucho `limit`.
+   */
+  searchByTitle(query: TitleSearch): Promise<CatalogEntry[]>;
   /**
    * Guarda una ficha nueva. Si otra petición ya importó la misma obra (misma referencia
    * externa), no duplica: devuelve la existente.

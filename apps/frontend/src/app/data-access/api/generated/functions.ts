@@ -255,6 +255,8 @@ export type { AddWish$Params as AddWish$Params } from './fn/wishlist/add-wish';
 export { addWish as addWish } from './fn/wishlist/add-wish';
 export type { RemoveWish$Params as RemoveWish$Params } from './fn/wishlist/remove-wish';
 export { removeWish as removeWish } from './fn/wishlist/remove-wish';
+export type { IdentifyGameFromCover$Params as IdentifyGameFromCover$Params } from './fn/metadata/identify-game-from-cover';
+export { identifyGameFromCover as identifyGameFromCover } from './fn/metadata/identify-game-from-cover';
 export type { GetGameDetails$Params as GetGameDetails$Params } from './fn/metadata/get-game-details';
 export { getGameDetails as getGameDetails } from './fn/metadata/get-game-details';
 export type { SearchGames$Params as SearchGames$Params } from './fn/metadata/search-games';

@@ -27,6 +27,7 @@ export type { CommentPage } from './models/comment-page';
 export type { ConfirmBarcodeRequest } from './models/confirm-barcode-request';
 export type { ConfirmImportRequest } from './models/confirm-import-request';
 export type { ConversationPage } from './models/conversation-page';
+export type { CoverIdentification } from './models/cover-identification';
 export type { CreateAdRequest } from './models/create-ad-request';
 export type { CreateChallengeRequest } from './models/create-challenge-request';
 export type { CreateCollectionRequest } from './models/create-collection-request';

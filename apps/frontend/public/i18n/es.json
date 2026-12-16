@@ -560,6 +560,19 @@
         "unknown": "Todavía no conocemos ese código. Busca el juego por título y, al elegirlo, lo recordaremos para la próxima vez.",
         "invalid": "Ese código no es válido. Revisa los números o vuelve a escanearlo.",
         "failed": "No se ha podido consultar el código. Inténtalo de nuevo."
+      },
+      "cover": {
+        "title": "O haz una foto a la portada",
+        "reading": "Leyendo la portada…",
+        "read": "Hemos leído «{{text}}» en la portada.",
+        "fromCatalog": "Ya está en nuestro catálogo.",
+        "noText": "No hemos podido leer el título en la foto. Prueba con más luz y la portada de frente, o busca por título.",
+        "tryOther": "¿No era el título? Prueba con:",
+        "savePhoto": "Guardar la foto de la portada en el ítem",
+        "dailyLimit": "Has llegado al máximo de fotos de portada por hoy. Busca el juego por título o vuelve a probar mañana.",
+        "busy": "Has enviado muchas fotos seguidas. Espera un minuto y vuelve a probar.",
+        "unavailable": "Ahora mismo no podemos leer fotos. Busca el juego por título.",
+        "invalid": "No hemos podido abrir esa foto. Prueba con otra (JPEG, PNG o WebP)."
       }
     },
     "catalog": {
@@ -1485,6 +1498,14 @@
     },
     "errors": {
       "load_failed": "No se ha podido cargar el valor estimado."
+    }
+  },
+  "coverPhoto": {
+    "take": "Hacer foto",
+    "gallery": "Elegir de la galería",
+    "hint": "La foto solo se usa para leer el título y no se guarda, salvo que lo pidas al elegir el juego.",
+    "errors": {
+      "unreadable": "No hemos podido abrir esa foto. Prueba con otra (JPEG, PNG o WebP)."
     }
   }
 }

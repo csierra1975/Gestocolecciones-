@@ -3,6 +3,7 @@ import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { firstValueFrom } from 'rxjs';
 import {
   MetadataApi,
+  type CoverIdentification,
   type GameCandidate,
   type GameDetails,
 } from '../../data-access/metadata/metadata-api.service';
@@ -20,7 +21,16 @@ interface GameSearchState {
   errorCode: string | null;
   /** Juego cuya ficha se está trayendo al elegirlo. */
   picking: string | null;
+  /** Identificación por la foto de la portada (ADR 065). */
+  cover: CoverStatus;
+  coverErrorCode: string | null;
+  /** Textos leídos en la portada, para probar otro si el primero no era el título. */
+  coverTitles: string[];
+  /** Los candidatos de la foto salieron de nuestro catálogo (juegos que ya tiene alguien). */
+  coverFromCatalog: boolean;
 }
+
+type CoverStatus = 'idle' | 'reading' | 'done' | 'error';
 
 const initialState: GameSearchState = {
   status: 'idle',
@@ -28,6 +38,10 @@ const initialState: GameSearchState = {
   results: [],
   errorCode: null,
   picking: null,
+  cover: 'idle',
+  coverErrorCode: null,
+  coverTitles: [],
+  coverFromCatalog: false,
 };
 
 /**
@@ -67,9 +81,46 @@ export const GameSearchStore = signalStore(
           patchState(store, { picking: null });
         }
       },
+      /**
+       * Manda la foto de la portada a identificar y muestra los juegos que encajan como si
+       * fueran una búsqueda. Devuelve lo identificado, o null si falló (con su código).
+       */
+      async identifyCover(photo: Blob): Promise<CoverIdentification | null> {
+        const current = ++request;
+        patchState(store, {
+          status: 'loading',
+          errorCode: null,
+          cover: 'reading',
+          coverErrorCode: null,
+          coverTitles: [],
+          coverFromCatalog: false,
+        });
+        try {
+          const result = await firstValueFrom(api.identifyCover(photo));
+          if (current !== request) return null;
+          patchState(store, {
+            status: result.titles.length > 0 ? 'ready' : 'idle',
+            provider: result.provider,
+            results: result.items,
+            cover: 'done',
+            coverTitles: result.titles,
+            coverFromCatalog: result.source === 'catalog',
+          });
+          return result;
+        } catch (error) {
+          if (current !== request) return null;
+          patchState(store, {
+            status: 'idle',
+            results: [],
+            cover: 'error',
+            coverErrorCode: toApiError(error).code,
+          });
+          return null;
+        }
+      },
       clear(): void {
         request++;
-        patchState(store, initialState);
+        patchState(store, { ...initialState, coverTitles: store.coverTitles() });
       },
     };
   }),
@@ -94,4 +145,21 @@ export function searchErrorKey(code: string | null): string {
     return 'items.search.busy';
   }
   return 'items.search.unavailable';
+}
+
+/** Clave del aviso cuando no se pudo identificar la foto de la portada. */
+export function coverErrorKey(code: string | null): string {
+  switch (code) {
+    case 'cover.daily_limit':
+      return 'items.search.cover.dailyLimit';
+    case 'too_many_requests':
+      return 'items.search.cover.busy';
+    case 'cover.ocr_unavailable':
+      return 'items.search.cover.unavailable';
+    case 'validation_failed':
+    case 'payload_too_large':
+      return 'items.search.cover.invalid';
+    default:
+      return searchErrorKey(code);
+  }
 }

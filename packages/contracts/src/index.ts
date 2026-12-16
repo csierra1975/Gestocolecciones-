@@ -9,6 +9,7 @@ export * from './problem-details.js';
 export * from './platforms.js';
 export * from './media.js';
 export * from './media-limits.js';
+export * from './cover-limits.js';
 export * from './imports.js';
 export * from './import-limits.js';
 export * from './exports.js';

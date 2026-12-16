@@ -560,6 +560,19 @@
         "unknown": "We don't know that code yet. Search for the game by title and, when you pick it, we'll remember it for next time.",
         "invalid": "That code is not valid. Check the digits or scan it again.",
         "failed": "The code could not be looked up. Try again."
+      },
+      "cover": {
+        "title": "Or take a photo of the cover",
+        "reading": "Reading the cover…",
+        "read": "We read “{{text}}” on the cover.",
+        "fromCatalog": "It’s already in our catalog.",
+        "noText": "We couldn’t read the title in the photo. Try with more light and the cover facing the camera, or search by title.",
+        "tryOther": "Not the title? Try:",
+        "savePhoto": "Save the cover photo to the item",
+        "dailyLimit": "You’ve reached today’s limit of cover photos. Search the game by title or try again tomorrow.",
+        "busy": "You’ve sent many photos in a row. Wait a minute and try again.",
+        "unavailable": "We can’t read photos right now. Search the game by title.",
+        "invalid": "We couldn’t open that photo. Try another one (JPEG, PNG or WebP)."
       }
     },
     "catalog": {
@@ -1485,6 +1498,14 @@
     },
     "errors": {
       "load_failed": "The estimated value could not be loaded."
+    }
+  },
+  "coverPhoto": {
+    "take": "Take photo",
+    "gallery": "Choose from gallery",
+    "hint": "The photo is only used to read the title and isn’t stored, unless you ask for it when picking the game.",
+    "errors": {
+      "unreadable": "We couldn’t open that photo. Try another one (JPEG, PNG or WebP)."
     }
   }
 }

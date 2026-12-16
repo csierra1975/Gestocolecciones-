@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { COVER_SCANS_PER_DAY_DEFAULT } from '@gestocolecciones/contracts';
 
 const csv = z
   .string()
@@ -105,6 +106,16 @@ export const envSchema = z
     // El presupuesto mensual se queda por debajo para no pasarse nunca.
     RAWG_API_KEY: optionalSecret,
     RAWG_MONTHLY_BUDGET: z.coerce.number().int().min(1).max(20_000).default(15_000),
+    // Identificación por foto de la portada (ADR 065): OCR con Tesseract en el servidor.
+    // Cada persona puede identificar COVER_SCANS_PER_DAY fotos al día; cada lectura tiene
+    // como mucho COVER_OCR_TIMEOUT_MS.
+    COVER_SCANS_PER_DAY: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(500)
+      .default(COVER_SCANS_PER_DAY_DEFAULT),
+    COVER_OCR_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(60_000).default(15_000),
     // Refresco en segundo plano de las fichas del catálogo (BullMQ sobre REDIS_URL). Solo se
     // activa si hay proveedor configurado. Cada pasada pide como mucho BATCH_SIZE fichas.
     METADATA_REFRESH_ENABLED: z.stringbool().default(true),

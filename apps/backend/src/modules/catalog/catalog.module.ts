@@ -17,6 +17,10 @@ import { DrizzleCatalogEntryRepository } from './infrastructure/persistence/driz
 import { FindPlatformExternalId } from './application/find-platform-external-id.use-case.js';
 import { FindPlatform } from './application/find-platform.use-case.js';
 import { ListPlatforms } from './application/list-platforms.use-case.js';
+import {
+  FindCatalogEntryByExternalRef,
+  SearchCatalogEntries,
+} from './application/search-catalog-entries.use-case.js';
 import { ResolveExternalPlatforms } from './application/resolve-external-platforms.use-case.js';
 import { PLATFORM_CATALOG, type PlatformCatalog } from './application/ports/platform-catalog.js';
 import { DrizzlePlatformCatalog } from './infrastructure/persistence/drizzle-platform-catalog.js';
@@ -70,6 +74,16 @@ import { PlatformsController } from './interface/platforms.controller.js';
         new RefreshCatalogEntry(entries, clock),
     },
     {
+      provide: SearchCatalogEntries,
+      inject: [CATALOG_ENTRY_REPOSITORY],
+      useFactory: (entries: CatalogEntryRepository) => new SearchCatalogEntries(entries),
+    },
+    {
+      provide: FindCatalogEntryByExternalRef,
+      inject: [CATALOG_ENTRY_REPOSITORY],
+      useFactory: (entries: CatalogEntryRepository) => new FindCatalogEntryByExternalRef(entries),
+    },
+    {
       provide: FindPlatformExternalId,
       inject: [PLATFORM_CATALOG],
       useFactory: (catalog: PlatformCatalog) => new FindPlatformExternalId(catalog),
@@ -89,6 +103,8 @@ import { PlatformsController } from './interface/platforms.controller.js';
     ImportCatalogEntry,
     ListStaleCatalogEntries,
     RefreshCatalogEntry,
+    SearchCatalogEntries,
+    FindCatalogEntryByExternalRef,
   ],
 })
 export class CatalogModule {}

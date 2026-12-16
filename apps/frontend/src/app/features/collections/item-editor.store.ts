@@ -13,6 +13,7 @@ import {
 } from '../../data-access/collections/collections-api.service';
 import { loadCollectionContext } from './collection-context';
 import { toApiError } from './feedback';
+import { PhotosApi } from '../../data-access/media/photos-api.service';
 
 type Status = 'loading' | 'ready' | 'error';
 
@@ -43,7 +44,7 @@ const initialState: ItemEditorState = {
 export const ItemEditorStore = signalStore(
   withState(initialState),
   withComputed(({ item }) => ({ isEdit: computed(() => item() !== null) })),
-  withMethods((store, api = inject(CollectionsApi)) => {
+  withMethods((store, api = inject(CollectionsApi), photos = inject(PhotosApi)) => {
     async function save(request: () => Promise<Item>): Promise<Item | null> {
       patchState(store, { saving: true, saveError: null });
       try {
@@ -73,6 +74,18 @@ export const ItemEditorStore = signalStore(
         const collection = store.collection();
         if (!collection) return Promise.resolve(null);
         return save(() => firstValueFrom(api.createItem(collection.id, body)));
+      },
+      /**
+       * Guarda en el ítem recién creado la foto de la portada con la que se identificó
+       * (ADR 065). Es un extra: si falla, el ítem ya está creado y se puede subir después.
+       */
+      async attachPhoto(item: Item, photo: Blob): Promise<boolean> {
+        try {
+          await firstValueFrom(photos.upload(item.collectionId, item.id, photo));
+          return true;
+        } catch {
+          return false;
+        }
       },
       update(body: UpdateItemRequest): Promise<Item | null> {
         const item = store.item();

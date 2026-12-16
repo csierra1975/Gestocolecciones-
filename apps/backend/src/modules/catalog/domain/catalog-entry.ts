@@ -93,3 +93,27 @@ export function normalizeTitle(title: string): string {
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 }
+
+/** Trigramas de un texto ya normalizado, como los calcula `pg_trgm` (palabra con relleno). */
+function trigramsOf(text: string): Set<string> {
+  const grams = new Set<string>();
+  for (const word of text.split(' ').filter((w) => w !== '')) {
+    const padded = `  ${word} `;
+    for (let i = 0; i + 3 <= padded.length; i++) grams.add(padded.slice(i, i + 3));
+  }
+  return grams;
+}
+
+/**
+ * Parecido entre dos títulos de 0 a 1, el mismo que `similarity()` de `pg_trgm`: trigramas
+ * comunes entre trigramas totales. Lo usan las búsquedas en memoria para comportarse igual
+ * que PostgreSQL.
+ */
+export function titleSimilarity(a: string, b: string): number {
+  const left = trigramsOf(normalizeTitle(a));
+  const right = trigramsOf(normalizeTitle(b));
+  if (left.size === 0 || right.size === 0) return 0;
+  let shared = 0;
+  for (const gram of left) if (right.has(gram)) shared += 1;
+  return shared / (left.size + right.size - shared);
+}

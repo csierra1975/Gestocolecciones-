@@ -20,6 +20,7 @@ import { debounceTime, firstValueFrom, Subject } from 'rxjs';
 import type { Platform } from '../../data-access/collections/collections-api.service';
 import type { GameCandidate, GameDetails } from '../../data-access/metadata/metadata-api.service';
 import {
+  coverErrorKey,
   GAME_SEARCH_MIN_LENGTH,
   GameSearchStore,
   providerName,
@@ -28,6 +29,7 @@ import {
 import { BarcodesApi } from '../../data-access/barcodes/barcodes-api.service';
 import { MetadataApi } from '../../data-access/metadata/metadata-api.service';
 import { BarcodeScannerComponent } from '../../shared/ui/barcode-scanner.component';
+import { CoverPhotoPickerComponent } from '../../shared/ui/cover-photo-picker.component';
 import { toApiError } from './feedback';
 import { SEARCH_DEBOUNCE_MS } from './ui/item-filters.component';
 
@@ -35,6 +37,8 @@ import { SEARCH_DEBOUNCE_MS } from './ui/item-filters.component';
 export interface PickedGame {
   readonly details: GameDetails;
   readonly platformId: string | null;
+  /** Foto de la portada con la que se identificó, por si se quiere guardar en el ítem. */
+  readonly photo: Blob | null;
 }
 
 /**
@@ -46,6 +50,7 @@ export interface PickedGame {
   selector: 'app-game-search',
   imports: [
     BarcodeScannerComponent,
+    CoverPhotoPickerComponent,
     FormsModule,
     TranslocoPipe,
     ButtonModule,
@@ -116,6 +121,54 @@ export interface PickedGame {
             <p-message [severity]="scanSeverity()">{{ key | transloco }}</p-message>
           }
         </div>
+      </div>
+
+      <div class="game-search__cover">
+        <h3 class="game-search__subtitle">{{ 'items.search.cover.title' | transloco }}</h3>
+        <app-cover-photo-picker
+          [busy]="store.cover() === 'reading'"
+          (photo)="onCoverPhoto($event)"
+        />
+        <div aria-live="polite">
+          @switch (store.cover()) {
+            @case ('reading') {
+              <p class="game-search__hint" role="status">
+                {{ 'items.search.cover.reading' | transloco }}
+              </p>
+            }
+            @case ('error') {
+              <p-message severity="warn">{{
+                coverErrorKey(store.coverErrorCode()) | transloco
+              }}</p-message>
+            }
+            @case ('done') {
+              @if (store.coverTitles().length === 0) {
+                <p-message severity="info">{{ 'items.search.cover.noText' | transloco }}</p-message>
+              } @else {
+                <p class="game-search__hint">
+                  {{ 'items.search.cover.read' | transloco: { text: text() } }}
+                  @if (store.coverFromCatalog()) {
+                    {{ 'items.search.cover.fromCatalog' | transloco }}
+                  }
+                </p>
+              }
+            }
+          }
+        </div>
+        @if (otherCoverTitles().length > 0) {
+          <div class="game-search__alternatives">
+            <span>{{ 'items.search.cover.tryOther' | transloco }}</span>
+            @for (title of otherCoverTitles(); track title) {
+              <p-button
+                type="button"
+                size="small"
+                [outlined]="true"
+                [label]="title"
+                (onClick)="searchCoverTitle(title)"
+              />
+            }
+          </div>
+        }
       </div>
 
       <div aria-live="polite" class="game-search__results">
@@ -197,6 +250,22 @@ export interface PickedGame {
     </section>
   `,
   styles: `
+    .game-search__cover {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      align-items: flex-start;
+    }
+    .game-search__subtitle {
+      margin: 0;
+      font-size: 1.0625rem;
+    }
+    .game-search__alternatives {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
     .game-search__scan {
       display: flex;
       flex-direction: column;
@@ -315,6 +384,13 @@ export class GameSearchComponent {
   protected readonly provider = computed(() => providerName(this.store.provider()));
   protected readonly errorKey = computed(() => searchErrorKey(this.store.errorCode()));
   protected readonly pickErrorKey = searchErrorKey;
+  protected readonly coverErrorKey = coverErrorKey;
+  /** Otros textos leídos en la portada que aún no se han probado. */
+  protected readonly otherCoverTitles = computed(() =>
+    this.store.cover() === 'done'
+      ? this.store.coverTitles().filter((title) => title !== this.text())
+      : [],
+  );
 
   private readonly platformNamesById = computed(
     () => new Map(this.platforms().map((platform) => [platform.id, platform.name])),
@@ -328,6 +404,8 @@ export class GameSearchComponent {
   protected readonly scanSeverity = signal<'info' | 'warn'>('info');
   /** Código leído que aún no conocemos: si la persona elige un juego, lo recordamos. */
   private scanned: string | null = null;
+  /** Foto de la portada identificada: viaja con el juego elegido por si se guarda. */
+  private coverPhoto: Blob | null = null;
 
   constructor() {
     this.typed
@@ -354,8 +432,26 @@ export class GameSearchComponent {
   protected async pick(game: GameCandidate): Promise<void> {
     const details = await this.store.pick(game);
     if (!details) return;
-    this.picked.emit({ details, platformId: this.platformId() });
+    this.picked.emit({ details, platformId: this.platformId(), photo: this.coverPhoto });
     await this.rememberScanned(details, this.platformId());
+  }
+
+  /**
+   * Foto de la portada ya reducida: el servidor lee el texto y propone juegos (ADR 065). El
+   * texto leído y la plataforma quedan en el buscador para afinar a mano.
+   */
+  protected async onCoverPhoto(photo: Blob): Promise<void> {
+    this.coverPhoto = photo;
+    const result = await this.store.identifyCover(photo);
+    if (!result) return;
+    if (result.query) this.text.set(result.query);
+    if (result.platformId) this.platformId.set(result.platformId);
+  }
+
+  /** Prueba otro de los textos leídos en la portada. */
+  protected searchCoverTitle(title: string): void {
+    this.text.set(title);
+    void this.store.search(title, this.platformId());
   }
 
   /** Un código leído con la cámara (o escrito): lo busca en el índice propio. */
@@ -370,7 +466,11 @@ export class GameSearchComponent {
       );
       this.scanOpen.set(false);
       this.scanMessageKey.set('items.search.scan.identified');
-      this.picked.emit({ details, platformId: mapping.platformId ?? this.platformId() });
+      this.picked.emit({
+        details,
+        platformId: mapping.platformId ?? this.platformId(),
+        photo: null,
+      });
     } catch (error) {
       const status = toApiError(error).status;
       this.scanSeverity.set('warn');

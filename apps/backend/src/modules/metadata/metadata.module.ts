@@ -9,12 +9,22 @@ import {
 } from '../../shared-kernel/application/ports/rate-limiter.js';
 import {
   CatalogModule,
+  FindCatalogEntryByExternalRef,
   FindPlatformExternalId,
+  ListPlatforms,
   ListStaleCatalogEntries,
   RefreshCatalogEntry,
   ResolveExternalPlatforms,
+  SearchCatalogEntries,
 } from '../catalog/index.js';
 import { GetGameDetails } from './application/get-game-details.use-case.js';
+import { IdentifyGameFromCover } from './application/identify-game-from-cover.use-case.js';
+import {
+  LOCAL_GAME_CATALOG,
+  type LocalGameCatalog,
+} from './application/ports/local-game-catalog.js';
+import { PLATFORM_SLUGS, type PlatformSlugs } from './application/ports/platform-slugs.js';
+import { TEXT_RECOGNIZER, type TextRecognizer } from './application/ports/text-recognizer.js';
 import {
   METADATA_PROVIDER_CHAIN,
   MetadataProviderChain,
@@ -30,6 +40,8 @@ import { SearchGames } from './application/search-games.use-case.js';
 import { allowlistedFetch } from './infrastructure/http/allowlisted-fetch.js';
 import { IGDB_HOSTS, IgdbMetadataProvider } from './infrastructure/igdb/igdb-metadata-provider.js';
 import { TwitchAppToken } from './infrastructure/igdb/twitch-app-token.js';
+import { CatalogLocalGames } from './infrastructure/catalog/catalog-local-games.js';
+import { TesseractTextRecognizer } from './infrastructure/ocr/tesseract-text-recognizer.js';
 import { CatalogRefreshScheduler } from './infrastructure/jobs/catalog-refresh-scheduler.js';
 import { CachedMetadataProvider } from './infrastructure/resilience/cached-metadata-provider.js';
 import { CircuitBreakerMetadataProvider } from './infrastructure/resilience/circuit-breaker-metadata-provider.js';
@@ -162,9 +174,57 @@ function resilient(
       useFactory: (chain: MetadataProviderChain) => new SearchGames(chain),
     },
     {
+      provide: LOCAL_GAME_CATALOG,
+      inject: [SearchCatalogEntries, FindCatalogEntryByExternalRef],
+      useFactory: (search: SearchCatalogEntries, find: FindCatalogEntryByExternalRef) =>
+        new CatalogLocalGames(search, find),
+    },
+    {
       provide: GetGameDetails,
-      inject: [METADATA_PROVIDER_CHAIN],
-      useFactory: (chain: MetadataProviderChain) => new GetGameDetails(chain),
+      inject: [METADATA_PROVIDER_CHAIN, LOCAL_GAME_CATALOG],
+      useFactory: (chain: MetadataProviderChain, local: LocalGameCatalog) =>
+        new GetGameDetails(chain, local),
+    },
+    {
+      provide: TEXT_RECOGNIZER,
+      inject: [APP_CONFIG],
+      useFactory: (config: AppConfig): TextRecognizer =>
+        new TesseractTextRecognizer({ timeoutMs: config.COVER_OCR_TIMEOUT_MS }),
+    },
+    {
+      provide: PLATFORM_SLUGS,
+      inject: [ListPlatforms],
+      useFactory: (listPlatforms: ListPlatforms): PlatformSlugs => ({
+        idOf: async (slug) =>
+          (await listPlatforms.execute()).find((platform) => platform.slug === slug)?.id ?? null,
+      }),
+    },
+    {
+      provide: IdentifyGameFromCover,
+      inject: [
+        TEXT_RECOGNIZER,
+        LOCAL_GAME_CATALOG,
+        SearchGames,
+        PLATFORM_SLUGS,
+        RATE_LIMITER,
+        APP_CONFIG,
+      ],
+      useFactory: (
+        recognizer: TextRecognizer,
+        local: LocalGameCatalog,
+        searchGames: SearchGames,
+        platforms: PlatformSlugs,
+        limiter: RateLimiter,
+        config: AppConfig,
+      ) =>
+        new IdentifyGameFromCover({
+          recognizer,
+          local,
+          searchGames,
+          platforms,
+          limiter,
+          scansPerDay: config.COVER_SCANS_PER_DAY,
+        }),
     },
     {
       provide: REFRESHABLE_CATALOG,

@@ -7,7 +7,7 @@ import type {
 import type { Clock } from '../../../shared-kernel/application/ports/clock.js';
 import type { IdGenerator } from '../../../shared-kernel/application/ports/id-generator.js';
 import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
-import { detectImageType } from '../domain/image-signature.js';
+import { detectImageType } from '../../../shared-kernel/domain/image-signature.js';
 import { Photo } from '../domain/photo.js';
 import { invalidPhoto, itemNotFound, tooManyPhotos } from './photo-errors.js';
 import { viewOf, type PhotoView } from './photo-view.js';

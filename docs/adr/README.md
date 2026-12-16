@@ -60,3 +60,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [062](062-valor-de-mercado-con-instantaneas-semanales.md)        | Valor de mercado estimado con instantáneas semanales                                    | Aceptada  |
 | [063](063-verificacion-en-dos-pasos-con-totp.md)                 | Verificación en dos pasos con TOTP y códigos de recuperación                            | Aceptada  |
 | [064](064-passkeys-con-webauthn.md)                              | Passkeys con WebAuthn para entrar sin contraseña                                        | Aceptada  |
+| [065](065-identificar-juegos-por-foto-con-ocr-propio.md)         | Identificar juegos por la foto de la portada con OCR propio                             | Aceptada  |
