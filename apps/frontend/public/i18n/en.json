@@ -53,6 +53,7 @@
     "item_version_conflict": "The item changed since you opened it. Reload and try again.",
     "import_not_found": "That import doesn't exist.",
     "import_wrong_status": "The import is no longer at that step. Reload the page.",
+    "import_in_progress": "You already have an import identifying games. Wait for it to finish before starting another.",
     "import_undo_expired": "More than 24 hours have passed: the import can't be undone.",
     "import_row_invalid": "That row has errors and can't be imported.",
     "export_not_found": "That export no longer exists or has expired. Prepare a new one.",

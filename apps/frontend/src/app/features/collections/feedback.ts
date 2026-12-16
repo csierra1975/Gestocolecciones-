@@ -14,6 +14,7 @@ const ERROR_CODES = new Set([
   'unexpected_error',
   'import_not_found',
   'import_wrong_status',
+  'import_in_progress',
   'import_undo_expired',
   'import_row_invalid',
   'export_not_found',

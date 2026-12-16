@@ -14,6 +14,7 @@ import { UuidParamPipe } from '../../../shared-kernel/interface/http/uuid-param.
 import { ZodValidationPipe } from '../../../shared-kernel/interface/http/zod-validation.pipe.js';
 import { DownloadExport, GetExport, StartExport } from '../application/export.use-cases.js';
 import { toExportJobDto } from './export.mapper.js';
+import { RateLimit } from '../../../shared-kernel/interface/http/rate-limit.js';
 
 const collectionIdPipe = new UuidParamPipe('collection_not_found');
 const exportIdPipe = new UuidParamPipe('export_not_found');
@@ -31,6 +32,7 @@ export class ExportsController {
   ) {}
 
   @Post()
+  @RateLimit({ name: 'export-start', by: 'user', limit: 30, windowSeconds: 3600 })
   @HttpCode(202)
   async start(
     @CurrentUser() user: AuthenticatedUser,

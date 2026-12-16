@@ -109,6 +109,19 @@ export function importRepositoriesContract(
       expect(saved?.rows.map((r) => r.outcome)).toEqual(['imported', 'skipped']);
     });
 
+    it('sabe si la persona tiene una importación identificándose', async () => {
+      expect(await f.jobs.hasIdentifying(TARGET_OWNER)).toBe(false);
+      await f.jobs.insert(aJob());
+      expect(await f.jobs.hasIdentifying(TARGET_OWNER)).toBe(true);
+      expect(await f.jobs.hasIdentifying(BOB)).toBe(false);
+
+      const job = await f.jobs.findById(CONTRACT_JOB_ID);
+      if (!job) throw new Error('debería existir');
+      job.finishIdentification(NOW);
+      await f.jobs.save(job);
+      expect(await f.jobs.hasIdentifying(TARGET_OWNER)).toBe(false);
+    });
+
     it('solo la dueña la encuentra, y por su colección', async () => {
       await f.jobs.insert(aJob());
       expect(

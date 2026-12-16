@@ -29,6 +29,7 @@ import {
   VoteInChallenge,
   type ChallengeSummaryView,
 } from '../application/challenge-use-cases.js';
+import { RateLimit } from '../../../shared-kernel/interface/http/rate-limit.js';
 
 const challengeIdPipe = new UuidParamPipe('challenge_not_found');
 
@@ -116,6 +117,7 @@ export class ChallengesController {
   }
 
   @Post(':id/entries')
+  @RateLimit({ name: 'challenge-entry', by: 'user', limit: 20, windowSeconds: 3600 })
   @HttpCode(HttpStatus.CREATED)
   async enterChallenge(
     @CurrentUser() user: AuthenticatedUser,
@@ -129,6 +131,7 @@ export class ChallengesController {
   }
 
   @Post(':id/votes')
+  @RateLimit({ name: 'challenge-vote', by: 'user', limit: 60, windowSeconds: 60 })
   @HttpCode(HttpStatus.NO_CONTENT)
   async voteFor(
     @CurrentUser() user: AuthenticatedUser,
