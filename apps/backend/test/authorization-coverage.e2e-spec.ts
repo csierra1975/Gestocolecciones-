@@ -20,6 +20,7 @@ const keyOf = (op: ApiOperation): Key => `${op.method} ${op.path}`;
 
 /** Rutas restringidas por rol (`@Roles`) y los roles que las abren. */
 const ROLE_RESTRICTED: Readonly<Record<Key, readonly ('moderator' | 'admin')[]>> = {
+  'post /challenges': ['moderator', 'admin'],
   'get /moderation/reports': ['moderator', 'admin'],
   'get /moderation/reports/{id}': ['moderator', 'admin'],
   'post /moderation/reports/{id}/resolve': ['moderator', 'admin'],
@@ -45,6 +46,9 @@ const OWNERSHIP: Readonly<Record<Key, 'own-scope' | `${string}.e2e-spec.ts`>> = 
   'get /me/blocks': 'own-scope',
   'get /me/achievements': 'own-scope',
   'put /me/achievements/{code}': 'achievements.e2e-spec.ts',
+  'get /challenges/{id}/me': 'own-scope',
+  'post /challenges/{id}/entries': 'challenges.e2e-spec.ts',
+  'post /challenges/{id}/votes': 'challenges.e2e-spec.ts',
   'get /me/notification-preferences': 'own-scope',
   'put /me/notification-preferences': 'own-scope',
   'get /me/notifications': 'own-scope',

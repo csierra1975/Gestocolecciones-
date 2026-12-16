@@ -105,6 +105,9 @@ export const envSchema = z
     // Avisos de préstamos vencidos (ADR 050): pasada periódica que avisa una vez por préstamo.
     LOANS_REMINDER_ENABLED: z.stringbool().default(true),
     LOANS_REMINDER_INTERVAL_MINUTES: z.coerce.number().int().min(5).max(1440).default(60),
+    // Resultados de los retos (ADR 060): pasada periódica que cierra los retos acabados.
+    CHALLENGES_RESULTS_ENABLED: z.stringbool().default(true),
+    CHALLENGES_RESULTS_INTERVAL_MINUTES: z.coerce.number().int().min(5).max(1440).default(15),
     // Fotos de los ítems (ADR 031). `local`: disco (un volumen montado, nunca el sistema de
     // ficheros efímero del contenedor). `s3`: AWS S3 o cualquier almacenamiento compatible
     // (MinIO, Cloudflare R2, Backblaze B2...).

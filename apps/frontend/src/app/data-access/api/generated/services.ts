@@ -6,6 +6,7 @@ export { AuthService } from './services/auth.service';
 export { BarcodesService } from './services/barcodes.service';
 export { BoardService } from './services/board.service';
 export { CatalogService } from './services/catalog.service';
+export { ChallengesService } from './services/challenges.service';
 export { CollectionTypesService } from './services/collection-types.service';
 export { CollectionsService } from './services/collections.service';
 export { AppraisalService } from './services/appraisal.service';

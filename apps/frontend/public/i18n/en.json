@@ -18,7 +18,8 @@
     "wishlist": "Wishlist",
     "loans": "Loans",
     "sets": "Sets",
-    "achievements": "Achievements"
+    "achievements": "Achievements",
+    "challenges": "Challenges"
   },
   "home": {
     "title": "Welcome",
@@ -1274,7 +1275,93 @@
       "critic_50": {
         "name": "Keen eye",
         "description": "Rate 50 collections or items"
+      },
+      "challenge_winner": {
+        "name": "Champion",
+        "description": "Win a community challenge."
       }
+    }
+  },
+  "challenges": {
+    "title": "Challenges",
+    "intro": "Community challenges: enter a public collection or item, vote for your favourite and find out who wins.",
+    "create": "Create a challenge",
+    "retry": "Retry",
+    "empty": "There are no challenges yet.",
+    "back": "← All challenges",
+    "phase": {
+      "upcoming": "Coming soon",
+      "entries": "Entries open",
+      "voting": "Voting",
+      "closed": "Closed"
+    },
+    "until": {
+      "upcoming": "Opens on {{date}}",
+      "entries": "Entries until {{date}}",
+      "voting": "Voting until {{date}}",
+      "closed": "Closed on {{date}}"
+    },
+    "entryCount": "{{count}} entries",
+    "kind": {
+      "collection": "Collections",
+      "item": "Items"
+    },
+    "kindHint": {
+      "collection": "Public collections can enter",
+      "item": "Items from public collections can enter"
+    },
+    "signIn": "Sign in to take part",
+    "entries": "Entries ({{count}})",
+    "noEntries": "No entries yet.",
+    "winner": "Winner",
+    "yours": "Your entry",
+    "votes": "{{count}} votes",
+    "enter": {
+      "title": "Enter",
+      "collection": "Public collection",
+      "item": "Item",
+      "choose": "Choose…",
+      "submit": "Enter",
+      "noPublic": "You need a public collection to take part."
+    },
+    "vote": {
+      "hint": "Vote for your favourite entry. You only get one vote and it cannot be changed.",
+      "submit": "Vote",
+      "named": "Vote for “{{title}}”",
+      "yours": "Your vote"
+    },
+    "new": {
+      "title": "New challenge",
+      "intro": "Pick a theme and the dates of each phase. Each phase lasts at least one hour and the whole challenge at most 120 days.",
+      "name": "Title",
+      "theme": "Theme (optional)",
+      "entryKind": "What can enter",
+      "entriesOpenAt": "Entries open",
+      "votingOpensAt": "Voting starts",
+      "votingClosesAt": "Voting ends",
+      "hint": "Dates cannot be changed afterwards.",
+      "submit": "Create challenge",
+      "cancel": "Cancel"
+    },
+    "errors": {
+      "load_failed": "The challenges could not be loaded.",
+      "challenge_not_found": "This challenge does not exist.",
+      "challenge_not_open": "Entries are not open.",
+      "profile_required": "You need a public profile to take part.",
+      "target_not_found": "You can only enter something of yours that is public.",
+      "already_entered": "You already have an entry in this challenge.",
+      "voting_not_open": "Voting is not open.",
+      "entry_not_found": "That entry is no longer available.",
+      "cannot_vote_own": "You cannot vote for yourself.",
+      "interaction_not_allowed": "You cannot vote for this person.",
+      "already_voted": "You have already voted in this challenge.",
+      "too_short": "The title is too short.",
+      "text_too_long": "The text is too long.",
+      "links_not_allowed": "Links are not allowed.",
+      "phase_too_short": "Each phase must last at least one hour.",
+      "challenge_too_long": "A challenge cannot last more than 120 days.",
+      "in_the_past": "Voting must start in the future.",
+      "validation_failed": "Check the challenge details."
     }
   }
 }

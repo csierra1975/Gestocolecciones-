@@ -14,6 +14,7 @@ import { APPRAISAL_OPERATIONS } from '../modules/appraisal/index.js';
 import { SETS_OPERATIONS } from '../modules/sets/index.js';
 import { LOANS_OPERATIONS } from '../modules/loans/index.js';
 import { ACHIEVEMENTS_OPERATIONS } from '../modules/achievements/index.js';
+import { CHALLENGES_OPERATIONS } from '../modules/challenges/index.js';
 import { WISHLIST_OPERATIONS } from '../modules/wishlist/index.js';
 import { TRADING_OPERATIONS } from '../modules/trading/index.js';
 import { MODERATION_OPERATIONS } from '../modules/moderation/index.js';
@@ -50,6 +51,7 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
   ...LOANS_OPERATIONS,
   ...SETS_OPERATIONS,
   ...ACHIEVEMENTS_OPERATIONS,
+  ...CHALLENGES_OPERATIONS,
   ...APPRAISAL_OPERATIONS,
   ...MODERATION_OPERATIONS,
 ];

@@ -55,3 +55,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [057](057-bloqueos-en-toda-la-comunidad.md)                      | Los bloqueos se aplican en toda la comunidad                                            | Aceptada  |
 | [058](058-reputacion-compuesta-por-niveles.md)                   | Reputación compuesta por niveles con desglose                                           | Aceptada  |
 | [059](059-logros-con-motor-de-reglas-por-eventos.md)             | Logros e insignias con un motor de reglas que escucha eventos                           | Aceptada  |
+| [060](060-retos-con-fases-por-fechas.md)                         | Retos y eventos con fases por fechas y resultados periódicos                            | Aceptada  |

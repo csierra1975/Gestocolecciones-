@@ -6,6 +6,7 @@ export const ACHIEVEMENT_FACTS = [
   'completedSets',
   'completedTrades',
   'ratedTargets',
+  'challengesWon',
 ] as const;
 export type AchievementFact = (typeof ACHIEVEMENT_FACTS)[number];
 
@@ -43,4 +44,5 @@ export const ACHIEVEMENT_RULES: readonly AchievementRule[] = [
   new ThresholdRule('first_trade', 'completedTrades', 1, ['TradeCompleted']),
   new ThresholdRule('trader_10', 'completedTrades', 10, ['TradeCompleted']),
   new ThresholdRule('critic_50', 'ratedTargets', 50, ['RatingGiven']),
+  new ThresholdRule('challenge_winner', 'challengesWon', 1, ['ChallengeWon']),
 ];

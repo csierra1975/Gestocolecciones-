@@ -76,6 +76,7 @@ describe('Logros e insignias (e2e)', () => {
       'first_trade',
       'trader_10',
       'critic_50',
+      'challenge_winner',
     ]);
     expect(list[0]).toMatchObject({ code: 'first_item', hidden: false });
     expect(list[0]?.earnedAt).not.toBeNull();

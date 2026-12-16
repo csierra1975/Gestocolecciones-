@@ -18,7 +18,8 @@
     "wishlist": "Deseos",
     "loans": "Préstamos",
     "sets": "Sets",
-    "achievements": "Logros"
+    "achievements": "Logros",
+    "challenges": "Retos"
   },
   "home": {
     "title": "Bienvenido",
@@ -1274,7 +1275,93 @@
       "critic_50": {
         "name": "Buen ojo",
         "description": "Valorar 50 colecciones o ítems"
+      },
+      "challenge_winner": {
+        "name": "Campeón",
+        "description": "Gana un reto de la comunidad."
       }
+    }
+  },
+  "challenges": {
+    "title": "Retos",
+    "intro": "Retos de la comunidad: inscribe una colección o un ítem públicos, vota lo que más te guste y descubre quién gana.",
+    "create": "Crear un reto",
+    "retry": "Reintentar",
+    "empty": "Todavía no hay retos.",
+    "back": "← Todos los retos",
+    "phase": {
+      "upcoming": "Próximamente",
+      "entries": "Inscripción abierta",
+      "voting": "Votación",
+      "closed": "Cerrado"
+    },
+    "until": {
+      "upcoming": "Abre el {{date}}",
+      "entries": "Inscripción hasta el {{date}}",
+      "voting": "Votación hasta el {{date}}",
+      "closed": "Cerró el {{date}}"
+    },
+    "entryCount": "{{count}} inscripciones",
+    "kind": {
+      "collection": "Colecciones",
+      "item": "Ítems"
+    },
+    "kindHint": {
+      "collection": "Se inscriben colecciones públicas",
+      "item": "Se inscriben ítems de colecciones públicas"
+    },
+    "signIn": "Inicia sesión para participar",
+    "entries": "Inscripciones ({{count}})",
+    "noEntries": "Aún no hay inscripciones.",
+    "winner": "Ganador",
+    "yours": "Tu inscripción",
+    "votes": "{{count}} votos",
+    "enter": {
+      "title": "Inscríbete",
+      "collection": "Colección pública",
+      "item": "Ítem",
+      "choose": "Elige…",
+      "submit": "Inscribir",
+      "noPublic": "Necesitas una colección pública para participar."
+    },
+    "vote": {
+      "hint": "Vota la inscripción que más te guste. Solo tienes un voto y no se puede cambiar.",
+      "submit": "Votar",
+      "named": "Votar «{{title}}»",
+      "yours": "Tu voto"
+    },
+    "new": {
+      "title": "Nuevo reto",
+      "intro": "Propón un tema y las fechas de cada fase. Cada fase dura al menos una hora y el reto, como mucho, 120 días.",
+      "name": "Título",
+      "theme": "Tema (opcional)",
+      "entryKind": "Qué se inscribe",
+      "entriesOpenAt": "Abre la inscripción",
+      "votingOpensAt": "Empieza la votación",
+      "votingClosesAt": "Acaba la votación",
+      "hint": "Las fechas no se pueden cambiar después.",
+      "submit": "Crear reto",
+      "cancel": "Cancelar"
+    },
+    "errors": {
+      "load_failed": "No se han podido cargar los retos.",
+      "challenge_not_found": "Este reto no existe.",
+      "challenge_not_open": "La inscripción no está abierta.",
+      "profile_required": "Necesitas un perfil público para participar.",
+      "target_not_found": "Solo puedes inscribir algo tuyo y público.",
+      "already_entered": "Ya tienes una inscripción en este reto.",
+      "voting_not_open": "La votación no está abierta.",
+      "entry_not_found": "Esa inscripción ya no está disponible.",
+      "cannot_vote_own": "No puedes votarte a ti.",
+      "interaction_not_allowed": "No puedes votar a esta persona.",
+      "already_voted": "Ya has votado en este reto.",
+      "too_short": "El título es demasiado corto.",
+      "text_too_long": "El texto es demasiado largo.",
+      "links_not_allowed": "No se admiten enlaces.",
+      "phase_too_short": "Cada fase debe durar al menos una hora.",
+      "challenge_too_long": "El reto no puede durar más de 120 días.",
+      "in_the_past": "La votación debe empezar en el futuro.",
+      "validation_failed": "Revisa los datos del reto."
     }
   }
 }

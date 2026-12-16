@@ -28,6 +28,10 @@ export function subjectsOf(event: DomainEvent): string[] {
       return ids('proposerId', 'receiverId');
     case 'RatingGiven':
       return ids('userId');
+    case 'ChallengeWon':
+      return Array.isArray(e['winnerIds'])
+        ? e['winnerIds'].filter((id): id is string => typeof id === 'string')
+        : [];
     default:
       return [];
   }

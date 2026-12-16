@@ -1,3 +1,4 @@
+import type { CountChallengesWon } from '../../challenges/index.js';
 import type { CountCataloguedItems } from '../../collections/index.js';
 import type { FindProfiles, GetPublicProfile } from '../../profiles/index.js';
 import type { HasCompletedSet } from '../../sets/index.js';
@@ -17,6 +18,7 @@ export class ModuleAchievementFacts implements AchievementFacts {
     private readonly sets: HasCompletedSet,
     private readonly trades: CountCompletedTrades,
     private readonly ratings: CountRatingsGiven,
+    private readonly challenges: CountChallengesWon,
   ) {}
 
   async valueOf(fact: AchievementFact, userId: string): Promise<number> {
@@ -29,6 +31,8 @@ export class ModuleAchievementFacts implements AchievementFacts {
         return this.trades.execute({ userId });
       case 'ratedTargets':
         return this.ratings.execute({ userId });
+      case 'challengesWon':
+        return this.challenges.execute({ userId });
     }
   }
 }

@@ -23,6 +23,7 @@ export interface NotificationPage {
       | 'first_trade'
       | 'trader_10'
       | 'critic_50'
+      | 'challenge_winner'
       | null;
   }>;
   nextCursor: string | null;
