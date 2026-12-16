@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { Logger, Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { APP_CONFIG, type AppConfig } from '../../config/env.schema.js';
@@ -71,10 +72,53 @@ import {
 import { DrizzleRefreshSessionRepository } from './infrastructure/persistence/drizzle-refresh-session-repository.js';
 import { DrizzleUserRepository } from './infrastructure/persistence/drizzle-user-repository.js';
 import { AuthController, COOKIE_SETTINGS } from './interface/auth.controller.js';
+import { TwoFactorController } from './interface/two-factor.controller.js';
+import { CompleteMfaLogin } from './application/complete-mfa-login.use-case.js';
+import { ConfirmTotpEnrollment } from './application/confirm-totp-enrollment.use-case.js';
+import { DisableTotp } from './application/disable-totp.use-case.js';
+import { GetTwoFactorStatus } from './application/get-two-factor-status.use-case.js';
+import { MfaChallengeIssuer } from './application/mfa-challenge-issuer.js';
+import { RecoveryCodeIssuer } from './application/recovery-code-issuer.js';
+import { RegenerateRecoveryCodes } from './application/regenerate-recovery-codes.use-case.js';
+import { SecondFactorVerifier } from './application/second-factor-verifier.js';
+import { StartTotpEnrollment } from './application/start-totp-enrollment.use-case.js';
+import { TwoFactorGuard } from './application/two-factor-guard.js';
+import {
+  RECOVERY_CODE_GENERATOR,
+  type RecoveryCodeGenerator,
+} from './application/ports/recovery-code-generator.js';
+import {
+  RECOVERY_CODE_REPOSITORY,
+  type RecoveryCodeRepository,
+} from './application/ports/recovery-code-repository.js';
+import { SECRET_CIPHER, type SecretCipher } from './application/ports/secret-cipher.js';
+import { TOTP, type Totp } from './application/ports/totp.js';
+import {
+  TOTP_FACTOR_REPOSITORY,
+  type TotpFactorRepository,
+} from './application/ports/totp-factor-repository.js';
+import { AesGcmSecretCipher } from './infrastructure/aes-gcm-secret-cipher.js';
+import { CryptoRecoveryCodeGenerator } from './infrastructure/crypto-recovery-code-generator.js';
+import { DrizzleRecoveryCodeRepository } from './infrastructure/persistence/drizzle-recovery-code-repository.js';
+import { DrizzleTotpFactorRepository } from './infrastructure/persistence/drizzle-totp-factor-repository.js';
+import { Rfc6238Totp } from './infrastructure/rfc6238-totp.js';
 import { AccessTokenGuard, RolesGuard } from './interface/auth.guards.js';
 import { MeController } from './interface/me.controller.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const TOTP_ISSUER = 'Gestocolecciones';
+/** Contadores del segundo factor, separados de los de la contraseña. */
+const MFA_THROTTLE = Symbol('MfaThrottle');
+
+function createSecretCipher(config: AppConfig): AesGcmSecretCipher {
+  if (config.MFA_ENCRYPTION_KEY) {
+    return AesGcmSecretCipher.fromBase64(config.MFA_ENCRYPTION_KEY);
+  }
+  new Logger('Identity').warn(
+    'Sin MFA_ENCRYPTION_KEY: las semillas TOTP se cifran con una clave fija de desarrollo',
+  );
+  return new AesGcmSecretCipher(createHash('sha256').update('gestocolecciones-dev-mfa').digest());
+}
 
 async function createAccessTokens(config: AppConfig): Promise<JoseAccessTokens> {
   let keys;
@@ -95,7 +139,7 @@ async function createAccessTokens(config: AppConfig): Promise<JoseAccessTokens> 
 
 /** Composición del módulo identity: aquí (y solo aquí) se enchufan adaptadores a puertos. */
 @Module({
-  controllers: [AuthController, MeController],
+  controllers: [AuthController, MeController, TwoFactorController],
   providers: [
     // Adaptadores
     {
@@ -118,6 +162,19 @@ async function createAccessTokens(config: AppConfig): Promise<JoseAccessTokens> 
       inject: [REDIS],
       useFactory: (redis: Redis) => new RedisLoginAttemptStore(redis),
     },
+    {
+      provide: TOTP_FACTOR_REPOSITORY,
+      inject: [DRIZZLE],
+      useFactory: (db: Database) => new DrizzleTotpFactorRepository(db),
+    },
+    {
+      provide: RECOVERY_CODE_REPOSITORY,
+      inject: [DRIZZLE],
+      useFactory: (db: Database) => new DrizzleRecoveryCodeRepository(db),
+    },
+    { provide: TOTP, useFactory: () => new Rfc6238Totp(TOTP_ISSUER) },
+    { provide: SECRET_CIPHER, inject: [APP_CONFIG], useFactory: createSecretCipher },
+    { provide: RECOVERY_CODE_GENERATOR, useFactory: () => new CryptoRecoveryCodeGenerator() },
     { provide: PASSWORD_HASHER, useFactory: () => new Argon2PasswordHasher() },
     { provide: JoseAccessTokens, inject: [APP_CONFIG], useFactory: createAccessTokens },
     { provide: ACCESS_TOKEN_ISSUER, useExisting: JoseAccessTokens },
@@ -197,6 +254,63 @@ async function createAccessTokens(config: AppConfig): Promise<JoseAccessTokens> 
       inject: [LOGIN_ATTEMPT_STORE],
       useFactory: (store: LoginAttemptStore) => new LoginThrottle(store),
     },
+    {
+      provide: MFA_THROTTLE,
+      inject: [LOGIN_ATTEMPT_STORE],
+      useFactory: (store: LoginAttemptStore) => new LoginThrottle(store, 'mfa:'),
+    },
+    {
+      provide: SecondFactorVerifier,
+      inject: [
+        TOTP_FACTOR_REPOSITORY,
+        RECOVERY_CODE_REPOSITORY,
+        TOTP,
+        SECRET_CIPHER,
+        OPAQUE_TOKEN_GENERATOR,
+        CLOCK,
+      ],
+      useFactory: (
+        factors: TotpFactorRepository,
+        codes: RecoveryCodeRepository,
+        totp: Totp,
+        cipher: SecretCipher,
+        generator: OpaqueTokenGenerator,
+        clock: Clock,
+      ) => new SecondFactorVerifier(factors, codes, totp, cipher, generator, clock),
+    },
+    {
+      provide: TwoFactorGuard,
+      inject: [SecondFactorVerifier, MFA_THROTTLE],
+      useFactory: (verifier: SecondFactorVerifier, throttle: LoginThrottle) =>
+        new TwoFactorGuard(verifier, throttle),
+    },
+    {
+      provide: RecoveryCodeIssuer,
+      inject: [RECOVERY_CODE_REPOSITORY, RECOVERY_CODE_GENERATOR, OPAQUE_TOKEN_GENERATOR, CLOCK],
+      useFactory: (
+        codes: RecoveryCodeRepository,
+        codeGenerator: RecoveryCodeGenerator,
+        generator: OpaqueTokenGenerator,
+        clock: Clock,
+      ) => new RecoveryCodeIssuer(codes, codeGenerator, generator, clock),
+    },
+    {
+      provide: MfaChallengeIssuer,
+      inject: [
+        TOTP_FACTOR_REPOSITORY,
+        ACCOUNT_TOKEN_REPOSITORY,
+        OPAQUE_TOKEN_GENERATOR,
+        ID_GENERATOR,
+        CLOCK,
+      ],
+      useFactory: (
+        factors: TotpFactorRepository,
+        tokens: AccountTokenRepository,
+        generator: OpaqueTokenGenerator,
+        ids: IdGenerator,
+        clock: Clock,
+      ) => new MfaChallengeIssuer(factors, tokens, generator, ids, clock),
+    },
     // Casos de uso
     {
       provide: RegisterUser,
@@ -237,13 +351,106 @@ async function createAccessTokens(config: AppConfig): Promise<JoseAccessTokens> 
     },
     {
       provide: LogIn,
-      inject: [USER_REPOSITORY, PASSWORD_HASHER, SessionIssuer, LoginThrottle],
+      inject: [USER_REPOSITORY, PASSWORD_HASHER, SessionIssuer, LoginThrottle, MfaChallengeIssuer],
       useFactory: (
         users: UserRepository,
         hasher: PasswordHasher,
         sessions: SessionIssuer,
         throttle: LoginThrottle,
-      ) => new LogIn(users, hasher, sessions, throttle),
+        mfa: MfaChallengeIssuer,
+      ) => new LogIn(users, hasher, sessions, throttle, mfa),
+    },
+    {
+      provide: CompleteMfaLogin,
+      inject: [
+        ACCOUNT_TOKEN_REPOSITORY,
+        USER_REPOSITORY,
+        OPAQUE_TOKEN_GENERATOR,
+        TwoFactorGuard,
+        SessionIssuer,
+        CLOCK,
+      ],
+      useFactory: (
+        tokens: AccountTokenRepository,
+        users: UserRepository,
+        generator: OpaqueTokenGenerator,
+        twoFactor: TwoFactorGuard,
+        sessions: SessionIssuer,
+        clock: Clock,
+      ) => new CompleteMfaLogin(tokens, users, generator, twoFactor, sessions, clock),
+    },
+    {
+      provide: GetTwoFactorStatus,
+      inject: [TOTP_FACTOR_REPOSITORY, RECOVERY_CODE_REPOSITORY],
+      useFactory: (factors: TotpFactorRepository, codes: RecoveryCodeRepository) =>
+        new GetTwoFactorStatus(factors, codes),
+    },
+    {
+      provide: StartTotpEnrollment,
+      inject: [
+        USER_REPOSITORY,
+        PASSWORD_HASHER,
+        TOTP_FACTOR_REPOSITORY,
+        TOTP,
+        SECRET_CIPHER,
+        CLOCK,
+      ],
+      useFactory: (
+        users: UserRepository,
+        hasher: PasswordHasher,
+        factors: TotpFactorRepository,
+        totp: Totp,
+        cipher: SecretCipher,
+        clock: Clock,
+      ) => new StartTotpEnrollment(users, hasher, factors, totp, cipher, clock),
+    },
+    {
+      provide: ConfirmTotpEnrollment,
+      inject: [
+        USER_REPOSITORY,
+        TOTP_FACTOR_REPOSITORY,
+        TOTP,
+        SECRET_CIPHER,
+        RecoveryCodeIssuer,
+        ACCOUNT_MAILER,
+        CLOCK,
+      ],
+      useFactory: (
+        users: UserRepository,
+        factors: TotpFactorRepository,
+        totp: Totp,
+        cipher: SecretCipher,
+        codes: RecoveryCodeIssuer,
+        mailer: AccountMailer,
+        clock: Clock,
+      ) => new ConfirmTotpEnrollment(users, factors, totp, cipher, codes, mailer, clock),
+    },
+    {
+      provide: DisableTotp,
+      inject: [
+        USER_REPOSITORY,
+        TOTP_FACTOR_REPOSITORY,
+        RECOVERY_CODE_REPOSITORY,
+        TwoFactorGuard,
+        ACCOUNT_MAILER,
+      ],
+      useFactory: (
+        users: UserRepository,
+        factors: TotpFactorRepository,
+        codes: RecoveryCodeRepository,
+        twoFactor: TwoFactorGuard,
+        mailer: AccountMailer,
+      ) => new DisableTotp(users, factors, codes, twoFactor, mailer),
+    },
+    {
+      provide: RegenerateRecoveryCodes,
+      inject: [USER_REPOSITORY, TOTP_FACTOR_REPOSITORY, TwoFactorGuard, RecoveryCodeIssuer],
+      useFactory: (
+        users: UserRepository,
+        factors: TotpFactorRepository,
+        twoFactor: TwoFactorGuard,
+        codes: RecoveryCodeIssuer,
+      ) => new RegenerateRecoveryCodes(users, factors, twoFactor, codes),
     },
     {
       provide: RefreshUserSession,

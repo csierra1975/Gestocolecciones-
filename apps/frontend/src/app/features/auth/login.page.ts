@@ -27,8 +27,15 @@ import { AuthCardComponent } from './ui/auth-card.component';
   ],
   providers: [AuthFlowStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: `
+    .mfa-hint {
+      margin: 0 0 1rem;
+    }
+  `,
   template: `
-    <app-auth-card [heading]="'auth.login.title' | transloco">
+    <app-auth-card
+      [heading]="(flow.mfaToken() ? 'auth.login.mfa.title' : 'auth.login.title') | transloco"
+    >
       <div aria-live="polite">
         @if (flow.errorCode(); as code) {
           <p-message severity="error" styleClass="form-message">
@@ -48,51 +55,102 @@ import { AuthCardComponent } from './ui/auth-card.component';
         }
       </div>
 
-      <form class="form-stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-        <div class="form-field">
-          <label for="login-email">{{ 'auth.fields.email' | transloco }}</label>
-          <input
-            pInputText
-            id="login-email"
-            type="email"
-            formControlName="email"
-            autocomplete="email"
+      @if (flow.mfaToken()) {
+        <p class="mfa-hint">
+          {{
+            (useRecoveryCode() ? 'auth.login.mfa.recoveryHint' : 'auth.login.mfa.hint') | transloco
+          }}
+        </p>
+        <form class="form-stack" [formGroup]="mfaForm" (ngSubmit)="submitCode()" novalidate>
+          <div class="form-field">
+            <label for="login-code">{{
+              (useRecoveryCode() ? 'auth.login.mfa.recoveryCode' : 'auth.login.mfa.code')
+                | transloco
+            }}</label>
+            <input
+              pInputText
+              id="login-code"
+              formControlName="code"
+              autocomplete="one-time-code"
+              [attr.inputmode]="useRecoveryCode() ? 'text' : 'numeric'"
+              [attr.maxlength]="useRecoveryCode() ? 32 : 6"
+              [fluid]="true"
+              [attr.aria-invalid]="codeError() !== null"
+              [attr.aria-describedby]="codeError() ? 'login-code-error' : null"
+            />
+            @if (codeError(); as key) {
+              <app-field-error id="login-code-error" [messageKey]="key" />
+            }
+          </div>
+          <p-button
+            type="submit"
+            [label]="'auth.login.mfa.submit' | transloco"
+            [loading]="flow.pending()"
             [fluid]="true"
-            [attr.aria-invalid]="emailError() !== null"
-            [attr.aria-describedby]="emailError() ? 'login-email-error' : null"
           />
-          @if (emailError(); as key) {
-            <app-field-error id="login-email-error" [messageKey]="key" />
-          }
+        </form>
+        <div class="form-links">
+          <p-button
+            [label]="
+              (useRecoveryCode() ? 'auth.login.mfa.useApp' : 'auth.login.mfa.useRecovery')
+                | transloco
+            "
+            [link]="true"
+            (onClick)="toggleRecoveryCode()"
+          />
+          <p-button
+            [label]="'auth.login.mfa.back' | transloco"
+            [link]="true"
+            (onClick)="backToPassword()"
+          />
         </div>
+      } @else {
+        <form class="form-stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div class="form-field">
+            <label for="login-email">{{ 'auth.fields.email' | transloco }}</label>
+            <input
+              pInputText
+              id="login-email"
+              type="email"
+              formControlName="email"
+              autocomplete="email"
+              [fluid]="true"
+              [attr.aria-invalid]="emailError() !== null"
+              [attr.aria-describedby]="emailError() ? 'login-email-error' : null"
+            />
+            @if (emailError(); as key) {
+              <app-field-error id="login-email-error" [messageKey]="key" />
+            }
+          </div>
 
-        <div class="form-field">
-          <label for="login-password">{{ 'auth.fields.password' | transloco }}</label>
-          <p-password
-            inputId="login-password"
-            formControlName="password"
-            autocomplete="current-password"
-            [feedback]="false"
-            [toggleMask]="true"
+          <div class="form-field">
+            <label for="login-password">{{ 'auth.fields.password' | transloco }}</label>
+            <p-password
+              inputId="login-password"
+              formControlName="password"
+              autocomplete="current-password"
+              [feedback]="false"
+              [toggleMask]="true"
+              [fluid]="true"
+            />
+            @if (passwordError(); as key) {
+              <app-field-error id="login-password-error" [messageKey]="key" />
+            }
+          </div>
+
+          <p-button
+            type="submit"
+            [label]="'auth.login.submit' | transloco"
+            [loading]="flow.pending()"
             [fluid]="true"
           />
-          @if (passwordError(); as key) {
-            <app-field-error id="login-password-error" [messageKey]="key" />
-          }
-        </div>
+        </form>
 
-        <p-button
-          type="submit"
-          [label]="'auth.login.submit' | transloco"
-          [loading]="flow.pending()"
-          [fluid]="true"
-        />
-      </form>
-
-      <nav class="form-links" [attr.aria-label]="'auth.links' | transloco">
-        <a routerLink="/auth/forgot-password">{{ 'auth.login.forgot' | transloco }}</a>
-        <a routerLink="/auth/register">{{ 'auth.login.register' | transloco }}</a>
-      </nav>
+        <nav class="form-links" [attr.aria-label]="'auth.links' | transloco">
+          <a routerLink="/auth/forgot-password">{{ 'auth.login.forgot' | transloco }}</a>
+          <a routerLink="/auth/register">{{ 'auth.login.register' | transloco }}</a>
+        </nav>
+      }
     </app-auth-card>
   `,
 })
@@ -105,10 +163,14 @@ export class LoginPage {
   protected readonly errorKey = errorKey;
   private readonly submitted = signal(false);
 
-  protected readonly form = inject(NonNullableFormBuilder).group({
+  private readonly formBuilder = inject(NonNullableFormBuilder);
+  protected readonly form = this.formBuilder.group({
     email: ['', [required, email]],
     password: ['', required],
   });
+  protected readonly mfaForm = this.formBuilder.group({ code: ['', required] });
+  protected readonly useRecoveryCode = signal(false);
+  private readonly codeSubmitted = signal(false);
 
   protected emailError(): string | null {
     return fieldErrorKey(this.form.controls.email, this.submitted(), undefined);
@@ -118,15 +180,49 @@ export class LoginPage {
     return fieldErrorKey(this.form.controls.password, this.submitted(), undefined);
   }
 
+  protected codeError(): string | null {
+    return fieldErrorKey(this.mfaForm.controls.code, this.codeSubmitted(), undefined);
+  }
+
   async submit(): Promise<void> {
     this.submitted.set(true);
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
-    if (await this.flow.logIn(this.form.getRawValue())) {
+    const outcome = await this.flow.logIn(this.form.getRawValue());
+    if (outcome === 'session') {
       await this.router.navigateByUrl(safeReturnUrl(this.returnUrl()));
+    } else if (outcome === 'mfa') {
+      this.form.controls.password.reset();
+      this.submitted.set(false);
     }
+  }
+
+  async submitCode(): Promise<void> {
+    this.codeSubmitted.set(true);
+    if (this.mfaForm.invalid) {
+      this.mfaForm.markAllAsTouched();
+      return;
+    }
+    if (await this.flow.completeMfa(this.mfaForm.controls.code.value)) {
+      await this.router.navigateByUrl(safeReturnUrl(this.returnUrl()));
+    } else {
+      this.mfaForm.controls.code.reset();
+      this.codeSubmitted.set(false);
+    }
+  }
+
+  protected toggleRecoveryCode(): void {
+    this.useRecoveryCode.update((value) => !value);
+    this.mfaForm.controls.code.reset();
+  }
+
+  protected backToPassword(): void {
+    this.flow.reset();
+    this.useRecoveryCode.set(false);
+    this.mfaForm.reset();
+    this.codeSubmitted.set(false);
   }
 
   async resendVerification(): Promise<void> {

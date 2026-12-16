@@ -19,7 +19,14 @@ const FAILURE_WINDOW_MS = 24 * 60 * 60 * 1000;
  * (normalizado), exista o no: así el bloqueo no revela qué emails tienen cuenta.
  */
 export class LoginThrottle {
-  constructor(private readonly store: LoginAttemptStore) {}
+  /**
+   * `scope` separa contadores: el segundo factor lleva los suyos para que acertar la
+   * contraseña (que limpia la cuenta) no reinicie los intentos de adivinar el código.
+   */
+  constructor(
+    private readonly store: LoginAttemptStore,
+    private readonly scope = '',
+  ) {}
 
   async retryAfterMs(attempt: LoginAttempt): Promise<number> {
     const waits = await Promise.all(this.keys(attempt).map(([key]) => this.store.lockedForMs(key)));
@@ -38,13 +45,15 @@ export class LoginThrottle {
 
   /** Un acierto limpia la cuenta, no la IP: si no, bastaría una cuenta propia para seguir. */
   async recordSuccess(attempt: LoginAttempt): Promise<void> {
-    await this.store.clear(accountKey(attempt.email));
+    await this.store.clear(this.scope + accountKey(attempt.email));
   }
 
   private keys(attempt: LoginAttempt): [string, LockoutPolicy][] {
-    const keys: [string, LockoutPolicy][] = [[accountKey(attempt.email), ACCOUNT_LOCKOUT]];
+    const keys: [string, LockoutPolicy][] = [
+      [this.scope + accountKey(attempt.email), ACCOUNT_LOCKOUT],
+    ];
     if (attempt.ip) {
-      keys.push([`ip:${attempt.ip}`, IP_LOCKOUT]);
+      keys.push([`${this.scope}ip:${attempt.ip}`, IP_LOCKOUT]);
     }
     return keys;
   }

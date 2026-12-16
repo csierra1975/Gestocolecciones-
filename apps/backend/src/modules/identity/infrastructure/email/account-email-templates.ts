@@ -10,6 +10,8 @@ interface Templates {
   alreadyRegistered(loginLink: string, resetLink: string): AccountEmailContent;
   passwordReset(link: string): AccountEmailContent;
   passwordChanged(resetLink: string): AccountEmailContent;
+  twoFactorEnabled(securityLink: string): AccountEmailContent;
+  twoFactorDisabled(securityLink: string): AccountEmailContent;
 }
 
 /** Plantillas de los emails de cuenta por idioma (texto plano, sin HTML que sanear). */
@@ -57,6 +59,27 @@ export const ACCOUNT_EMAIL_TEMPLATES: Record<Locale, Templates> = {
         `Si no has sido tú, restablécela cuanto antes en ${resetLink}.`,
       ].join('\n'),
     }),
+    twoFactorEnabled: (securityLink) => ({
+      subject: 'Has activado la verificación en dos pasos',
+      text: [
+        'Hola:',
+        '',
+        'Desde ahora, para entrar en tu cuenta de Gestocolecciones te pediremos también un código de tu app de autenticación.',
+        'Guarda los códigos de recuperación en un lugar seguro: son la forma de entrar si pierdes el móvil.',
+        '',
+        `Si no has sido tú, cambia tu contraseña y revisa la seguridad de tu cuenta en ${securityLink}.`,
+      ].join('\n'),
+    }),
+    twoFactorDisabled: (securityLink) => ({
+      subject: 'Has desactivado la verificación en dos pasos',
+      text: [
+        'Hola:',
+        '',
+        'La verificación en dos pasos de tu cuenta de Gestocolecciones está desactivada y los códigos de recuperación ya no sirven.',
+        '',
+        `Si no has sido tú, cambia tu contraseña y vuelve a activarla en ${securityLink}.`,
+      ].join('\n'),
+    }),
   },
   en: {
     emailVerification: (link) => ({
@@ -99,6 +122,27 @@ export const ACCOUNT_EMAIL_TEMPLATES: Record<Locale, Templates> = {
         '',
         'Your account password has just changed and every open session has been signed out.',
         `If it wasn't you, reset it right away at ${resetLink}.`,
+      ].join('\n'),
+    }),
+    twoFactorEnabled: (securityLink) => ({
+      subject: 'Two-step verification is on',
+      text: [
+        'Hi,',
+        '',
+        'From now on, signing in to your Gestocolecciones account will also ask for a code from your authenticator app.',
+        'Keep your recovery codes somewhere safe: they let you in if you lose your phone.',
+        '',
+        `If it wasn't you, change your password and review your account security at ${securityLink}.`,
+      ].join('\n'),
+    }),
+    twoFactorDisabled: (securityLink) => ({
+      subject: 'Two-step verification is off',
+      text: [
+        'Hi,',
+        '',
+        'Two-step verification on your Gestocolecciones account is off and your recovery codes no longer work.',
+        '',
+        `If it wasn't you, change your password and turn it back on at ${securityLink}.`,
       ].join('\n'),
     }),
   },

@@ -2,6 +2,13 @@ import {
   currentUserSchema,
   forgotPasswordRequestSchema,
   loginRequestSchema,
+  loginResponseSchema,
+  mfaLoginRequestSchema,
+  recoveryCodesResponseSchema,
+  totpSetupRequestSchema,
+  totpSetupResponseSchema,
+  twoFactorCodeRequestSchema,
+  twoFactorStatusSchema,
   registerRequestSchema,
   resendVerificationRequestSchema,
   resetPasswordRequestSchema,
@@ -14,6 +21,11 @@ import { REFRESH_COOKIE } from './session-cookies.js';
 
 const session = { name: 'SessionResponse', schema: sessionResponseSchema };
 const sessionCookies = [REFRESH_COOKIE, XSRF_COOKIE];
+const CODE_BODY = { name: 'TwoFactorCodeRequest', schema: twoFactorCodeRequestSchema };
+const RECOVERY_CODES = {
+  description: 'Códigos de recuperación (solo se muestran esta vez)',
+  body: { name: 'RecoveryCodesResponse', schema: recoveryCodesResponseSchema },
+};
 
 /** Contrato OpenAPI de AuthController y MeController. */
 export const IDENTITY_OPERATIONS: readonly ApiOperation[] = [
@@ -81,9 +93,27 @@ export const IDENTITY_OPERATIONS: readonly ApiOperation[] = [
     auth: 'none',
     requestBody: { name: 'LoginRequest', schema: loginRequestSchema },
     responses: {
-      200: { description: 'Sesión iniciada', body: session, setsCookies: sessionCookies },
+      200: {
+        description:
+          'Sesión iniciada o, con verificación en dos pasos, el reto para POST /auth/login/mfa',
+        body: { name: 'LoginResponse', schema: loginResponseSchema },
+        setsCookies: sessionCookies,
+      },
     },
     errors: [400, 401, 403, 429],
+  },
+  {
+    method: 'post',
+    path: '/auth/login/mfa',
+    operationId: 'loginMfa',
+    tag: 'Auth',
+    summary: 'Completa el login con un código TOTP o de recuperación',
+    auth: 'none',
+    requestBody: { name: 'MfaLoginRequest', schema: mfaLoginRequestSchema },
+    responses: {
+      200: { description: 'Sesión iniciada', body: session, setsCookies: sessionCookies },
+    },
+    errors: [400, 401, 429],
   },
   {
     method: 'post',
@@ -118,5 +148,69 @@ export const IDENTITY_OPERATIONS: readonly ApiOperation[] = [
       200: { description: 'Cuenta', body: { name: 'CurrentUser', schema: currentUserSchema } },
     },
     errors: [401, 404, 429],
+  },
+  {
+    method: 'get',
+    path: '/me/two-factor',
+    operationId: 'getTwoFactorStatus',
+    tag: 'Me',
+    summary: 'Estado de la verificación en dos pasos',
+    auth: 'bearer',
+    responses: {
+      200: {
+        description: 'Estado',
+        body: { name: 'TwoFactorStatus', schema: twoFactorStatusSchema },
+      },
+    },
+    errors: [401, 429],
+  },
+  {
+    method: 'post',
+    path: '/me/two-factor/totp/setup',
+    operationId: 'startTotpSetup',
+    tag: 'Me',
+    summary: 'Genera un secreto TOTP pendiente de confirmar (pide la contraseña)',
+    auth: 'bearer',
+    requestBody: { name: 'TotpSetupRequest', schema: totpSetupRequestSchema },
+    responses: {
+      200: {
+        description: 'Secreto y URI para el QR',
+        body: { name: 'TotpSetupResponse', schema: totpSetupResponseSchema },
+      },
+    },
+    errors: [400, 401, 404, 409, 429],
+  },
+  {
+    method: 'post',
+    path: '/me/two-factor/totp/confirm',
+    operationId: 'confirmTotpSetup',
+    tag: 'Me',
+    summary: 'Activa TOTP con un primer código y entrega los códigos de recuperación',
+    auth: 'bearer',
+    requestBody: CODE_BODY,
+    responses: { 200: RECOVERY_CODES },
+    errors: [400, 401, 409, 429],
+  },
+  {
+    method: 'post',
+    path: '/me/two-factor/totp/disable',
+    operationId: 'disableTotp',
+    tag: 'Me',
+    summary: 'Desactiva la verificación en dos pasos (pide un código)',
+    auth: 'bearer',
+    requestBody: CODE_BODY,
+    responses: { 204: { description: 'Desactivada' } },
+    errors: [400, 401, 404, 409, 429],
+  },
+  {
+    method: 'post',
+    path: '/me/two-factor/recovery-codes',
+    operationId: 'regenerateRecoveryCodes',
+    tag: 'Me',
+    summary: 'Sustituye los códigos de recuperación (pide un código)',
+    auth: 'bearer',
+    requestBody: CODE_BODY,
+    responses: { 200: RECOVERY_CODES },
+    errors: [400, 401, 404, 409, 429],
   },
 ];

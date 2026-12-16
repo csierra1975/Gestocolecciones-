@@ -1,6 +1,6 @@
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { firstValueFrom, type Observable } from 'rxjs';
+import { firstValueFrom, tap, type Observable } from 'rxjs';
 import { ApiError } from '../../core/http/api-error';
 import type { ForgotPasswordRequest } from '../../data-access/api/generated/models/forgot-password-request';
 import type { LoginRequest } from '../../data-access/api/generated/models/login-request';
@@ -9,7 +9,7 @@ import type { ResendVerificationRequest } from '../../data-access/api/generated/
 import type { ResetPasswordRequest } from '../../data-access/api/generated/models/reset-password-request';
 import type { VerifyEmailRequest } from '../../data-access/api/generated/models/verify-email-request';
 import { AuthService } from '../../data-access/api/generated/services/auth.service';
-import { AuthSessionService } from '../../data-access/auth/auth-session.service';
+import { AuthSessionService, isMfaChallenge } from '../../data-access/auth/auth-session.service';
 
 export type FlowStatus = 'idle' | 'pending' | 'done' | 'error';
 
@@ -18,9 +18,19 @@ interface AuthFlowState {
   error: ApiError | null;
   /** Se ha (re)enviado el email de verificación desde la propia pantalla. */
   verificationResent: boolean;
+  /** Reto del segundo paso del login, mientras se espera el código (ADR 063). */
+  mfaToken: string | null;
 }
 
-const initialState: AuthFlowState = { status: 'idle', error: null, verificationResent: false };
+const initialState: AuthFlowState = {
+  status: 'idle',
+  error: null,
+  verificationResent: false,
+  mfaToken: null,
+};
+
+/** Cómo acaba el primer paso del login. */
+export type LogInOutcome = 'session' | 'mfa' | 'failed';
 
 /**
  * Estado de una pantalla de autenticación. Se provee en cada página, así que cada una
@@ -47,12 +57,42 @@ export const AuthFlowStore = signalStore(
       } catch (error) {
         const apiError = error instanceof ApiError ? error : new ApiError(0, 'unexpected_error');
         patchState(store, { status: 'error', error: apiError });
+        if (apiError.code === 'mfa_challenge_expired') {
+          // Caducado o ya usado: hay que volver a escribir la contraseña.
+          patchState(store, { mfaToken: null });
+        }
         return false;
       }
     }
 
     return {
-      logIn: (body: LoginRequest) => run(() => session.logIn(body)),
+      async logIn(body: LoginRequest): Promise<LogInOutcome> {
+        patchState(store, { mfaToken: null });
+        const done = await run(() =>
+          session.logIn(body).pipe(
+            tap((response) => {
+              if (isMfaChallenge(response)) {
+                patchState(store, { mfaToken: response.mfaToken });
+              }
+            }),
+          ),
+        );
+        if (!done) {
+          return 'failed';
+        }
+        if (store.mfaToken() !== null) {
+          patchState(store, { status: 'idle' });
+          return 'mfa';
+        }
+        return 'session';
+      },
+      /** Segundo paso del login con un código TOTP o de recuperación. */
+      completeMfa(code: string): Promise<boolean> {
+        const mfaToken = store.mfaToken();
+        return mfaToken === null
+          ? Promise.resolve(false)
+          : run(() => session.completeMfa({ mfaToken, code }));
+      },
       register: (body: RegisterRequest) => run(() => api.register({ body })),
       verifyEmail: (body: VerifyEmailRequest) => run(() => api.verifyEmail({ body })),
       requestVerificationEmail: (body: ResendVerificationRequest) =>

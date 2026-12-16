@@ -2,12 +2,15 @@ import { Body, Controller, HttpCode, HttpStatus, Inject, Post, Req, Res } from '
 import {
   forgotPasswordRequestSchema,
   loginRequestSchema,
+  mfaLoginRequestSchema,
   resetPasswordRequestSchema,
   registerRequestSchema,
   resendVerificationRequestSchema,
   verifyEmailRequestSchema,
   type ForgotPasswordRequest,
   type LoginRequest,
+  type LoginResponse,
+  type MfaLoginRequest,
   type ResetPasswordRequest,
   type ResendVerificationRequest,
   type SessionResponse,
@@ -19,6 +22,7 @@ import { Public } from '../../../shared-kernel/interface/http/auth-context.js';
 import { unwrapOrThrow } from '../../../shared-kernel/interface/http/domain-exception.js';
 import { RateLimit } from '../../../shared-kernel/interface/http/rate-limit.js';
 import { ZodValidationPipe } from '../../../shared-kernel/interface/http/zod-validation.pipe.js';
+import { CompleteMfaLogin } from '../application/complete-mfa-login.use-case.js';
 import { LogIn } from '../application/log-in.use-case.js';
 import { LogOut } from '../application/log-out.use-case.js';
 import { RefreshUserSession } from '../application/refresh-session.use-case.js';
@@ -28,7 +32,7 @@ import { ResetPassword } from '../application/reset-password.use-case.js';
 import { ResendEmailVerification } from '../application/resend-email-verification.use-case.js';
 import { VerifyEmail } from '../application/verify-email.use-case.js';
 import type { SessionClient } from '../domain/refresh-session.js';
-import { toSessionResponse } from './session.mapper.js';
+import { toMfaChallengeResponse, toSessionResponse } from './session.mapper.js';
 import {
   assertCsrf,
   clearSessionCookies,
@@ -48,6 +52,7 @@ export class AuthController {
     @Inject(VerifyEmail) private readonly verifyEmail: VerifyEmail,
     @Inject(ResendEmailVerification) private readonly resendVerification: ResendEmailVerification,
     @Inject(LogIn) private readonly logIn: LogIn,
+    @Inject(CompleteMfaLogin) private readonly completeMfaLogin: CompleteMfaLogin,
     @Inject(RefreshUserSession) private readonly refreshSession: RefreshUserSession,
     @Inject(LogOut) private readonly logOut: LogOut,
     @Inject(RequestPasswordReset) private readonly requestPasswordReset: RequestPasswordReset,
@@ -117,8 +122,27 @@ export class AuthController {
     @Body(new ZodValidationPipe(loginRequestSchema)) body: LoginRequest,
     @Req() request: FastifyRequest,
     @Res({ passthrough: true }) reply: FastifyReply,
+  ): Promise<LoginResponse> {
+    const outcome = unwrapOrThrow(await this.logIn.execute({ ...body, client: client(request) }));
+    if (outcome.kind === 'mfa_required') {
+      return toMfaChallengeResponse(outcome.challenge);
+    }
+    const { tokens } = outcome;
+    setSessionCookies(reply, tokens.refreshToken, tokens.refreshTokenExpiresAt, this.cookies);
+    return toSessionResponse(tokens);
+  }
+
+  @Post('login/mfa')
+  @RateLimit({ name: 'login-mfa', limit: 10, windowSeconds: 60 })
+  @HttpCode(HttpStatus.OK)
+  async loginMfa(
+    @Body(new ZodValidationPipe(mfaLoginRequestSchema)) body: MfaLoginRequest,
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
   ): Promise<SessionResponse> {
-    const tokens = unwrapOrThrow(await this.logIn.execute({ ...body, client: client(request) }));
+    const tokens = unwrapOrThrow(
+      await this.completeMfaLogin.execute({ ...body, client: client(request) }),
+    );
     setSessionCookies(reply, tokens.refreshToken, tokens.refreshTokenExpiresAt, this.cookies);
     return toSessionResponse(tokens);
   }

@@ -16,6 +16,7 @@ x-api-environment: &api-environment
   MAIL_FROM: ${MAIL_FROM:?Define MAIL_FROM}
   JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY:?Define JWT_PRIVATE_KEY}
   JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:?Define JWT_PUBLIC_KEY}
+  MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:?Define MFA_ENCRYPTION_KEY}
   # Saltos de proxy delante de la API: el nginx de la web (1) más el balanceador que haya delante.
   TRUST_PROXY: ${TRUST_PROXY:-1}
   COOKIE_SECURE: ${COOKIE_SECURE:-true}

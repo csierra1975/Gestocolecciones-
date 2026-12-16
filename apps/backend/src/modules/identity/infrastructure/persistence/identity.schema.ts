@@ -1,5 +1,15 @@
 import { sql } from 'drizzle-orm';
-import { check, customType, index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import {
+  bigint,
+  check,
+  customType,
+  index,
+  pgTable,
+  text,
+  primaryKey,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core';
 
 /** Texto insensible a mayúsculas (extensión citext de PostgreSQL). */
 const citext = customType<{ data: string }>({ dataType: () => 'citext' });
@@ -26,7 +36,7 @@ export const users = pgTable(
 
 export type UserRow = typeof users.$inferSelect;
 
-/** Tokens de un solo uso (verificación de email y reset). Solo se guarda su hash. */
+/** Tokens de un solo uso (verificación de email, reset y reto del segundo factor). Solo su hash. */
 export const accountTokens = pgTable(
   'account_tokens',
   {
@@ -44,7 +54,7 @@ export const accountTokens = pgTable(
     index('account_tokens_user_purpose_idx').on(table.userId, table.purpose),
     check(
       'account_tokens_purpose_check',
-      sql`${table.purpose} in ('email_verification', 'password_reset')`,
+      sql`${table.purpose} in ('email_verification', 'password_reset', 'mfa_challenge')`,
     ),
   ],
 );
@@ -75,3 +85,30 @@ export const refreshTokens = pgTable(
 );
 
 export type RefreshTokenRow = typeof refreshTokens.$inferSelect;
+
+/** Segundo factor TOTP: uno por usuario, con la semilla cifrada (ADR 063). */
+export const userTotpFactors = pgTable('user_totp_factors', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  secretCiphertext: text('secret_ciphertext').notNull(),
+  confirmedAt: timestamp('confirmed_at', { withTimezone: true }),
+  lastUsedStep: bigint('last_used_step', { mode: 'number' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+});
+
+export type UserTotpFactorRow = typeof userTotpFactors.$inferSelect;
+
+/** Códigos de recuperación del segundo factor (solo el hash). */
+export const userRecoveryCodes = pgTable(
+  'user_recovery_codes',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    codeHash: text('code_hash').notNull(),
+    usedAt: timestamp('used_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.codeHash] })],
+);

@@ -14,6 +14,9 @@ import { completeReset } from '../fn/auth/complete-reset';
 import { CompleteReset$Params } from '../fn/auth/complete-reset';
 import { login } from '../fn/auth/login';
 import { Login$Params } from '../fn/auth/login';
+import { loginMfa } from '../fn/auth/login-mfa';
+import { LoginMfa$Params } from '../fn/auth/login-mfa';
+import { LoginResponse } from '../models/login-response';
 import { logout } from '../fn/auth/logout';
 import { Logout$Params } from '../fn/auth/logout';
 import { refreshSession } from '../fn/auth/refresh-session';
@@ -50,7 +53,7 @@ export class AuthService extends BaseService {
   login$Response(
     params: Login$Params,
     context?: HttpContext,
-  ): Observable<StrictHttpResponse<SessionResponse>> {
+  ): Observable<StrictHttpResponse<LoginResponse>> {
     const obs = login(this.http, this.rootUrl, params, context);
     return obs;
   }
@@ -65,8 +68,44 @@ export class AuthService extends BaseService {
    *
    * This method sends `application/json` and handles request body of type `application/json`.
    */
-  login(params: Login$Params, context?: HttpContext): Observable<SessionResponse> {
+  login(params: Login$Params, context?: HttpContext): Observable<LoginResponse> {
     const resp = this.login$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<LoginResponse>): LoginResponse => r.body));
+  }
+
+  /** Path part for operation `loginMfa()` */
+  static readonly LoginMfaPath = '/auth/login/mfa';
+
+  /**
+   * Completa el login con un código TOTP o de recuperación.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `loginMfa()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  loginMfa$Response(
+    params: LoginMfa$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<SessionResponse>> {
+    const obs = loginMfa(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Completa el login con un código TOTP o de recuperación.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `loginMfa$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  loginMfa(params: LoginMfa$Params, context?: HttpContext): Observable<SessionResponse> {
+    const resp = this.loginMfa$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<SessionResponse>): SessionResponse => r.body));
   }
 

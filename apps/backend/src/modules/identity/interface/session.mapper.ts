@@ -1,4 +1,9 @@
-import type { CurrentUser, SessionResponse } from '@gestocolecciones/contracts';
+import type {
+  CurrentUser,
+  MfaChallengeResponse,
+  SessionResponse,
+} from '@gestocolecciones/contracts';
+import type { MfaChallenge } from '../application/mfa-challenge-issuer.js';
 import type { SessionTokens, SessionUser } from '../application/session-issuer.js';
 
 export const toCurrentUserDto = (user: SessionUser): CurrentUser => ({
@@ -14,4 +19,10 @@ export const toSessionResponse = (tokens: SessionTokens): SessionResponse => ({
   tokenType: 'Bearer',
   expiresAt: tokens.accessTokenExpiresAt.toISOString(),
   user: toCurrentUserDto(tokens.user),
+});
+
+export const toMfaChallengeResponse = (challenge: MfaChallenge): MfaChallengeResponse => ({
+  mfaRequired: true,
+  mfaToken: challenge.mfaToken,
+  expiresAt: challenge.expiresAt.toISOString(),
 });

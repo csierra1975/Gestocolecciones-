@@ -11,6 +11,7 @@ export const ACCOUNT_LINKS = {
   verifyEmail: '/auth/verify-email',
   forgotPassword: '/auth/forgot-password',
   resetPassword: '/auth/reset-password',
+  security: '/account/security',
 } as const;
 
 /** Compone los emails de cuenta con la plantilla del idioma y los envía. */
@@ -49,6 +50,20 @@ export class TemplatedAccountMailer implements AccountMailer {
   async sendPasswordChanged(to: AccountEmailRecipient): Promise<void> {
     const content = ACCOUNT_EMAIL_TEMPLATES[to.locale].passwordChanged(
       this.link(ACCOUNT_LINKS.forgotPassword),
+    );
+    await this.sender.send({ to: to.email.value, ...content });
+  }
+
+  async sendTwoFactorEnabled(to: AccountEmailRecipient): Promise<void> {
+    const content = ACCOUNT_EMAIL_TEMPLATES[to.locale].twoFactorEnabled(
+      this.link(ACCOUNT_LINKS.security),
+    );
+    await this.sender.send({ to: to.email.value, ...content });
+  }
+
+  async sendTwoFactorDisabled(to: AccountEmailRecipient): Promise<void> {
+    const content = ACCOUNT_EMAIL_TEMPLATES[to.locale].twoFactorDisabled(
+      this.link(ACCOUNT_LINKS.security),
     );
     await this.sender.send({ to: to.email.value, ...content });
   }

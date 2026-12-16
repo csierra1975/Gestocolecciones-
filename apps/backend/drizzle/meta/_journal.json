@@ -274,6 +274,13 @@
       "when": 1797426430944,
       "tag": "0038_market_value",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1797429683651,
+      "tag": "0039_two_factor",
+      "breakpoints": true
     }
   ]
 }

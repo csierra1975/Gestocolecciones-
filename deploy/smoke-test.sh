@@ -35,6 +35,7 @@ JWT_PUBLIC_KEY=$(base64 -w0 "$KEY_DIR/jwt.pub")
 HIBP_ENABLED=false
 TRUST_PROXY=1
 MEDIA_SIGNING_SECRET=$(openssl rand -hex 32)
+MFA_ENCRYPTION_KEY=$(openssl rand -base64 32)
 EOF
 
 BUILD_FLAG=--build

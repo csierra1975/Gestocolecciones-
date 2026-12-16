@@ -34,6 +34,7 @@ describe('loadConfig', () => {
       JWT_PRIVATE_KEY: 'private',
       JWT_PUBLIC_KEY: 'public',
       MEDIA_SIGNING_SECRET: 'm'.repeat(32),
+      MFA_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'),
     };
     expect(loadConfig(production).SMTP_URL).toBe('smtps://user:pass@smtp.example.com:465');
     expect(() => loadConfig({ ...production, SMTP_URL: undefined })).toThrow(/SMTP_URL/);
@@ -41,6 +42,19 @@ describe('loadConfig', () => {
       /JWT_PRIVATE_KEY/,
     );
     expect(() => loadConfig({ ...production, COOKIE_SECURE: 'false' })).toThrow(/COOKIE_SECURE/);
+    expect(() => loadConfig({ ...production, MFA_ENCRYPTION_KEY: undefined })).toThrow(
+      /MFA_ENCRYPTION_KEY/,
+    );
+  });
+
+  it('la clave de cifrado del segundo factor son 32 bytes en base64', () => {
+    expect(loadConfig(validEnv).MFA_ENCRYPTION_KEY).toBeUndefined();
+    expect(() =>
+      loadConfig({ ...validEnv, MFA_ENCRYPTION_KEY: Buffer.alloc(16).toString('base64') }),
+    ).toThrow(/MFA_ENCRYPTION_KEY/);
+    expect(() => loadConfig({ ...validEnv, MFA_ENCRYPTION_KEY: 'no es base64!' })).toThrow(
+      /MFA_ENCRYPTION_KEY/,
+    );
   });
 
   it('limita la vida del token de acceso a 15 minutos', () => {
@@ -75,6 +89,7 @@ describe('loadConfig', () => {
       JWT_PRIVATE_KEY: 'private',
       JWT_PUBLIC_KEY: 'public',
       MEDIA_SIGNING_SECRET: 'm'.repeat(32),
+      MFA_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'),
     };
     expect(resolveTrustProxy(loadConfig(production))).toBe(1);
     expect(resolveTrustProxy(loadConfig(validEnv))).toBe(false);
@@ -104,6 +119,7 @@ describe('loadConfig', () => {
       SMTP_URL: 'smtp://smtp.example.com:587',
       JWT_PRIVATE_KEY: 'private',
       JWT_PUBLIC_KEY: 'public',
+      MFA_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'),
     };
     expect(() => loadConfig(production)).toThrow(/MEDIA_SIGNING_SECRET/);
     expect(() => loadConfig({ ...production, MEDIA_SIGNING_SECRET: 'corta' })).toThrow(

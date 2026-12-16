@@ -49,6 +49,9 @@ import { AccountStore } from './account.store';
             <a pButton class="account-profile" routerLink="/account/profile">{{
               'account.publicProfile' | transloco
             }}</a>
+            <a pButton [outlined]="true" routerLink="/account/security">{{
+              'account.security.link' | transloco
+            }}</a>
             <a pButton [outlined]="true" routerLink="/account/blocks">{{
               'moderation.blocks.link' | transloco
             }}</a>
