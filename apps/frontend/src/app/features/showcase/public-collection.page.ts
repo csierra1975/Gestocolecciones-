@@ -6,6 +6,7 @@ import { MessageModule } from 'primeng/message';
 import { SkeletonModule } from 'primeng/skeleton';
 import { ItemListComponent } from '../../shared/ui/item-list.component';
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
+import { ShareButtonComponent } from '../../shared/ui/share-button.component';
 import { toneClass, toneFor } from '../../shared/ui/tone';
 import { PublicCollectionStore } from './public-collection.store';
 import { isNotFound, showcaseErrorKey } from './showcase-feedback';
@@ -22,6 +23,7 @@ import { SocialPanelComponent } from './ui/social-panel.component';
     SkeletonModule,
     ItemListComponent,
     LoadErrorComponent,
+    ShareButtonComponent,
     SocialPanelComponent,
   ],
   providers: [PublicCollectionStore],
@@ -64,6 +66,7 @@ import { SocialPanelComponent } from './ui/social-panel.component';
                 <p class="count">
                   {{ 'showcase.itemCount' | transloco: { count: collection.itemCount } }}
                 </p>
+                <app-share-button [path]="'/c/' + collection.id" [title]="collection.name" />
               </div>
             </header>
 

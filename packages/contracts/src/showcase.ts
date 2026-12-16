@@ -84,3 +84,10 @@ export const publicItemPageSchema = z.object({
   nextCursor: z.string().nullable(),
 });
 export type PublicItemPage = z.infer<typeof publicItemPageSchema>;
+
+/** Idiomas de las tarjetas para redes (ADR 061): el de quien comparte. */
+export const SHARE_LANGS = ['es', 'en'] as const;
+
+/** Query de las páginas y tarjetas para redes: el idioma de sus rótulos. */
+export const shareQuerySchema = z.object({ lang: z.enum(SHARE_LANGS).default('es') });
+export type ShareQuery = z.infer<typeof shareQuerySchema>;

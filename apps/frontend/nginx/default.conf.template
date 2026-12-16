@@ -44,6 +44,16 @@ server {
     proxy_read_timeout 15m;
   }
 
+  # Páginas y tarjetas para redes (ADR 061): /s/… es /api/v1/share/… de la API. Con ^~ para
+  # que la regla de ficheros .png de abajo no se quede con las tarjetas.
+  location ^~ /s/ {
+    proxy_pass ${API_UPSTREAM}/api/v1/share/;
+    proxy_http_version 1.1;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $forwarded_proto;
+    proxy_read_timeout 30s;
+  }
+
   location /api/ {
     proxy_pass ${API_UPSTREAM};
     proxy_http_version 1.1;

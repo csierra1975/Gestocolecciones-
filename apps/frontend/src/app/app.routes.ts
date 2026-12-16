@@ -34,6 +34,10 @@ export const routes: Routes = [
     loadChildren: () =>
       import('./features/profiles/profiles.routes').then((m) => m.PUBLIC_PROFILE_ROUTES),
   },
+  // Enlaces para redes (ADR 061): nginx los manda a la API; si la web los recibe (p. ej. desde
+  // el service worker), van directos a la vista pública.
+  { path: 's/c/:collectionId', redirectTo: '/c/:collectionId' },
+  { path: 's/c/:collectionId/i/:itemId', redirectTo: '/c/:collectionId/items/:itemId' },
   {
     path: 'c',
     loadChildren: () =>

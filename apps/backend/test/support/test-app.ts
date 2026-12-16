@@ -82,6 +82,8 @@ import {
   CHALLENGE_REPOSITORY,
   PublishChallengeResults,
 } from '../../src/modules/challenges/index.js';
+import { SHARE_CARD_RENDERER } from '../../src/modules/showcase/index.js';
+import { FakeShareCardRenderer } from '../../src/modules/showcase/testing/fake-share-card-renderer.js';
 import { InMemoryChallengeRepository } from '../../src/modules/challenges/testing/in-memory-challenge-repository.js';
 import { InMemoryAchievementRepository } from '../../src/modules/achievements/testing/in-memory-achievement-repository.js';
 import { InMemoryLoanRepository } from '../../src/modules/loans/testing/in-memory-loan-repository.js';
@@ -182,6 +184,8 @@ export interface TestApp {
   readonly loans: InMemoryLoanRepository;
   /** Lanza a mano la pasada de avisos de préstamos vencidos; devuelve cuántos avisó. */
   remindLoans(): Promise<number>;
+  /** Tarjetas para redes que se han dibujado, sin dibujarlas de verdad. */
+  readonly shareCards: FakeShareCardRenderer;
   /** Retos en memoria, para mover sus fechas sin esperar. */
   readonly challenges: InMemoryChallengeRepository;
   /** Lanza a mano la pasada de resultados de los retos; devuelve cuántos ha cerrado. */
@@ -203,6 +207,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   const sessions = new InMemoryRefreshSessionRepository();
   const clock = new FixedClock();
   const challenges = new InMemoryChallengeRepository();
+  const shareCards = new FakeShareCardRenderer();
   const rateLimiter = new InMemoryRateLimiter(clock);
   const collections = new InMemoryCollectionRepository();
   const items = new InMemoryItemRepository();
@@ -302,6 +307,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(new InMemorySetRepository())
     .overrideProvider(LOAN_REPOSITORY)
     .useValue(loans)
+    .overrideProvider(SHARE_CARD_RENDERER)
+    .useValue(shareCards)
     .overrideProvider(CHALLENGE_REPOSITORY)
     .useValue(challenges)
     .overrideProvider(ACHIEVEMENT_REPOSITORY)
@@ -385,6 +392,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
       notifications.forgetNotifications();
     },
     remindLoans: () => moduleRef.get(RemindOverdueLoans).execute(),
+    shareCards,
     challenges,
     publishChallengeResults: () => moduleRef.get(PublishChallengeResults).execute(),
     clock,

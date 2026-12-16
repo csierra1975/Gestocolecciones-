@@ -241,6 +241,14 @@ export type { ListPublicItems$Params as ListPublicItems$Params } from './fn/show
 export { listPublicItems as listPublicItems } from './fn/showcase/list-public-items';
 export type { GetPublicItem$Params as GetPublicItem$Params } from './fn/showcase/get-public-item';
 export { getPublicItem as getPublicItem } from './fn/showcase/get-public-item';
+export type { GetCollectionSharePage$Params as GetCollectionSharePage$Params } from './fn/showcase/get-collection-share-page';
+export { getCollectionSharePage as getCollectionSharePage } from './fn/showcase/get-collection-share-page';
+export type { GetCollectionShareCard$Params as GetCollectionShareCard$Params } from './fn/showcase/get-collection-share-card';
+export { getCollectionShareCard as getCollectionShareCard } from './fn/showcase/get-collection-share-card';
+export type { GetItemSharePage$Params as GetItemSharePage$Params } from './fn/showcase/get-item-share-page';
+export { getItemSharePage as getItemSharePage } from './fn/showcase/get-item-share-page';
+export type { GetItemShareCard$Params as GetItemShareCard$Params } from './fn/showcase/get-item-share-card';
+export { getItemShareCard as getItemShareCard } from './fn/showcase/get-item-share-card';
 export type { ListComments$Params as ListComments$Params } from './fn/social/list-comments';
 export { listComments as listComments } from './fn/social/list-comments';
 export type { CreateComment$Params as CreateComment$Params } from './fn/social/create-comment';

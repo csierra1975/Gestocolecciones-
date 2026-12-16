@@ -1363,5 +1363,10 @@
       "in_the_past": "La votación debe empezar en el futuro.",
       "validation_failed": "Revisa los datos del reto."
     }
+  },
+  "share": {
+    "button": "Compartir",
+    "copied": "Enlace copiado",
+    "failed": "No se ha podido copiar el enlace"
   }
 }

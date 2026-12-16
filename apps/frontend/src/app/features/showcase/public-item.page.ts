@@ -33,6 +33,7 @@ import {
 } from '../../shared/format/display-value';
 import { DetailSectionsComponent } from '../../shared/ui/detail-sections.component';
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
+import { ShareButtonComponent } from '../../shared/ui/share-button.component';
 import { statusToneClass } from '../../shared/ui/status-tone';
 import { toneClass, toneFor } from '../../shared/ui/tone';
 import { SocialPanelComponent } from './ui/social-panel.component';
@@ -54,6 +55,7 @@ interface Loaded {
     SkeletonModule,
     DetailSectionsComponent,
     LoadErrorComponent,
+    ShareButtonComponent,
     SocialPanelComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -76,6 +78,10 @@ interface Loaded {
                 'items.status.' + data.item.status | transloco
               }}</span>
             </div>
+            <app-share-button
+              [path]="'/c/' + data.collection.id + '/i/' + data.item.id"
+              [title]="data.item.title"
+            />
           </div>
         </header>
         @if (session.isAuthenticated() && data.item.status === 'owned') {

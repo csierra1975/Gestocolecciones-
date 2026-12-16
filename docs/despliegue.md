@@ -13,7 +13,7 @@ Gestocolecciones se despliega igual en un servidor propio, en Docker, en AWS, en
 | Redis 7       | Rate limiting y bloqueos de login              | Propio, en contenedor o gestionado (ElastiCache, Azure Cache for Redis...)          |
 | SMTP          | Emails de verificación y de recuperación       | Cualquier proveedor: SES, Azure Communication Services, Mailgun, Postfix propio...  |
 
-**Regla de origen único.** La web llama a la API en la ruta relativa `/api/v1` y la sesión usa una cookie `SameSite=Strict`. Por eso la web y la API se publican bajo **el mismo dominio**: el nginx de la imagen web reenvía `/api/` a la API (`API_UPSTREAM`), y si la web va en un CDN, esa regla la pone el CDN o el balanceador.
+**Regla de origen único.** La web llama a la API en la ruta relativa `/api/v1` y la sesión usa una cookie `SameSite=Strict`. Por eso la web y la API se publican bajo **el mismo dominio**: el nginx de la imagen web reenvía `/api/` a la API (`API_UPSTREAM`), y si la web va en un CDN, esa regla la pone el CDN o el balanceador. Lo mismo con `/s/`, los enlaces para redes (ADR 061): el nginx de la web los reenvía a `/api/v1/share/` de la API; en un CDN hace falta esa misma regla.
 
 ## Configuración
 
@@ -115,7 +115,7 @@ Para actualizar: `git pull` (o cambia `API_IMAGE` y `WEB_IMAGE` a la versión nu
 | SMTP        | Amazon SES por su interfaz SMTP                                                                |
 | Secretos    | Secrets Manager o Parameter Store, inyectados en la definición de la tarea                     |
 
-Con el balanceador delante del nginx de la web, `TRUST_PROXY=2`. Si prefieres servir la web desde S3 y CloudFront, añade en CloudFront un comportamiento para `/api/*` hacia el balanceador de la API: tiene que ser el mismo dominio.
+Con el balanceador delante del nginx de la web, `TRUST_PROXY=2`. Si prefieres servir la web desde S3 y CloudFront, añade en CloudFront un comportamiento para `/api/*` hacia el balanceador de la API (y otro para `/s/*`, reescrito a `/api/v1/share/*`): tiene que ser el mismo dominio.
 
 ## Opción 4: Azure
 

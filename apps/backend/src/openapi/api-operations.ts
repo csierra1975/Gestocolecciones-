@@ -5,7 +5,7 @@ import { HEALTH_OPERATIONS } from '../modules/health/index.js';
 import { IDENTITY_OPERATIONS } from '../modules/identity/index.js';
 import { BARCODES_OPERATIONS, IMPORT_EXPORT_OPERATIONS } from '../modules/import-export/index.js';
 import { PROFILES_OPERATIONS } from '../modules/profiles/index.js';
-import { SHOWCASE_OPERATIONS } from '../modules/showcase/index.js';
+import { SHARE_OPERATIONS, SHOWCASE_OPERATIONS } from '../modules/showcase/index.js';
 import { ACTIVITY_OPERATIONS } from '../modules/activity/index.js';
 import { MESSAGING_OPERATIONS } from '../modules/messaging/index.js';
 import { BOARD_OPERATIONS } from '../modules/board/index.js';
@@ -40,6 +40,7 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
   ...BARCODES_OPERATIONS,
   ...PROFILES_OPERATIONS,
   ...SHOWCASE_OPERATIONS,
+  ...SHARE_OPERATIONS,
   ...ACTIVITY_OPERATIONS,
   ...SOCIAL_OPERATIONS,
   ...NOTIFICATIONS_OPERATIONS,
