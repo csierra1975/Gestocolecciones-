@@ -1363,5 +1363,10 @@
       "in_the_past": "Voting must start in the future.",
       "validation_failed": "Check the challenge details."
     }
+  },
+  "share": {
+    "button": "Share",
+    "copied": "Link copied",
+    "failed": "The link could not be copied"
   }
 }

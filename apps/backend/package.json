@@ -27,6 +27,8 @@
     "@fastify/cookie": "^11.1.5",
     "@fastify/cors": "^11.4.3",
     "@fastify/helmet": "^13.2.1",
+    "@fontsource/bricolage-grotesque": "^5.3.2",
+    "@fontsource/nunito": "^5.3.1",
     "@gestocolecciones/contracts": "^0.0.0",
     "@nestjs/common": "^12.6.3",
     "@nestjs/core": "^12.6.3",
@@ -60,6 +62,7 @@
     "pino-http": "^11.0.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
+    "satori": "^0.66.0",
     "sharp": "^0.35.6",
     "uuid": "^14.0.3",
     "zod": "^4.6.7"

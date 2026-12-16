@@ -10,6 +10,14 @@ import { BaseService } from '../base-service';
 import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
+import { getCollectionShareCard } from '../fn/showcase/get-collection-share-card';
+import { GetCollectionShareCard$Params } from '../fn/showcase/get-collection-share-card';
+import { getCollectionSharePage } from '../fn/showcase/get-collection-share-page';
+import { GetCollectionSharePage$Params } from '../fn/showcase/get-collection-share-page';
+import { getItemShareCard } from '../fn/showcase/get-item-share-card';
+import { GetItemShareCard$Params } from '../fn/showcase/get-item-share-card';
+import { getItemSharePage } from '../fn/showcase/get-item-share-page';
+import { GetItemSharePage$Params } from '../fn/showcase/get-item-share-page';
 import { getPublicCollection } from '../fn/showcase/get-public-collection';
 import { GetPublicCollection$Params } from '../fn/showcase/get-public-collection';
 import { getPublicItem } from '../fn/showcase/get-public-item';
@@ -182,5 +190,155 @@ export class ShowcaseService extends BaseService {
   getPublicItem(params: GetPublicItem$Params, context?: HttpContext): Observable<PublicItem> {
     const resp = this.getPublicItem$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<PublicItem>): PublicItem => r.body));
+  }
+
+  /** Path part for operation `getCollectionSharePage()` */
+  static readonly GetCollectionSharePagePath = '/share/c/{collectionId}';
+
+  /**
+   * Página para redes de una colección compartida: Open Graph y redirección a la vista pública.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `getCollectionSharePage()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getCollectionSharePage$Response(
+    params: GetCollectionSharePage$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<Blob>> {
+    const obs = getCollectionSharePage(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Página para redes de una colección compartida: Open Graph y redirección a la vista pública.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `getCollectionSharePage$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getCollectionSharePage(
+    params: GetCollectionSharePage$Params,
+    context?: HttpContext,
+  ): Observable<Blob> {
+    const resp = this.getCollectionSharePage$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<Blob>): Blob => r.body));
+  }
+
+  /** Path part for operation `getCollectionShareCard()` */
+  static readonly GetCollectionShareCardPath = '/share/c/{collectionId}/card.png';
+
+  /**
+   * Tarjeta PNG de 1200×630 de una colección compartida.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `getCollectionShareCard()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getCollectionShareCard$Response(
+    params: GetCollectionShareCard$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<Blob>> {
+    const obs = getCollectionShareCard(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Tarjeta PNG de 1200×630 de una colección compartida.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `getCollectionShareCard$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getCollectionShareCard(
+    params: GetCollectionShareCard$Params,
+    context?: HttpContext,
+  ): Observable<Blob> {
+    const resp = this.getCollectionShareCard$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<Blob>): Blob => r.body));
+  }
+
+  /** Path part for operation `getItemSharePage()` */
+  static readonly GetItemSharePagePath = '/share/c/{collectionId}/i/{itemId}';
+
+  /**
+   * Página para redes de un ítem compartido: Open Graph y redirección a la vista pública.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `getItemSharePage()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getItemSharePage$Response(
+    params: GetItemSharePage$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<Blob>> {
+    const obs = getItemSharePage(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Página para redes de un ítem compartido: Open Graph y redirección a la vista pública.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `getItemSharePage$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getItemSharePage(params: GetItemSharePage$Params, context?: HttpContext): Observable<Blob> {
+    const resp = this.getItemSharePage$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<Blob>): Blob => r.body));
+  }
+
+  /** Path part for operation `getItemShareCard()` */
+  static readonly GetItemShareCardPath = '/share/c/{collectionId}/i/{itemId}/card.png';
+
+  /**
+   * Tarjeta PNG de 1200×630 de un ítem compartido.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `getItemShareCard()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getItemShareCard$Response(
+    params: GetItemShareCard$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<Blob>> {
+    const obs = getItemShareCard(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Tarjeta PNG de 1200×630 de un ítem compartido.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `getItemShareCard$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getItemShareCard(params: GetItemShareCard$Params, context?: HttpContext): Observable<Blob> {
+    const resp = this.getItemShareCard$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<Blob>): Blob => r.body));
   }
 }
