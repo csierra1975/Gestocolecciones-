@@ -267,6 +267,13 @@
       "when": 1797424425900,
       "tag": "0037_challenges",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797426430944,
+      "tag": "0038_market_value",
+      "breakpoints": true
     }
   ]
 }

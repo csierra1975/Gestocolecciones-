@@ -1368,5 +1368,39 @@
     "button": "Share",
     "copied": "Link copied",
     "failed": "The link could not be copied"
+  },
+  "valuation": {
+    "estimate": "Estimate",
+    "showTable": "Show data as a table",
+    "week": "Week",
+    "chartLabel": "Estimated collection value versus amount paid, per week. Use the arrow keys to move between weeks.",
+    "series": {
+      "value": "Estimated value",
+      "paid": "Paid"
+    },
+    "item": {
+      "title": "Market value",
+      "notCatalogued": "Link this item to a catalogue entry to estimate its value.",
+      "noData": "There is not enough data to estimate its value yet.",
+      "basis": "Median of {{count}} data points: {{community}} from what the community paid and {{board}} from closed sell ads.",
+      "scope": {
+        "platform": "For this platform.",
+        "entry": "For the game on any platform."
+      },
+      "week": "Week of {{date}}.",
+      "above": "{{difference}} more than you paid ({{paid}}).",
+      "below": "{{difference}} less than you paid ({{paid}})."
+    },
+    "collection": {
+      "title": "Collection value",
+      "gain": "Gain",
+      "loss": "Loss",
+      "coverage": "Estimate based on {{valued}} of {{held}} items; paid covers those same items.",
+      "noneCatalogued": "Link your items to catalogue entries to estimate the collection value.",
+      "noData": "There is not enough data to estimate your items yet."
+    },
+    "errors": {
+      "load_failed": "The estimated value could not be loaded."
+    }
   }
 }

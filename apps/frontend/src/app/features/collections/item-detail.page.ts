@@ -28,6 +28,7 @@ import {
 } from './item-form-model';
 import { CatalogEntryCardComponent } from './ui/catalog-entry-card.component';
 import { ItemPhotosComponent } from './ui/item-photos.component';
+import { MarketValuePanelComponent } from './ui/market-value-panel.component';
 import { statusToneClass } from '../../shared/ui/status-tone';
 import {
   conditionRows,
@@ -52,6 +53,7 @@ import { DetailSectionsComponent } from '../../shared/ui/detail-sections.compone
     CatalogEntryCardComponent,
     ItemPhotosComponent,
     DetailSectionsComponent,
+    MarketValuePanelComponent,
   ],
   providers: [ItemDetailStore, ConfirmationService],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -151,6 +153,12 @@ import { DetailSectionsComponent } from '../../shared/ui/detail-sections.compone
             />
 
             <app-detail-sections [sections]="sections()" />
+
+            <app-market-value-panel
+              [collectionId]="item.collectionId"
+              [itemId]="item.id"
+              [paid]="item.purchasePrice"
+            />
           }
         }
       }

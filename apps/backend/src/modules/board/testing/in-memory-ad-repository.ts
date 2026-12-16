@@ -1,4 +1,10 @@
-import type { AdFilter, AdRepository, Cursor, Page } from '../application/ports/ad-repository.js';
+import type {
+  AdFilter,
+  AdRepository,
+  ClosedSalePrice,
+  Cursor,
+  Page,
+} from '../application/ports/ad-repository.js';
 import { Ad, type AdProps } from '../domain/ad.js';
 
 const iso = (date: Date) => date.toISOString();
@@ -30,6 +36,28 @@ export class InMemoryAdRepository implements AdRepository {
     if (found?.ownerId !== ownerId) return Promise.resolve(false);
     this.rows.delete(id);
     return Promise.resolve(true);
+  }
+
+  closedSalePrices(since: Date): Promise<readonly ClosedSalePrice[]> {
+    return Promise.resolve(
+      [...this.rows.values()].flatMap((ad) => {
+        const p = ad.toProps();
+        return p.type === 'sell' &&
+          p.status === 'closed' &&
+          p.catalogEntryId &&
+          p.price &&
+          p.updatedAt.getTime() >= since.getTime()
+          ? [
+              {
+                catalogEntryId: p.catalogEntryId,
+                ownerId: p.ownerId,
+                amountMinor: p.price.amountMinor,
+                currency: p.price.currency,
+              },
+            ]
+          : [];
+      }),
+    );
   }
 
   countOpenBy(ownerId: string, now: Date): Promise<number> {

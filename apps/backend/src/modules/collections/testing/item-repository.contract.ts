@@ -285,3 +285,73 @@ export function itemReaderContract(
 }
 
 const itemId = (n: number) => `00000000-0000-7000-8000-0000000a000${String(n)}`;
+
+/** Ficha del catálogo que debe existir para el contrato de precios de compra. */
+export const CONTRACT_ENTRY = '01940000-0000-7000-8000-00000000e001';
+
+const sampleId = (n: number) => `00000000-0000-7000-8000-0000000a01${String(n).padStart(2, '0')}`;
+
+/** Contrato de ItemReader.purchaseSamples. */
+export function purchaseSamplesContract(
+  name: string,
+  setup: () => Promise<{ repo: ItemRepository; reader: ItemReader }>,
+) {
+  describe(`ItemReader.purchaseSamples (${name})`, () => {
+    const [adaCollection, bobCollection] = CONTRACT_COLLECTIONS;
+    const money = (amount: number, currency = 'EUR') => {
+      const m = Money.of(amount, currency);
+      if (!m.ok) throw new Error('setup');
+      return m.value;
+    };
+
+    it('da lo pagado por ítems del catálogo desde una fecha, sin la lista de deseos', async () => {
+      const { repo, reader } = await setup();
+      const entry = { catalogEntryId: CONTRACT_ENTRY, platformId: PS2_ID };
+      await repo.insert(
+        anItem()
+          .withId(sampleId(11))
+          .inCollection(adaCollection)
+          .ownedBy(CONTRACT_ADA)
+          .with({ ...entry, purchasePrice: money(3000), acquiredAt: '2026-03-01' })
+          .build(),
+      );
+      // Sin fecha de compra cuenta su alta.
+      await repo.insert(
+        anItem()
+          .withId(sampleId(12))
+          .inCollection(bobCollection)
+          .ownedBy(CONTRACT_BOB)
+          .with({
+            ...entry,
+            purchasePrice: money(5000, 'USD'),
+            createdAt: new Date('2026-04-01T10:00:00Z'),
+          })
+          .build(),
+      );
+      // Fuera: antes de la fecha, en la lista de deseos, sin precio o sin ficha.
+      const out = [
+        { ...entry, purchasePrice: money(1000), acquiredAt: '2025-01-01' },
+        { ...entry, purchasePrice: money(1000), status: 'wishlist' as const },
+        { ...entry, purchasePrice: null },
+        { purchasePrice: money(1000) },
+      ];
+      for (const [i, overrides] of out.entries()) {
+        await repo.insert(
+          anItem()
+            .withId(sampleId(20 + i))
+            .inCollection(adaCollection)
+            .ownedBy(CONTRACT_ADA)
+            .with({ createdAt: new Date('2026-04-01T10:00:00Z'), ...overrides })
+            .build(),
+        );
+      }
+
+      const samples = await reader.purchaseSamples('2026-01-01');
+      expect([...samples].sort((a, b) => a.amountMinor - b.amountMinor)).toEqual([
+        { ...entry, ownerId: CONTRACT_ADA, amountMinor: 3000, currency: 'EUR' },
+        { ...entry, ownerId: CONTRACT_BOB, amountMinor: 5000, currency: 'USD' },
+      ]);
+      expect(await reader.purchaseSamples('2026-03-02')).toHaveLength(1);
+    });
+  });
+}

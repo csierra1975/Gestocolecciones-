@@ -82,6 +82,11 @@ import {
   CHALLENGE_REPOSITORY,
   PublishChallengeResults,
 } from '../../src/modules/challenges/index.js';
+import {
+  MARKET_SNAPSHOT_REPOSITORY,
+  TakeMarketSnapshots,
+} from '../../src/modules/valuation/index.js';
+import { InMemoryMarketSnapshotRepository } from '../../src/modules/valuation/testing/in-memory-market-snapshot-repository.js';
 import { SHARE_CARD_RENDERER } from '../../src/modules/showcase/index.js';
 import { FakeShareCardRenderer } from '../../src/modules/showcase/testing/fake-share-card-renderer.js';
 import { InMemoryChallengeRepository } from '../../src/modules/challenges/testing/in-memory-challenge-repository.js';
@@ -132,6 +137,7 @@ export const testConfig = loadConfig({
   NEWS_REFRESH_ENABLED: 'false',
   LOANS_REMINDER_ENABLED: 'false',
   CHALLENGES_RESULTS_ENABLED: 'false',
+  MARKET_SNAPSHOTS_ENABLED: 'false',
   MEDIA_PURGE_ENABLED: 'false',
 });
 
@@ -184,6 +190,8 @@ export interface TestApp {
   readonly loans: InMemoryLoanRepository;
   /** Lanza a mano la pasada de avisos de préstamos vencidos; devuelve cuántos avisó. */
   remindLoans(): Promise<number>;
+  /** Toma a mano la instantánea semanal del valor de mercado; devuelve cuántas estimaciones. */
+  takeMarketSnapshots(): Promise<number>;
   /** Tarjetas para redes que se han dibujado, sin dibujarlas de verdad. */
   readonly shareCards: FakeShareCardRenderer;
   /** Retos en memoria, para mover sus fechas sin esperar. */
@@ -307,6 +315,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(new InMemorySetRepository())
     .overrideProvider(LOAN_REPOSITORY)
     .useValue(loans)
+    .overrideProvider(MARKET_SNAPSHOT_REPOSITORY)
+    .useValue(new InMemoryMarketSnapshotRepository())
     .overrideProvider(SHARE_CARD_RENDERER)
     .useValue(shareCards)
     .overrideProvider(CHALLENGE_REPOSITORY)
@@ -393,6 +403,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     },
     remindLoans: () => moduleRef.get(RemindOverdueLoans).execute(),
     shareCards,
+    takeMarketSnapshots: () => moduleRef.get(TakeMarketSnapshots).execute(),
     challenges,
     publishChallengeResults: () => moduleRef.get(PublishChallengeResults).execute(),
     clock,

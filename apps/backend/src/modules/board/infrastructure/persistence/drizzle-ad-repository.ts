@@ -1,9 +1,10 @@
-import { and, count, desc, eq, gt, ilike, sql, type SQL } from 'drizzle-orm';
+import { and, count, desc, eq, gt, gte, ilike, isNotNull, sql, type SQL } from 'drizzle-orm';
 import type { Database } from '../../../../infrastructure/database/database.types.js';
 import { Money } from '../../../../shared-kernel/domain/money.js';
 import type {
   AdFilter,
   AdRepository,
+  ClosedSalePrice,
   Cursor,
   Page,
 } from '../../application/ports/ad-repository.js';
@@ -52,6 +53,38 @@ export class DrizzleAdRepository implements AdRepository {
       .where(and(eq(ads.id, id), eq(ads.ownerId, ownerId)))
       .returning({ id: ads.id });
     return deleted.length === 1;
+  }
+
+  async closedSalePrices(since: Date): Promise<readonly ClosedSalePrice[]> {
+    const rows = await this.db
+      .select({
+        catalogEntryId: ads.catalogEntryId,
+        ownerId: ads.ownerId,
+        amountMinor: ads.priceMinor,
+        currency: ads.currency,
+      })
+      .from(ads)
+      .where(
+        and(
+          eq(ads.type, 'sell'),
+          eq(ads.status, 'closed'),
+          isNotNull(ads.catalogEntryId),
+          isNotNull(ads.priceMinor),
+          gte(ads.updatedAt, since),
+        ),
+      );
+    return rows.flatMap((r) =>
+      r.catalogEntryId && r.amountMinor !== null && r.currency
+        ? [
+            {
+              catalogEntryId: r.catalogEntryId,
+              ownerId: r.ownerId,
+              amountMinor: r.amountMinor,
+              currency: r.currency,
+            },
+          ]
+        : [],
+    );
   }
 
   async countOpenBy(ownerId: string, now: Date): Promise<number> {

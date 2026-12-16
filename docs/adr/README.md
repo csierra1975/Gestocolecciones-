@@ -57,3 +57,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [059](059-logros-con-motor-de-reglas-por-eventos.md)             | Logros e insignias con un motor de reglas que escucha eventos                           | Aceptada  |
 | [060](060-retos-con-fases-por-fechas.md)                         | Retos y eventos con fases por fechas y resultados periódicos                            | Aceptada  |
 | [061](061-tarjetas-para-redes-con-open-graph.md)                 | Compartir en redes con páginas Open Graph y tarjetas PNG                                | Aceptada  |
+| [062](062-valor-de-mercado-con-instantaneas-semanales.md)        | Valor de mercado estimado con instantáneas semanales                                    | Aceptada  |

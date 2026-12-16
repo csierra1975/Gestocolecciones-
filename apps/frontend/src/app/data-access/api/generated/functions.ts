@@ -105,6 +105,10 @@ export type { DeleteItem$Params as DeleteItem$Params } from './fn/items/delete-i
 export { deleteItem as deleteItem } from './fn/items/delete-item';
 export type { UpdateItem$Params as UpdateItem$Params } from './fn/items/update-item';
 export { updateItem as updateItem } from './fn/items/update-item';
+export type { GetItemMarketValue$Params as GetItemMarketValue$Params } from './fn/valuation/get-item-market-value';
+export { getItemMarketValue as getItemMarketValue } from './fn/valuation/get-item-market-value';
+export type { GetCollectionValueHistory$Params as GetCollectionValueHistory$Params } from './fn/valuation/get-collection-value-history';
+export { getCollectionValueHistory as getCollectionValueHistory } from './fn/valuation/get-collection-value-history';
 export type { ListItemPhotos$Params as ListItemPhotos$Params } from './fn/photos/list-item-photos';
 export { listItemPhotos as listItemPhotos } from './fn/photos/list-item-photos';
 export type { UploadItemPhoto$Params as UploadItemPhoto$Params } from './fn/photos/upload-item-photo';

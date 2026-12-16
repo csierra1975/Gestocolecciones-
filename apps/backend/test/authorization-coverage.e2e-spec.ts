@@ -49,6 +49,8 @@ const OWNERSHIP: Readonly<Record<Key, 'own-scope' | `${string}.e2e-spec.ts`>> = 
   'get /challenges/{id}/me': 'own-scope',
   'post /challenges/{id}/entries': 'challenges.e2e-spec.ts',
   'post /challenges/{id}/votes': 'challenges.e2e-spec.ts',
+  'get /collections/{collectionId}/items/{itemId}/market-value': 'valuation.e2e-spec.ts',
+  'get /collections/{collectionId}/value-history': 'valuation.e2e-spec.ts',
   'get /me/notification-preferences': 'own-scope',
   'put /me/notification-preferences': 'own-scope',
   'get /me/notifications': 'own-scope',

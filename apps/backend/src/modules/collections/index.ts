@@ -22,6 +22,8 @@ export {
 } from './application/trade-items.use-cases.js';
 // Caso de uso que achievements usa para los logros de catalogar.
 export { CountCataloguedItems } from './application/count-catalogued-items.use-case.js';
+export { ListPurchaseSamples } from './application/list-purchase-samples.use-case.js';
+export type { PurchaseSample } from './application/ports/item-reader.js';
 // Caso de uso que import-export usa para leer los ítems al exportar.
 export { ListItems } from './application/list-items.use-case.js';
 // Lecturas de las vistas públicas que usa showcase.

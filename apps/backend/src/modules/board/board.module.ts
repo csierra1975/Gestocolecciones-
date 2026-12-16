@@ -19,6 +19,7 @@ import {
   CloseAd,
   CreateAd,
   DeleteAd,
+  ListClosedSalePrices,
   GetAd,
   ListAds,
   ListMyAds,
@@ -98,6 +99,12 @@ import { BoardController, MyAdsController } from './interface/board.controller.j
       inject: [AD_REPOSITORY],
       useFactory: (ads: AdRepository) => new DeleteAd(ads),
     },
+    {
+      provide: ListClosedSalePrices,
+      inject: [AD_REPOSITORY],
+      useFactory: (ads: AdRepository) => new ListClosedSalePrices(ads),
+    },
   ],
+  exports: [ListClosedSalePrices],
 })
 export class BoardModule {}

@@ -32,6 +32,16 @@ export interface AdRepository {
   pageOpen(filter: AdFilter, now: Date, limit: number, after?: Cursor): Promise<Page<Ad>>;
   /** Todos los anuncios de la persona, abiertos o cerrados. */
   pageByOwner(ownerId: string, limit: number, after?: Cursor): Promise<Page<Ad>>;
+  /** Precios de los anuncios Vendo cerrados desde `since` y ligados a una ficha (ADR 062). */
+  closedSalePrices(since: Date): Promise<readonly ClosedSalePrice[]>;
+}
+
+/** Lo que pedía un anuncio Vendo ya cerrado. Lo agrega valuation. */
+export interface ClosedSalePrice {
+  readonly catalogEntryId: string;
+  readonly ownerId: string;
+  readonly amountMinor: number;
+  readonly currency: string;
 }
 
 export const AD_REPOSITORY = Symbol('AdRepository');

@@ -133,6 +133,18 @@ const CASES: readonly IsolationCase[] = [
   },
   {
     method: 'get',
+    path: '/collections/{collectionId}/value-history',
+    url: (o) => `/collections/${o.collectionId}/value-history`,
+    expectedCode: 'collection_not_found',
+  },
+  {
+    method: 'get',
+    path: '/collections/{collectionId}/items/{itemId}/market-value',
+    url: (o) => `/collections/${o.collectionId}/items/${o.itemId}/market-value`,
+    expectedCode: 'collection_not_found',
+  },
+  {
+    method: 'get',
     path: '/collections/{collectionId}/appraisal',
     url: (o) => `/collections/${o.collectionId}/appraisal`,
     expectedCode: 'collection_not_found',
