@@ -58,6 +58,14 @@ import { AvatarComponent } from '../../shared/ui/avatar.component';
                   <p class="entry__headline">
                     @if (n.type === 'loan_overdue') {
                       {{ messageKey(n) | transloco: { title: n.adTitle } }}
+                    } @else if (n.type === 'achievement_unlocked') {
+                      {{
+                        messageKey(n)
+                          | transloco
+                            : {
+                                name: 'achievements.codes.' + n.achievement + '.name' | transloco,
+                              }
+                      }}
                     } @else {
                       <a class="entry__actor" [routerLink]="['/u', n.actor.handle]">{{
                         n.actor.displayName || '@' + n.actor.handle
@@ -219,12 +227,14 @@ export class NotificationsPage {
     if (n.type === 'new_follower') return 'notifications.new_follower';
     if (n.type === 'wishlist_match') return 'notifications.wishlist_match';
     if (n.type === 'loan_overdue') return 'notifications.loan_overdue';
+    if (n.type === 'achievement_unlocked') return 'notifications.achievement_unlocked';
     return n.itemId ? 'notifications.new_comment_item' : 'notifications.new_comment_collection';
   }
 
   protected link(n: AppNotification): string[] {
     if (n.type === 'wishlist_match') return ['/board'];
     if (n.type === 'loan_overdue') return ['/loans'];
+    if (n.type === 'achievement_unlocked') return ['/achievements'];
     if (n.type === 'new_follower' || !n.collectionId) return ['/u', n.actor.handle];
     return n.itemId ? ['/c', n.collectionId, 'items', n.itemId] : ['/c', n.collectionId];
   }

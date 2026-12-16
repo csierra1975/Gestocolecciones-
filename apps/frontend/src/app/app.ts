@@ -84,6 +84,13 @@ import { NotificationsStore } from './data-access/notifications/notifications.st
           >
           <a
             class="app-nav__link"
+            routerLink="/achievements"
+            routerLinkActive="app-nav__link--active"
+            ariaCurrentWhenActive="page"
+            >{{ 'app.achievements' | transloco }}</a
+          >
+          <a
+            class="app-nav__link"
             routerLink="/collections"
             routerLinkActive="app-nav__link--active"
             ariaCurrentWhenActive="page"

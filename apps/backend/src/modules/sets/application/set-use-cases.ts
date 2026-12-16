@@ -110,3 +110,19 @@ export class DeleteSet {
       : err(setNotFound());
   }
 }
+
+/** Si alguno de los sets de una persona está completo. Lo usa achievements. */
+export class HasCompletedSet {
+  constructor(
+    private readonly sets: SetRepository,
+    private readonly holdings: Holdings,
+  ) {}
+
+  async execute(query: { userId: string }): Promise<boolean> {
+    for (const set of await this.sets.listByOwner(query.userId)) {
+      const { progress } = await viewOf(set, this.holdings);
+      if (progress.total > 0 && progress.owned >= progress.total) return true;
+    }
+    return false;
+  }
+}

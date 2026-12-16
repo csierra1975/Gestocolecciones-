@@ -17,7 +17,8 @@
     "news": "Noticias",
     "wishlist": "Deseos",
     "loans": "Préstamos",
-    "sets": "Sets"
+    "sets": "Sets",
+    "achievements": "Logros"
   },
   "home": {
     "title": "Bienvenido",
@@ -815,7 +816,8 @@
       "link": "Avisos por correo"
     },
     "wishlist_match": "ha publicado un anuncio que buscabas",
-    "loan_overdue": "Ha vencido el préstamo de «{{title}}». ¿Te lo han devuelto?"
+    "loan_overdue": "Ha vencido el préstamo de «{{title}}». ¿Te lo han devuelto?",
+    "achievement_unlocked": "Has conseguido el logro «{{name}}»"
   },
   "messages": {
     "title": "Mensajes",
@@ -1229,6 +1231,50 @@
     "use": "Usar código",
     "errors": {
       "camera": "No se ha podido usar la cámara. Revisa el permiso del navegador o escribe el número."
+    }
+  },
+  "achievements": {
+    "title": "Mis logros",
+    "intro": "Se consiguen catalogando, completando sets, intercambiando y valorando. Elige cuáles se ven en tu perfil público.",
+    "summary": "{{earned}} de {{total}} conseguidos",
+    "earned": "Conseguido",
+    "locked": "Pendiente",
+    "earnedOn": "Conseguido el {{date}}",
+    "hide": "Ocultar del perfil",
+    "show": "Enseñar en el perfil",
+    "hideNamed": "Ocultar «{{name}}» del perfil",
+    "showNamed": "Enseñar «{{name}}» en el perfil",
+    "retry": "Reintentar",
+    "profileTitle": "Insignias",
+    "errors": {
+      "load_failed": "No se han podido cargar tus logros.",
+      "save_failed": "No se ha podido guardar el cambio. Inténtalo de nuevo."
+    },
+    "codes": {
+      "first_item": {
+        "name": "Primera pieza",
+        "description": "Catalogar el primer ítem"
+      },
+      "catalog_100": {
+        "name": "Centenario",
+        "description": "Catalogar 100 ítems"
+      },
+      "set_completed": {
+        "name": "Set completo",
+        "description": "Completar un set"
+      },
+      "first_trade": {
+        "name": "Primer cambio",
+        "description": "Completar el primer intercambio"
+      },
+      "trader_10": {
+        "name": "Trotamundos",
+        "description": "Completar 10 intercambios"
+      },
+      "critic_50": {
+        "name": "Buen ojo",
+        "description": "Valorar 50 colecciones o ítems"
+      }
     }
   }
 }

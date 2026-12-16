@@ -120,7 +120,9 @@ export class DispatchOutbox {
     if (!this.email) return;
     for (const notification of created) {
       const { recipientId, type, payload, id } = notification.toProps();
-      if (type === 'wishlist_match' || type === 'loan_overdue') continue;
+      if (type === 'wishlist_match' || type === 'loan_overdue' || type === 'achievement_unlocked') {
+        continue;
+      }
       try {
         const preferences = await this.email.preferences.find(recipientId);
         if (!preferences?.wantsEmailFor(type)) continue;

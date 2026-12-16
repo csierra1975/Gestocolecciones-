@@ -8,6 +8,7 @@ import {
   AcceptTrade,
   CancelTrade,
   ConfirmTrade,
+  CountCompletedTrades,
   GetReputation,
   GetTrade,
   ListTrades,
@@ -68,6 +69,7 @@ function fixture(people = [person(ADA), person(BOB), person(CAT)]) {
     confirm: new ConfirmTrade(trades, directory, inventory, clock, events),
     review: new ReviewTrade(trades, directory, clock),
     reputation: new GetReputation(trades, directory, conduct, clock),
+    countCompleted: new CountCompletedTrades(trades),
     get: new GetTrade(trades, directory),
     list: new ListTrades(trades, directory),
   };
@@ -420,6 +422,15 @@ describe('valorar y reputación', () => {
       },
     });
     expect(code(await f.reputation.execute({ handle: 'nadie' }))).toBe('profile_not_found');
+  });
+
+  it('cuenta los intercambios completados de cada parte', async () => {
+    const f = fixture();
+    expect(await f.countCompleted.execute({ userId: ADA })).toBe(0);
+    await completed(f);
+    expect(await f.countCompleted.execute({ userId: ADA })).toBe(1);
+    expect(await f.countCompleted.execute({ userId: BOB })).toBe(1);
+    expect(await f.countCompleted.execute({ userId: CAT })).toBe(0);
   });
 
   it('las denuncias confirmadas bajan el nivel sin publicarse', async () => {

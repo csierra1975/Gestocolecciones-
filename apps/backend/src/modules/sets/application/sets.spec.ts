@@ -4,7 +4,14 @@ import { SequentialIdGenerator } from '../../../shared-kernel/testing/sequential
 import type { Holding } from '../domain/collection-set.js';
 import { InMemorySetRepository } from '../testing/in-memory-set-repository.js';
 import type { Holdings } from './ports/ports.js';
-import { CreateSet, DeleteSet, GetSet, ListSets, UpdateSet } from './set-use-cases.js';
+import {
+  CreateSet,
+  DeleteSet,
+  GetSet,
+  HasCompletedSet,
+  ListSets,
+  UpdateSet,
+} from './set-use-cases.js';
 
 const ADA = '00000000-0000-7000-8000-000000000001';
 const BOB = '00000000-0000-7000-8000-000000000002';
@@ -26,6 +33,7 @@ function fixture(initial: Holding[] = []) {
     get: new GetSet(sets, holdings),
     list: new ListSets(sets, holdings),
     remove: new DeleteSet(sets),
+    completed: new HasCompletedSet(sets, holdings),
   };
 }
 
@@ -53,6 +61,16 @@ describe('sets', () => {
     expect(got.ok && got.value.progress.owned).toBe(1);
     const listed = await f.list.execute({ userId: ADA });
     expect(listed.map((v) => v.progress.percent)).toEqual([50]);
+  });
+
+  it('sabe si la persona tiene algún set completo', async () => {
+    const f = fixture([{ title: 'Ocarina of Time', catalogEntryId: null }]);
+    expect(await f.completed.execute({ userId: ADA })).toBe(false);
+    await f.create.execute(zelda);
+    expect(await f.completed.execute({ userId: ADA })).toBe(false);
+    f.owned.push({ title: 'Majora', catalogEntryId: null });
+    expect(await f.completed.execute({ userId: ADA })).toBe(true);
+    expect(await f.completed.execute({ userId: BOB })).toBe(false);
   });
 
   it('no crea sets en colecciones ajenas o inexistentes', async () => {

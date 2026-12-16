@@ -3068,6 +3068,114 @@
         }
       }
     },
+    "/me/achievements": {
+      "get": {
+        "operationId": "listMyAchievements",
+        "tags": ["Achievements"],
+        "summary": "Todos los logros, conseguidos (con fecha) o pendientes; antes se ponen al día",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Logros",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyAchievementList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin autenticación válida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/achievements/{code}": {
+      "put": {
+        "operationId": "setAchievementVisibility",
+        "tags": ["Achievements"],
+        "summary": "Enseña u oculta un logro conseguido en mi perfil público",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AchievementVisibilityRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Logro",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyAchievement"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada no válida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin autenticación válida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/ads": {
       "get": {
         "operationId": "listMyAds",
@@ -6225,6 +6333,46 @@
         }
       }
     },
+    "/profiles/{handle}/achievements": {
+      "get": {
+        "operationId": "listPublicAchievements",
+        "tags": ["Achievements"],
+        "summary": "Los logros que una persona enseña en su perfil público",
+        "security": [],
+        "parameters": [
+          {
+            "name": "handle",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Logros públicos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicAchievementList"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/profiles/{handle}/block": {
       "delete": {
         "operationId": "unblockProfile",
@@ -7819,6 +7967,16 @@
           }
         },
         "required": ["targetCollectionId"],
+        "additionalProperties": false
+      },
+      "AchievementVisibilityRequest": {
+        "type": "object",
+        "properties": {
+          "hidden": {
+            "type": "boolean"
+          }
+        },
+        "required": ["hidden"],
         "additionalProperties": false
       },
       "ActivityPage": {
@@ -10517,6 +10675,52 @@
         "required": ["items", "nextCursor"],
         "additionalProperties": false
       },
+      "MyAchievement": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "first_item",
+              "catalog_100",
+              "set_completed",
+              "first_trade",
+              "trader_10",
+              "critic_50"
+            ]
+          },
+          "earnedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hidden": {
+            "type": "boolean"
+          }
+        },
+        "required": ["code", "earnedAt", "hidden"],
+        "additionalProperties": false
+      },
+      "MyAchievementList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyAchievement"
+            }
+          }
+        },
+        "required": ["items"],
+        "additionalProperties": false
+      },
       "MyAdPage": {
         "type": "object",
         "properties": {
@@ -10692,7 +10896,13 @@
                 },
                 "type": {
                   "type": "string",
-                  "enum": ["new_follower", "new_comment", "wishlist_match", "loan_overdue"]
+                  "enum": [
+                    "new_follower",
+                    "new_comment",
+                    "wishlist_match",
+                    "loan_overdue",
+                    "achievement_unlocked"
+                  ]
                 },
                 "createdAt": {
                   "type": "string",
@@ -10753,6 +10963,24 @@
                 },
                 "adTitle": {
                   "type": ["string", "null"]
+                },
+                "achievement": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "first_item",
+                        "catalog_100",
+                        "set_completed",
+                        "first_trade",
+                        "trader_10",
+                        "critic_50"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -10764,7 +10992,8 @@
                 "collectionId",
                 "itemId",
                 "adId",
-                "adTitle"
+                "adTitle",
+                "achievement"
               ],
               "additionalProperties": false
             }
@@ -11070,6 +11299,39 @@
           }
         },
         "required": ["offeredItemId", "requestedItemId", "targetCollectionId"],
+        "additionalProperties": false
+      },
+      "PublicAchievementList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "first_item",
+                    "catalog_100",
+                    "set_completed",
+                    "first_trade",
+                    "trader_10",
+                    "critic_50"
+                  ]
+                },
+                "earnedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                }
+              },
+              "required": ["code", "earnedAt"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["items"],
         "additionalProperties": false
       },
       "PublicCollection": {

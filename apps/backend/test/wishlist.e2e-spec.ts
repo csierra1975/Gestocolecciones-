@@ -74,6 +74,8 @@ describe('Lista de deseos (e2e)', () => {
     );
     entryId = item.catalogEntryId ?? '';
     expect(entryId).not.toBe('');
+    // Los logros de catalogar avisan: se empieza sin esos avisos.
+    await t.settleNotifications();
   });
 
   afterEach(async () => {

@@ -20,6 +20,7 @@ const notification = (id: string, read = false) => ({
   itemId: null,
   adId: null,
   adTitle: null,
+  achievement: null,
 });
 
 /** Un flujo controlable: lo que se empuja llega al lector. */

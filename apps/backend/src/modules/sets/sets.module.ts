@@ -12,7 +12,14 @@ import {
   type Holdings,
   type SetRepository,
 } from './application/ports/ports.js';
-import { CreateSet, DeleteSet, GetSet, ListSets, UpdateSet } from './application/set-use-cases.js';
+import {
+  CreateSet,
+  DeleteSet,
+  GetSet,
+  HasCompletedSet,
+  ListSets,
+  UpdateSet,
+} from './application/set-use-cases.js';
 import { DrizzleSetRepository } from './infrastructure/persistence/drizzle-set-repository.js';
 import { CollectionHoldings } from './infrastructure/sets-adapters.js';
 import { SetsController } from './interface/sets.controller.js';
@@ -21,6 +28,7 @@ import { SetsController } from './interface/sets.controller.js';
 @Module({
   imports: [CollectionsModule],
   controllers: [SetsController],
+  exports: [HasCompletedSet],
   providers: [
     {
       provide: SET_REPOSITORY,
@@ -47,6 +55,11 @@ import { SetsController } from './interface/sets.controller.js';
       provide: GetSet,
       inject: [SET_REPOSITORY, HOLDINGS],
       useFactory: (sets: SetRepository, holdings: Holdings) => new GetSet(sets, holdings),
+    },
+    {
+      provide: HasCompletedSet,
+      inject: [SET_REPOSITORY, HOLDINGS],
+      useFactory: (sets: SetRepository, holdings: Holdings) => new HasCompletedSet(sets, holdings),
     },
     {
       provide: ListSets,

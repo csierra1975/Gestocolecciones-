@@ -1,4 +1,5 @@
 import * as z from 'zod';
+import { achievementCodeSchema } from './achievements.js';
 import { profileSummarySchema } from './profiles.js';
 
 export const notificationTypeSchema = z.enum([
@@ -6,6 +7,7 @@ export const notificationTypeSchema = z.enum([
   'new_comment',
   'wishlist_match',
   'loan_overdue',
+  'achievement_unlocked',
 ]);
 export type NotificationType = z.infer<typeof notificationTypeSchema>;
 
@@ -24,6 +26,8 @@ export const notificationSchema = z.object({
   /** En `wishlist_match`, el anuncio que encaja con un deseo; en `loan_overdue`, el ítem prestado (solo título). */
   adId: z.uuid().nullable(),
   adTitle: z.string().nullable(),
+  /** En `achievement_unlocked`, el logro conseguido. */
+  achievement: achievementCodeSchema.nullable(),
 });
 export type Notification = z.infer<typeof notificationSchema>;
 

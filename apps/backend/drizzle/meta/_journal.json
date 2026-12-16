@@ -253,6 +253,13 @@
       "when": 1797421803392,
       "tag": "0035_reputation",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797422597748,
+      "tag": "0036_achievements",
+      "breakpoints": true
     }
   ]
 }

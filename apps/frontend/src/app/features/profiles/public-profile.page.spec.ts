@@ -46,6 +46,25 @@ describe('PublicProfilePage', () => {
     expect(screen.getByText('Valoración media 4.5/5 (2)')).toBeTruthy();
   });
 
+  it('enseña las insignias que la persona muestra', async () => {
+    const http = await setup('ada_retro');
+    http.expectOne(`${API}/profiles/ada_retro`).flush({
+      handle: 'ada_retro',
+      displayName: 'Ada',
+      bio: null,
+      country: null,
+      memberSince: '2026-03-01T10:00:00.000Z',
+      followers: 0,
+      following: 0,
+    });
+    (await vi.waitFor(() => http.expectOne(`${API}/profiles/ada_retro/achievements`))).flush({
+      items: [{ code: 'first_trade', earnedAt: '2026-05-01T10:00:00.000Z' }],
+    });
+    expect(await screen.findByRole('heading', { name: 'Insignias' })).toBeTruthy();
+    expect(screen.getByText('Primer cambio')).toBeTruthy();
+    expect(screen.getByText('Completar el primer intercambio')).toBeTruthy();
+  });
+
   it('enseña nombre, alias, biografía, país y antigüedad', async () => {
     const http = await setup('ada_retro');
     http.expectOne(`${API}/profiles/ada_retro`).flush({

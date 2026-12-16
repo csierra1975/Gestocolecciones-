@@ -22,6 +22,8 @@ export interface ItemReader {
   findVisibleByIds(ids: readonly string[]): Promise<readonly Item[]>;
   /** Ítems no ocultos de cada colección; las que no tienen ninguno no aparecen. */
   countVisible(collectionIds: readonly string[]): Promise<ReadonlyMap<string, number>>;
+  /** Ítems catalogados de una persona: todos los suyos salvo los de la lista de deseos. */
+  countCatalogued(ownerId: string): Promise<number>;
 }
 
 export const ITEM_READER = Symbol('ItemReader');

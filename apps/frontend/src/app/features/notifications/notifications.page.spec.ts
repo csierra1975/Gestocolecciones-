@@ -19,6 +19,7 @@ const base = {
   itemId: null,
   adId: null,
   adTitle: null,
+  achievement: null,
 };
 const follower = {
   ...base,
@@ -119,6 +120,29 @@ describe('NotificationsPage', () => {
     await load;
     expect(await screen.findByText(/Ha vencido el préstamo de «Ico»/)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Ver' }).getAttribute('href')).toBe('/loans');
+  });
+
+  it('un aviso de logro nombra el logro y lleva a mis logros', async () => {
+    const http = await setup();
+    const load = TestBed.inject(NotificationsStore).load();
+    http
+      .expectOne((r) => r.url === `${API}/me/notifications`)
+      .flush({
+        items: [
+          {
+            ...base,
+            id: '01940000-0000-7000-8000-0000000b0005',
+            type: 'achievement_unlocked',
+            read: false,
+            achievement: 'first_trade',
+          },
+        ],
+        nextCursor: null,
+        unread: 1,
+      });
+    await load;
+    expect(await screen.findByText(/Has conseguido el logro «Primer cambio»/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Ver' }).getAttribute('href')).toBe('/achievements');
   });
 
   it('marca todo como leído y enseña el vacío', async () => {

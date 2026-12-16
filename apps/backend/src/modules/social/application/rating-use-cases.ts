@@ -1,5 +1,6 @@
 import type { BlockChecker } from '../../../shared-kernel/application/ports/block-checker.js';
 import type { Clock } from '../../../shared-kernel/application/ports/clock.js';
+import type { DomainEventPublisher } from '../../../shared-kernel/application/ports/domain-event-publisher.js';
 import type { RateLimiter } from '../../../shared-kernel/application/ports/rate-limiter.js';
 import {
   ForbiddenError,
@@ -9,6 +10,7 @@ import {
 } from '../../../shared-kernel/domain/domain-error.js';
 import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
 import type { TargetKind } from '../domain/comment.js';
+import type { RatingGiven } from '../domain/social-events.js';
 import { dimensionsOf, isDimensionOf, isValidVote, publishableMedian } from '../domain/rating.js';
 import { interactionNotAllowed, targetNotFound } from './comment-use-cases.js';
 import type { RatingRepository } from './ports/rating-repository.js';
@@ -36,6 +38,7 @@ export class RateTarget {
     private readonly blocks: BlockChecker,
     private readonly limiter: RateLimiter,
     private readonly clock: Clock,
+    private readonly events: DomainEventPublisher,
   ) {}
 
   async execute(
@@ -67,13 +70,22 @@ export class RateTarget {
     if (!decision.allowed) {
       return err(new TooManyRequestsError(Math.max(1, Math.ceil(decision.retryAfterMs / 1000))));
     }
+    const now = this.clock.now();
     await this.ratings.upsert(
       command.userId,
       target(command),
       command.dimension,
       command.value,
-      this.clock.now(),
+      now,
     );
+    const given: RatingGiven = {
+      type: 'RatingGiven',
+      occurredAt: now,
+      userId: command.userId,
+      targetKind: command.kind,
+      targetId: command.targetId,
+    };
+    await this.events.publish([given]);
     return ok(undefined);
   }
 }
@@ -134,5 +146,14 @@ export class GetMyRatings {
 
   mine(query: TargetQuery & { userId: string }): Promise<{ dimension: string; value: number }[]> {
     return this.ratings.mine(query.userId, target(query));
+  }
+}
+
+/** En cuántas colecciones o ítems ha votado una persona. Lo usa achievements. */
+export class CountRatingsGiven {
+  constructor(private readonly ratings: RatingRepository) {}
+
+  execute(query: { userId: string }): Promise<number> {
+    return this.ratings.countTargetsRatedBy(query.userId);
   }
 }

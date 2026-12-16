@@ -13,3 +13,11 @@ export interface CommentPosted extends DomainEvent {
   readonly collectionId: string;
   readonly ownerId: string;
 }
+
+/** Alguien ha valorado una colección o un ítem públicos (lo escucha achievements). */
+export interface RatingGiven extends DomainEvent {
+  readonly type: 'RatingGiven';
+  readonly userId: string;
+  readonly targetKind: TargetKind;
+  readonly targetId: string;
+}

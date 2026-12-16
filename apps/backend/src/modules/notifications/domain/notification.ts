@@ -3,12 +3,13 @@ export const NOTIFICATION_TYPES = [
   'new_comment',
   'wishlist_match',
   'loan_overdue',
+  'achievement_unlocked',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 /** Avisos que pueden llegar también por correo (ADR 048). */
 export type EmailableNotificationType = Exclude<
   NotificationType,
-  'wishlist_match' | 'loan_overdue'
+  'wishlist_match' | 'loan_overdue' | 'achievement_unlocked'
 >;
 
 export interface NotificationPayload {
@@ -18,6 +19,8 @@ export interface NotificationPayload {
   /** En `wishlist_match`, el anuncio que encaja con un deseo; en `loan_overdue`, el título del ítem. */
   readonly adId?: string | null;
   readonly adTitle?: string | null;
+  /** En `achievement_unlocked`, el código del logro. */
+  readonly achievement?: string | null;
 }
 
 export interface NotificationProps {

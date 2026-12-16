@@ -36,6 +36,14 @@ export class InMemoryRatingRepository implements RatingRepository {
     return Promise.resolve(found);
   }
 
+  countTargetsRatedBy(userId: string): Promise<number> {
+    let total = 0;
+    for (const byDimension of this.votes.values()) {
+      if ([...byDimension.values()].some((byUser) => byUser.has(userId))) total += 1;
+    }
+    return Promise.resolve(total);
+  }
+
   aggregates(target: LikeTarget): Promise<RatingAggregate[]> {
     const found: RatingAggregate[] = [];
     for (const [dimension, byUser] of this.votes.get(key(target)) ?? []) {

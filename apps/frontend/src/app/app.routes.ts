@@ -86,6 +86,12 @@ export const routes: Routes = [
     loadChildren: () => import('./features/sets/sets.routes').then((m) => m.SETS_ROUTES),
   },
   {
+    path: 'achievements',
+    canActivate: [authGuard],
+    loadChildren: () =>
+      import('./features/achievements/achievements.routes').then((m) => m.ACHIEVEMENTS_ROUTES),
+  },
+  {
     path: 'loans',
     canActivate: [authGuard],
     loadChildren: () => import('./features/loans/loans.routes').then((m) => m.LOANS_ROUTES),

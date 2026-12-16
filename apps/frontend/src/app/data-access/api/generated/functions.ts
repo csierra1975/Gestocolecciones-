@@ -109,6 +109,12 @@ export type { GetReadiness$Params as GetReadiness$Params } from './fn/health/get
 export { getReadiness as getReadiness } from './fn/health/get-readiness';
 export type { GetMe$Params as GetMe$Params } from './fn/me/get-me';
 export { getMe as getMe } from './fn/me/get-me';
+export type { ListMyAchievements$Params as ListMyAchievements$Params } from './fn/achievements/list-my-achievements';
+export { listMyAchievements as listMyAchievements } from './fn/achievements/list-my-achievements';
+export type { SetAchievementVisibility$Params as SetAchievementVisibility$Params } from './fn/achievements/set-achievement-visibility';
+export { setAchievementVisibility as setAchievementVisibility } from './fn/achievements/set-achievement-visibility';
+export type { ListPublicAchievements$Params as ListPublicAchievements$Params } from './fn/achievements/list-public-achievements';
+export { listPublicAchievements as listPublicAchievements } from './fn/achievements/list-public-achievements';
 export type { ListBlocks$Params as ListBlocks$Params } from './fn/moderation/list-blocks';
 export { listBlocks as listBlocks } from './fn/moderation/list-blocks';
 export type { ListModerationAudit$Params as ListModerationAudit$Params } from './fn/moderation/list-moderation-audit';

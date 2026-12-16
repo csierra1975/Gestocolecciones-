@@ -1,3 +1,4 @@
+import { achievementCodeSchema } from '@gestocolecciones/contracts';
 import * as z from 'zod';
 import type { Notification as NotificationEntity } from '../domain/notification.js';
 import { Notification } from '../domain/notification.js';
@@ -9,6 +10,7 @@ export const NOTIFIABLE_EVENT_TYPES = [
   'CommentPosted',
   'WishlistMatched',
   'LoanOverdue',
+  'AchievementUnlocked',
 ] as const;
 
 const actor = (handle: string, displayName: string | null) => ({ handle, displayName });
@@ -47,6 +49,13 @@ const loanOverdue = z.object({
   itemTitle: z.string(),
 });
 
+const achievementUnlocked = z.object({
+  userId: z.uuid(),
+  handle: z.string(),
+  displayName: z.string().nullable(),
+  code: achievementCodeSchema,
+});
+
 const actorOnly = z.object({
   followerId: z.uuid().optional(),
   authorId: z.uuid().optional(),
@@ -58,7 +67,7 @@ const actorOnly = z.object({
  * bloqueadas (ADR 057). Los recordatorios propios (préstamos) no tienen a otra persona: null.
  */
 export function actorIdOf(event: OutboxEvent): string | null {
-  if (event.type === 'LoanOverdue') return null;
+  if (event.type === 'LoanOverdue' || event.type === 'AchievementUnlocked') return null;
   const parsed = actorOnly.safeParse(event.payload);
   if (!parsed.success) return null;
   return parsed.data.followerId ?? parsed.data.authorId ?? parsed.data.sellerId ?? null;
@@ -144,6 +153,27 @@ export function notificationsFor(event: OutboxEvent, newId: () => string): Notif
           itemId: e.itemId,
           adId: null,
           adTitle: e.itemTitle,
+        },
+        outboxEventId: event.id,
+        createdAt: event.createdAt,
+      }),
+    ];
+  }
+  if (event.type === 'AchievementUnlocked') {
+    const parsed = achievementUnlocked.safeParse(event.payload);
+    if (!parsed.success) return [];
+    const e = parsed.data;
+    // Un logro propio: el «actor» es la propia persona.
+    return [
+      Notification.create({
+        id: newId(),
+        recipientId: e.userId,
+        type: 'achievement_unlocked',
+        payload: {
+          actor: actor(e.handle, e.displayName),
+          collectionId: null,
+          itemId: null,
+          achievement: e.code,
         },
         outboxEventId: event.id,
         createdAt: event.createdAt,

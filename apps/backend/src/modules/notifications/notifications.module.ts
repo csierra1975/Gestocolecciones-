@@ -27,6 +27,7 @@ import {
   GetNotificationPreferences,
   UpdateNotificationPreferences,
 } from './application/preferences-use-cases.js';
+import { NOTIFIABLE_EVENT_TYPES } from './application/notification-rules.js';
 import { DispatchOutbox, EnqueueEvent } from './application/outbox-use-cases.js';
 import {
   NOTIFICATION_MAILER,
@@ -174,7 +175,7 @@ export class NotificationsModule implements OnModuleInit, OnModuleDestroy {
 
   /** Escucha los eventos que producen avisos, los deja en el outbox y arranca el procesador. */
   onModuleInit(): void {
-    for (const type of ['FollowCreated', 'CommentPosted', 'WishlistMatched', 'LoanOverdue']) {
+    for (const type of NOTIFIABLE_EVENT_TYPES) {
       this.bus.subscribe(type, (event: DomainEvent) => this.enqueue.execute(event));
     }
     if (this.scheduler instanceof TimerOutboxScheduler) {

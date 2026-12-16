@@ -211,6 +211,9 @@ export function itemReaderContract(
         ]),
       );
       expect(await reader.countVisible([])).toEqual(new Map());
+      // El ítem 2 está en la lista de deseos: no cuenta como catalogado.
+      expect(await reader.countCatalogued(CONTRACT_ADA)).toBe(3);
+      expect(await reader.countCatalogued(CONTRACT_BOB)).toBe(1);
       const byIds = await reader.findVisibleByIds([itemId(1), itemId(2), itemId(9)]);
       expect(byIds.map((i) => i.id).sort()).toEqual([itemId(1), itemId(9)].sort());
       expect(await reader.findVisibleByIds([])).toEqual([]);

@@ -53,6 +53,8 @@ describe('Notificaciones (e2e)', () => {
       payload: { kind: 'game', title: 'Ico', attributes: { platform: PS2.id, format: 'physical' } },
     });
     itemId = itemSchema.parse(item.json()).id;
+    // Los logros de catalogar avisan: se empieza sin esos avisos.
+    await t.settleNotifications();
   });
 
   afterEach(async () => {

@@ -20,6 +20,11 @@ import { ModerationApi } from '../../data-access/moderation/moderation-api.servi
 import { Reporting } from '../../data-access/moderation/reporting.service';
 import { TradingApi, type Reputation } from '../../data-access/trading/trading-api.service';
 import { ReputationComponent } from '../../shared/ui/reputation.component';
+import { AchievementBadgesComponent } from '../../shared/ui/achievement-badges.component';
+import {
+  AchievementsApi,
+  type PublicAchievement,
+} from '../../data-access/achievements/achievements-api.service';
 import { ProfilesApi, type PublicProfile } from '../../data-access/profiles/profiles-api.service';
 import {
   ShowcaseApi,
@@ -45,6 +50,7 @@ import { profileErrorKey, toApiError } from './profile-feedback';
     LoadErrorComponent,
     ReportButtonComponent,
     ReputationComponent,
+    AchievementBadgesComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -166,6 +172,14 @@ import { profileErrorKey, toApiError } from './profile-feedback';
             }
           </dl>
         </div>
+        @if (badges().length > 0) {
+          <section class="badges" aria-labelledby="profile-badges">
+            <h2 id="profile-badges" class="section-title">
+              {{ 'achievements.profileTitle' | transloco }}
+            </h2>
+            <app-achievement-badges [badges]="badges()" />
+          </section>
+        }
         @if (collections(); as list) {
           <section class="collections" aria-labelledby="profile-collections">
             <h2 id="profile-collections" class="section-title">
@@ -344,6 +358,8 @@ export class PublicProfilePage {
   private readonly api = inject(ProfilesApi);
   private readonly trading = inject(TradingApi);
   protected readonly reputation = signal<Reputation | null>(null);
+  private readonly achievementsApi = inject(AchievementsApi);
+  protected readonly badges = signal<PublicAchievement[]>([]);
   private readonly session = inject(SessionStore);
   /** Quién mira: sin cuenta, la propia persona u otra con cuenta. */
   protected readonly viewer = signal<'unknown' | 'anonymous' | 'self' | 'other'>('unknown');
@@ -450,6 +466,7 @@ export class PublicProfilePage {
     this.profile.set(null);
     this.collections.set(null);
     this.reputation.set(null);
+    this.badges.set([]);
     this.error.set(null);
     try {
       this.profile.set(await firstValueFrom(this.api.byHandle(handle)));
@@ -461,6 +478,11 @@ export class PublicProfilePage {
     void firstValueFrom(this.trading.reputation(handle)).then(
       (reputation) => this.reputation.set(reputation),
       () => this.reputation.set(null),
+    );
+    // Las insignias también son un extra.
+    void firstValueFrom(this.achievementsApi.ofProfile(handle)).then(
+      (badges) => this.badges.set(badges),
+      () => this.badges.set([]),
     );
     // Las colecciones son un extra: si fallan, el perfil se sigue viendo.
     try {

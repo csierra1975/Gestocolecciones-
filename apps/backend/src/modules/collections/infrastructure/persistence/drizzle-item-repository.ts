@@ -113,6 +113,14 @@ export class DrizzleItemRepository implements ItemRepository, ItemReader {
     return new Map(rows.map((row) => [row.collectionId, row.total]));
   }
 
+  async countCatalogued(ownerId: string): Promise<number> {
+    const [row] = await this.db
+      .select({ total: count() })
+      .from(items)
+      .where(and(eq(items.ownerId, ownerId), sql`${items.status} <> 'wishlist'`));
+    return row?.total ?? 0;
+  }
+
   async deleteOwned(collectionId: string, itemId: string, ownerId: string): Promise<boolean> {
     const deleted = await this.db
       .delete(items)

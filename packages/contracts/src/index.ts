@@ -26,6 +26,7 @@ export * from './news.js';
 export * from './notification-preferences.js';
 export * from './wishlist.js';
 export * from './loans.js';
+export * from './achievements.js';
 export * from './sets.js';
 export * from './appraisal.js';
 export * from './barcodes.js';

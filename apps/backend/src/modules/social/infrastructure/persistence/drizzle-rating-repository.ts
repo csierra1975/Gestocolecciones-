@@ -60,6 +60,16 @@ export class DrizzleRatingRepository implements RatingRepository {
       );
   }
 
+  async countTargetsRatedBy(userId: string): Promise<number> {
+    const [row] = await this.db
+      .select({
+        total: sql<number>`count(distinct (${ratings.targetKind}, ${ratings.targetId}))::int`,
+      })
+      .from(ratings)
+      .where(eq(ratings.userId, userId));
+    return row?.total ?? 0;
+  }
+
   async aggregates(target: LikeTarget): Promise<RatingAggregate[]> {
     const rows = await this.db
       .select({
