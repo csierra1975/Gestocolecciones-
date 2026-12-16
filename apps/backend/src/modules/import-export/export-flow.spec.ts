@@ -12,6 +12,7 @@ import {
 import type { ExportFileFormat } from './application/ports/export-file-format.js';
 import { EXPORT_DOWNLOAD_MS, type ExportFormatName } from './domain/export-job.js';
 import { CsvExportFormat } from './infrastructure/formats/csv-export-format.js';
+import { CsvImportFormat } from './infrastructure/formats/csv-import-format.js';
 import { JsonExportFormat } from './infrastructure/formats/json-export-format.js';
 import { anExportItem, FakeExportSource } from './testing/fake-export-source.js';
 import { PS2_ID, TARGET_COLLECTION, TARGET_OWNER } from './testing/fake-import-target.js';
@@ -95,6 +96,24 @@ describe('Exportación de una colección', () => {
     f.clock.advance(EXPORT_DOWNLOAD_MS);
     const expired = await f.download.execute(query(id));
     expect(expired.ok ? null : expired.error.code).toBe('export_not_found');
+  });
+
+  it('el CSV neutraliza las celdas que una hoja de cálculo ejecutaría como fórmula', async () => {
+    const f = setup();
+    f.source.stored.push(anExportItem({ title: '=HYPERLINK("http://x","clic")' }));
+    const started = await f.start.execute({
+      userId: TARGET_OWNER,
+      collectionId: TARGET_COLLECTION,
+      format: 'csv',
+    });
+    if (!started.ok) throw new Error('debería empezar');
+    await f.queue.drain();
+    const file = await f.download.execute(query(started.value.id));
+    if (!file.ok) throw new Error('debería descargarse');
+    const text = new TextDecoder().decode(file.value.content);
+    expect(text).toContain(`"'=HYPERLINK(""http://x"",""clic"")"`);
+    const reimported = new CsvImportFormat().parse(file.value.content, 10);
+    expect(reimported.ok && reimported.value.records[0]?.[0]).toBe('=HYPERLINK("http://x","clic")');
   });
 
   it('el JSON lleva la colección, sus campos propios y los ítems completos', async () => {

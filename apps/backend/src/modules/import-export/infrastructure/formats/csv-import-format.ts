@@ -2,6 +2,7 @@ import { parse } from 'csv-parse/sync';
 import { ValidationError } from '../../../../shared-kernel/domain/domain-error.js';
 import { err, ok, type Result } from '../../../../shared-kernel/domain/result.js';
 import type { ImportFormat, ParsedTable } from '../../application/ports/import-format.js';
+import { unescapeFormula } from './csv-formula.js';
 
 const DELIMITERS = [',', ';', '\t'] as const;
 
@@ -29,6 +30,8 @@ export class CsvImportFormat implements ImportFormat {
         trim: true,
         // La cabecera más las filas de datos pedidas.
         to: maxRecords + 1,
+        // Deshace la protección contra fórmulas de nuestra exportación.
+        cast: (value) => unescapeFormula(value),
       });
     } catch {
       return err(fileIssue('malformed_csv'));
