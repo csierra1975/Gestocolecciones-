@@ -1,6 +1,7 @@
 import { InvalidConfigError, loadConfig, resolveTrustProxy } from './env.schema.js';
 
 const validEnv = {
+  NODE_ENV: 'development',
   CORS_ORIGINS: 'http://localhost:4200, https://app.example.com',
   DATABASE_URL: 'postgres://u:p@localhost:5432/db',
   REDIS_URL: 'redis://localhost:6379',
@@ -10,6 +11,16 @@ describe('loadConfig', () => {
   it('aplica valores por defecto y convierte tipos', () => {
     const config = loadConfig({ ...validEnv, PORT: '8080' });
     expect(config.PORT).toBe(8080);
+    expect(config.CORS_ORIGINS).toEqual(['http://localhost:4200', 'https://app.example.com']);
+  });
+
+  it('no arranca sin NODE_ENV: nunca se cae a los valores de desarrollo', () => {
+    expect(() => loadConfig({ ...validEnv, NODE_ENV: undefined })).toThrow(/NODE_ENV/);
+    expect(() => loadConfig({ ...validEnv, NODE_ENV: 'staging' })).toThrow(/NODE_ENV/);
+  });
+
+  it('acepta los tres entornos', () => {
+    const config = loadConfig(validEnv);
     expect(config.NODE_ENV).toBe('development');
     expect(config.CORS_ORIGINS).toEqual(['http://localhost:4200', 'https://app.example.com']);
   });
@@ -30,6 +41,7 @@ describe('loadConfig', () => {
     const production = {
       ...validEnv,
       NODE_ENV: 'production',
+      TRUST_PROXY: '1',
       SMTP_URL: 'smtps://user:pass@smtp.example.com:465',
       JWT_PRIVATE_KEY: 'private',
       JWT_PUBLIC_KEY: 'public',
@@ -81,16 +93,18 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ ...validEnv, TRUST_PROXY: '0' })).toThrow(/TRUST_PROXY/);
   });
 
-  it('sin TRUST_PROXY confía en un salto en producción y en ninguno fuera', () => {
+  it('en producción exige TRUST_PROXY; fuera, sin valor, no confía en ningún proxy', () => {
     const production = {
       ...validEnv,
       NODE_ENV: 'production',
+      TRUST_PROXY: '1',
       SMTP_URL: 'smtp://smtp.example.com:587',
       JWT_PRIVATE_KEY: 'private',
       JWT_PUBLIC_KEY: 'public',
       MEDIA_SIGNING_SECRET: 'm'.repeat(32),
       MFA_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'),
     };
+    expect(() => loadConfig({ ...production, TRUST_PROXY: undefined })).toThrow(/TRUST_PROXY/);
     expect(resolveTrustProxy(loadConfig(production))).toBe(1);
     expect(resolveTrustProxy(loadConfig(validEnv))).toBe(false);
     expect(resolveTrustProxy(loadConfig({ ...production, TRUST_PROXY: '3' }))).toBe(3);
@@ -116,6 +130,7 @@ describe('loadConfig', () => {
     const production = {
       ...validEnv,
       NODE_ENV: 'production',
+      TRUST_PROXY: '1',
       SMTP_URL: 'smtp://smtp.example.com:587',
       JWT_PRIVATE_KEY: 'private',
       JWT_PUBLIC_KEY: 'public',

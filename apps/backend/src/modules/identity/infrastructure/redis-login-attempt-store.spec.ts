@@ -1,6 +1,6 @@
 import { Logger } from '@nestjs/common';
 import type { Redis } from 'ioredis';
-import { RedisLoginAttemptStore } from './redis-login-attempt-store.js';
+import { RedisLoginAttemptStore, UNAVAILABLE_LOCK_MS } from './redis-login-attempt-store.js';
 
 /** Un Redis caído: toda operación falla. */
 const downRedis = new Proxy(
@@ -12,14 +12,14 @@ const downRedis = new Proxy(
   },
 ) as unknown as Redis;
 
-describe('RedisLoginAttemptStore sin Redis (fail-open)', () => {
+describe('RedisLoginAttemptStore sin Redis', () => {
   beforeAll(() => {
     vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
   });
 
-  it('no bloquea ni lanza', async () => {
+  it('el bloqueo falla en cerrado y el resto no lanza', async () => {
     const store = new RedisLoginAttemptStore(downRedis);
-    expect(await store.lockedForMs('k')).toBe(0);
+    expect(await store.lockedForMs('k')).toBe(UNAVAILABLE_LOCK_MS);
     expect(await store.registerFailure('k', 1_000)).toBe(0);
     await expect(store.lock('k', 1_000)).resolves.toBeUndefined();
     await expect(store.clear('k')).resolves.toBeUndefined();

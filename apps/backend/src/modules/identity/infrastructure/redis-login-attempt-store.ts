@@ -3,10 +3,14 @@ import { Logger } from '@nestjs/common';
 import type { Redis } from 'ioredis';
 import type { LoginAttemptStore } from '../application/ports/login-attempt-store.js';
 
+/** Espera que se pide mientras Redis no responde: el bloqueo no se puede comprobar. */
+export const UNAVAILABLE_LOCK_MS = 60_000;
+
 /**
  * Contadores y bloqueos en Redis, compartidos entre instancias. Las claves llevan el hash
- * del identificador (nunca el email en claro). Si Redis falla se deja pasar (fail-open):
- * el rate limit por IP y Argon2 siguen frenando la fuerza bruta.
+ * del identificador (nunca el email en claro). Si Redis falla, la comprobación del bloqueo
+ * falla en cerrado (ADR 067): sin contadores, el código de 6 dígitos del segundo factor
+ * quedaría sin límite de intentos. Registrar fallos o aciertos sí deja pasar.
  */
 export class RedisLoginAttemptStore implements LoginAttemptStore {
   private readonly logger = new Logger(RedisLoginAttemptStore.name);
@@ -14,7 +18,10 @@ export class RedisLoginAttemptStore implements LoginAttemptStore {
   constructor(private readonly redis: Redis) {}
 
   async lockedForMs(key: string): Promise<number> {
-    return this.safely(async () => Math.max(0, await this.redis.pttl(lockKey(key))), 0);
+    return this.safely(
+      async () => Math.max(0, await this.redis.pttl(lockKey(key))),
+      UNAVAILABLE_LOCK_MS,
+    );
   }
 
   async registerFailure(key: string, windowMs: number): Promise<number> {

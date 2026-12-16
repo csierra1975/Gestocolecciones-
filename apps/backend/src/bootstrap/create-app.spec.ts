@@ -2,6 +2,7 @@ import { loadConfig } from '../config/env.schema.js';
 import { createFastifyAdapter } from './create-app.js';
 
 const baseEnv = {
+  NODE_ENV: 'development',
   CORS_ORIGINS: 'http://localhost:4200',
   DATABASE_URL: 'postgres://u:p@localhost:5432/db',
   REDIS_URL: 'redis://localhost:6379',
