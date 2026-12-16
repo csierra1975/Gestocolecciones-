@@ -31,16 +31,16 @@ describe('Rfc6238Totp', () => {
   });
 
   it('genera secretos de 160 bits en Base32 y la URI del QR', () => {
-    const secret = totp.generateSecret();
-    expect(secret).toMatch(/^[A-Z2-7]{32}$/);
-    expect(decodeBase32(secret)).toHaveLength(20);
-    expect(totp.generateSecret()).not.toBe(secret);
+    const seed = totp.generateSecret();
+    expect(seed).toMatch(/^[A-Z2-7]{32}$/);
+    expect(decodeBase32(seed)).toHaveLength(20);
+    expect(totp.generateSecret()).not.toBe(seed);
 
-    const raw = totp.provisioningUri(secret, 'ada@example.com');
+    const raw = totp.provisioningUri(seed, 'ada@example.com');
     expect(raw.startsWith('otpauth://totp/Gestocolecciones:ada%40example.com?')).toBe(true);
     const uri = new URL(raw);
     expect(Object.fromEntries(uri.searchParams)).toEqual({
-      secret,
+      secret: seed,
       issuer: 'Gestocolecciones',
       algorithm: 'SHA1',
       digits: '6',
