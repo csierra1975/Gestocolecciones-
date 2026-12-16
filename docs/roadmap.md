@@ -129,3 +129,4 @@ Candidatas sin fase asignada.
 - [#66 2FA y passkeys](https://github.com/csierra1975/Gestocolecciones-/issues/66) (seguridad, backend, frontend)
 - [#67 Foro general de coleccionismo](https://github.com/csierra1975/Gestocolecciones-/issues/67) (backend, frontend, decisión)
 - [#68 Conversión de moneda en estadísticas](https://github.com/csierra1975/Gestocolecciones-/issues/68) (backend)
+- [#155 Identificar juegos con una foto de la portada](https://github.com/csierra1975/Gestocolecciones-/issues/155) (backend, frontend, decisión)
