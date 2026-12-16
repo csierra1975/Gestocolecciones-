@@ -7,17 +7,17 @@ import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
-export interface DeletePasskey$Params {
+export interface DeleteWebAuthnCredential$Params {
   id: string;
 }
 
-export function deletePasskey(
+export function deleteWebAuthnCredential(
   http: HttpClient,
   rootUrl: string,
-  params: DeletePasskey$Params,
+  params: DeleteWebAuthnCredential$Params,
   context?: HttpContext,
 ): Observable<StrictHttpResponse<void>> {
-  const rb = new RequestBuilder(rootUrl, deletePasskey.PATH, 'delete');
+  const rb = new RequestBuilder(rootUrl, deleteWebAuthnCredential.PATH, 'delete');
   if (params) {
     rb.path('id', params.id, {});
   }
@@ -30,4 +30,4 @@ export function deletePasskey(
   );
 }
 
-deletePasskey.PATH = '/me/passkeys/{id}';
+deleteWebAuthnCredential.PATH = '/me/passkeys/{id}';

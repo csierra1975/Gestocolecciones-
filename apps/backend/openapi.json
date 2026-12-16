@@ -441,7 +441,7 @@
     },
     "/auth/passkey/options": {
       "post": {
-        "operationId": "passkeyLoginOptions",
+        "operationId": "webAuthnLoginOptions",
         "tags": ["Auth"],
         "summary": "Opciones para entrar con passkey (sin escribir el email)",
         "security": [],
@@ -471,7 +471,7 @@
     },
     "/auth/passkey/verify": {
       "post": {
-        "operationId": "passkeyLogin",
+        "operationId": "webAuthnLogin",
         "tags": ["Auth"],
         "summary": "Entra con una passkey",
         "security": [],
@@ -5032,7 +5032,7 @@
     },
     "/me/passkeys": {
       "get": {
-        "operationId": "listPasskeys",
+        "operationId": "listWebAuthnCredentials",
         "tags": ["Me"],
         "summary": "Passkeys de la cuenta",
         "security": [
@@ -5076,7 +5076,7 @@
     },
     "/me/passkeys/{id}": {
       "delete": {
-        "operationId": "deletePasskey",
+        "operationId": "deleteWebAuthnCredential",
         "tags": ["Me"],
         "summary": "Borra una passkey propia",
         "security": [
@@ -5133,7 +5133,7 @@
     },
     "/me/passkeys/registration/options": {
       "post": {
-        "operationId": "startPasskeyRegistration",
+        "operationId": "startWebAuthnRegistration",
         "tags": ["Me"],
         "summary": "Opciones para añadir una passkey (pide la contraseña)",
         "security": [
@@ -5217,7 +5217,7 @@
     },
     "/me/passkeys/registration/verify": {
       "post": {
-        "operationId": "finishPasskeyRegistration",
+        "operationId": "finishWebAuthnRegistration",
         "tags": ["Me"],
         "summary": "Guarda la passkey creada por el navegador",
         "security": [

@@ -7,30 +7,26 @@ import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
-import { Passkey } from '../../models/passkey';
-import { PasskeyRegistrationFinish } from '../../models/passkey-registration-finish';
+import { PasskeyCeremony } from '../../models/passkey-ceremony';
 
-export interface FinishPasskeyRegistration$Params {
-  body: PasskeyRegistrationFinish;
-}
+export interface WebAuthnLoginOptions$Params {}
 
-export function finishPasskeyRegistration(
+export function webAuthnLoginOptions(
   http: HttpClient,
   rootUrl: string,
-  params: FinishPasskeyRegistration$Params,
+  params?: WebAuthnLoginOptions$Params,
   context?: HttpContext,
-): Observable<StrictHttpResponse<Passkey>> {
-  const rb = new RequestBuilder(rootUrl, finishPasskeyRegistration.PATH, 'post');
+): Observable<StrictHttpResponse<PasskeyCeremony>> {
+  const rb = new RequestBuilder(rootUrl, webAuthnLoginOptions.PATH, 'post');
   if (params) {
-    rb.body(params.body, 'application/json');
   }
 
   return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
-      return r as StrictHttpResponse<Passkey>;
+      return r as StrictHttpResponse<PasskeyCeremony>;
     }),
   );
 }
 
-finishPasskeyRegistration.PATH = '/me/passkeys/registration/verify';
+webAuthnLoginOptions.PATH = '/auth/passkey/options';

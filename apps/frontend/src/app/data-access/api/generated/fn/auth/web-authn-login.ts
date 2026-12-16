@@ -7,26 +7,30 @@ import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
-import { PasskeyList } from '../../models/passkey-list';
+import { PasskeyLoginFinish } from '../../models/passkey-login-finish';
+import { SessionResponse } from '../../models/session-response';
 
-export interface ListPasskeys$Params {}
+export interface WebAuthnLogin$Params {
+  body: PasskeyLoginFinish;
+}
 
-export function listPasskeys(
+export function webAuthnLogin(
   http: HttpClient,
   rootUrl: string,
-  params?: ListPasskeys$Params,
+  params: WebAuthnLogin$Params,
   context?: HttpContext,
-): Observable<StrictHttpResponse<PasskeyList>> {
-  const rb = new RequestBuilder(rootUrl, listPasskeys.PATH, 'get');
+): Observable<StrictHttpResponse<SessionResponse>> {
+  const rb = new RequestBuilder(rootUrl, webAuthnLogin.PATH, 'post');
   if (params) {
+    rb.body(params.body, 'application/json');
   }
 
   return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
-      return r as StrictHttpResponse<PasskeyList>;
+      return r as StrictHttpResponse<SessionResponse>;
     }),
   );
 }
 
-listPasskeys.PATH = '/me/passkeys';
+webAuthnLogin.PATH = '/auth/passkey/verify';

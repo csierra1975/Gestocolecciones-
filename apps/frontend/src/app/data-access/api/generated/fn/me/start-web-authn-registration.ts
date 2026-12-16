@@ -10,17 +10,17 @@ import { RequestBuilder } from '../../request-builder';
 import { PasskeyCeremony } from '../../models/passkey-ceremony';
 import { PasskeyRegistrationStart } from '../../models/passkey-registration-start';
 
-export interface StartPasskeyRegistration$Params {
+export interface StartWebAuthnRegistration$Params {
   body: PasskeyRegistrationStart;
 }
 
-export function startPasskeyRegistration(
+export function startWebAuthnRegistration(
   http: HttpClient,
   rootUrl: string,
-  params: StartPasskeyRegistration$Params,
+  params: StartWebAuthnRegistration$Params,
   context?: HttpContext,
 ): Observable<StrictHttpResponse<PasskeyCeremony>> {
-  const rb = new RequestBuilder(rootUrl, startPasskeyRegistration.PATH, 'post');
+  const rb = new RequestBuilder(rootUrl, startWebAuthnRegistration.PATH, 'post');
   if (params) {
     rb.body(params.body, 'application/json');
   }
@@ -33,4 +33,4 @@ export function startPasskeyRegistration(
   );
 }
 
-startPasskeyRegistration.PATH = '/me/passkeys/registration/options';
+startWebAuthnRegistration.PATH = '/me/passkeys/registration/options';

@@ -20,10 +20,6 @@ import { LoginResponse } from '../models/login-response';
 import { logout } from '../fn/auth/logout';
 import { Logout$Params } from '../fn/auth/logout';
 import { PasskeyCeremony } from '../models/passkey-ceremony';
-import { passkeyLogin } from '../fn/auth/passkey-login';
-import { PasskeyLogin$Params } from '../fn/auth/passkey-login';
-import { passkeyLoginOptions } from '../fn/auth/passkey-login-options';
-import { PasskeyLoginOptions$Params } from '../fn/auth/passkey-login-options';
 import { refreshSession } from '../fn/auth/refresh-session';
 import { RefreshSession$Params } from '../fn/auth/refresh-session';
 import { register } from '../fn/auth/register';
@@ -35,6 +31,10 @@ import { ResendVerification$Params } from '../fn/auth/resend-verification';
 import { SessionResponse } from '../models/session-response';
 import { verifyEmail } from '../fn/auth/verify-email';
 import { VerifyEmail$Params } from '../fn/auth/verify-email';
+import { webAuthnLogin } from '../fn/auth/web-authn-login';
+import { WebAuthnLogin$Params } from '../fn/auth/web-authn-login';
+import { webAuthnLoginOptions } from '../fn/auth/web-authn-login-options';
+import { WebAuthnLoginOptions$Params } from '../fn/auth/web-authn-login-options';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService extends BaseService {
@@ -150,8 +150,8 @@ export class AuthService extends BaseService {
     return resp.pipe(map((r: StrictHttpResponse<void>): void => r.body));
   }
 
-  /** Path part for operation `passkeyLoginOptions()` */
-  static readonly PasskeyLoginOptionsPath = '/auth/passkey/options';
+  /** Path part for operation `webAuthnLoginOptions()` */
+  static readonly WebAuthnLoginOptionsPath = '/auth/passkey/options';
 
   /**
    * Opciones para entrar con passkey (sin escribir el email).
@@ -159,15 +159,15 @@ export class AuthService extends BaseService {
    *
    *
    * This method provides access to the full `HttpResponse`, allowing access to response headers.
-   * To access only the response body, use `passkeyLoginOptions()` instead.
+   * To access only the response body, use `webAuthnLoginOptions()` instead.
    *
    * This method doesn't expect any request body.
    */
-  passkeyLoginOptions$Response(
-    params?: PasskeyLoginOptions$Params,
+  webAuthnLoginOptions$Response(
+    params?: WebAuthnLoginOptions$Params,
     context?: HttpContext,
   ): Observable<StrictHttpResponse<PasskeyCeremony>> {
-    const obs = passkeyLoginOptions(this.http, this.rootUrl, params, context);
+    const obs = webAuthnLoginOptions(this.http, this.rootUrl, params, context);
     return obs;
   }
 
@@ -177,20 +177,20 @@ export class AuthService extends BaseService {
    *
    *
    * This method provides access only to the response body.
-   * To access the full response (for headers, for example), `passkeyLoginOptions$Response()` instead.
+   * To access the full response (for headers, for example), `webAuthnLoginOptions$Response()` instead.
    *
    * This method doesn't expect any request body.
    */
-  passkeyLoginOptions(
-    params?: PasskeyLoginOptions$Params,
+  webAuthnLoginOptions(
+    params?: WebAuthnLoginOptions$Params,
     context?: HttpContext,
   ): Observable<PasskeyCeremony> {
-    const resp = this.passkeyLoginOptions$Response(params, context);
+    const resp = this.webAuthnLoginOptions$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<PasskeyCeremony>): PasskeyCeremony => r.body));
   }
 
-  /** Path part for operation `passkeyLogin()` */
-  static readonly PasskeyLoginPath = '/auth/passkey/verify';
+  /** Path part for operation `webAuthnLogin()` */
+  static readonly WebAuthnLoginPath = '/auth/passkey/verify';
 
   /**
    * Entra con una passkey.
@@ -198,15 +198,15 @@ export class AuthService extends BaseService {
    *
    *
    * This method provides access to the full `HttpResponse`, allowing access to response headers.
-   * To access only the response body, use `passkeyLogin()` instead.
+   * To access only the response body, use `webAuthnLogin()` instead.
    *
    * This method sends `application/json` and handles request body of type `application/json`.
    */
-  passkeyLogin$Response(
-    params: PasskeyLogin$Params,
+  webAuthnLogin$Response(
+    params: WebAuthnLogin$Params,
     context?: HttpContext,
   ): Observable<StrictHttpResponse<SessionResponse>> {
-    const obs = passkeyLogin(this.http, this.rootUrl, params, context);
+    const obs = webAuthnLogin(this.http, this.rootUrl, params, context);
     return obs;
   }
 
@@ -216,12 +216,12 @@ export class AuthService extends BaseService {
    *
    *
    * This method provides access only to the response body.
-   * To access the full response (for headers, for example), `passkeyLogin$Response()` instead.
+   * To access the full response (for headers, for example), `webAuthnLogin$Response()` instead.
    *
    * This method sends `application/json` and handles request body of type `application/json`.
    */
-  passkeyLogin(params: PasskeyLogin$Params, context?: HttpContext): Observable<SessionResponse> {
-    const resp = this.passkeyLogin$Response(params, context);
+  webAuthnLogin(params: WebAuthnLogin$Params, context?: HttpContext): Observable<SessionResponse> {
+    const resp = this.webAuthnLogin$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<SessionResponse>): SessionResponse => r.body));
   }
 

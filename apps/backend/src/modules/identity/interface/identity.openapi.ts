@@ -128,7 +128,7 @@ export const IDENTITY_OPERATIONS: readonly ApiOperation[] = [
   {
     method: 'post',
     path: '/auth/passkey/options',
-    operationId: 'passkeyLoginOptions',
+    operationId: 'webAuthnLoginOptions',
     tag: 'Auth',
     summary: 'Opciones para entrar con passkey (sin escribir el email)',
     auth: 'none',
@@ -138,7 +138,7 @@ export const IDENTITY_OPERATIONS: readonly ApiOperation[] = [
   {
     method: 'post',
     path: '/auth/passkey/verify',
-    operationId: 'passkeyLogin',
+    operationId: 'webAuthnLogin',
     tag: 'Auth',
     summary: 'Entra con una passkey',
     auth: 'none',
@@ -249,7 +249,7 @@ export const IDENTITY_OPERATIONS: readonly ApiOperation[] = [
   {
     method: 'get',
     path: '/me/passkeys',
-    operationId: 'listPasskeys',
+    operationId: 'listWebAuthnCredentials',
     tag: 'Me',
     summary: 'Passkeys de la cuenta',
     auth: 'bearer',
@@ -261,7 +261,7 @@ export const IDENTITY_OPERATIONS: readonly ApiOperation[] = [
   {
     method: 'post',
     path: '/me/passkeys/registration/options',
-    operationId: 'startPasskeyRegistration',
+    operationId: 'startWebAuthnRegistration',
     tag: 'Me',
     summary: 'Opciones para añadir una passkey (pide la contraseña)',
     auth: 'bearer',
@@ -272,7 +272,7 @@ export const IDENTITY_OPERATIONS: readonly ApiOperation[] = [
   {
     method: 'post',
     path: '/me/passkeys/registration/verify',
-    operationId: 'finishPasskeyRegistration',
+    operationId: 'finishWebAuthnRegistration',
     tag: 'Me',
     summary: 'Guarda la passkey creada por el navegador',
     auth: 'bearer',
@@ -285,7 +285,7 @@ export const IDENTITY_OPERATIONS: readonly ApiOperation[] = [
   {
     method: 'delete',
     path: '/me/passkeys/{id}',
-    operationId: 'deletePasskey',
+    operationId: 'deleteWebAuthnCredential',
     tag: 'Me',
     summary: 'Borra una passkey propia',
     auth: 'bearer',

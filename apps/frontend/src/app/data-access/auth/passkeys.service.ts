@@ -32,14 +32,14 @@ export class PasskeysService {
 
   /** Entra con una passkey sin escribir el email y abre la sesión. */
   async logIn(): Promise<SessionResponse> {
-    const { challengeId, options } = await firstValueFrom(this.auth.passkeyLoginOptions());
+    const { challengeId, options } = await firstValueFrom(this.auth.webAuthnLoginOptions());
     const credential = await browserStep(() =>
       startAuthentication({
         optionsJSON: options as unknown as PublicKeyCredentialRequestOptionsJSON,
       }),
     );
     const session = await firstValueFrom(
-      this.auth.passkeyLogin({
+      this.auth.webAuthnLogin({
         body: {
           challengeId,
           credential: {
@@ -67,13 +67,13 @@ export class PasskeysService {
   }
 
   list(): Promise<Passkey[]> {
-    return firstValueFrom(this.me.listPasskeys()).then((page) => page.items);
+    return firstValueFrom(this.me.listWebAuthnCredentials()).then((page) => page.items);
   }
 
   /** Añade una passkey: pide la contraseña al servidor y la crea en el dispositivo. */
   async add(password: string, name: string): Promise<Passkey> {
     const { challengeId, options } = await firstValueFrom(
-      this.me.startPasskeyRegistration({ body: { password } }),
+      this.me.startWebAuthnRegistration({ body: { password } }),
     );
     const credential = await browserStep(() =>
       startRegistration({
@@ -81,7 +81,7 @@ export class PasskeysService {
       }),
     );
     return firstValueFrom(
-      this.me.finishPasskeyRegistration({
+      this.me.finishWebAuthnRegistration({
         body: {
           challengeId,
           name,
@@ -107,7 +107,7 @@ export class PasskeysService {
   }
 
   remove(id: string): Promise<void> {
-    return firstValueFrom(this.me.deletePasskey({ id }));
+    return firstValueFrom(this.me.deleteWebAuthnCredential({ id }));
   }
 }
 
