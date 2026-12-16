@@ -13,7 +13,12 @@ export interface BarcodeMapping {
  */
 export interface BarcodeIndex {
   find(barcode: string): Promise<BarcodeMapping | null>;
-  remember(mapping: BarcodeMapping, now: Date): Promise<void>;
+  /**
+   * Guarda la correspondencia solo si el código aún no tiene una: la primera identificación se
+   * conserva, para que nadie pueda reescribir la de otra persona (ADR 054). Devuelve la que
+   * queda guardada.
+   */
+  remember(mapping: BarcodeMapping, now: Date): Promise<BarcodeMapping>;
 }
 
 export const BARCODE_INDEX = Symbol('BarcodeIndex');

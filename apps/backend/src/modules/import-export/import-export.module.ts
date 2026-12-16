@@ -3,6 +3,10 @@ import { APP_CONFIG, type AppConfig } from '../../config/env.schema.js';
 import { DRIZZLE, type Database } from '../../infrastructure/database/database.module.js';
 import { CLOCK, type Clock } from '../../shared-kernel/application/ports/clock.js';
 import {
+  RATE_LIMITER,
+  type RateLimiter,
+} from '../../shared-kernel/application/ports/rate-limiter.js';
+import {
   ID_GENERATOR,
   type IdGenerator,
 } from '../../shared-kernel/application/ports/id-generator.js';
@@ -110,8 +114,9 @@ import { ImportsController } from './interface/imports.controller.js';
     },
     {
       provide: ConfirmBarcode,
-      inject: [BARCODE_INDEX, CLOCK],
-      useFactory: (barcodes: BarcodeIndex, clock: Clock) => new ConfirmBarcode(barcodes, clock),
+      inject: [BARCODE_INDEX, RATE_LIMITER, CLOCK],
+      useFactory: (barcodes: BarcodeIndex, limiter: RateLimiter, clock: Clock) =>
+        new ConfirmBarcode(barcodes, limiter, clock),
     },
     {
       provide: IdentifyImport,

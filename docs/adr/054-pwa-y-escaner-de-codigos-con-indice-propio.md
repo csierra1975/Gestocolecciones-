@@ -1,6 +1,6 @@
 # 054. PWA y escáner de códigos con índice propio
 
-- Estado: Aceptada
+- Estado: Aceptada (los puntos 1 y 3 los modifica el [ADR 056](056-indice-de-codigos-sin-reescritura.md))
 - Fecha: 2026-12-16
 
 ## Contexto

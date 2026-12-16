@@ -119,7 +119,7 @@ export function importRepositoriesContract(
       expect(await f.jobs.findById('00000000-0000-7000-8000-0000000d0009')).toBeNull();
     });
 
-    it('el índice de códigos recuerda la última identificación de cada código', async () => {
+    it('el índice de códigos conserva la primera identificación de cada código', async () => {
       const mapping = {
         barcode: '711719',
         provider: 'igdb',
@@ -127,13 +127,13 @@ export function importRepositoriesContract(
         title: 'Ico',
         platformId: PS2_ID,
       };
-      await f.barcodes.remember(mapping, NOW);
-      await f.barcodes.remember({ ...mapping, externalId: '2', platformId: null }, NOW);
-      expect(await f.barcodes.find('711719')).toEqual({
-        ...mapping,
-        externalId: '2',
-        platformId: null,
-      });
+      expect(await f.barcodes.remember(mapping, NOW)).toEqual(mapping);
+      const second = await f.barcodes.remember(
+        { ...mapping, externalId: '2', platformId: null },
+        NOW,
+      );
+      expect(second).toEqual(mapping);
+      expect(await f.barcodes.find('711719')).toEqual(mapping);
       expect(await f.barcodes.find('000')).toBeNull();
     });
 

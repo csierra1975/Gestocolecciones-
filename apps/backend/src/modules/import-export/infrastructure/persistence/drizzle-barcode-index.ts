@@ -3,7 +3,7 @@ import type { Database } from '../../../../infrastructure/database/database.type
 import type { BarcodeIndex, BarcodeMapping } from '../../application/ports/barcode-index.js';
 import { barcodeMappings } from './import-export.schema.js';
 
-/** Índice de códigos de barras en PostgreSQL; la última identificación confirmada manda. */
+/** Índice de códigos de barras en PostgreSQL; la primera identificación se conserva. */
 export class DrizzleBarcodeIndex implements BarcodeIndex {
   constructor(private readonly db: Database) {}
 
@@ -23,11 +23,11 @@ export class DrizzleBarcodeIndex implements BarcodeIndex {
       : null;
   }
 
-  async remember(mapping: BarcodeMapping, now: Date): Promise<void> {
-    const values = { ...mapping, updatedAt: now };
+  async remember(mapping: BarcodeMapping, now: Date): Promise<BarcodeMapping> {
     await this.db
       .insert(barcodeMappings)
-      .values(values)
-      .onConflictDoUpdate({ target: barcodeMappings.barcode, set: values });
+      .values({ ...mapping, updatedAt: now })
+      .onConflictDoNothing({ target: barcodeMappings.barcode });
+    return (await this.find(mapping.barcode)) ?? mapping;
   }
 }

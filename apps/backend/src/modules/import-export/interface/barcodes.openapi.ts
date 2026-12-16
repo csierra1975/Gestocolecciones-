@@ -27,7 +27,7 @@ export const BARCODES_OPERATIONS: readonly ApiOperation[] = [
     operationId: 'confirmBarcode',
     tag,
     summary:
-      'Confirma que un código es una ficha; alimenta el índice y la última confirmación manda',
+      'Confirma que un código nuevo es una ficha; un código ya identificado no se reescribe (409)',
     auth: 'bearer',
     requestBody: { name: 'ConfirmBarcodeRequest', schema: confirmBarcodeRequestSchema },
     responses: {
@@ -36,6 +36,6 @@ export const BARCODES_OPERATIONS: readonly ApiOperation[] = [
         body: { name: 'BarcodeMapping', schema: barcodeMappingSchema },
       },
     },
-    errors: [400, 401],
+    errors: [400, 401, 409, 429],
   },
 ];
