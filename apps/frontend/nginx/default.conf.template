@@ -9,6 +9,19 @@ map $http_x_forwarded_proto $forwarded_proto {
   ''      $scheme;
 }
 
+# Imágenes: las propias, las portadas de IGDB y RAWG y, si las fotos están en S3, su origen
+# (CSP_IMG_SRC_EXTRA). Antes era cualquier https:, que deja meter píxeles de seguimiento.
+map $host $content_security_policy {
+  default "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://images.igdb.com https://media.rawg.io ${CSP_IMG_SRC_EXTRA}; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+}
+
+# HSTS solo cuando la petición llegó por HTTPS al proxy de delante: por HTTP el navegador la
+# ignora y en local no debe quedarse grabada. Un valor vacío no envía la cabecera.
+map $forwarded_proto $strict_transport_security {
+  https   "max-age=31536000; includeSubDomains";
+  default "";
+}
+
 server {
   # Solo IPv4: hay hosts y orquestadores sin IPv6 en los contenedores.
   listen 8080;
@@ -18,9 +31,10 @@ server {
   client_max_body_size 2m;
 
   add_header X-Content-Type-Options "nosniff" always;
+  add_header Strict-Transport-Security $strict_transport_security always;
   add_header Referrer-Policy "strict-origin-when-cross-origin" always;
   add_header Permissions-Policy "camera=(self), microphone=(), geolocation=()" always;
-  add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
+  add_header Content-Security-Policy $content_security_policy always;
 
   gzip on;
   gzip_types text/css application/javascript application/json image/svg+xml;
@@ -68,6 +82,7 @@ server {
   location ~ ^/(?:ngsw-worker\.js|ngsw\.json|safety-worker\.js|worker-basic\.min\.js)$ {
     add_header Cache-Control "no-cache" always;
     add_header X-Content-Type-Options "nosniff" always;
+    add_header Strict-Transport-Security $strict_transport_security always;
     try_files $uri =404;
   }
 
@@ -75,6 +90,7 @@ server {
   location ~* \.(?:js|css|woff2?|ttf|svg|png|jpe?g|webp)$ {
     add_header Cache-Control "public, max-age=31536000, immutable" always;
     add_header X-Content-Type-Options "nosniff" always;
+    add_header Strict-Transport-Security $strict_transport_security always;
     try_files $uri =404;
   }
 
@@ -82,9 +98,10 @@ server {
   location / {
     add_header Cache-Control "no-cache" always;
     add_header X-Content-Type-Options "nosniff" always;
+    add_header Strict-Transport-Security $strict_transport_security always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
     add_header Permissions-Policy "camera=(self), microphone=(), geolocation=()" always;
-    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
+    add_header Content-Security-Policy $content_security_policy always;
     try_files $uri $uri/ /index.html;
   }
 }
