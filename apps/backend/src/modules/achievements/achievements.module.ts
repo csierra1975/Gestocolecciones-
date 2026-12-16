@@ -7,6 +7,7 @@ import {
 } from '../../shared-kernel/application/ports/domain-event-publisher.js';
 import type { InProcessEventBus } from '../../shared-kernel/infrastructure/in-process-event-bus.js';
 import { EVENT_BUS } from '../../shared-kernel/shared-kernel.module.js';
+import { ChallengesModule, CountChallengesWon } from '../challenges/index.js';
 import { CollectionsModule, CountCataloguedItems } from '../collections/index.js';
 import { FindProfiles, GetPublicProfile, ProfilesModule } from '../profiles/index.js';
 import { HasCompletedSet, SetsModule } from '../sets/index.js';
@@ -41,7 +42,14 @@ import {
 
 /** Logros e insignias: un motor de reglas que escucha eventos de dominio (ADR 059). */
 @Module({
-  imports: [CollectionsModule, ProfilesModule, SetsModule, SocialModule, TradingModule],
+  imports: [
+    ChallengesModule,
+    CollectionsModule,
+    ProfilesModule,
+    SetsModule,
+    SocialModule,
+    TradingModule,
+  ],
   controllers: [MyAchievementsController, PublicAchievementsController],
   providers: [
     {
@@ -51,13 +59,20 @@ import {
     },
     {
       provide: ACHIEVEMENT_FACTS_SOURCE,
-      inject: [CountCataloguedItems, HasCompletedSet, CountCompletedTrades, CountRatingsGiven],
+      inject: [
+        CountCataloguedItems,
+        HasCompletedSet,
+        CountCompletedTrades,
+        CountRatingsGiven,
+        CountChallengesWon,
+      ],
       useFactory: (
         catalogued: CountCataloguedItems,
         sets: HasCompletedSet,
         trades: CountCompletedTrades,
         ratings: CountRatingsGiven,
-      ) => new ModuleAchievementFacts(catalogued, sets, trades, ratings),
+        challenges: CountChallengesWon,
+      ) => new ModuleAchievementFacts(catalogued, sets, trades, ratings, challenges),
     },
     {
       provide: ACHIEVEMENT_PEOPLE,

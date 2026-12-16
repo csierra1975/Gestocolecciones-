@@ -18,3 +18,4 @@ export * from '../../../modules/wishlist/infrastructure/persistence/wishlist.sch
 export * from '../../../modules/loans/infrastructure/persistence/loans.schema.js';
 export * from '../../../modules/sets/infrastructure/persistence/sets.schema.js';
 export * from '../../../modules/achievements/infrastructure/persistence/achievements.schema.js';
+export * from '../../../modules/challenges/infrastructure/persistence/challenges.schema.js';

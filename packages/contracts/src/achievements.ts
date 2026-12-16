@@ -11,6 +11,7 @@ export const ACHIEVEMENT_CODES = [
   'first_trade',
   'trader_10',
   'critic_50',
+  'challenge_winner',
 ] as const;
 export const achievementCodeSchema = z.enum(ACHIEVEMENT_CODES);
 export type AchievementCode = z.infer<typeof achievementCodeSchema>;

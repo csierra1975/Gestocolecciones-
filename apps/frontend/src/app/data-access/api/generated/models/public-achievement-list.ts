@@ -4,7 +4,13 @@
 export interface PublicAchievementList {
   items: Array<{
     code:
-      'first_item' | 'catalog_100' | 'set_completed' | 'first_trade' | 'trader_10' | 'critic_50';
+      | 'first_item'
+      | 'catalog_100'
+      | 'set_completed'
+      | 'first_trade'
+      | 'trader_10'
+      | 'critic_50'
+      | 'challenge_winner';
     earnedAt: string;
   }>;
 }

@@ -260,6 +260,13 @@
       "when": 1797422597748,
       "tag": "0036_achievements",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797424425900,
+      "tag": "0037_challenges",
+      "breakpoints": true
     }
   ]
 }

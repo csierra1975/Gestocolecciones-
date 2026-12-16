@@ -86,6 +86,11 @@ export const routes: Routes = [
     loadChildren: () => import('./features/sets/sets.routes').then((m) => m.SETS_ROUTES),
   },
   {
+    path: 'challenges',
+    loadChildren: () =>
+      import('./features/challenges/challenges.routes').then((m) => m.CHALLENGES_ROUTES),
+  },
+  {
     path: 'achievements',
     canActivate: [authGuard],
     loadChildren: () =>

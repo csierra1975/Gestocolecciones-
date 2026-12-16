@@ -61,6 +61,9 @@ describe('motor de logros', () => {
     expect(subjectsOf(itemAdded(ADA))).toEqual([ADA]);
     expect(subjectsOf(tradeCompleted)).toEqual([ADA, BOB]);
     expect(subjectsOf(ratingGiven(BOB))).toEqual([BOB]);
+    expect(
+      subjectsOf({ type: 'ChallengeWon', occurredAt: NOW, winnerIds: [ADA, BOB] } as never),
+    ).toEqual([ADA, BOB]);
     expect(subjectsOf({ type: 'FollowCreated', occurredAt: NOW })).toEqual([]);
   });
 
@@ -124,7 +127,7 @@ describe('mis logros y los públicos', () => {
     const f = fixture();
     f.facts.set(ADA, 'completedSets', 1);
     const list = await f.mine.execute({ userId: ADA });
-    expect(list).toHaveLength(6);
+    expect(list).toHaveLength(7);
     expect(list.find((a) => a.code === 'set_completed')).toEqual({
       code: 'set_completed',
       earnedAt: NOW,

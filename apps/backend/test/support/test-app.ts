@@ -78,6 +78,11 @@ import { SET_REPOSITORY } from '../../src/modules/sets/index.js';
 import { InMemorySetRepository } from '../../src/modules/sets/testing/in-memory-set-repository.js';
 import { LOAN_REPOSITORY, RemindOverdueLoans } from '../../src/modules/loans/index.js';
 import { ACHIEVEMENT_REPOSITORY } from '../../src/modules/achievements/index.js';
+import {
+  CHALLENGE_REPOSITORY,
+  PublishChallengeResults,
+} from '../../src/modules/challenges/index.js';
+import { InMemoryChallengeRepository } from '../../src/modules/challenges/testing/in-memory-challenge-repository.js';
 import { InMemoryAchievementRepository } from '../../src/modules/achievements/testing/in-memory-achievement-repository.js';
 import { InMemoryLoanRepository } from '../../src/modules/loans/testing/in-memory-loan-repository.js';
 import { WISH_REPOSITORY } from '../../src/modules/wishlist/index.js';
@@ -124,6 +129,7 @@ export const testConfig = loadConfig({
   METADATA_REFRESH_ENABLED: 'false',
   NEWS_REFRESH_ENABLED: 'false',
   LOANS_REMINDER_ENABLED: 'false',
+  CHALLENGES_RESULTS_ENABLED: 'false',
   MEDIA_PURGE_ENABLED: 'false',
 });
 
@@ -176,6 +182,10 @@ export interface TestApp {
   readonly loans: InMemoryLoanRepository;
   /** Lanza a mano la pasada de avisos de préstamos vencidos; devuelve cuántos avisó. */
   remindLoans(): Promise<number>;
+  /** Retos en memoria, para mover sus fechas sin esperar. */
+  readonly challenges: InMemoryChallengeRepository;
+  /** Lanza a mano la pasada de resultados de los retos; devuelve cuántos ha cerrado. */
+  publishChallengeResults(): Promise<number>;
   readonly clock: TestClock;
   /** Rutas registradas en Fastify (método y URL), para comprobar el contrato OpenAPI. */
   readonly routes: readonly { method: string; url: string }[];
@@ -192,6 +202,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   const mailer = new FakeAccountMailer();
   const sessions = new InMemoryRefreshSessionRepository();
   const clock = new FixedClock();
+  const challenges = new InMemoryChallengeRepository();
   const rateLimiter = new InMemoryRateLimiter(clock);
   const collections = new InMemoryCollectionRepository();
   const items = new InMemoryItemRepository();
@@ -291,6 +302,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(new InMemorySetRepository())
     .overrideProvider(LOAN_REPOSITORY)
     .useValue(loans)
+    .overrideProvider(CHALLENGE_REPOSITORY)
+    .useValue(challenges)
     .overrideProvider(ACHIEVEMENT_REPOSITORY)
     .useValue(new InMemoryAchievementRepository())
     .overrideProvider(WISH_REPOSITORY)
@@ -372,6 +385,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
       notifications.forgetNotifications();
     },
     remindLoans: () => moduleRef.get(RemindOverdueLoans).execute(),
+    challenges,
+    publishChallengeResults: () => moduleRef.get(PublishChallengeResults).execute(),
     clock,
     routes,
     close: () => app.close(),
