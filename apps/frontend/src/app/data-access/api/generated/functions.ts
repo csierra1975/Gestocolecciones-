@@ -59,6 +59,8 @@ export type { UpdateCustomFields$Params as UpdateCustomFields$Params } from './f
 export { updateCustomFields as updateCustomFields } from './fn/collections/update-custom-fields';
 export type { GetCollectionStats$Params as GetCollectionStats$Params } from './fn/collections/get-collection-stats';
 export { getCollectionStats as getCollectionStats } from './fn/collections/get-collection-stats';
+export type { DownloadAppraisal$Params as DownloadAppraisal$Params } from './fn/appraisal/download-appraisal';
+export { downloadAppraisal as downloadAppraisal } from './fn/appraisal/download-appraisal';
 export type { StartExport$Params as StartExport$Params } from './fn/exports/start-export';
 export { startExport as startExport } from './fn/exports/start-export';
 export type { GetExport$Params as GetExport$Params } from './fn/exports/get-export';

@@ -19,6 +19,7 @@ import { ActivityModule } from './modules/activity/index.js';
 import { MessagingModule } from './modules/messaging/index.js';
 import { BoardModule } from './modules/board/index.js';
 import { NewsModule } from './modules/news/index.js';
+import { AppraisalModule } from './modules/appraisal/index.js';
 import { SetsModule } from './modules/sets/index.js';
 import { LoansModule } from './modules/loans/index.js';
 import { WishlistModule } from './modules/wishlist/index.js';
@@ -63,6 +64,7 @@ export class AppModule {
         WishlistModule,
         LoansModule,
         SetsModule,
+        AppraisalModule,
         ModerationModule,
       ],
     };

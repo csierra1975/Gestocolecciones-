@@ -7,6 +7,7 @@ export { BoardService } from './services/board.service';
 export { CatalogService } from './services/catalog.service';
 export { CollectionTypesService } from './services/collection-types.service';
 export { CollectionsService } from './services/collections.service';
+export { AppraisalService } from './services/appraisal.service';
 export { ExportsService } from './services/exports.service';
 export { ImportsService } from './services/imports.service';
 export { ItemsService } from './services/items.service';

@@ -4,13 +4,16 @@ import {
   computed,
   inject,
   input,
+  signal,
   type OnInit,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
 import { SkeletonModule } from 'primeng/skeleton';
+import { firstValueFrom } from 'rxjs';
+import { AppraisalApi } from '../../data-access/appraisal/appraisal-api.service';
 import type { ItemQuery } from '../../data-access/collections/collections-api.service';
 import { toneClass, toneFor } from '../../shared/ui/tone';
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
@@ -99,6 +102,13 @@ import { ItemListComponent } from '../../shared/ui/item-list.component';
                   [routerLink]="['/collections', collection.id, 'export']"
                   >{{ 'collections.items.export' | transloco }}</a
                 >
+                <p-button
+                  [text]="true"
+                  severity="contrast"
+                  [label]="'collections.items.report' | transloco"
+                  [loading]="reporting()"
+                  (onClick)="downloadReport()"
+                />
                 <a
                   pButton
                   [text]="true"
@@ -116,6 +126,11 @@ import { ItemListComponent } from '../../shared/ui/item-list.component';
                 <a pButton [routerLink]="['/collections', collection.id, 'items', 'new']">{{
                   'collections.items.addItem' | transloco
                 }}</a>
+                @if (reportFailed()) {
+                  <p-message severity="error" role="alert">{{
+                    'collections.items.reportFailed' | transloco
+                  }}</p-message>
+                }
               </div>
             </header>
 
@@ -269,6 +284,10 @@ export class CollectionItemsPage implements OnInit {
   protected readonly errorKey = errorKey;
   protected readonly toneOf = (id: string): string => toneClass(toneFor(id));
   protected readonly isNotFound = isNotFound;
+  private readonly appraisal = inject(AppraisalApi);
+  private readonly transloco = inject(TranslocoService);
+  protected readonly reporting = signal(false);
+  protected readonly reportFailed = signal(false);
 
   ngOnInit(): void {
     this.load();
@@ -276,6 +295,26 @@ export class CollectionItemsPage implements OnInit {
 
   protected load(): void {
     void this.store.load(this.collectionId());
+  }
+
+  /** Descarga el informe en PDF en el idioma de la interfaz. */
+  protected async downloadReport(): Promise<void> {
+    this.reporting.set(true);
+    this.reportFailed.set(false);
+    try {
+      const lang = this.transloco.getActiveLang() === 'en' ? 'en' : 'es';
+      const blob = await firstValueFrom(this.appraisal.file(this.collectionId(), lang));
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `informe-${this.collectionId()}.pdf`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      this.reportFailed.set(true);
+    } finally {
+      this.reporting.set(false);
+    }
   }
 
   protected search(query: ItemQuery): void {

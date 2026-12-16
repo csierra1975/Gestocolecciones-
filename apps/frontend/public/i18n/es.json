@@ -362,7 +362,9 @@
       "customFields": "Campos propios",
       "stats": "Estadísticas",
       "import": "Importar CSV",
-      "export": "Exportar"
+      "export": "Exportar",
+      "report": "Informe PDF",
+      "reportFailed": "No se ha podido generar el informe. Inténtalo de nuevo."
     },
     "visibility": {
       "private": "Privada",

@@ -48,3 +48,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [050](050-prestamos-con-aviso-de-vencimiento.md)          | Préstamos con aviso de vencimiento                                                      | Aceptada  |
 | [051](051-fotos-por-componente-y-defectos.md)             | Fotos por componente y marcado de defectos                                              | Aceptada  |
 | [052](052-sets-por-completar-con-progreso.md)             | Sets por completar con progreso                                                         | Aceptada  |
+| [053](053-informe-de-coleccion-en-pdf.md)                 | Informe de colección en PDF                                                             | Aceptada  |
