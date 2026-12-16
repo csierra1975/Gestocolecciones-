@@ -13,6 +13,7 @@ export { AppraisalService } from './services/appraisal.service';
 export { ExportsService } from './services/exports.service';
 export { ImportsService } from './services/imports.service';
 export { ItemsService } from './services/items.service';
+export { ValuationService } from './services/valuation.service';
 export { PhotosService } from './services/photos.service';
 export { HealthService } from './services/health.service';
 export { MeService } from './services/me.service';

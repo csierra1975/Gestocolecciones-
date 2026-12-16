@@ -3,6 +3,8 @@ import { Ad } from '../domain/ad.js';
 
 export const CONTRACT_ADA = '00000000-0000-7000-8000-000000000001';
 export const CONTRACT_BOB = '00000000-0000-7000-8000-000000000002';
+/** Ficha del catálogo que debe existir. */
+export const CONTRACT_ENTRY = '01940000-0000-7000-8000-00000000e001';
 
 const T0 = new Date('2026-06-01T10:00:00.000Z');
 let counter = 0;
@@ -13,6 +15,7 @@ export const anAd = (
     type?: string;
     title?: string;
     price?: { amountMinor: number; currency: string };
+    catalogEntryId?: string;
     now?: Date;
   } = {},
 ): Ad => {
@@ -23,6 +26,7 @@ export const anAd = (
     title: overrides.title ?? 'Chrono Trigger',
     now: overrides.now ?? T0,
     ...(overrides.price ? { price: overrides.price } : {}),
+    ...(overrides.catalogEntryId ? { catalogEntryId: overrides.catalogEntryId } : {}),
   });
   if (!created.ok) throw new Error('setup');
   return created.value;
@@ -106,6 +110,26 @@ export function adRepositoryContract(name: string, setup: () => Promise<AdReposi
 
       const mine = await repo.pageByOwner(CONTRACT_ADA, 10);
       expect(mine.items.map((x) => x.id)).toEqual([b.id, a.id]);
+    });
+
+    it('da los precios de los Vendo cerrados con ficha desde una fecha', async () => {
+      const price = { amountMinor: 4500, currency: 'EUR' };
+      const sold = anAd({ price, catalogEntryId: CONTRACT_ENTRY, ownerId: CONTRACT_BOB });
+      const open = anAd({ price, catalogEntryId: CONTRACT_ENTRY });
+      const noEntry = anAd({ price });
+      const wanted = anAd({ type: 'buy', price, catalogEntryId: CONTRACT_ENTRY });
+      for (const ad of [sold, open, noEntry, wanted]) await repo.insert(ad);
+      for (const ad of [sold, noEntry, wanted]) await repo.update(ad.close(NOW));
+
+      expect(await repo.closedSalePrices(new Date('2026-06-01T00:00:00.000Z'))).toEqual([
+        {
+          catalogEntryId: CONTRACT_ENTRY,
+          ownerId: CONTRACT_BOB,
+          amountMinor: 4500,
+          currency: 'EUR',
+        },
+      ]);
+      expect(await repo.closedSalePrices(new Date('2026-06-03T00:00:00.000Z'))).toEqual([]);
     });
   });
 }

@@ -53,6 +53,7 @@ import { CreateCollection } from './application/create-collection.use-case.js';
 import { DeleteCollection } from './application/delete-collection.use-case.js';
 import { GetCollection } from './application/get-collection.use-case.js';
 import { CountCataloguedItems } from './application/count-catalogued-items.use-case.js';
+import { ListPurchaseSamples } from './application/list-purchase-samples.use-case.js';
 import { ListCollections } from './application/list-collections.use-case.js';
 import {
   COLLECTION_REPOSITORY,
@@ -227,6 +228,11 @@ import { CollectionsController } from './interface/collections.controller.js';
       useFactory: (items: ItemReader) => new CountCataloguedItems(items),
     },
     {
+      provide: ListPurchaseSamples,
+      inject: [ITEM_READER],
+      useFactory: (items: ItemReader) => new ListPurchaseSamples(items),
+    },
+    {
       provide: FindPublicContent,
       inject: [COLLECTION_REPOSITORY, ITEM_READER],
       useFactory: (collections: CollectionRepository, items: ItemReader) =>
@@ -278,6 +284,7 @@ import { CollectionsController } from './interface/collections.controller.js';
     GetSharedItem,
     FindPublicContent,
     CountCataloguedItems,
+    ListPurchaseSamples,
   ],
 })
 export class CollectionsModule {}

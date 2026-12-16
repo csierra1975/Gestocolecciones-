@@ -67,6 +67,17 @@ describe('CollectionStatsPage', () => {
     await userEvent.click(screen.getByText('Ver como tabla'));
     const table = screen.getByRole('table');
     expect(within(table).getAllByRole('row')).toHaveLength(13);
+    http.expectOne(`${API}/collections/${COLLECTION_ID}/value-history`).flush({
+      currency: 'EUR',
+      heldItems: 3,
+      cataloguedItems: 0,
+      points: [],
+    });
+    expect(
+      await screen.findByText(
+        'Liga tus ítems a fichas del catálogo para estimar el valor de la colección.',
+      ),
+    ).toBeTruthy();
     http.verify();
   });
 

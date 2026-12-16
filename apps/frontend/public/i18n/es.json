@@ -1368,5 +1368,39 @@
     "button": "Compartir",
     "copied": "Enlace copiado",
     "failed": "No se ha podido copiar el enlace"
+  },
+  "valuation": {
+    "estimate": "Estimación",
+    "showTable": "Ver los datos en tabla",
+    "week": "Semana",
+    "chartLabel": "Valor estimado de la colección frente a lo pagado, por semana. Usa las flechas para recorrer las semanas.",
+    "series": {
+      "value": "Valor estimado",
+      "paid": "Pagado"
+    },
+    "item": {
+      "title": "Valor de mercado",
+      "notCatalogued": "Liga este ítem a una ficha del catálogo para estimar su valor.",
+      "noData": "Aún no hay datos suficientes para estimar su valor.",
+      "basis": "Mediana de {{count}} datos: {{community}} de lo pagado por la comunidad y {{board}} de anuncios Vendo cerrados.",
+      "scope": {
+        "platform": "Para esta plataforma.",
+        "entry": "Para el juego en cualquier plataforma."
+      },
+      "week": "Semana del {{date}}.",
+      "above": "{{difference}} más de lo que pagaste ({{paid}}).",
+      "below": "{{difference}} menos de lo que pagaste ({{paid}})."
+    },
+    "collection": {
+      "title": "Valor de la colección",
+      "gain": "Plusvalía",
+      "loss": "Minusvalía",
+      "coverage": "Estimación con {{valued}} de {{held}} ítems; lo pagado es el de esos mismos ítems.",
+      "noneCatalogued": "Liga tus ítems a fichas del catálogo para estimar el valor de la colección.",
+      "noData": "Aún no hay datos suficientes para estimar el valor de tus ítems."
+    },
+    "errors": {
+      "load_failed": "No se ha podido cargar el valor estimado."
+    }
   }
 }

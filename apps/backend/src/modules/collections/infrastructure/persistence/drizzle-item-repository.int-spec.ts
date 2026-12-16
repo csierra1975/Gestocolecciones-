@@ -3,8 +3,10 @@ import {
   CONTRACT_ADA,
   CONTRACT_BOB,
   CONTRACT_COLLECTIONS,
+  CONTRACT_ENTRY,
   itemReaderContract,
   itemRepositoryContract,
+  purchaseSamplesContract,
 } from '../../testing/item-repository.contract.js';
 import { anItem } from '../../testing/item.builder.js';
 import { DrizzleItemRepository } from './drizzle-item-repository.js';
@@ -37,6 +39,17 @@ itemRepositoryContract('drizzle', async () => {
 
 itemReaderContract('drizzle', async () => {
   await seedOwners();
+  const repo = new DrizzleItemRepository(database.db);
+  return { repo, reader: repo };
+});
+
+purchaseSamplesContract('drizzle', async () => {
+  await seedOwners();
+  await database.pool.query(
+    `insert into catalog_entries (id, type_id, kind, title, normalized_title)
+     values ($1, 'videogames', 'game', 'Ico', 'ico')`,
+    [CONTRACT_ENTRY],
+  );
   const repo = new DrizzleItemRepository(database.db);
   return { repo, reader: repo };
 });

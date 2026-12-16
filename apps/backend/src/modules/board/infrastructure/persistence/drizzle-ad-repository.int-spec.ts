@@ -3,6 +3,7 @@ import {
   adRepositoryContract,
   CONTRACT_ADA,
   CONTRACT_BOB,
+  CONTRACT_ENTRY,
 } from '../../testing/ad-repository.contract.js';
 import { DrizzleAdRepository } from './drizzle-ad-repository.js';
 
@@ -19,5 +20,10 @@ adRepositoryContract('PostgreSQL', async () => {
       [id, `user${String(i)}@example.com`],
     );
   }
+  await database.pool.query(
+    `insert into catalog_entries (id, type_id, kind, title, normalized_title)
+     values ($1, 'videogames', 'game', 'Chrono Trigger', 'chrono trigger')`,
+    [CONTRACT_ENTRY],
+  );
   return new DrizzleAdRepository(database.db);
 });

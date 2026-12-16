@@ -108,6 +108,9 @@ export const envSchema = z
     // Resultados de los retos (ADR 060): pasada periódica que cierra los retos acabados.
     CHALLENGES_RESULTS_ENABLED: z.stringbool().default(true),
     CHALLENGES_RESULTS_INTERVAL_MINUTES: z.coerce.number().int().min(5).max(1440).default(15),
+    // Valor de mercado (ADR 062): pasada que toma la instantánea semanal de las estimaciones.
+    MARKET_SNAPSHOTS_ENABLED: z.stringbool().default(true),
+    MARKET_SNAPSHOTS_INTERVAL_HOURS: z.coerce.number().int().min(1).max(168).default(24),
     // Fotos de los ítems (ADR 031). `local`: disco (un volumen montado, nunca el sistema de
     // ficheros efímero del contenedor). `s3`: AWS S3 o cualquier almacenamiento compatible
     // (MinIO, Cloudflare R2, Backblaze B2...).

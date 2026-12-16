@@ -2,7 +2,12 @@ import { and, asc, count, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import type { Database } from '../../../../infrastructure/database/database.types.js';
 import { Money } from '../../../../shared-kernel/domain/money.js';
-import type { ItemPage, ItemPageRequest, ItemReader } from '../../application/ports/item-reader.js';
+import type {
+  ItemPage,
+  ItemPageRequest,
+  ItemReader,
+  PurchaseSample,
+} from '../../application/ports/item-reader.js';
 import type { ItemRepository } from '../../application/ports/item-repository.js';
 import type { ItemSortField, ItemSpec } from '../../domain/item-specification.js';
 import {
@@ -119,6 +124,39 @@ export class DrizzleItemRepository implements ItemRepository, ItemReader {
       .from(items)
       .where(and(eq(items.ownerId, ownerId), sql`${items.status} <> 'wishlist'`));
     return row?.total ?? 0;
+  }
+
+  async purchaseSamples(since: string): Promise<readonly PurchaseSample[]> {
+    const rows = await this.db
+      .select({
+        catalogEntryId: items.catalogEntryId,
+        platformId: items.platformId,
+        ownerId: items.ownerId,
+        amountMinor: items.purchasePriceMinor,
+        currency: items.purchaseCurrency,
+      })
+      .from(items)
+      .where(
+        and(
+          sql`${items.catalogEntryId} is not null`,
+          sql`${items.purchasePriceMinor} is not null`,
+          sql`${items.status} <> 'wishlist'`,
+          sql`coalesce(${items.acquiredAt}, (${items.createdAt} at time zone 'UTC')::date) >= ${since}::date`,
+        ),
+      );
+    return rows.flatMap((r) =>
+      r.catalogEntryId && r.amountMinor !== null && r.currency
+        ? [
+            {
+              catalogEntryId: r.catalogEntryId,
+              platformId: r.platformId,
+              ownerId: r.ownerId,
+              amountMinor: r.amountMinor,
+              currency: r.currency,
+            },
+          ]
+        : [],
+    );
   }
 
   async deleteOwned(collectionId: string, itemId: string, ownerId: string): Promise<boolean> {

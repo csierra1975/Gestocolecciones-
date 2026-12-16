@@ -12,7 +12,7 @@ import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
 import { Ad } from '../domain/ad.js';
 import type { AdPublished } from '../domain/board-events.js';
 import type { Catalog, Directory, PersonRef } from './ports/directory.js';
-import type { AdFilter, AdRepository, Cursor } from './ports/ad-repository.js';
+import type { AdFilter, AdRepository, ClosedSalePrice, Cursor } from './ports/ad-repository.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -199,5 +199,14 @@ export class DeleteAd {
     return (await this.ads.deleteOwned(command.adId, command.userId))
       ? ok(undefined)
       : err(adNotFound());
+  }
+}
+
+/** Lo que pedían los Vendo cerrados con ficha, para el valor de mercado (ADR 062). */
+export class ListClosedSalePrices {
+  constructor(private readonly ads: AdRepository) {}
+
+  execute(query: { since: Date }): Promise<readonly ClosedSalePrice[]> {
+    return this.ads.closedSalePrices(query.since);
   }
 }

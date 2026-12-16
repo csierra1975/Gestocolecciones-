@@ -21,9 +21,17 @@ import { errorKey, isNotFound } from './feedback';
  * desgloses en barras de un solo color y las altas de los últimos 12 meses. Cada gráfico tiene
  * sus valores escritos al lado (o en una tabla), así que nada depende solo del color.
  */
+import { ValueHistoryPanelComponent } from './ui/value-history-panel.component';
 @Component({
   selector: 'app-collection-stats-page',
-  imports: [RouterLink, TranslocoPipe, ButtonModule, SkeletonModule, LoadErrorComponent],
+  imports: [
+    RouterLink,
+    TranslocoPipe,
+    ButtonModule,
+    SkeletonModule,
+    LoadErrorComponent,
+    ValueHistoryPanelComponent,
+  ],
   providers: [CollectionStatsStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -152,6 +160,8 @@ import { errorKey, isNotFound } from './feedback';
                   </table>
                 </details>
               </section>
+
+              <app-value-history-panel [collectionId]="collectionId()" />
             }
           }
         }

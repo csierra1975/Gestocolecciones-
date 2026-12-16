@@ -1,4 +1,9 @@
-import type { ItemPage, ItemPageRequest, ItemReader } from '../application/ports/item-reader.js';
+import type {
+  ItemPage,
+  ItemPageRequest,
+  ItemReader,
+  PurchaseSample,
+} from '../application/ports/item-reader.js';
 import type { ItemRepository } from '../application/ports/item-repository.js';
 import { Item, type ItemProps } from '../domain/item.js';
 import { isSatisfiedBy, sortValueOf, type ItemSpec } from '../domain/item-specification.js';
@@ -96,6 +101,24 @@ export class InMemoryItemRepository implements ItemRepository, ItemReader {
         (i) => i.ownerId === ownerId && i.details().status !== 'wishlist',
       ).length,
     );
+  }
+
+  purchaseSamples(since: string): Promise<readonly PurchaseSample[]> {
+    const samples: PurchaseSample[] = [];
+    for (const item of this.rows.values()) {
+      const details = item.details();
+      const price = details.purchasePrice;
+      const day = details.acquiredAt ?? item.toProps().createdAt.toISOString().slice(0, 10);
+      if (!item.catalogEntryId || !price || details.status === 'wishlist' || day < since) continue;
+      samples.push({
+        catalogEntryId: item.catalogEntryId,
+        platformId: item.platformId,
+        ownerId: item.ownerId,
+        amountMinor: price.amountMinor,
+        currency: price.currency,
+      });
+    }
+    return Promise.resolve(samples);
   }
 
   /** Borra los ítems de una colección (lo que hace la cascada de la base de datos). */
