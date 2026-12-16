@@ -9,6 +9,7 @@ import {
   setAuthenticatedUser,
 } from '../../../shared-kernel/interface/http/auth-context.js';
 import { DomainException } from '../../../shared-kernel/interface/http/domain-exception.js';
+import { CheckUserRole } from '../application/check-user-role.use-case.js';
 import {
   ACCESS_TOKEN_VERIFIER,
   type AccessTokenVerifier,
@@ -39,12 +40,18 @@ export class AccessTokenGuard implements CanActivate {
   }
 }
 
-/** Guard global de roles: solo actúa en rutas con @Roles(...). */
+/**
+ * Guard global de roles: solo actúa en rutas con @Roles(...). No se fía del rol del token, que
+ * puede tener hasta 15 minutos: relee rol y estado de la cuenta en la base de datos (ADR 055).
+ */
 @Injectable()
 export class RolesGuard implements CanActivate {
-  constructor(@Inject(Reflector) private readonly reflector: Reflector) {}
+  constructor(
+    @Inject(Reflector) private readonly reflector: Reflector,
+    @Inject(CheckUserRole) private readonly checkRole: CheckUserRole,
+  ) {}
 
-  canActivate(context: ExecutionContext): boolean {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const roles = this.reflector.getAllAndOverride<string[] | undefined>(REQUIRED_ROLES, [
       context.getHandler(),
       context.getClass(),
@@ -53,7 +60,7 @@ export class RolesGuard implements CanActivate {
       return true;
     }
     const user = getAuthenticatedUser(context.switchToHttp().getRequest<FastifyRequest>());
-    if (!user || !roles.includes(user.role)) {
+    if (!user || !(await this.checkRole.execute({ userId: user.userId, roles }))) {
       throw new DomainException(new ForbiddenError('forbidden'));
     }
     return true;

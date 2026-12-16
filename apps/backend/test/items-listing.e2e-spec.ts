@@ -95,6 +95,13 @@ describe('Listado de ítems (e2e)', () => {
     expect((await list('limit=1000')).res.statusCode).toBe(400);
     const cursor = await list('cursor=bWFsbw');
     expect(problemDetailsSchema.parse(cursor.res.json()).errors?.[0]?.code).toBe('invalid_cursor');
+    const tooMany = await list(
+      Array.from({ length: 11 }, (_, i) => `attr.k${String(i)}=1`).join('&'),
+    );
+    expect(tooMany.res.statusCode).toBe(400);
+    expect(problemDetailsSchema.parse(tooMany.res.json()).errors).toEqual([
+      { path: 'query', code: 'too_many_filters' },
+    ]);
   });
 
   it('filtra por campos propios con el prefijo cf. y sus claves generadas', async () => {

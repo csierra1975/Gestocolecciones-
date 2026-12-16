@@ -52,6 +52,23 @@ describe('Índice de códigos de barras (e2e)', () => {
     expect(found).toMatchObject({ provider: 'igdb', externalId: '1001', platformId: null });
   });
 
+  it('otra persona no puede reescribir un código ya identificado', async () => {
+    const bob = await signInAs(t, {
+      id: '00000000-0000-7000-8000-000000000002',
+      email: 'bob@example.com',
+    });
+    const first = { provider: 'igdb', externalId: '1001', title: 'Shadow of the Colossus' };
+    expect((await api('PUT', `/barcodes/${CODE}`, ada, first)).statusCode).toBe(200);
+
+    const hijack = await api('PUT', `/barcodes/${CODE}`, bob, { ...first, externalId: '6666' });
+    expect(hijack.statusCode).toBe(409);
+    expect(hijack.json()).toMatchObject({ code: 'barcode_already_mapped' });
+    expect((await api('PUT', `/barcodes/${CODE}`, bob, first)).statusCode).toBe(200);
+
+    const found = barcodeMappingSchema.parse((await api('GET', `/barcodes/${CODE}`, ada)).json());
+    expect(found.externalId).toBe('1001');
+  });
+
   it('rechaza cuerpos mal formados y campos de más', async () => {
     const ok = { provider: 'igdb', externalId: '1001', title: 'Ico' };
     expect((await api('PUT', `/barcodes/${CODE}`, ada, { ...ok, title: ' ' })).statusCode).toBe(

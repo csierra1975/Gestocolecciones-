@@ -41,7 +41,7 @@ export const SOCIAL_OPERATIONS: readonly ApiOperation[] = [
     responses: {
       201: { description: 'Comentario creado', body: { name: 'Comment', schema: commentSchema } },
     },
-    errors: [400, 401, 404, 409, 429],
+    errors: [400, 401, 403, 404, 409, 429],
   },
   {
     method: 'delete',
@@ -85,7 +85,7 @@ export const SOCIAL_OPERATIONS: readonly ApiOperation[] = [
     summary: `Da me gusta (idempotente)${target}`,
     auth: 'bearer',
     responses: { 204: { description: 'Me gusta guardado' } },
-    errors: [401, 404, 429],
+    errors: [401, 403, 404, 429],
   },
   {
     method: 'delete',

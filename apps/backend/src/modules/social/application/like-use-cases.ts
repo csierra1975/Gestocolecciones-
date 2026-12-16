@@ -1,9 +1,14 @@
+import type { BlockChecker } from '../../../shared-kernel/application/ports/block-checker.js';
 import type { Clock } from '../../../shared-kernel/application/ports/clock.js';
 import type { RateLimiter } from '../../../shared-kernel/application/ports/rate-limiter.js';
-import { NotFoundError, TooManyRequestsError } from '../../../shared-kernel/domain/domain-error.js';
+import {
+  TooManyRequestsError,
+  type ForbiddenError,
+  type NotFoundError,
+} from '../../../shared-kernel/domain/domain-error.js';
 import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
 import type { TargetKind } from '../domain/comment.js';
-import { targetNotFound } from './comment-use-cases.js';
+import { interactionNotAllowed, targetNotFound } from './comment-use-cases.js';
 import type { LikeRepository } from './ports/like-repository.js';
 import type { PublicTargets } from './ports/social-sources.js';
 
@@ -21,15 +26,20 @@ export class LikeTarget {
   constructor(
     private readonly likes: LikeRepository,
     private readonly targets: PublicTargets,
+    private readonly blocks: BlockChecker,
     private readonly limiter: RateLimiter,
     private readonly clock: Clock,
   ) {}
 
   async execute(
     command: TargetQuery & { userId: string },
-  ): Promise<Result<void, NotFoundError | TooManyRequestsError>> {
-    if (!(await this.targets.isPublic(command.kind, command.targetId))) {
+  ): Promise<Result<void, NotFoundError | ForbiddenError | TooManyRequestsError>> {
+    const found = await this.targets.locate(command.kind, command.targetId);
+    if (!found) {
       return err(targetNotFound());
+    }
+    if (await this.blocks.areBlocked(command.userId, found.ownerId)) {
+      return err(interactionNotAllowed());
     }
     const decision = await this.limiter.hit(`likes:${command.userId}`, LIKES_PER_MINUTE, 60_000);
     if (!decision.allowed) {

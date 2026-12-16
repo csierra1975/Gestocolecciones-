@@ -33,6 +33,7 @@ import {
   type AuthenticatedUser,
 } from '../../../shared-kernel/interface/http/auth-context.js';
 import { unwrapOrThrow } from '../../../shared-kernel/interface/http/domain-exception.js';
+import { HandleParamPipe } from '../../../shared-kernel/interface/http/handle-param.pipe.js';
 import { UuidParamPipe } from '../../../shared-kernel/interface/http/uuid-param.pipe.js';
 import { ZodValidationPipe } from '../../../shared-kernel/interface/http/zod-validation.pipe.js';
 import {
@@ -103,6 +104,8 @@ export class ReportsController {
     );
   }
 }
+
+const handlePipe = new HandleParamPipe();
 
 /** La cola de moderación: solo moderadores y administradores, y cada acceso queda auditado. */
 @Controller('moderation')
@@ -217,7 +220,7 @@ export class BlocksController {
   @Get('profiles/:handle/block')
   async blockStatus(
     @CurrentUser() user: AuthenticatedUser,
-    @Param('handle') handle: string,
+    @Param('handle', handlePipe) handle: string,
   ): Promise<BlockStatus> {
     return unwrapOrThrow(await this.status.execute({ userId: user.userId, handle }));
   }
@@ -226,7 +229,7 @@ export class BlocksController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async add(
     @CurrentUser() user: AuthenticatedUser,
-    @Param('handle') handle: string,
+    @Param('handle', handlePipe) handle: string,
   ): Promise<void> {
     unwrapOrThrow(await this.block.execute({ userId: user.userId, handle }));
   }
@@ -235,7 +238,7 @@ export class BlocksController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(
     @CurrentUser() user: AuthenticatedUser,
-    @Param('handle') handle: string,
+    @Param('handle', handlePipe) handle: string,
   ): Promise<void> {
     unwrapOrThrow(await this.unblock.execute({ userId: user.userId, handle }));
   }

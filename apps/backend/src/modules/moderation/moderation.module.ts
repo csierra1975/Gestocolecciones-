@@ -10,10 +10,9 @@ import {
   type RateLimiter,
 } from '../../shared-kernel/application/ports/rate-limiter.js';
 import { CollectionsModule, FindPublicContent } from '../collections/index.js';
-import { FindProfiles, GetPublicProfile, ProfilesModule } from '../profiles/index.js';
+import { FindProfiles, GetPublicProfile, ProfilesModule, SeverFollows } from '../profiles/index.js';
 import { FindComment, RemoveComment, SocialModule } from '../social/index.js';
 import {
-  AreBlocked,
   BlockUser,
   GetBlockStatus,
   ListAudit,
@@ -24,9 +23,11 @@ import { AUDIT_LOG, type AuditLog } from './application/ports/audit-log.js';
 import { BLOCK_REPOSITORY, type BlockRepository } from './application/ports/block-repository.js';
 import {
   COMMENT_REMOVER,
+  FOLLOWS,
   PEOPLE,
   REPORT_TARGETS,
   type CommentRemover,
+  type Follows,
   type People,
   type ReportTargets,
 } from './application/ports/moderation-sources.js';
@@ -39,14 +40,15 @@ import {
 } from './application/report-use-cases.js';
 import {
   ModuleReportTargets,
+  ProfilesFollows,
   ProfilesPeople,
   SocialCommentRemover,
 } from './infrastructure/moderation-adapters.js';
 import {
   DrizzleAuditLog,
-  DrizzleBlockRepository,
   DrizzleReportRepository,
 } from './infrastructure/persistence/drizzle-moderation-repositories.js';
+import { BlockCheckerModule } from './block-checker.module.js';
 import {
   BlocksController,
   ModerationController,
@@ -55,19 +57,14 @@ import {
 
 /** Denuncias, bloqueos y cola de moderación auditada (ADR 043). */
 @Module({
-  imports: [CollectionsModule, ProfilesModule, SocialModule],
+  imports: [BlockCheckerModule, CollectionsModule, ProfilesModule, SocialModule],
   controllers: [ReportsController, ModerationController, BlocksController],
-  exports: [AreBlocked],
+  exports: [BlockCheckerModule],
   providers: [
     {
       provide: REPORT_REPOSITORY,
       inject: [DRIZZLE],
       useFactory: (db: Database) => new DrizzleReportRepository(db),
-    },
-    {
-      provide: BLOCK_REPOSITORY,
-      inject: [DRIZZLE],
-      useFactory: (db: Database) => new DrizzleBlockRepository(db),
     },
     {
       provide: AUDIT_LOG,
@@ -78,6 +75,11 @@ import {
       provide: PEOPLE,
       inject: [FindProfiles, GetPublicProfile],
       useFactory: (find: FindProfiles, get: GetPublicProfile) => new ProfilesPeople(find, get),
+    },
+    {
+      provide: FOLLOWS,
+      inject: [SeverFollows],
+      useFactory: (sever: SeverFollows) => new ProfilesFollows(sever),
     },
     {
       provide: REPORT_TARGETS,
@@ -143,9 +145,9 @@ import {
     },
     {
       provide: BlockUser,
-      inject: [BLOCK_REPOSITORY, PEOPLE, CLOCK],
-      useFactory: (blocks: BlockRepository, people: People, clock: Clock) =>
-        new BlockUser(blocks, people, clock),
+      inject: [BLOCK_REPOSITORY, PEOPLE, FOLLOWS, CLOCK],
+      useFactory: (blocks: BlockRepository, people: People, follows: Follows, clock: Clock) =>
+        new BlockUser(blocks, people, follows, clock),
     },
     {
       provide: UnblockUser,
@@ -161,11 +163,6 @@ import {
       provide: ListBlocks,
       inject: [BLOCK_REPOSITORY, PEOPLE],
       useFactory: (blocks: BlockRepository, people: People) => new ListBlocks(blocks, people),
-    },
-    {
-      provide: AreBlocked,
-      inject: [BLOCK_REPOSITORY],
-      useFactory: (blocks: BlockRepository) => new AreBlocked(blocks),
     },
   ],
 })

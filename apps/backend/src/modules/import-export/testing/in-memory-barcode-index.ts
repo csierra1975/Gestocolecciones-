@@ -7,8 +7,10 @@ export class InMemoryBarcodeIndex implements BarcodeIndex {
     return Promise.resolve(this.mappings.get(barcode) ?? null);
   }
 
-  remember(mapping: BarcodeMapping): Promise<void> {
+  remember(mapping: BarcodeMapping): Promise<BarcodeMapping> {
+    const existing = this.mappings.get(mapping.barcode);
+    if (existing) return Promise.resolve({ ...existing });
     this.mappings.set(mapping.barcode, { ...mapping });
-    return Promise.resolve();
+    return Promise.resolve({ ...mapping });
   }
 }

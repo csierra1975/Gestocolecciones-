@@ -1,6 +1,9 @@
 import type { Clock } from '../../../shared-kernel/application/ports/clock.js';
+import type { RateLimiter } from '../../../shared-kernel/application/ports/rate-limiter.js';
 import {
+  ConflictError,
   NotFoundError,
+  TooManyRequestsError,
   ValidationError,
   type FieldIssue,
 } from '../../../shared-kernel/domain/domain-error.js';
@@ -49,7 +52,12 @@ function isKey(value: string): boolean {
   return true;
 }
 
+/** Confirmaciones de códigos por persona y hora: frena a quien quiera llenar el índice de basura. */
+export const CONFIRMATIONS_PER_HOUR = 30;
+const HOUR_MS = 60 * 60 * 1000;
+
 export interface ConfirmBarcodeCommand {
+  readonly userId: string;
   readonly barcode: string;
   readonly provider: string;
   readonly externalId: string;
@@ -59,15 +67,19 @@ export interface ConfirmBarcodeCommand {
 
 /**
  * Una persona confirma que un código es una ficha (la que acaba de elegir en el alta asistida).
- * Alimenta el índice propio: la última confirmación manda (ADR 054).
+ * Alimenta el índice propio, pero solo para códigos nuevos: la primera identificación se
+ * conserva y confirmar otra ficha para un código ya conocido es un conflicto (ADR 054).
  */
 export class ConfirmBarcode {
   constructor(
     private readonly barcodes: BarcodeIndex,
+    private readonly limiter: RateLimiter,
     private readonly clock: Clock,
   ) {}
 
-  async execute(command: ConfirmBarcodeCommand): Promise<Result<BarcodeMapping, ValidationError>> {
+  async execute(
+    command: ConfirmBarcodeCommand,
+  ): Promise<Result<BarcodeMapping, ValidationError | ConflictError | TooManyRequestsError>> {
     const issues: FieldIssue[] = [];
     if (!isValidBarcode(command.barcode)) issues.push({ path: 'barcode', code: 'invalid_barcode' });
     if (!isKey(command.provider)) issues.push({ path: 'provider', code: 'invalid_value' });
@@ -83,7 +95,18 @@ export class ConfirmBarcode {
       title,
       platformId: command.platformId ?? null,
     };
-    await this.barcodes.remember(mapping, this.clock.now());
-    return ok(mapping);
+    const decision = await this.limiter.hit(
+      `barcodes:${command.userId}`,
+      CONFIRMATIONS_PER_HOUR,
+      HOUR_MS,
+    );
+    if (!decision.allowed) {
+      return err(new TooManyRequestsError(Math.max(1, Math.ceil(decision.retryAfterMs / 1000))));
+    }
+    const stored = await this.barcodes.remember(mapping, this.clock.now());
+    if (stored.provider !== mapping.provider || stored.externalId !== mapping.externalId) {
+      return err(new ConflictError('barcode_already_mapped'));
+    }
+    return ok(stored);
   }
 }

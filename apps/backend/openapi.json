@@ -715,7 +715,7 @@
       "put": {
         "operationId": "confirmBarcode",
         "tags": ["Barcodes"],
-        "summary": "Confirma que un código es una ficha; alimenta el índice y la última confirmación manda",
+        "summary": "Confirma que un código nuevo es una ficha; un código ya identificado no se reescribe (409)",
         "security": [
           {
             "bearer": []
@@ -764,6 +764,26 @@
           },
           "401": {
             "description": "Sin autenticación válida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones (ver Retry-After)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1350,6 +1370,16 @@
           },
           "404": {
             "description": "No encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones (ver Retry-After)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6530,6 +6560,16 @@
               }
             }
           },
+          "403": {
+            "description": "Prohibido",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No encontrado",
             "content": {
@@ -7150,6 +7190,16 @@
               }
             }
           },
+          "403": {
+            "description": "Prohibido",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No encontrado",
             "content": {
@@ -7330,6 +7380,16 @@
           },
           "401": {
             "description": "Sin autenticación válida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Prohibido",
             "content": {
               "application/problem+json": {
                 "schema": {

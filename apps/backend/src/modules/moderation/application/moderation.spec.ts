@@ -16,6 +16,7 @@ import {
 } from './block-use-cases.js';
 import type {
   CommentRemover,
+  Follows,
   People,
   PersonRef,
   ReportableTarget,
@@ -67,6 +68,13 @@ function setup() {
     findByHandle: (handle) => world.findByHandle(handle),
     find: (ids) => Promise.resolve(ids.flatMap((id) => world.people.get(id) ?? [])),
   };
+  const severed: [string, string][] = [];
+  const follows: Follows = {
+    sever: (first, second) => {
+      severed.push([first, second]);
+      return Promise.resolve();
+    },
+  };
   const limiter = new InMemoryRateLimiter(clock);
   const ids = new SequentialIdGenerator('00000000-0000-7000-8000-0000000000');
   for (const [id, handle] of [
@@ -91,13 +99,14 @@ function setup() {
     clock,
     world,
     audit,
+    severed,
     reports,
     create: new CreateReport(reports, world, limiter, ids, clock),
     list: new ListReports(reports, people, audit, ids, clock),
     get: new GetReport(reports, people, audit, ids, clock),
     resolve: new ResolveReport(reports, world, people, audit, ids, clock),
     listAudit: new ListAudit(audit, people, ids, clock),
-    block: new BlockUser(blocks, people, clock),
+    block: new BlockUser(blocks, people, follows, clock),
     unblock: new UnblockUser(blocks, people),
     status: new GetBlockStatus(blocks, people),
     listBlocks: new ListBlocks(blocks, people),
@@ -308,6 +317,12 @@ describe('bloqueos', () => {
 
     expect((await s.unblock.execute({ userId: ADA, handle: 'bob' })).ok).toBe(true);
     expect(await s.areBlocked.execute({ firstId: BOB, secondId: ADA })).toBe(false);
+  });
+
+  it('al bloquear se cortan los seguimientos entre las dos personas', async () => {
+    const s = setup();
+    await s.block.execute({ userId: ADA, handle: 'bob' });
+    expect(s.severed).toEqual([[ADA, BOB]]);
   });
 
   it('no deja bloquearse a uno mismo ni a quien no existe', async () => {

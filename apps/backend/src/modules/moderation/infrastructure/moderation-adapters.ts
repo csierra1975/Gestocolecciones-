@@ -1,9 +1,10 @@
 import type { ReportKind } from '@gestocolecciones/contracts';
 import type { FindPublicContent } from '../../collections/index.js';
-import type { FindProfiles, GetPublicProfile } from '../../profiles/index.js';
+import type { FindProfiles, GetPublicProfile, SeverFollows } from '../../profiles/index.js';
 import type { FindComment, RemoveComment } from '../../social/index.js';
 import type {
   CommentRemover,
+  Follows,
   People,
   PersonRef,
   ReportableTarget,
@@ -119,6 +120,15 @@ export class ProfilesPeople implements People {
   async find(userIds: readonly string[]): Promise<PersonRef[]> {
     const profiles = await this.findProfiles.execute({ userIds });
     return profiles.map((profile) => toPerson(profile.toProps()));
+  }
+}
+
+/** Cortar seguimientos, a través del caso de uso que exporta profiles. */
+export class ProfilesFollows implements Follows {
+  constructor(private readonly severFollows: SeverFollows) {}
+
+  sever(firstId: string, secondId: string): Promise<void> {
+    return this.severFollows.execute({ firstId, secondId });
   }
 }
 

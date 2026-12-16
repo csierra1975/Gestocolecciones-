@@ -1,4 +1,5 @@
 import { FixedClock } from '../../../shared-kernel/testing/fixed-clock.js';
+import { InMemoryBlockChecker } from '../../../shared-kernel/testing/in-memory-block-checker.js';
 import { SequentialIdGenerator } from '../../../shared-kernel/testing/sequential-id-generator.js';
 import { InMemoryNotificationStore } from '../testing/in-memory-notification-store.js';
 import { MAX_OUTBOX_ATTEMPTS, OUTBOX_LOCK_MS, retryDelayMs } from '../domain/outbox-event.js';
@@ -54,6 +55,7 @@ function setup() {
   };
   const ids = new SequentialIdGenerator('00000000-0000-7000-8000-0000000000');
   const kicks: number[] = [];
+  const blocks = new InMemoryBlockChecker();
   const reports: string[] = [];
   const sent: { userId: string; notification: Notification; unread: number }[] = [];
   const sink = (userId: string): NotificationSink => ({
@@ -69,7 +71,8 @@ function setup() {
     kicks,
     sink,
     enqueue: new EnqueueEvent(store, ids, { kick: () => kicks.push(1) }),
-    dispatch: new DispatchOutbox(store, store, hub, ids, clock, (m) => reports.push(m)),
+    blocks,
+    dispatch: new DispatchOutbox(store, store, hub, ids, clock, blocks, (m) => reports.push(m)),
     list: new ListNotifications(store),
     markRead: new MarkNotificationRead(store, clock),
     markAll: new MarkAllNotificationsRead(store, clock),
@@ -145,6 +148,18 @@ describe('outbox', () => {
     ]);
     // Ya no queda nada pendiente.
     expect(await s.dispatch.drain()).toEqual({ delivered: 0, failed: 0 });
+  });
+
+  it('no avisa entre personas bloqueadas, aunque el evento sea de antes del bloqueo', async () => {
+    const s = setup();
+    s.hub.subscribe(ADA, s.sink(ADA));
+    await s.enqueue.execute(follow);
+    await s.enqueue.execute(comment);
+    s.blocks.block(ADA, BOB);
+
+    expect(await s.dispatch.drain()).toEqual({ delivered: 2, failed: 0 });
+    expect(s.sent).toEqual([]);
+    expect((await s.list.execute({ userId: ADA, limit: 10 })).items).toHaveLength(0);
   });
 
   it('si falla, reintenta más tarde sin duplicar y, al agotar los intentos, lo da por fallido', async () => {

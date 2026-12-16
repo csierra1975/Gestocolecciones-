@@ -56,7 +56,8 @@
     "export_not_found": "Esa exportación ya no existe o ha caducado. Prepara otra.",
     "export_not_ready": "La exportación aún no está lista.",
     "profile_not_found": "No hay ningún coleccionista con ese alias.",
-    "handle_taken": "Ese alias ya lo usa otra persona."
+    "handle_taken": "Ese alias ya lo usa otra persona.",
+    "interaction_not_allowed": "No puedes interactuar con esta persona."
   },
   "auth": {
     "links": "Otras opciones",

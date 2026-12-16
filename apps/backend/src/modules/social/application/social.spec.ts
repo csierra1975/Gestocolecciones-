@@ -1,4 +1,5 @@
 import { FixedClock } from '../../../shared-kernel/testing/fixed-clock.js';
+import { InMemoryBlockChecker } from '../../../shared-kernel/testing/in-memory-block-checker.js';
 import { InMemoryRateLimiter } from '../../../shared-kernel/testing/in-memory-rate-limiter.js';
 import { RecordingEventPublisher } from '../../../shared-kernel/testing/recording-event-publisher.js';
 import { SequentialIdGenerator } from '../../../shared-kernel/testing/sequential-id-generator.js';
@@ -63,6 +64,7 @@ function setup() {
   const ratings = new InMemoryRatingRepository();
   const events = new RecordingEventPublisher();
   const limiter = new InMemoryRateLimiter(clock);
+  const blocks = new InMemoryBlockChecker();
   const old = new Date('2026-01-01T00:00:00.000Z');
   world.profiles.set(ADA, { userId: ADA, handle: 'ada', displayName: 'Ada', since: old });
   world.profiles.set(BOB, { userId: BOB, handle: 'bob', displayName: null, since: clock.now() });
@@ -71,10 +73,12 @@ function setup() {
     world,
     comments,
     events,
+    blocks,
     post: new PostComment(
       comments,
       world,
       world,
+      blocks,
       limiter,
       new SequentialIdGenerator('c'),
       clock,
@@ -82,11 +86,11 @@ function setup() {
     ),
     list: new ListComments(comments, world, world),
     remove: new RemoveComment(comments, clock),
-    like: new LikeTarget(likes, world, limiter, clock),
+    like: new LikeTarget(likes, world, blocks, limiter, clock),
     unlike: new UnlikeTarget(likes),
     count: new GetLikeCount(likes, world),
     status: new GetLikeStatus(likes),
-    rate: new RateTarget(ratings, world, limiter, clock),
+    rate: new RateTarget(ratings, world, blocks, limiter, clock),
     unrate: new UnrateTarget(ratings),
     ratings: new GetRatings(ratings, world),
     mine: new GetMyRatings(ratings),
@@ -328,5 +332,27 @@ describe('valoraciones', () => {
     expect(!hidden.ok && hidden.error.code).toBe('target_not_found');
     const listed = await s.ratings.execute({ kind, targetId: TARGET });
     expect(!listed.ok && listed.error.code).toBe('target_not_found');
+  });
+});
+
+describe('bloqueos (ADR 057)', () => {
+  it('quien está bloqueado no comenta, no da me gusta ni valora lo de quien le bloqueó', async () => {
+    const s = setup();
+    s.blocks.block(ADA, BOB);
+    const target = { kind, targetId: TARGET, userId: BOB };
+
+    const comment = await s.post.execute({ ...target, body: 'hola' });
+    expect(!comment.ok && comment.error.code).toBe('interaction_not_allowed');
+    const like = await s.like.execute(target);
+    expect(!like.ok && like.error.code).toBe('interaction_not_allowed');
+    const rate = await s.rate.execute({ ...target, dimension: 'curation', value: 5 });
+    expect(!rate.ok && rate.error.code).toBe('interaction_not_allowed');
+  });
+
+  it('también al revés: quien bloquea no interactúa con lo de la persona bloqueada', async () => {
+    const s = setup();
+    s.blocks.block(BOB, ADA);
+    const like = await s.like.execute({ kind, targetId: TARGET, userId: BOB });
+    expect(!like.ok && like.error.code).toBe('interaction_not_allowed');
   });
 });

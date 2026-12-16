@@ -3,17 +3,21 @@ import { NotFoundError, ValidationError } from '../../../shared-kernel/domain/do
 import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
 import type { AuditLog } from './ports/audit-log.js';
 import type { BlockRepository } from './ports/block-repository.js';
-import type { People, PersonRef } from './ports/moderation-sources.js';
+import type { Follows, People, PersonRef } from './ports/moderation-sources.js';
 import type { Cursor } from './ports/report-repository.js';
 import type { IdGenerator } from '../../../shared-kernel/application/ports/id-generator.js';
 
 const profileNotFound = () => new NotFoundError('profile_not_found');
 
-/** Bloquea a una persona por su alias. Repetirlo es inocuo. */
+/**
+ * Bloquea a una persona por su alias. Repetirlo es inocuo. Además deja de haber seguimientos
+ * entre las dos (ADR 057).
+ */
 export class BlockUser {
   constructor(
     private readonly blocks: BlockRepository,
     private readonly people: People,
+    private readonly follows: Follows,
     private readonly clock: Clock,
   ) {}
 
@@ -29,6 +33,7 @@ export class BlockUser {
       return err(new ValidationError([{ path: 'handle', code: 'cannot_block_self' }]));
     }
     await this.blocks.add(command.userId, target.userId, this.clock.now());
+    await this.follows.sever(command.userId, target.userId);
     return ok(undefined);
   }
 }

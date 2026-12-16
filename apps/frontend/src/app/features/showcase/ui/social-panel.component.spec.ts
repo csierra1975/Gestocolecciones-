@@ -136,6 +136,19 @@ describe('SocialPanelComponent', () => {
     expect(await screen.findByRole('alert')).toBeTruthy();
   });
 
+  it('si hay un bloqueo, dice que no se puede interactuar', async () => {
+    const user = userEvent.setup();
+    const http = await setup();
+    await flushInitial(http);
+    await user.click(await screen.findByRole('button', { name: 'Me gusta' }));
+    http
+      .expectOne((r) => r.method === 'PUT')
+      .flush(problem(403, 'interaction_not_allowed'), { status: 403, statusText: 'Forbidden' });
+    expect((await screen.findByRole('alert')).textContent).toContain(
+      'No puedes interactuar con esta persona.',
+    );
+  });
+
   it('comenta y el comentario aparece al final', async () => {
     const user = userEvent.setup();
     const http = await setup();
@@ -172,6 +185,7 @@ describe('SocialPanelComponent', () => {
       'El comentario es demasiado largo.',
     ],
     [409, 'profile_required', undefined, 'Crea tu perfil público para poder comentar.'],
+    [403, 'interaction_not_allowed', undefined, 'No puedes interactuar con esta persona.'],
     [500, 'internal_error', undefined, 'Error inesperado.'],
   ])('si comentar falla con %i %s, lo explica', async (status, code, errors, message) => {
     const user = userEvent.setup();

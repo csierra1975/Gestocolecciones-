@@ -33,6 +33,12 @@ export interface People {
   find(userIds: readonly string[]): Promise<PersonRef[]>;
 }
 
+/** Seguimientos de profiles: al bloquear se cortan en los dos sentidos (ADR 057). */
+export interface Follows {
+  sever(firstId: string, secondId: string): Promise<void>;
+}
+
 export const REPORT_TARGETS = Symbol('ReportTargets');
 export const COMMENT_REMOVER = Symbol('CommentRemover');
 export const PEOPLE = Symbol('People');
+export const FOLLOWS = Symbol('Follows');

@@ -1,9 +1,10 @@
+import type { BlockChecker } from '../../../shared-kernel/application/ports/block-checker.js';
 import type { Clock } from '../../../shared-kernel/application/ports/clock.js';
 import type { IdGenerator } from '../../../shared-kernel/application/ports/id-generator.js';
 import type { Notification } from '../domain/notification.js';
 import type { DomainEvent } from '../../../shared-kernel/domain/domain-event.js';
-import { MAX_OUTBOX_ATTEMPTS, OUTBOX_LOCK_MS } from '../domain/outbox-event.js';
-import { NOTIFIABLE_EVENT_TYPES, notificationsFor } from './notification-rules.js';
+import { MAX_OUTBOX_ATTEMPTS, OUTBOX_LOCK_MS, type OutboxEvent } from '../domain/outbox-event.js';
+import { actorIdOf, NOTIFIABLE_EVENT_TYPES, notificationsFor } from './notification-rules.js';
 import type { NotificationMailer } from './ports/notification-mailer.js';
 import type { PreferencesRepository } from './ports/preferences-repository.js';
 import type { NotificationHub } from './ports/notification-hub.js';
@@ -53,6 +54,7 @@ export class DispatchOutbox {
     private readonly hub: NotificationHub,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
+    private readonly blocks: BlockChecker,
     private readonly report: (message: string) => void = () => undefined,
     private readonly email?: { mailer: NotificationMailer; preferences: PreferencesRepository },
   ) {}
@@ -67,7 +69,10 @@ export class DispatchOutbox {
       }
       for (const event of batch) {
         try {
-          const created = notificationsFor(event, () => this.ids.next());
+          const created = await this.withoutBlocked(
+            event,
+            notificationsFor(event, () => this.ids.next()),
+          );
           await this.outbox.complete(event.id, created, this.clock.now());
           for (const notification of created) {
             const unread = await this.notifications.unreadCount(notification.recipientId);
@@ -88,6 +93,22 @@ export class DispatchOutbox {
         }
       }
     }
+  }
+
+  /** Entre personas bloqueadas no hay avisos, aunque el evento sea de antes del bloqueo (ADR 057). */
+  private async withoutBlocked(
+    event: OutboxEvent,
+    created: readonly Notification[],
+  ): Promise<Notification[]> {
+    const actorId = actorIdOf(event);
+    if (actorId === null) return [...created];
+    const kept: Notification[] = [];
+    for (const notification of created) {
+      if (!(await this.blocks.areBlocked(actorId, notification.recipientId))) {
+        kept.push(notification);
+      }
+    }
+    return kept;
   }
 
   /**

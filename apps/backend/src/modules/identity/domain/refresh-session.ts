@@ -4,6 +4,7 @@ export const REVOCATION_REASONS = [
   'reuse_detected',
   'password_changed',
   'account_unavailable',
+  'role_changed',
 ] as const;
 export type RevocationReason = (typeof REVOCATION_REASONS)[number];
 

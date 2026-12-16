@@ -56,7 +56,8 @@
     "export_not_found": "That export no longer exists or has expired. Prepare a new one.",
     "export_not_ready": "The export isn't ready yet.",
     "profile_not_found": "There's no collector with that handle.",
-    "handle_taken": "Someone else already uses that handle."
+    "handle_taken": "Someone else already uses that handle.",
+    "interaction_not_allowed": "You can't interact with this person."
   },
   "auth": {
     "links": "More options",

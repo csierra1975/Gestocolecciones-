@@ -1,7 +1,9 @@
+import type { BlockChecker } from '../../../shared-kernel/application/ports/block-checker.js';
 import type { Clock } from '../../../shared-kernel/application/ports/clock.js';
 import type { DomainEventPublisher } from '../../../shared-kernel/application/ports/domain-event-publisher.js';
 import {
   ConflictError,
+  ForbiddenError,
   ValidationError,
   type NotFoundError,
 } from '../../../shared-kernel/domain/domain-error.js';
@@ -30,11 +32,12 @@ async function findTarget(
   return target ? ok(target) : err(profileNotFound());
 }
 
-/** Seguir a un perfil por su alias. Es idempotente. */
+/** Seguir a un perfil por su alias. Es idempotente. Entre personas bloqueadas no se puede. */
 export class FollowProfile {
   constructor(
     private readonly profiles: ProfileRepository,
     private readonly follows: FollowRepository,
+    private readonly blocks: BlockChecker,
     private readonly clock: Clock,
     private readonly events: DomainEventPublisher,
   ) {}
@@ -42,10 +45,14 @@ export class FollowProfile {
   async execute(command: {
     userId: string;
     handle: string;
-  }): Promise<Result<void, NotFoundError | ValidationError | ConflictError>> {
+  }): Promise<Result<void, NotFoundError | ValidationError | ConflictError | ForbiddenError>> {
     const target = await findTarget(this.profiles, command.handle);
     if (!target.ok) return target;
     if (target.value.userId === command.userId) return err(cannotFollowSelf());
+    if (await this.blocks.areBlocked(command.userId, target.value.userId)) {
+      // Sin decir quién bloqueó a quién (ADR 057).
+      return err(new ForbiddenError('interaction_not_allowed'));
+    }
     const follower = await this.profiles.findByUserId(command.userId);
     if (!follower) return err(profileRequired());
     const now = this.clock.now();
@@ -78,6 +85,16 @@ export class UnfollowProfile {
     if (!target.ok) return target;
     await this.follows.remove(command.userId, target.value.userId);
     return ok(undefined);
+  }
+}
+
+/** Al bloquear, deja de haber seguimiento en ningún sentido (ADR 057). Es idempotente. */
+export class SeverFollows {
+  constructor(private readonly follows: FollowRepository) {}
+
+  async execute(command: { firstId: string; secondId: string }): Promise<void> {
+    await this.follows.remove(command.firstId, command.secondId);
+    await this.follows.remove(command.secondId, command.firstId);
   }
 }
 
