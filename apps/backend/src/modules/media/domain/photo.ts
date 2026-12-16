@@ -2,8 +2,19 @@ import { MAX_PHOTO_DEFECTS } from '@gestocolecciones/contracts';
 import { ValidationError, type FieldIssue } from '../../../shared-kernel/domain/domain-error.js';
 import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
 
+const TAG_MAX_LENGTH = 40;
+
 /** Claves como las del catálogo de conservación: minúsculas, números y guiones bajos. */
-const TAG = /^[a-z][a-z0-9_]{0,39}$/;
+function isTag(value: string): boolean {
+  if (value.length === 0 || value.length > TAG_MAX_LENGTH) return false;
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i);
+    const lower = code >= 97 && code <= 122;
+    const rest = (code >= 48 && code <= 57) || code === 95;
+    if (!lower && !(i > 0 && rest)) return false;
+  }
+  return true;
+}
 
 /** Foto de un ítem, ya reprocesada y guardada en el almacenamiento privado. */
 export interface PhotoProps {
@@ -46,12 +57,12 @@ export class Photo {
    */
   tagged(component: string | null, defects: readonly string[]): Result<Photo, ValidationError> {
     const issues: FieldIssue[] = [];
-    if (component !== null && !TAG.test(component)) {
+    if (component !== null && !isTag(component)) {
       issues.push({ path: 'component', code: 'invalid_value' });
     }
     if (defects.length > MAX_PHOTO_DEFECTS) issues.push({ path: 'defects', code: 'too_many' });
     defects.forEach((defect, i) => {
-      if (!TAG.test(defect)) issues.push({ path: `defects.${String(i)}`, code: 'invalid_value' });
+      if (!isTag(defect)) issues.push({ path: `defects.${String(i)}`, code: 'invalid_value' });
       else if (defects.indexOf(defect) !== i) {
         issues.push({ path: `defects.${String(i)}`, code: 'duplicate' });
       }
