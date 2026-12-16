@@ -14,5 +14,7 @@ export function toPhotoDto({ photo, url, urlExpiresAt }: PhotoView): PhotoDto {
     height: p.height,
     sizeBytes: p.sizeBytes,
     createdAt: p.createdAt.toISOString(),
+    component: p.component,
+    defects: [...p.defects],
   };
 }

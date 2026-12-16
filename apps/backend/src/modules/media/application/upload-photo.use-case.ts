@@ -66,6 +66,8 @@ export class UploadPhoto {
       height: image.height,
       sizeBytes: image.bytes.length,
       createdAt: clock.now(),
+      component: null,
+      defects: [],
     });
     await storage.put(photo.storageKey, image.bytes, image.contentType);
     try {

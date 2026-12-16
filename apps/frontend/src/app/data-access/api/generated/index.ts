@@ -88,6 +88,7 @@ export type { SessionResponse } from './models/session-response';
 export type { StartConversationRequest } from './models/start-conversation-request';
 export type { StartConversationResponse } from './models/start-conversation-response';
 export type { StartExportRequest } from './models/start-export-request';
+export type { TagPhotoRequest } from './models/tag-photo-request';
 export type { Trade } from './models/trade';
 export type { TradePage } from './models/trade-page';
 export type { TradeTransitionRequest } from './models/trade-transition-request';
@@ -217,6 +218,8 @@ export type { UploadItemPhoto$Params as UploadItemPhoto$Params } from './fn/phot
 export { uploadItemPhoto as uploadItemPhoto } from './fn/photos/upload-item-photo';
 export type { DeleteItemPhoto$Params as DeleteItemPhoto$Params } from './fn/photos/delete-item-photo';
 export { deleteItemPhoto as deleteItemPhoto } from './fn/photos/delete-item-photo';
+export type { TagItemPhoto$Params as TagItemPhoto$Params } from './fn/photos/tag-item-photo';
+export { tagItemPhoto as tagItemPhoto } from './fn/photos/tag-item-photo';
 export type { ReadMediaFile$Params as ReadMediaFile$Params } from './fn/photos/read-media-file';
 export { readMediaFile as readMediaFile } from './fn/photos/read-media-file';
 export type { GetLiveness$Params as GetLiveness$Params } from './fn/health/get-liveness';

@@ -26,6 +26,8 @@ const aPhoto = (n: number) => ({
   height: 480,
   sizeBytes: 1000,
   createdAt: '2026-12-01T10:00:00.000Z',
+  component: null,
+  defects: [] as string[],
 });
 
 /** La galería dentro de una página con su diálogo de confirmación, como en la ficha. */
@@ -36,9 +38,20 @@ const aPhoto = (n: number) => ({
       collectionId="${COLLECTION_ID}"
       itemId="${ITEM_ID}"
       itemTitle="Ico"
+      [components]="components"
+      [defects]="defects"
     /><p-confirmdialog />`,
 })
-class HostComponent {}
+class HostComponent {
+  protected readonly components = [
+    { value: 'box', labelKey: 'collectionTypes.videogames.condition.components.box' },
+    { value: 'manual', labelKey: 'collectionTypes.videogames.condition.components.manual' },
+  ];
+  protected readonly defects = [
+    { value: 'sun_fade', labelKey: 'collectionTypes.videogames.condition.defects.sun_fade' },
+    { value: 'scratches', labelKey: 'collectionTypes.videogames.condition.defects.scratches' },
+  ];
+}
 
 async function setup(photos = [aPhoto(1)]) {
   await render(HostComponent, {
@@ -115,5 +128,39 @@ describe('ItemPhotosComponent', () => {
     expect(request.request.method).toBe('DELETE');
     request.flush(null, { status: 204, statusText: 'No Content' });
     expect(await screen.findByText('Aún no hay fotos de este ítem.')).toBeTruthy();
+  });
+
+  it('marca el componente y los defectos de una foto y los enseña en su pie', async () => {
+    const http = await setup([aPhoto(1)]);
+    await userEvent.click(await screen.findByRole('button', { name: 'Marcar la foto 1' }));
+    await userEvent.selectOptions(screen.getByLabelText('Qué enseña'), 'Caja');
+    await userEvent.click(screen.getByLabelText('Decoloración por sol'));
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+    const req = await vi.waitFor(() =>
+      http.expectOne((r) => r.method === 'PATCH' && r.url === `${PHOTOS_URL}/${aPhoto(1).id}`),
+    );
+    expect(req.request.body).toEqual({ component: 'box', defects: ['sun_fade'] });
+    req.flush({ ...aPhoto(1), component: 'box', defects: ['sun_fade'] });
+    await vi.waitFor(() => {
+      expect(screen.queryByRole('button', { name: 'Guardar' })).toBeNull();
+    });
+    expect(document.querySelector('.photo__caption strong')?.textContent).toBe('Caja');
+    expect(document.querySelector('.photo__defect')?.textContent).toBe('Decoloración por sol');
+    expect(screen.queryByRole('button', { name: 'Guardar' })).toBeNull();
+  });
+
+  it('si no se puede guardar la marca, lo dice y deja el formulario abierto', async () => {
+    const http = await setup([aPhoto(1)]);
+    await userEvent.click(await screen.findByRole('button', { name: 'Marcar la foto 1' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+    (await vi.waitFor(() => http.expectOne((r) => r.method === 'PATCH'))).flush(
+      problem(500, 'internal_error'),
+      {
+        status: 500,
+        statusText: 'Server Error',
+      },
+    );
+    expect(await screen.findByText(/No se ha podido guardar la marca/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Guardar' })).toBeTruthy();
   });
 });

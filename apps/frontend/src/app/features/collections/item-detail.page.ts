@@ -146,6 +146,8 @@ import { DetailSectionsComponent } from '../../shared/ui/detail-sections.compone
               [collectionId]="item.collectionId"
               [itemId]="item.id"
               [itemTitle]="item.title"
+              [components]="store.kind()?.condition?.components ?? []"
+              [defects]="store.kind()?.condition?.defects ?? []"
             />
 
             <app-detail-sections [sections]="sections()" />

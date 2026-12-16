@@ -1,5 +1,20 @@
-import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Post } from '@nestjs/common';
-import type { Photo as PhotoDto, PhotoList } from '@gestocolecciones/contracts';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  Patch,
+  Post,
+} from '@nestjs/common';
+import {
+  tagPhotoRequestSchema,
+  type Photo as PhotoDto,
+  type PhotoList,
+  type TagPhotoRequest,
+} from '@gestocolecciones/contracts';
 import {
   CurrentUser,
   type AuthenticatedUser,
@@ -9,6 +24,8 @@ import { UuidParamPipe } from '../../../shared-kernel/interface/http/uuid-param.
 import { DeletePhoto } from '../application/delete-photo.use-case.js';
 import { ListPhotos } from '../application/list-photos.use-case.js';
 import { UploadPhoto } from '../application/upload-photo.use-case.js';
+import { ZodValidationPipe } from '../../../shared-kernel/interface/http/zod-validation.pipe.js';
+import { TagPhoto } from '../application/tag-photo.use-case.js';
 import { toPhotoDto } from './photo.mapper.js';
 
 const collectionIdPipe = new UuidParamPipe('collection_not_found');
@@ -24,6 +41,7 @@ export class PhotosController {
     @Inject(UploadPhoto) private readonly uploadPhoto: UploadPhoto,
     @Inject(ListPhotos) private readonly listPhotos: ListPhotos,
     @Inject(DeletePhoto) private readonly deletePhoto: DeletePhoto,
+    @Inject(TagPhoto) private readonly tagPhoto: TagPhoto,
   ) {}
 
   @Get()
@@ -56,6 +74,28 @@ export class PhotosController {
       }),
     );
     return toPhotoDto(view);
+  }
+
+  @Patch(':photoId')
+  async tag(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('collectionId', collectionIdPipe) collectionId: string,
+    @Param('itemId', itemIdPipe) itemId: string,
+    @Param('photoId', new UuidParamPipe('photo_not_found')) photoId: string,
+    @Body(new ZodValidationPipe(tagPhotoRequestSchema)) body: TagPhotoRequest,
+  ): Promise<PhotoDto> {
+    return toPhotoDto(
+      unwrapOrThrow(
+        await this.tagPhoto.execute({
+          userId: user.userId,
+          collectionId,
+          itemId,
+          photoId,
+          component: body.component,
+          defects: body.defects,
+        }),
+      ),
+    );
   }
 
   @Delete(':photoId')

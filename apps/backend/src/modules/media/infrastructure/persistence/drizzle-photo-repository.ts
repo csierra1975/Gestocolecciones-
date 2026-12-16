@@ -9,7 +9,8 @@ export class DrizzlePhotoRepository implements PhotoRepository {
   constructor(private readonly db: Database) {}
 
   async insert(photo: Photo): Promise<void> {
-    await this.db.insert(itemPhotos).values(photo.toProps());
+    const props = photo.toProps();
+    await this.db.insert(itemPhotos).values({ ...props, defects: [...props.defects] });
   }
 
   async listByItem(itemId: string, ownerId: string): Promise<Photo[]> {
@@ -41,6 +42,14 @@ export class DrizzlePhotoRepository implements PhotoRepository {
         ),
       );
     return row ? toPhoto(row) : null;
+  }
+
+  async saveTags(photo: Photo): Promise<void> {
+    const { component, defects } = photo.toProps();
+    await this.db
+      .update(itemPhotos)
+      .set({ component, defects: [...defects] })
+      .where(eq(itemPhotos.id, photo.id));
   }
 
   async delete(photoId: string): Promise<void> {

@@ -33,6 +33,11 @@ export class InMemoryPhotoRepository implements PhotoRepository {
     );
   }
 
+  saveTags(photo: Photo): Promise<void> {
+    if (this.photos.has(photo.id)) this.photos.set(photo.id, photo);
+    return Promise.resolve();
+  }
+
   delete(photoId: string): Promise<void> {
     this.photos.delete(photoId);
     return Promise.resolve();
