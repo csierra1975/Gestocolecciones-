@@ -52,7 +52,7 @@ export const notifications = pgTable(
   (table) => [
     check(
       'notifications_type_check',
-      sql`${table.type} in ('new_follower', 'new_comment', 'wishlist_match')`,
+      sql`${table.type} in ('new_follower', 'new_comment', 'wishlist_match', 'loan_overdue')`,
     ),
     unique('notifications_event_recipient_unique').on(table.outboxEventId, table.recipientId),
     index('notifications_recipient_idx').on(table.recipientId, table.createdAt, table.id),

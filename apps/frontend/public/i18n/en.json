@@ -15,7 +15,8 @@
     "trades": "Trades",
     "board": "Board",
     "news": "News",
-    "wishlist": "Wishlist"
+    "wishlist": "Wishlist",
+    "loans": "Loans"
   },
   "home": {
     "title": "Welcome",
@@ -791,7 +792,8 @@
       "save_failed": "Could not save your preferences.",
       "link": "Email notifications"
     },
-    "wishlist_match": "posted an ad you were looking for"
+    "wishlist_match": "posted an ad you were looking for",
+    "loan_overdue": "The loan of \"{{title}}\" is overdue. Did you get it back?"
   },
   "messages": {
     "title": "Messages",
@@ -1117,5 +1119,42 @@
       "invalid_currency": "The currency is not valid.",
       "validation_failed": "Check the fields."
     }
+  },
+  "loans": {
+    "title": "My loans",
+    "intro": "Keep track of who you lent an item to. If you set a return date, we remind you once when it passes without being returned. Only you see this.",
+    "form": {
+      "borrower": "Lent to",
+      "note": "Note (optional)",
+      "due": "Return by (optional)",
+      "lend": "Lend"
+    },
+    "tabs": {
+      "active": "Lent out",
+      "returned": "History"
+    },
+    "since": "Lent on {{ date }}",
+    "dueOn": "Due {{ date }}",
+    "overdue": "Overdue",
+    "returnedOn": "Returned on {{ date }}",
+    "giveBack": "Mark as returned",
+    "empty": "Nothing is lent out.",
+    "emptyReturned": "No returned loans yet.",
+    "lendFromItem": "Lend this item",
+    "errors": {
+      "load_failed": "Loans could not be loaded.",
+      "action_failed": "The action could not be completed.",
+      "item_not_found": "That item doesn't exist or isn't yours.",
+      "item_already_lent": "That item is already lent out.",
+      "loan_already_returned": "That loan was already returned.",
+      "required": "The name is missing.",
+      "too_long": "It is too long.",
+      "links_not_allowed": "Links are not allowed.",
+      "invalid_date": "The date is not valid.",
+      "in_the_past": "The date cannot be before today.",
+      "validation_failed": "Check the fields."
+    },
+    "lendHint": "To lend an item, open it from your collection and press \"Lend this item\".",
+    "lending": "You are about to lend: {{ title }}"
   }
 }

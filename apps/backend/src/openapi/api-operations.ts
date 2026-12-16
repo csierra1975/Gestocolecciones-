@@ -10,6 +10,7 @@ import { ACTIVITY_OPERATIONS } from '../modules/activity/index.js';
 import { MESSAGING_OPERATIONS } from '../modules/messaging/index.js';
 import { BOARD_OPERATIONS } from '../modules/board/index.js';
 import { NEWS_OPERATIONS } from '../modules/news/index.js';
+import { LOANS_OPERATIONS } from '../modules/loans/index.js';
 import { WISHLIST_OPERATIONS } from '../modules/wishlist/index.js';
 import { TRADING_OPERATIONS } from '../modules/trading/index.js';
 import { MODERATION_OPERATIONS } from '../modules/moderation/index.js';
@@ -42,6 +43,7 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
   ...BOARD_OPERATIONS,
   ...NEWS_OPERATIONS,
   ...WISHLIST_OPERATIONS,
+  ...LOANS_OPERATIONS,
   ...MODERATION_OPERATIONS,
 ];
 

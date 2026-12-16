@@ -97,6 +97,30 @@ describe('NotificationsPage', () => {
     expect(screen.getByRole('link', { name: 'Ver' }).getAttribute('href')).toBe('/board');
   });
 
+  it('un aviso de préstamo vencido nombra el ítem y lleva a los préstamos', async () => {
+    const http = await setup();
+    const load = TestBed.inject(NotificationsStore).load();
+    http
+      .expectOne((r) => r.url === `${API}/me/notifications`)
+      .flush({
+        items: [
+          {
+            ...base,
+            id: '01940000-0000-7000-8000-0000000b0004',
+            type: 'loan_overdue',
+            read: false,
+            itemId: '01940000-0000-7000-8000-00000000a001',
+            adTitle: 'Ico',
+          },
+        ],
+        nextCursor: null,
+        unread: 1,
+      });
+    await load;
+    expect(await screen.findByText(/Ha vencido el préstamo de «Ico»/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Ver' }).getAttribute('href')).toBe('/loans');
+  });
+
   it('marca todo como leído y enseña el vacío', async () => {
     const http = await setup();
     const store = TestBed.inject(NotificationsStore);

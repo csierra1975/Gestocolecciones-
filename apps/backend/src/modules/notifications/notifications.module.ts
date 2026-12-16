@@ -167,7 +167,7 @@ export class NotificationsModule implements OnModuleInit, OnModuleDestroy {
 
   /** Escucha los eventos que producen avisos, los deja en el outbox y arranca el procesador. */
   onModuleInit(): void {
-    for (const type of ['FollowCreated', 'CommentPosted', 'WishlistMatched']) {
+    for (const type of ['FollowCreated', 'CommentPosted', 'WishlistMatched', 'LoanOverdue']) {
       this.bus.subscribe(type, (event: DomainEvent) => this.enqueue.execute(event));
     }
     if (this.scheduler instanceof TimerOutboxScheduler) {

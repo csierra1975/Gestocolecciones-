@@ -74,6 +74,8 @@ import {
 } from '../../src/modules/moderation/testing/in-memory-moderation.js';
 import { MESSAGING_REPOSITORY } from '../../src/modules/messaging/index.js';
 import { AD_REPOSITORY } from '../../src/modules/board/index.js';
+import { LOAN_REPOSITORY, RemindOverdueLoans } from '../../src/modules/loans/index.js';
+import { InMemoryLoanRepository } from '../../src/modules/loans/testing/in-memory-loan-repository.js';
 import { WISH_REPOSITORY } from '../../src/modules/wishlist/index.js';
 import { InMemoryWishRepository } from '../../src/modules/wishlist/testing/in-memory-wish-repository.js';
 import { FEED_FETCHER, NEWS_REPOSITORY } from '../../src/modules/news/index.js';
@@ -117,6 +119,7 @@ export const testConfig = loadConfig({
   HIBP_ENABLED: 'false',
   METADATA_REFRESH_ENABLED: 'false',
   NEWS_REFRESH_ENABLED: 'false',
+  LOANS_REMINDER_ENABLED: 'false',
   MEDIA_PURGE_ENABLED: 'false',
 });
 
@@ -163,6 +166,10 @@ export interface TestApp {
   /** Outbox y avisos en memoria; el procesador no corre solo: `drainOutbox()` lo ejecuta. */
   readonly notifications: InMemoryNotificationStore;
   drainOutbox(): Promise<{ delivered: number; failed: number }>;
+  /** Préstamos en memoria, para envejecerlos sin esperar días. */
+  readonly loans: InMemoryLoanRepository;
+  /** Lanza a mano la pasada de avisos de préstamos vencidos; devuelve cuántos avisó. */
+  remindLoans(): Promise<number>;
   readonly clock: TestClock;
   /** Rutas registradas en Fastify (método y URL), para comprobar el contrato OpenAPI. */
   readonly routes: readonly { method: string; url: string }[];
@@ -194,6 +201,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   const exportJobs = new InMemoryExportJobRepository();
   const profiles = new InMemoryProfileRepository();
   const feeds = new FakeFeedFetcher();
+  const loans = new InMemoryLoanRepository();
   const notificationMails = new FakeNotificationMailer();
   const follows = new InMemoryFollowRepository(profiles);
   const activity = new InMemoryActivityRepository();
@@ -273,6 +281,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(new InMemoryPreferencesRepository())
     .overrideProvider(NOTIFICATION_MAILER)
     .useValue(notificationMails)
+    .overrideProvider(LOAN_REPOSITORY)
+    .useValue(loans)
     .overrideProvider(WISH_REPOSITORY)
     .useValue(new InMemoryWishRepository())
     .overrideProvider(NEWS_REPOSITORY)
@@ -338,6 +348,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     exportJobs,
     profiles,
     feeds,
+    loans,
     notificationMails,
     follows,
     activity,
@@ -346,6 +357,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     ratings,
     notifications,
     drainOutbox: () => moduleRef.get(DispatchOutbox).drain(),
+    remindLoans: () => moduleRef.get(RemindOverdueLoans).execute(),
     clock,
     routes,
     close: () => app.close(),

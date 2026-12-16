@@ -133,6 +133,12 @@ export type { GetMyFeed$Params as GetMyFeed$Params } from './fn/activity/get-my-
 export { getMyFeed as getMyFeed } from './fn/activity/get-my-feed';
 export type { GetPortal$Params as GetPortal$Params } from './fn/activity/get-portal';
 export { getPortal as getPortal } from './fn/activity/get-portal';
+export type { ListLoans$Params as ListLoans$Params } from './fn/loans/list-loans';
+export { listLoans as listLoans } from './fn/loans/list-loans';
+export type { LendItem$Params as LendItem$Params } from './fn/loans/lend-item';
+export { lendItem as lendItem } from './fn/loans/lend-item';
+export type { ReturnLoan$Params as ReturnLoan$Params } from './fn/loans/return-loan';
+export { returnLoan as returnLoan } from './fn/loans/return-loan';
 export type { GetNotificationPreferences$Params as GetNotificationPreferences$Params } from './fn/notifications/get-notification-preferences';
 export { getNotificationPreferences as getNotificationPreferences } from './fn/notifications/get-notification-preferences';
 export type { UpdateNotificationPreferences$Params as UpdateNotificationPreferences$Params } from './fn/notifications/update-notification-preferences';
