@@ -4,6 +4,7 @@
 export type { AcceptTradeRequest } from './models/accept-trade-request';
 export type { ActivityPage } from './models/activity-page';
 export type { Ad } from './models/ad';
+export type { AddWishRequest } from './models/add-wish-request';
 export type { AdPage } from './models/ad-page';
 export type { AuditPage } from './models/audit-page';
 export type { BlockedPage } from './models/blocked-page';
@@ -87,3 +88,5 @@ export type { UpdateItemRequest } from './models/update-item-request';
 export type { UpdateNotificationPreferencesRequest } from './models/update-notification-preferences-request';
 export type { UpdateProfileRequest } from './models/update-profile-request';
 export type { VerifyEmailRequest } from './models/verify-email-request';
+export type { Wish } from './models/wish';
+export type { WishList } from './models/wish-list';

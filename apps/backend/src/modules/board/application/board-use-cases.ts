@@ -1,3 +1,4 @@
+import type { DomainEventPublisher } from '../../../shared-kernel/application/ports/domain-event-publisher.js';
 import type { Clock } from '../../../shared-kernel/application/ports/clock.js';
 import type { IdGenerator } from '../../../shared-kernel/application/ports/id-generator.js';
 import type { RateLimiter } from '../../../shared-kernel/application/ports/rate-limiter.js';
@@ -9,6 +10,7 @@ import {
 } from '../../../shared-kernel/domain/domain-error.js';
 import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
 import { Ad } from '../domain/ad.js';
+import type { AdPublished } from '../domain/board-events.js';
 import type { Catalog, Directory, PersonRef } from './ports/directory.js';
 import type { AdFilter, AdRepository, Cursor } from './ports/ad-repository.js';
 
@@ -59,6 +61,7 @@ export class CreateAd {
     private readonly limiter: RateLimiter,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
+    private readonly events: DomainEventPublisher,
   ) {}
 
   async execute(
@@ -87,6 +90,21 @@ export class CreateAd {
       return err(new TooManyRequestsError(Math.max(1, Math.ceil(hit.retryAfterMs / 1000))));
     }
     await this.ads.insert(ad.value);
+    const p = ad.value.toProps();
+    const event: AdPublished = {
+      type: 'AdPublished',
+      occurredAt: now,
+      adId: p.id,
+      ownerId: p.ownerId,
+      ownerHandle: owner.handle,
+      ownerDisplayName: owner.displayName,
+      adType: p.type,
+      title: p.title,
+      catalogEntryId: p.catalogEntryId,
+      priceMinor: p.price?.amountMinor ?? null,
+      currency: p.price?.currency ?? null,
+    };
+    await this.events.publish([event]);
     return ok({ ad: ad.value, owner });
   }
 }

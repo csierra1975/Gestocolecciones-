@@ -17,6 +17,8 @@ const base = {
   actor: { handle: 'bob', displayName: 'Bob' },
   collectionId: null,
   itemId: null,
+  adId: null,
+  adTitle: null,
 };
 const follower = {
   ...base,
@@ -69,6 +71,30 @@ describe('NotificationsPage', () => {
       expect(screen.queryByRole('button', { name: 'Marcar como leído' })).toBeNull(),
     );
     expect(screen.queryByRole('button', { name: 'Marcar todo como leído' })).toBeNull();
+  });
+
+  it('un aviso de la lista de deseos lleva al tablón', async () => {
+    const http = await setup();
+    const load = TestBed.inject(NotificationsStore).load();
+    http
+      .expectOne((r) => r.url === `${API}/me/notifications`)
+      .flush({
+        items: [
+          {
+            ...base,
+            id: '01940000-0000-7000-8000-0000000b0003',
+            type: 'wishlist_match',
+            read: false,
+            adId: '01940000-0000-7000-8000-00000000d001',
+            adTitle: 'Chrono Trigger PAL',
+          },
+        ],
+        nextCursor: null,
+        unread: 1,
+      });
+    await load;
+    expect(await screen.findByText('ha publicado un anuncio que buscabas')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Ver' }).getAttribute('href')).toBe('/board');
   });
 
   it('marca todo como leído y enseña el vacío', async () => {

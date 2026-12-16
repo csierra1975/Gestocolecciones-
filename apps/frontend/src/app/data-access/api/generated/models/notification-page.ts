@@ -4,7 +4,7 @@
 export interface NotificationPage {
   items: Array<{
     id: string;
-    type: 'new_follower' | 'new_comment';
+    type: 'new_follower' | 'new_comment' | 'wishlist_match';
     createdAt: string;
     read: boolean;
     actor: {
@@ -13,6 +13,8 @@ export interface NotificationPage {
     };
     collectionId: string | null;
     itemId: string | null;
+    adId: string | null;
+    adTitle: string | null;
   }>;
   nextCursor: string | null;
   unread: number;

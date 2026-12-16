@@ -18,6 +18,8 @@ const notification = (id: string, read = false) => ({
   actor: { handle: 'bob', displayName: null },
   collectionId: null,
   itemId: null,
+  adId: null,
+  adTitle: null,
 });
 
 /** Un flujo controlable: lo que se empuja llega al lector. */

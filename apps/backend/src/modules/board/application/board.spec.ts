@@ -1,3 +1,4 @@
+import { RecordingEventPublisher } from '../../../shared-kernel/testing/recording-event-publisher.js';
 import { FixedClock } from '../../../shared-kernel/testing/fixed-clock.js';
 import { InMemoryRateLimiter } from '../../../shared-kernel/testing/in-memory-rate-limiter.js';
 import { SequentialIdGenerator } from '../../../shared-kernel/testing/sequential-id-generator.js';
@@ -35,11 +36,21 @@ function fixture(people = [person(ADA), person(BOB)]) {
   };
   const catalog: Catalog = { exists: (id) => Promise.resolve(id === ENTRY) };
   const clock = new FixedClock(NOW);
+  const events = new RecordingEventPublisher();
   const limiter = new InMemoryRateLimiter(clock);
   return {
     ads,
+    events,
     clock,
-    create: new CreateAd(ads, directory, catalog, limiter, new SequentialIdGenerator('ad'), clock),
+    create: new CreateAd(
+      ads,
+      directory,
+      catalog,
+      limiter,
+      new SequentialIdGenerator('ad'),
+      clock,
+      events,
+    ),
     list: new ListAds(ads, directory, clock),
     get: new GetAd(ads, directory, clock),
     mine: new ListMyAds(ads, directory),
@@ -69,6 +80,34 @@ describe('publicar anuncios', () => {
     expect(created.ok && created.value.owner.handle).toBe('ada');
     const page = await f.list.execute({ limit: 10 });
     expect(page.views.map((v) => v.ad.toProps().title)).toEqual(['Earthbound']);
+  });
+
+  it('anuncia que se ha publicado, con la ficha y el precio, y no si falla', async () => {
+    const f = fixture();
+    await f.create.execute({ userId: ADA, type: 'sell', title: '', catalogEntryId: ENTRY });
+    expect(f.events.published).toEqual([]);
+    const created = await f.create.execute({
+      userId: ADA,
+      type: 'sell',
+      title: 'Earthbound',
+      catalogEntryId: ENTRY,
+      price: { amountMinor: 4500, currency: 'EUR' },
+    });
+    expect(f.events.published).toEqual([
+      {
+        type: 'AdPublished',
+        occurredAt: NOW,
+        adId: created.ok ? created.value.ad.id : '',
+        ownerId: ADA,
+        ownerHandle: 'ada',
+        ownerDisplayName: null,
+        adType: 'sell',
+        title: 'Earthbound',
+        catalogEntryId: ENTRY,
+        priceMinor: 4500,
+        currency: 'EUR',
+      },
+    ]);
   });
 
   it('exige perfil y una ficha de catálogo que exista', async () => {

@@ -1,5 +1,5 @@
 import type { Locale } from '../../identity/index.js';
-import type { NotificationType } from '../domain/notification.js';
+import type { EmailableNotificationType } from '../domain/notification.js';
 
 export interface NotificationEmailContent {
   readonly subject: string;
@@ -17,7 +17,10 @@ type Template = (handle: string, links: Links) => NotificationEmailContent;
  * Plantillas de los correos de avisos, solo texto. Solo llevan el alias de quien provoca el
  * aviso (nunca su nombre visible, para no meter saltos de línea en cabeceras ni en el cuerpo).
  */
-export const NOTIFICATION_EMAIL_TEMPLATES: Record<Locale, Record<NotificationType, Template>> = {
+export const NOTIFICATION_EMAIL_TEMPLATES: Record<
+  Locale,
+  Record<EmailableNotificationType, Template>
+> = {
   es: {
     new_follower: (handle, links) => ({
       subject: `@${handle} te sigue en Gestocolecciones`,

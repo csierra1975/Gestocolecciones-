@@ -138,5 +138,7 @@ function toDto(notification: Notification, read: boolean): NotificationDto {
     actor: { handle: p.payload.actor.handle, displayName: p.payload.actor.displayName },
     collectionId: p.payload.collectionId,
     itemId: p.payload.itemId,
+    adId: p.payload.adId ?? null,
+    adTitle: p.payload.adTitle ?? null,
   };
 }

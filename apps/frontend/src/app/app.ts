@@ -63,6 +63,13 @@ import { NotificationsStore } from './data-access/notifications/notifications.st
           >
           <a
             class="app-nav__link"
+            routerLink="/wishlist"
+            routerLinkActive="app-nav__link--active"
+            ariaCurrentWhenActive="page"
+            >{{ 'app.wishlist' | transloco }}</a
+          >
+          <a
+            class="app-nav__link"
             routerLink="/collections"
             routerLinkActive="app-nav__link--active"
             ariaCurrentWhenActive="page"

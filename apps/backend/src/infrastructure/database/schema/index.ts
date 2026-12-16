@@ -14,3 +14,4 @@ export * from '../../../modules/moderation/infrastructure/persistence/moderation
 export * from '../../../modules/trading/infrastructure/persistence/trading.schema.js';
 export * from '../../../modules/board/infrastructure/persistence/board.schema.js';
 export * from '../../../modules/news/infrastructure/persistence/news.schema.js';
+export * from '../../../modules/wishlist/infrastructure/persistence/wishlist.schema.js';
