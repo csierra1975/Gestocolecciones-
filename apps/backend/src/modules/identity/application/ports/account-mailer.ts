@@ -14,6 +14,9 @@ export interface AccountMailer {
   sendPasswordReset(to: AccountEmailRecipient, token: string): Promise<void>;
   /** Aviso de seguridad tras cambiar la contraseña. */
   sendPasswordChanged(to: AccountEmailRecipient): Promise<void>;
+  /** Avisos de seguridad al activar o desactivar la verificación en dos pasos. */
+  sendTwoFactorEnabled(to: AccountEmailRecipient): Promise<void>;
+  sendTwoFactorDisabled(to: AccountEmailRecipient): Promise<void>;
 }
 
 export const ACCOUNT_MAILER = Symbol('AccountMailer');

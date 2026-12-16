@@ -85,6 +85,18 @@ export const envSchema = z
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(30),
     // Cookies con el atributo Secure. Solo se desactiva en desarrollo sobre http (Safari).
     COOKIE_SECURE: z.stringbool().default(true),
+    // Clave AES-256 (32 bytes en base64) con la que se cifran las semillas TOTP (ADR 063).
+    // Obligatoria en producción; fuera, si falta, se usa una fija de desarrollo. Si se pierde,
+    // la verificación en dos pasos de todas las cuentas deja de funcionar.
+    MFA_ENCRYPTION_KEY: z.preprocess(
+      (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+      z
+        .base64()
+        .refine((value) => Buffer.from(value, 'base64').length === 32, {
+          error: 'Debe ser una clave de 32 bytes en base64 (openssl rand -base64 32)',
+        })
+        .optional(),
+    ),
     // Credenciales de una aplicación de Twitch para IGDB (ADR 028). Sin ellas, el alta
     // asistida queda desactivada y la app sigue con el alta manual.
     IGDB_CLIENT_ID: optionalSecret,
@@ -151,6 +163,10 @@ export const envSchema = z
       error: 'JWT_PRIVATE_KEY y JWT_PUBLIC_KEY obligatorias en producción',
     },
   )
+  .refine((env) => env.NODE_ENV !== 'production' || env.MFA_ENCRYPTION_KEY !== undefined, {
+    path: ['MFA_ENCRYPTION_KEY'],
+    error: 'Obligatoria en producción',
+  })
   .refine((env) => (env.IGDB_CLIENT_ID === undefined) === (env.IGDB_CLIENT_SECRET === undefined), {
     path: ['IGDB_CLIENT_ID'],
     error: 'IGDB_CLIENT_ID e IGDB_CLIENT_SECRET van juntas',

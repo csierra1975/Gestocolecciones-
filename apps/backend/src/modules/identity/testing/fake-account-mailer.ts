@@ -2,7 +2,12 @@ import type { AccountEmailRecipient, AccountMailer } from '../application/ports/
 
 export interface SentAccountEmail {
   readonly kind:
-    'email_verification' | 'already_registered' | 'password_reset' | 'password_changed';
+    | 'email_verification'
+    | 'already_registered'
+    | 'password_reset'
+    | 'password_changed'
+    | 'two_factor_enabled'
+    | 'two_factor_disabled';
   readonly to: string;
   readonly locale: string;
   readonly token?: string;
@@ -29,6 +34,16 @@ export class FakeAccountMailer implements AccountMailer {
 
   sendPasswordChanged(to: AccountEmailRecipient): Promise<void> {
     this.sent.push({ kind: 'password_changed', to: to.email.value, locale: to.locale });
+    return Promise.resolve();
+  }
+
+  sendTwoFactorEnabled(to: AccountEmailRecipient): Promise<void> {
+    this.sent.push({ kind: 'two_factor_enabled', to: to.email.value, locale: to.locale });
+    return Promise.resolve();
+  }
+
+  sendTwoFactorDisabled(to: AccountEmailRecipient): Promise<void> {
+    this.sent.push({ kind: 'two_factor_disabled', to: to.email.value, locale: to.locale });
     return Promise.resolve();
   }
 

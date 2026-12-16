@@ -10,9 +10,22 @@ import { BaseService } from '../base-service';
 import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
+import { confirmTotpSetup } from '../fn/me/confirm-totp-setup';
+import { ConfirmTotpSetup$Params } from '../fn/me/confirm-totp-setup';
 import { CurrentUser } from '../models/current-user';
+import { disableTotp } from '../fn/me/disable-totp';
+import { DisableTotp$Params } from '../fn/me/disable-totp';
 import { getMe } from '../fn/me/get-me';
 import { GetMe$Params } from '../fn/me/get-me';
+import { getTwoFactorStatus } from '../fn/me/get-two-factor-status';
+import { GetTwoFactorStatus$Params } from '../fn/me/get-two-factor-status';
+import { RecoveryCodesResponse } from '../models/recovery-codes-response';
+import { regenerateRecoveryCodes } from '../fn/me/regenerate-recovery-codes';
+import { RegenerateRecoveryCodes$Params } from '../fn/me/regenerate-recovery-codes';
+import { startTotpSetup } from '../fn/me/start-totp-setup';
+import { StartTotpSetup$Params } from '../fn/me/start-totp-setup';
+import { TotpSetupResponse } from '../models/totp-setup-response';
+import { TwoFactorStatus } from '../models/two-factor-status';
 
 @Injectable({ providedIn: 'root' })
 export class MeService extends BaseService {
@@ -54,5 +67,201 @@ export class MeService extends BaseService {
   getMe(params?: GetMe$Params, context?: HttpContext): Observable<CurrentUser> {
     const resp = this.getMe$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<CurrentUser>): CurrentUser => r.body));
+  }
+
+  /** Path part for operation `getTwoFactorStatus()` */
+  static readonly GetTwoFactorStatusPath = '/me/two-factor';
+
+  /**
+   * Estado de la verificación en dos pasos.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `getTwoFactorStatus()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getTwoFactorStatus$Response(
+    params?: GetTwoFactorStatus$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<TwoFactorStatus>> {
+    const obs = getTwoFactorStatus(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Estado de la verificación en dos pasos.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `getTwoFactorStatus$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getTwoFactorStatus(
+    params?: GetTwoFactorStatus$Params,
+    context?: HttpContext,
+  ): Observable<TwoFactorStatus> {
+    const resp = this.getTwoFactorStatus$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<TwoFactorStatus>): TwoFactorStatus => r.body));
+  }
+
+  /** Path part for operation `regenerateRecoveryCodes()` */
+  static readonly RegenerateRecoveryCodesPath = '/me/two-factor/recovery-codes';
+
+  /**
+   * Sustituye los códigos de recuperación (pide un código).
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `regenerateRecoveryCodes()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  regenerateRecoveryCodes$Response(
+    params: RegenerateRecoveryCodes$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<RecoveryCodesResponse>> {
+    const obs = regenerateRecoveryCodes(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Sustituye los códigos de recuperación (pide un código).
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `regenerateRecoveryCodes$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  regenerateRecoveryCodes(
+    params: RegenerateRecoveryCodes$Params,
+    context?: HttpContext,
+  ): Observable<RecoveryCodesResponse> {
+    const resp = this.regenerateRecoveryCodes$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<RecoveryCodesResponse>): RecoveryCodesResponse => r.body),
+    );
+  }
+
+  /** Path part for operation `confirmTotpSetup()` */
+  static readonly ConfirmTotpSetupPath = '/me/two-factor/totp/confirm';
+
+  /**
+   * Activa TOTP con un primer código y entrega los códigos de recuperación.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `confirmTotpSetup()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  confirmTotpSetup$Response(
+    params: ConfirmTotpSetup$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<RecoveryCodesResponse>> {
+    const obs = confirmTotpSetup(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Activa TOTP con un primer código y entrega los códigos de recuperación.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `confirmTotpSetup$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  confirmTotpSetup(
+    params: ConfirmTotpSetup$Params,
+    context?: HttpContext,
+  ): Observable<RecoveryCodesResponse> {
+    const resp = this.confirmTotpSetup$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<RecoveryCodesResponse>): RecoveryCodesResponse => r.body),
+    );
+  }
+
+  /** Path part for operation `disableTotp()` */
+  static readonly DisableTotpPath = '/me/two-factor/totp/disable';
+
+  /**
+   * Desactiva la verificación en dos pasos (pide un código).
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `disableTotp()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  disableTotp$Response(
+    params: DisableTotp$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<void>> {
+    const obs = disableTotp(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Desactiva la verificación en dos pasos (pide un código).
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `disableTotp$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  disableTotp(params: DisableTotp$Params, context?: HttpContext): Observable<void> {
+    const resp = this.disableTotp$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<void>): void => r.body));
+  }
+
+  /** Path part for operation `startTotpSetup()` */
+  static readonly StartTotpSetupPath = '/me/two-factor/totp/setup';
+
+  /**
+   * Genera un secreto TOTP pendiente de confirmar (pide la contraseña).
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `startTotpSetup()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  startTotpSetup$Response(
+    params: StartTotpSetup$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<TotpSetupResponse>> {
+    const obs = startTotpSetup(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Genera un secreto TOTP pendiente de confirmar (pide la contraseña).
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `startTotpSetup$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  startTotpSetup(
+    params: StartTotpSetup$Params,
+    context?: HttpContext,
+  ): Observable<TotpSetupResponse> {
+    const resp = this.startTotpSetup$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<TotpSetupResponse>): TotpSetupResponse => r.body));
   }
 }

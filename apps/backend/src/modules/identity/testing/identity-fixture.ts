@@ -4,6 +4,15 @@ import { EmailVerificationIssuer } from '../application/email-verification-issue
 import { NewPasswordValidator } from '../application/new-password-validator.js';
 import { LoginThrottle } from '../application/login-throttle.js';
 import { SessionIssuer } from '../application/session-issuer.js';
+import { MfaChallengeIssuer } from '../application/mfa-challenge-issuer.js';
+import { RecoveryCodeIssuer } from '../application/recovery-code-issuer.js';
+import { SecondFactorVerifier } from '../application/second-factor-verifier.js';
+import { TwoFactorGuard } from '../application/two-factor-guard.js';
+import { FakeRecoveryCodeGenerator } from './fake-recovery-code-generator.js';
+import { FakeSecretCipher } from './fake-secret-cipher.js';
+import { FakeTotp } from './fake-totp.js';
+import { InMemoryRecoveryCodeRepository } from './in-memory-recovery-code-repository.js';
+import { InMemoryTotpFactorRepository } from './in-memory-totp-factor-repository.js';
 import { InMemoryLoginAttemptStore } from './in-memory-login-attempt-store.js';
 import { FakeAccessTokens } from './fake-access-tokens.js';
 import { InMemoryRefreshSessionRepository } from './in-memory-refresh-session-repository.js';
@@ -40,6 +49,27 @@ export function identityFixture() {
   );
   const loginAttempts = new InMemoryLoginAttemptStore(clock);
   const loginThrottle = new LoginThrottle(loginAttempts);
+  const totpFactors = new InMemoryTotpFactorRepository();
+  const recoveryCodes = new InMemoryRecoveryCodeRepository();
+  const totp = new FakeTotp();
+  const cipher = new FakeSecretCipher();
+  const recoveryCodeIssuer = new RecoveryCodeIssuer(
+    recoveryCodes,
+    new FakeRecoveryCodeGenerator(),
+    generator,
+    clock,
+  );
+  const mfaChallenges = new MfaChallengeIssuer(totpFactors, tokens, generator, ids, clock);
+  const secondFactor = new SecondFactorVerifier(
+    totpFactors,
+    recoveryCodes,
+    totp,
+    cipher,
+    generator,
+    clock,
+  );
+  const mfaThrottle = new LoginThrottle(loginAttempts, 'mfa:');
+  const twoFactorGuard = new TwoFactorGuard(secondFactor, mfaThrottle);
   return {
     clock,
     ids,
@@ -56,6 +86,15 @@ export function identityFixture() {
     sessionIssuer,
     loginAttempts,
     loginThrottle,
+    totpFactors,
+    recoveryCodes,
+    totp,
+    cipher,
+    recoveryCodeIssuer,
+    mfaChallenges,
+    secondFactor,
+    mfaThrottle,
+    twoFactorGuard,
   };
 }
 

@@ -87,4 +87,67 @@ describe('LoginPage', () => {
 
     expect(await screen.findByText(/Demasiados intentos fallidos/)).toBeTruthy();
   });
+
+  describe('con verificación en dos pasos', () => {
+    const challenge = {
+      mfaRequired: true,
+      mfaToken: 'mfa-token-1234567890',
+      expiresAt: '2026-12-14T10:05:00.000Z',
+    };
+
+    async function reachCodeStep() {
+      const context = await setup('/collections');
+      await fillAndSubmit(context.user);
+      context.backend.expectOne('/api/v1/auth/login').flush(challenge);
+      await screen.findByLabelText('Código de la app');
+      return context;
+    }
+
+    it('pide el código y abre la sesión con él', async () => {
+      const { user, backend, navigate } = await reachCodeStep();
+      expect(screen.getByRole('heading', { name: 'Verificación en dos pasos' })).toBeTruthy();
+      expect(navigate).not.toHaveBeenCalled();
+
+      await user.type(screen.getByLabelText('Código de la app'), '123456');
+      await user.click(screen.getByRole('button', { name: 'Verificar' }));
+      const request = backend.expectOne({ method: 'POST', url: '/api/v1/auth/login/mfa' });
+      expect(request.request.body).toEqual({ mfaToken: challenge.mfaToken, code: '123456' });
+      request.flush(aSession());
+
+      await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith('/collections'));
+    });
+
+    it('admite un código de recuperación y avisa si el código no vale', async () => {
+      const { user, backend } = await reachCodeStep();
+
+      await user.click(screen.getByRole('button', { name: 'Usar un código de recuperación' }));
+      await user.type(screen.getByLabelText('Código de recuperación'), 'ABCD-EFGH-JKMN');
+      await user.click(screen.getByRole('button', { name: 'Verificar' }));
+      const { body, options } = problem(400, 'invalid_code');
+      backend.expectOne('/api/v1/auth/login/mfa').flush(body, options);
+
+      expect(await screen.findByText(/El código no es válido/)).toBeTruthy();
+      expect(screen.getByLabelText('Código de recuperación')).toBeTruthy();
+    });
+
+    it('si el reto caduca, vuelve a pedir la contraseña', async () => {
+      const { user, backend } = await reachCodeStep();
+
+      await user.type(screen.getByLabelText('Código de la app'), '123456');
+      await user.click(screen.getByRole('button', { name: 'Verificar' }));
+      const { body, options } = problem(401, 'mfa_challenge_expired');
+      backend.expectOne('/api/v1/auth/login/mfa').flush(body, options);
+
+      expect(await screen.findByText(/Vuelve a escribir tu contraseña/)).toBeTruthy();
+      expect(screen.getByLabelText('Contraseña')).toBeTruthy();
+    });
+
+    it('«Volver» regresa al formulario de contraseña', async () => {
+      const { user } = await reachCodeStep();
+
+      await user.click(screen.getByRole('button', { name: 'Volver' }));
+
+      expect(screen.getByRole('heading', { name: 'Iniciar sesión' })).toBeTruthy();
+    });
+  });
 });

@@ -59,7 +59,13 @@
     "export_not_ready": "La exportación aún no está lista.",
     "profile_not_found": "No hay ningún coleccionista con ese alias.",
     "handle_taken": "Ese alias ya lo usa otra persona.",
-    "interaction_not_allowed": "No puedes interactuar con esta persona."
+    "interaction_not_allowed": "No puedes interactuar con esta persona.",
+    "invalid_code": "El código no es válido. Comprueba que la hora del móvil esté bien y prueba con el siguiente.",
+    "invalid_password": "La contraseña no es correcta.",
+    "mfa_challenge_expired": "Ha pasado demasiado tiempo. Vuelve a escribir tu contraseña.",
+    "totp_already_enabled": "La verificación en dos pasos ya está activada.",
+    "totp_not_enabled": "La verificación en dos pasos no está activada.",
+    "totp_enrollment_missing": "Empieza de nuevo la activación."
   },
   "auth": {
     "links": "Otras opciones",
@@ -76,7 +82,18 @@
       "forgot": "¿Has olvidado la contraseña?",
       "register": "Crear una cuenta",
       "resendVerification": "Enviar el email de verificación otra vez",
-      "verificationResent": "Te lo hemos enviado de nuevo."
+      "verificationResent": "Te lo hemos enviado de nuevo.",
+      "mfa": {
+        "title": "Verificación en dos pasos",
+        "hint": "Escribe el código de 6 cifras que muestra tu app de autenticación.",
+        "recoveryHint": "Escribe uno de los códigos de recuperación que guardaste. Cada uno sirve una sola vez.",
+        "code": "Código de la app",
+        "recoveryCode": "Código de recuperación",
+        "submit": "Verificar",
+        "useRecovery": "Usar un código de recuperación",
+        "useApp": "Usar la app de autenticación",
+        "back": "Volver"
+      }
     },
     "register": {
       "title": "Crear cuenta",
@@ -123,7 +140,51 @@
       "es": "Español",
       "en": "Inglés"
     },
-    "publicProfile": "Tu perfil público"
+    "publicProfile": "Tu perfil público",
+    "security": {
+      "link": "Seguridad",
+      "back": "Volver a mi cuenta",
+      "title": "Seguridad",
+      "loadError": "No hemos podido cargar la seguridad de tu cuenta.",
+      "cancel": "Cancelar",
+      "codeLabel": "Código de la app o de recuperación",
+      "twoFactor": {
+        "title": "Verificación en dos pasos",
+        "intro": "Además de la contraseña, al entrar te pediremos un código de una app de autenticación como Google Authenticator, Aegis o 1Password.",
+        "on": "Activada",
+        "off": "Desactivada"
+      },
+      "setup": {
+        "start": "Activar",
+        "passwordHint": "Para empezar, confirma tu contraseña.",
+        "continue": "Continuar",
+        "scan": "Escanea este código QR con tu app de autenticación.",
+        "qrLabel": "Código QR para añadir Gestocolecciones a tu app de autenticación",
+        "manual": "Si no puedes escanearlo, añade la cuenta a mano con esta clave:",
+        "code": "Código de 6 cifras que muestra la app",
+        "activate": "Activar"
+      },
+      "codes": {
+        "warning": "Guarda estos códigos de recuperación en un lugar seguro. Te dejan entrar si pierdes el móvil y no los volverás a ver.",
+        "listLabel": "Códigos de recuperación",
+        "copy": "Copiar",
+        "copied": "Códigos copiados.",
+        "download": "Descargar",
+        "done": "Ya los he guardado",
+        "remaining": "Te quedan {{count}} códigos de recuperación.",
+        "low": "Te quedan pocos códigos de recuperación. Genera unos nuevos.",
+        "regenerate": "Generar códigos nuevos"
+      },
+      "disable": {
+        "action": "Desactivar",
+        "hint": "Para desactivarla, escribe un código de tu app o uno de recuperación.",
+        "confirm": "Desactivar"
+      },
+      "regenerate": {
+        "hint": "Los códigos nuevos sustituyen a los anteriores. Escribe un código de tu app o uno de recuperación.",
+        "confirm": "Generar códigos"
+      }
+    }
   },
   "fieldErrors": {
     "required": "Este campo es obligatorio.",

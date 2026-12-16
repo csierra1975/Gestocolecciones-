@@ -59,7 +59,13 @@
     "export_not_ready": "The export isn't ready yet.",
     "profile_not_found": "There's no collector with that handle.",
     "handle_taken": "Someone else already uses that handle.",
-    "interaction_not_allowed": "You can't interact with this person."
+    "interaction_not_allowed": "You can't interact with this person.",
+    "invalid_code": "That code isn't valid. Check that your phone's clock is right and try the next one.",
+    "invalid_password": "The password isn't correct.",
+    "mfa_challenge_expired": "Too much time has passed. Enter your password again.",
+    "totp_already_enabled": "Two-step verification is already on.",
+    "totp_not_enabled": "Two-step verification isn't on.",
+    "totp_enrollment_missing": "Start the setup again."
   },
   "auth": {
     "links": "More options",
@@ -76,7 +82,18 @@
       "forgot": "Forgot your password?",
       "register": "Create an account",
       "resendVerification": "Send the verification email again",
-      "verificationResent": "We've sent it again."
+      "verificationResent": "We've sent it again.",
+      "mfa": {
+        "title": "Two-step verification",
+        "hint": "Enter the 6-digit code shown in your authenticator app.",
+        "recoveryHint": "Enter one of the recovery codes you saved. Each one works only once.",
+        "code": "App code",
+        "recoveryCode": "Recovery code",
+        "submit": "Verify",
+        "useRecovery": "Use a recovery code",
+        "useApp": "Use the authenticator app",
+        "back": "Back"
+      }
     },
     "register": {
       "title": "Create account",
@@ -123,7 +140,51 @@
       "es": "Spanish",
       "en": "English"
     },
-    "publicProfile": "Your public profile"
+    "publicProfile": "Your public profile",
+    "security": {
+      "link": "Security",
+      "back": "Back to my account",
+      "title": "Security",
+      "loadError": "We couldn't load your account security.",
+      "cancel": "Cancel",
+      "codeLabel": "App or recovery code",
+      "twoFactor": {
+        "title": "Two-step verification",
+        "intro": "Besides your password, signing in will ask for a code from an authenticator app such as Google Authenticator, Aegis or 1Password.",
+        "on": "On",
+        "off": "Off"
+      },
+      "setup": {
+        "start": "Turn on",
+        "passwordHint": "To start, confirm your password.",
+        "continue": "Continue",
+        "scan": "Scan this QR code with your authenticator app.",
+        "qrLabel": "QR code to add Gestocolecciones to your authenticator app",
+        "manual": "If you can't scan it, add the account by hand with this key:",
+        "code": "6-digit code shown in the app",
+        "activate": "Turn on"
+      },
+      "codes": {
+        "warning": "Keep these recovery codes somewhere safe. They let you in if you lose your phone, and you won't see them again.",
+        "listLabel": "Recovery codes",
+        "copy": "Copy",
+        "copied": "Codes copied.",
+        "download": "Download",
+        "done": "I've saved them",
+        "remaining": "You have {{count}} recovery codes left.",
+        "low": "You're running low on recovery codes. Generate new ones.",
+        "regenerate": "Generate new codes"
+      },
+      "disable": {
+        "action": "Turn off",
+        "hint": "To turn it off, enter a code from your app or a recovery code.",
+        "confirm": "Turn off"
+      },
+      "regenerate": {
+        "hint": "New codes replace the old ones. Enter a code from your app or a recovery code.",
+        "confirm": "Generate codes"
+      }
+    }
   },
   "fieldErrors": {
     "required": "This field is required.",

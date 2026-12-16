@@ -1,13 +1,19 @@
 import { ValidationError } from '../../../shared-kernel/domain/domain-error.js';
 import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
 
-export const ACCOUNT_TOKEN_PURPOSES = ['email_verification', 'password_reset'] as const;
+export const ACCOUNT_TOKEN_PURPOSES = [
+  'email_verification',
+  'password_reset',
+  'mfa_challenge',
+] as const;
 export type AccountTokenPurpose = (typeof ACCOUNT_TOKEN_PURPOSES)[number];
 
 /** Vida de cada tipo de token: la verificación da margen; el reset debe ser corto. */
 export const ACCOUNT_TOKEN_TTL_MS: Record<AccountTokenPurpose, number> = {
   email_verification: 24 * 60 * 60 * 1000,
   password_reset: 30 * 60 * 1000,
+  // Entre la contraseña y el segundo factor: lo justo para abrir la app de autenticación.
+  mfa_challenge: 5 * 60 * 1000,
 };
 
 export interface AccountTokenProps {
@@ -25,7 +31,10 @@ export interface AccountTokenProps {
 export const invalidTokenError = (): ValidationError =>
   new ValidationError([{ path: 'token', code: 'invalid_token' }], 'invalid_token');
 
-/** Token de un solo uso para verificar el email o restablecer la contraseña. */
+/**
+ * Token de un solo uso: verificar el email, restablecer la contraseña o completar el login
+ * con el segundo factor.
+ */
 export class AccountToken {
   private constructor(private props: AccountTokenProps) {}
 
@@ -61,6 +70,10 @@ export class AccountToken {
 
   get purpose(): AccountTokenPurpose {
     return this.props.purpose;
+  }
+
+  get expiresAt(): Date {
+    return this.props.expiresAt;
   }
 
   get usedAt(): Date | null {

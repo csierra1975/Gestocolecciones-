@@ -55,6 +55,54 @@ export const sessionResponseSchema = z.object({
 });
 export type SessionResponse = z.infer<typeof sessionResponseSchema>;
 
+/**
+ * Respuesta de POST /auth/login cuando la cuenta tiene verificación en dos pasos: todavía no
+ * hay sesión. El cliente manda `mfaToken` y el código a POST /auth/login/mfa.
+ */
+export const mfaChallengeResponseSchema = z.object({
+  mfaRequired: z.literal(true),
+  mfaToken: z.string(),
+  expiresAt: z.iso.datetime(),
+});
+export type MfaChallengeResponse = z.infer<typeof mfaChallengeResponseSchema>;
+
+/** POST /auth/login: la sesión, o el reto del segundo factor. */
+export const loginResponseSchema = z.union([sessionResponseSchema, mfaChallengeResponseSchema]);
+export type LoginResponse = z.infer<typeof loginResponseSchema>;
+
+/** Código TOTP (6 dígitos) o de recuperación (`ABCD-EFGH-JKMN`); se admiten espacios. */
+const secondFactorCode = z.string().trim().min(6).max(32);
+
+/** POST /auth/login/mfa: 200 con la sesión, 400 `invalid_code` o 401 `mfa_challenge_expired`. */
+export const mfaLoginRequestSchema = z.strictObject({ mfaToken: token, code: secondFactorCode });
+export type MfaLoginRequest = z.infer<typeof mfaLoginRequestSchema>;
+
+/** GET /me/two-factor. */
+export const twoFactorStatusSchema = z.object({
+  totpEnabled: z.boolean(),
+  recoveryCodesRemaining: z.number().int().min(0),
+});
+export type TwoFactorStatus = z.infer<typeof twoFactorStatusSchema>;
+
+/** POST /me/two-factor/totp/setup: pide la contraseña actual. */
+export const totpSetupRequestSchema = z.strictObject({ password });
+export type TotpSetupRequest = z.infer<typeof totpSetupRequestSchema>;
+
+/** El secreto en claro solo viaja en esta respuesta, para escanearlo o teclearlo. */
+export const totpSetupResponseSchema = z.object({
+  secret: z.string(),
+  provisioningUri: z.string(),
+});
+export type TotpSetupResponse = z.infer<typeof totpSetupResponseSchema>;
+
+/** Confirmar el alta, desactivar o renovar los códigos de recuperación. */
+export const twoFactorCodeRequestSchema = z.strictObject({ code: secondFactorCode });
+export type TwoFactorCodeRequest = z.infer<typeof twoFactorCodeRequestSchema>;
+
+/** Los códigos de recuperación en claro: solo se muestran una vez. */
+export const recoveryCodesResponseSchema = z.object({ recoveryCodes: z.array(z.string()) });
+export type RecoveryCodesResponse = z.infer<typeof recoveryCodesResponseSchema>;
+
 /** Cookie y cabecera del token anti-CSRF de doble envío (los nombres que usa Angular). */
 export const XSRF_COOKIE = 'XSRF-TOKEN';
 export const XSRF_HEADER = 'X-XSRF-TOKEN';

@@ -20,7 +20,7 @@ describe('sesiones', () => {
 
   beforeEach(async () => {
     f = identityFixture();
-    logIn = new LogIn(f.users, f.hasher, f.sessionIssuer, f.loginThrottle);
+    logIn = new LogIn(f.users, f.hasher, f.sessionIssuer, f.loginThrottle, f.mfaChallenges);
     refresh = new RefreshUserSession(f.sessions, f.users, f.generator, f.sessionIssuer, f.clock);
     logOut = new LogOut(f.sessions, f.generator, f.clock);
     await f.users.save(
@@ -40,7 +40,8 @@ describe('sesiones', () => {
       client,
     });
     if (!result.ok) throw new Error(result.error.code);
-    return result.value;
+    if (result.value.kind !== 'session') throw new Error('mfa_required');
+    return result.value.tokens;
   };
 
   describe('LogIn', () => {

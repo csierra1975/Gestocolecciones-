@@ -41,6 +41,11 @@ const ROLE_RESTRICTED: Readonly<Record<Key, readonly ('moderator' | 'admin')[]>>
 const OWNERSHIP: Readonly<Record<Key, 'own-scope' | `${string}.e2e-spec.ts`>> = {
   'get /me': 'own-scope',
   'get /me/profile': 'own-scope',
+  'get /me/two-factor': 'own-scope',
+  'post /me/two-factor/totp/setup': 'own-scope',
+  'post /me/two-factor/totp/confirm': 'own-scope',
+  'post /me/two-factor/totp/disable': 'own-scope',
+  'post /me/two-factor/recovery-codes': 'own-scope',
   'put /me/profile': 'own-scope',
   'get /me/feed': 'own-scope',
   'get /me/blocks': 'own-scope',

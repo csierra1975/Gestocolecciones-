@@ -16,7 +16,10 @@ import {
   BREACHED_PASSWORD_CHECKER,
   LOGIN_ATTEMPT_STORE,
   PASSWORD_HASHER,
+  RECOVERY_CODE_REPOSITORY,
   REFRESH_SESSION_REPOSITORY,
+  TOTP,
+  TOTP_FACTOR_REPOSITORY,
   USER_REPOSITORY,
 } from '../../src/modules/identity/index.js';
 import {
@@ -118,6 +121,10 @@ import { InMemoryPhotoStorage } from '../../src/modules/media/testing/in-memory-
 import { FakeMetadataProvider } from '../../src/modules/metadata/testing/fake-metadata-provider.js';
 import { FakeHealthIndicator } from '../../src/modules/health/testing/fake-health-indicator.js';
 import { FakeAccountMailer } from '../../src/modules/identity/testing/fake-account-mailer.js';
+import { FakeTotp } from '../../src/modules/identity/testing/fake-totp.js';
+import { InMemoryRecoveryCodeRepository } from '../../src/modules/identity/testing/in-memory-recovery-code-repository.js';
+import { InMemoryTotpFactorRepository } from '../../src/modules/identity/testing/in-memory-totp-factor-repository.js';
+
 import { FakeBreachedPasswordChecker } from '../../src/modules/identity/testing/fake-breached-password-checker.js';
 import { InMemoryLoginAttemptStore } from '../../src/modules/identity/testing/in-memory-login-attempt-store.js';
 import { FakePasswordHasher } from '../../src/modules/identity/testing/fake-password-hasher.js';
@@ -263,6 +270,12 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(mailer)
     .overrideProvider(PASSWORD_HASHER)
     .useValue(new FakePasswordHasher())
+    .overrideProvider(TOTP)
+    .useValue(new FakeTotp(clock))
+    .overrideProvider(TOTP_FACTOR_REPOSITORY)
+    .useValue(new InMemoryTotpFactorRepository())
+    .overrideProvider(RECOVERY_CODE_REPOSITORY)
+    .useValue(new InMemoryRecoveryCodeRepository())
     .overrideProvider(COLLECTION_REPOSITORY)
     .useValue(collections)
     .overrideProvider(ITEM_REPOSITORY)
