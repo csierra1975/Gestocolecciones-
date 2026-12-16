@@ -9,6 +9,7 @@ import { PasswordModule } from 'primeng/password';
 import { SkeletonModule } from 'primeng/skeleton';
 import { required } from '../../shared/forms/validators';
 import { FieldErrorComponent } from '../../shared/ui/field-error.component';
+import { PasskeysPanelComponent } from './passkeys-panel.component';
 import { TwoFactorStore } from './two-factor.store';
 import { QrCodeComponent } from './ui/qr-code.component';
 import { RecoveryCodesComponent } from './ui/recovery-codes.component';
@@ -43,6 +44,7 @@ const errorKey = (code: string): string =>
     FieldErrorComponent,
     QrCodeComponent,
     RecoveryCodesComponent,
+    PasskeysPanelComponent,
   ],
   providers: [TwoFactorStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -253,6 +255,8 @@ const errorKey = (code: string): string =>
           }
         }
       </div>
+
+      <app-passkeys-panel class="panel" />
     </section>
   `,
   styles: `

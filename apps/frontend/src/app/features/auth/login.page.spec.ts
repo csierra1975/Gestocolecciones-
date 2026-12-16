@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { aSession } from '../../core/auth/session.testing';
+import { ApiError } from '../../core/http/api-error';
+import { PasskeysService } from '../../data-access/auth/passkeys.service';
 import { AUTH_PAGE_TESTING, apiBackend, problem, spyNavigation } from './auth-page.testing';
 import { LoginPage } from './login.page';
 
@@ -148,6 +150,47 @@ describe('LoginPage', () => {
       await user.click(screen.getByRole('button', { name: 'Volver' }));
 
       expect(screen.getByRole('heading', { name: 'Iniciar sesión' })).toBeTruthy();
+    });
+  });
+
+  describe('con passkey', () => {
+    async function setupWithPasskeys(logIn: () => Promise<unknown>) {
+      const user = userEvent.setup();
+      await render(LoginPage, {
+        ...AUTH_PAGE_TESTING,
+        providers: [
+          ...AUTH_PAGE_TESTING.providers,
+          { provide: PasskeysService, useValue: { supported: () => true, logIn } },
+        ],
+        inputs: { returnUrl: '/collections' },
+      });
+      return { user, navigate: spyNavigation() };
+    }
+
+    it('entra con passkey sin escribir el email', async () => {
+      const logIn = vi.fn(() => Promise.resolve(aSession()));
+      const { user, navigate } = await setupWithPasskeys(logIn);
+
+      await user.click(screen.getByRole('button', { name: 'Entrar con passkey' }));
+
+      expect(logIn).toHaveBeenCalledOnce();
+      await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith('/collections'));
+    });
+
+    it('si la persona cancela, lo dice y no navega', async () => {
+      const { user, navigate } = await setupWithPasskeys(() =>
+        Promise.reject(new ApiError(0, 'passkey_cancelled')),
+      );
+
+      await user.click(screen.getByRole('button', { name: 'Entrar con passkey' }));
+
+      expect(await screen.findByText(/No se ha completado la passkey/)).toBeTruthy();
+      expect(navigate).not.toHaveBeenCalled();
+    });
+
+    it('sin soporte en el navegador no se ofrece', async () => {
+      await setup();
+      expect(screen.queryByRole('button', { name: 'Entrar con passkey' })).toBeNull();
     });
   });
 });

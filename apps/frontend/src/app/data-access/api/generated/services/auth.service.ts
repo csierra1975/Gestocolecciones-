@@ -19,6 +19,11 @@ import { LoginMfa$Params } from '../fn/auth/login-mfa';
 import { LoginResponse } from '../models/login-response';
 import { logout } from '../fn/auth/logout';
 import { Logout$Params } from '../fn/auth/logout';
+import { PasskeyCeremony } from '../models/passkey-ceremony';
+import { passkeyLogin } from '../fn/auth/passkey-login';
+import { PasskeyLogin$Params } from '../fn/auth/passkey-login';
+import { passkeyLoginOptions } from '../fn/auth/passkey-login-options';
+import { PasskeyLoginOptions$Params } from '../fn/auth/passkey-login-options';
 import { refreshSession } from '../fn/auth/refresh-session';
 import { RefreshSession$Params } from '../fn/auth/refresh-session';
 import { register } from '../fn/auth/register';
@@ -143,6 +148,81 @@ export class AuthService extends BaseService {
   logout(params?: Logout$Params, context?: HttpContext): Observable<void> {
     const resp = this.logout$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<void>): void => r.body));
+  }
+
+  /** Path part for operation `passkeyLoginOptions()` */
+  static readonly PasskeyLoginOptionsPath = '/auth/passkey/options';
+
+  /**
+   * Opciones para entrar con passkey (sin escribir el email).
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `passkeyLoginOptions()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  passkeyLoginOptions$Response(
+    params?: PasskeyLoginOptions$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<PasskeyCeremony>> {
+    const obs = passkeyLoginOptions(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Opciones para entrar con passkey (sin escribir el email).
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `passkeyLoginOptions$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  passkeyLoginOptions(
+    params?: PasskeyLoginOptions$Params,
+    context?: HttpContext,
+  ): Observable<PasskeyCeremony> {
+    const resp = this.passkeyLoginOptions$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<PasskeyCeremony>): PasskeyCeremony => r.body));
+  }
+
+  /** Path part for operation `passkeyLogin()` */
+  static readonly PasskeyLoginPath = '/auth/passkey/verify';
+
+  /**
+   * Entra con una passkey.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `passkeyLogin()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  passkeyLogin$Response(
+    params: PasskeyLogin$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<SessionResponse>> {
+    const obs = passkeyLogin(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Entra con una passkey.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `passkeyLogin$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  passkeyLogin(params: PasskeyLogin$Params, context?: HttpContext): Observable<SessionResponse> {
+    const resp = this.passkeyLogin$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<SessionResponse>): SessionResponse => r.body));
   }
 
   /** Path part for operation `requestResetLink()` */

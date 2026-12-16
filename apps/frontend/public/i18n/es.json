@@ -65,7 +65,12 @@
     "mfa_challenge_expired": "Ha pasado demasiado tiempo. Vuelve a escribir tu contraseña.",
     "totp_already_enabled": "La verificación en dos pasos ya está activada.",
     "totp_not_enabled": "La verificación en dos pasos no está activada.",
-    "totp_enrollment_missing": "Empieza de nuevo la activación."
+    "totp_enrollment_missing": "Empieza de nuevo la activación.",
+    "passkey_cancelled": "No se ha completado la passkey. Vuelve a probar cuando quieras.",
+    "passkey_login_failed": "No hemos podido entrar con esa passkey.",
+    "passkey_limit_reached": "Ya tienes el máximo de 10 passkeys. Borra alguna para añadir otra.",
+    "passkey_already_registered": "Esa passkey ya está añadida.",
+    "invalid_passkey": "La passkey no es válida o ha tardado demasiado. Vuelve a probar."
   },
   "auth": {
     "links": "Otras opciones",
@@ -93,7 +98,9 @@
         "useRecovery": "Usar un código de recuperación",
         "useApp": "Usar la app de autenticación",
         "back": "Volver"
-      }
+      },
+      "or": "o",
+      "passkey": "Entrar con passkey"
     },
     "register": {
       "title": "Crear cuenta",
@@ -183,6 +190,22 @@
       "regenerate": {
         "hint": "Los códigos nuevos sustituyen a los anteriores. Escribe un código de tu app o uno de recuperación.",
         "confirm": "Generar códigos"
+      },
+      "passkeys": {
+        "title": "Passkeys",
+        "intro": "Entra sin contraseña con la huella, la cara o el PIN de tu móvil u ordenador, o con una llave de seguridad.",
+        "unsupported": "Este navegador no permite usar passkeys.",
+        "empty": "Todavía no has añadido ninguna passkey.",
+        "unnamed": "Passkey sin nombre",
+        "createdAt": "Añadida el {{date}}",
+        "lastUsedAt": "último uso el {{date}}",
+        "neverUsed": "sin usar todavía",
+        "remove": "Borrar {{name}}",
+        "name": "Nombre (opcional)",
+        "namePlaceholder": "Por ejemplo, Móvil o Portátil",
+        "create": "Crear passkey",
+        "add": "Añadir una passkey",
+        "added": "Passkey añadida. Ya puedes usarla para entrar."
       }
     }
   },

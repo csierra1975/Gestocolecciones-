@@ -31,6 +31,19 @@ import { AuthCardComponent } from './ui/auth-card.component';
     .mfa-hint {
       margin: 0 0 1rem;
     }
+    .passkey-divider {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 1.25rem 0 1rem;
+      color: var(--p-text-muted-color);
+    }
+    .passkey-divider::before,
+    .passkey-divider::after {
+      content: '';
+      flex: 1;
+      border-top: 1px solid var(--gc-ink-soft);
+    }
   `,
   template: `
     <app-auth-card
@@ -146,6 +159,20 @@ import { AuthCardComponent } from './ui/auth-card.component';
           />
         </form>
 
+        @if (passkeysSupported) {
+          <div class="passkey-divider" aria-hidden="true">
+            <span>{{ 'auth.login.or' | transloco }}</span>
+          </div>
+          <p-button
+            icon="pi pi-key"
+            [label]="'auth.login.passkey' | transloco"
+            [outlined]="true"
+            [fluid]="true"
+            [disabled]="flow.pending()"
+            (onClick)="logInWithPasskey()"
+          />
+        }
+
         <nav class="form-links" [attr.aria-label]="'auth.links' | transloco">
           <a routerLink="/auth/forgot-password">{{ 'auth.login.forgot' | transloco }}</a>
           <a routerLink="/auth/register">{{ 'auth.login.register' | transloco }}</a>
@@ -170,6 +197,7 @@ export class LoginPage {
   });
   protected readonly mfaForm = this.formBuilder.group({ code: ['', required] });
   protected readonly useRecoveryCode = signal(false);
+  protected readonly passkeysSupported = this.flow.passkeysSupported();
   private readonly codeSubmitted = signal(false);
 
   protected emailError(): string | null {
@@ -210,6 +238,12 @@ export class LoginPage {
     } else {
       this.mfaForm.controls.code.reset();
       this.codeSubmitted.set(false);
+    }
+  }
+
+  async logInWithPasskey(): Promise<void> {
+    if (await this.flow.logInWithPasskey()) {
+      await this.router.navigateByUrl(safeReturnUrl(this.returnUrl()));
     }
   }
 

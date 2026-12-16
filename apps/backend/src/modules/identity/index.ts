@@ -12,6 +12,8 @@ export { BREACHED_PASSWORD_CHECKER } from './application/ports/breached-password
 export { REFRESH_SESSION_REPOSITORY } from './application/ports/refresh-session-repository.js';
 export { LOGIN_ATTEMPT_STORE } from './application/ports/login-attempt-store.js';
 export { PASSWORD_HASHER } from './application/ports/password-hasher.js';
+export { PASSKEY_CHALLENGE_STORE } from './application/ports/passkey-challenge-store.js';
+export { PASSKEY_REPOSITORY } from './application/ports/passkey-repository.js';
 export { RECOVERY_CODE_REPOSITORY } from './application/ports/recovery-code-repository.js';
 export { TOTP } from './application/ports/totp.js';
 export { TOTP_FACTOR_REPOSITORY } from './application/ports/totp-factor-repository.js';

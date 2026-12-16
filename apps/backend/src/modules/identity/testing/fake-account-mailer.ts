@@ -7,7 +7,8 @@ export interface SentAccountEmail {
     | 'password_reset'
     | 'password_changed'
     | 'two_factor_enabled'
-    | 'two_factor_disabled';
+    | 'two_factor_disabled'
+    | 'passkey_added';
   readonly to: string;
   readonly locale: string;
   readonly token?: string;
@@ -44,6 +45,11 @@ export class FakeAccountMailer implements AccountMailer {
 
   sendTwoFactorDisabled(to: AccountEmailRecipient): Promise<void> {
     this.sent.push({ kind: 'two_factor_disabled', to: to.email.value, locale: to.locale });
+    return Promise.resolve();
+  }
+
+  sendPasskeyAdded(to: AccountEmailRecipient): Promise<void> {
+    this.sent.push({ kind: 'passkey_added', to: to.email.value, locale: to.locale });
     return Promise.resolve();
   }
 

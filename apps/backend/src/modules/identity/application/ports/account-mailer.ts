@@ -17,6 +17,8 @@ export interface AccountMailer {
   /** Avisos de seguridad al activar o desactivar la verificación en dos pasos. */
   sendTwoFactorEnabled(to: AccountEmailRecipient): Promise<void>;
   sendTwoFactorDisabled(to: AccountEmailRecipient): Promise<void>;
+  /** Aviso de seguridad al añadir una passkey a la cuenta. */
+  sendPasskeyAdded(to: AccountEmailRecipient): Promise<void>;
 }
 
 export const ACCOUNT_MAILER = Symbol('AccountMailer');

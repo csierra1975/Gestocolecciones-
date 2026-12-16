@@ -3,6 +3,7 @@ import {
   forgotPasswordRequestSchema,
   loginRequestSchema,
   mfaLoginRequestSchema,
+  passkeyLoginFinishSchema,
   resetPasswordRequestSchema,
   registerRequestSchema,
   resendVerificationRequestSchema,
@@ -11,6 +12,8 @@ import {
   type LoginRequest,
   type LoginResponse,
   type MfaLoginRequest,
+  type PasskeyCeremony,
+  type PasskeyLoginFinish,
   type ResetPasswordRequest,
   type ResendVerificationRequest,
   type SessionResponse,
@@ -23,7 +26,9 @@ import { unwrapOrThrow } from '../../../shared-kernel/interface/http/domain-exce
 import { RateLimit } from '../../../shared-kernel/interface/http/rate-limit.js';
 import { ZodValidationPipe } from '../../../shared-kernel/interface/http/zod-validation.pipe.js';
 import { CompleteMfaLogin } from '../application/complete-mfa-login.use-case.js';
+import { FinishPasskeyLogin } from '../application/finish-passkey-login.use-case.js';
 import { LogIn } from '../application/log-in.use-case.js';
+import { StartPasskeyLogin } from '../application/start-passkey-login.use-case.js';
 import { LogOut } from '../application/log-out.use-case.js';
 import { RefreshUserSession } from '../application/refresh-session.use-case.js';
 import { RegisterUser } from '../application/register-user.use-case.js';
@@ -53,6 +58,8 @@ export class AuthController {
     @Inject(ResendEmailVerification) private readonly resendVerification: ResendEmailVerification,
     @Inject(LogIn) private readonly logIn: LogIn,
     @Inject(CompleteMfaLogin) private readonly completeMfaLogin: CompleteMfaLogin,
+    @Inject(StartPasskeyLogin) private readonly startPasskeyLogin: StartPasskeyLogin,
+    @Inject(FinishPasskeyLogin) private readonly finishPasskeyLogin: FinishPasskeyLogin,
     @Inject(RefreshUserSession) private readonly refreshSession: RefreshUserSession,
     @Inject(LogOut) private readonly logOut: LogOut,
     @Inject(RequestPasswordReset) private readonly requestPasswordReset: RequestPasswordReset,
@@ -142,6 +149,33 @@ export class AuthController {
   ): Promise<SessionResponse> {
     const tokens = unwrapOrThrow(
       await this.completeMfaLogin.execute({ ...body, client: client(request) }),
+    );
+    setSessionCookies(reply, tokens.refreshToken, tokens.refreshTokenExpiresAt, this.cookies);
+    return toSessionResponse(tokens);
+  }
+
+  @Post('passkey/options')
+  @RateLimit({ name: 'passkey-login', limit: 20, windowSeconds: 60 })
+  @HttpCode(HttpStatus.OK)
+  passkeyOptions(): Promise<PasskeyCeremony> {
+    return this.startPasskeyLogin.execute();
+  }
+
+  @Post('passkey/verify')
+  @RateLimit({ name: 'passkey-login-verify', limit: 10, windowSeconds: 60 })
+  @HttpCode(HttpStatus.OK)
+  async passkeyVerify(
+    @Body(new ZodValidationPipe(passkeyLoginFinishSchema)) body: PasskeyLoginFinish,
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ): Promise<SessionResponse> {
+    const tokens = unwrapOrThrow(
+      await this.finishPasskeyLogin.execute({
+        challengeId: body.challengeId,
+        credentialId: body.credential.id,
+        credential: body.credential,
+        client: client(request),
+      }),
     );
     setSessionCookies(reply, tokens.refreshToken, tokens.refreshTokenExpiresAt, this.cookies);
     return toSessionResponse(tokens);

@@ -114,3 +114,82 @@ export type ForgotPasswordRequest = z.infer<typeof forgotPasswordRequestSchema>;
 /** POST /auth/password/reset: 204, o 400 con `invalid_token` o un error de contraseña. */
 export const resetPasswordRequestSchema = z.strictObject({ token, password });
 export type ResetPasswordRequest = z.infer<typeof resetPasswordRequestSchema>;
+
+// --- Passkeys (WebAuthn, ADR 064) ---
+
+const base64url = (max: number) =>
+  z
+    .string()
+    .min(1)
+    .max(max)
+    .regex(/^[A-Za-z0-9_-]+$/);
+
+/**
+ * Respuesta de `navigator.credentials.create()` o `.get()` serializada como JSON (lo que da
+ * `@simplewebauthn/browser`). Arriba es estricta; dentro de `response` se ignoran los campos
+ * que algunos navegadores añaden y que el servidor no usa.
+ */
+const publicKeyCredentialSchema = <Shape extends z.ZodRawShape>(response: Shape) =>
+  z.strictObject({
+    id: base64url(1024),
+    rawId: base64url(1024),
+    type: z.literal('public-key'),
+    authenticatorAttachment: z.enum(['platform', 'cross-platform']).optional(),
+    clientExtensionResults: z.record(z.string(), z.unknown()),
+    response: z.object(response),
+  });
+
+export const passkeyRegistrationCredentialSchema = publicKeyCredentialSchema({
+  clientDataJSON: base64url(4096),
+  attestationObject: base64url(16_384),
+  transports: z.array(z.string().max(32)).max(8).optional(),
+});
+
+export const passkeyAuthenticationCredentialSchema = publicKeyCredentialSchema({
+  clientDataJSON: base64url(4096),
+  authenticatorData: base64url(4096),
+  signature: base64url(1024),
+  userHandle: base64url(1024).optional(),
+});
+
+/** Reto de una ceremonia WebAuthn: `options` va tal cual a `@simplewebauthn/browser`. */
+export const passkeyCeremonySchema = z.object({
+  challengeId: z.string(),
+  options: z.record(z.string(), z.unknown()),
+});
+export type PasskeyCeremony = z.infer<typeof passkeyCeremonySchema>;
+
+/** POST /me/passkeys/registration/options: pide la contraseña actual. */
+export const passkeyRegistrationStartSchema = z.strictObject({ password });
+export type PasskeyRegistrationStart = z.infer<typeof passkeyRegistrationStartSchema>;
+
+export const PASSKEY_NAME_MAX_LENGTH = 60;
+
+/** POST /me/passkeys/registration/verify. */
+export const passkeyRegistrationFinishSchema = z.strictObject({
+  challengeId: token,
+  name: z.string().trim().max(PASSKEY_NAME_MAX_LENGTH).default(''),
+  credential: passkeyRegistrationCredentialSchema,
+});
+export type PasskeyRegistrationFinish = z.input<typeof passkeyRegistrationFinishSchema>;
+
+/** POST /auth/passkey/verify: 200 con la sesión o 401 `passkey_login_failed`. */
+export const passkeyLoginFinishSchema = z.strictObject({
+  challengeId: token,
+  credential: passkeyAuthenticationCredentialSchema,
+});
+export type PasskeyLoginFinish = z.infer<typeof passkeyLoginFinishSchema>;
+
+export const passkeySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  deviceType: z.enum(['singleDevice', 'multiDevice']),
+  backedUp: z.boolean(),
+  createdAt: z.iso.datetime(),
+  lastUsedAt: z.iso.datetime().nullable(),
+});
+export type Passkey = z.infer<typeof passkeySchema>;
+
+/** GET /me/passkeys. */
+export const passkeyListSchema = z.object({ items: z.array(passkeySchema) });
+export type PasskeyList = z.infer<typeof passkeyListSchema>;

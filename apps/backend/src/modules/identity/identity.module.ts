@@ -73,6 +73,25 @@ import { DrizzleRefreshSessionRepository } from './infrastructure/persistence/dr
 import { DrizzleUserRepository } from './infrastructure/persistence/drizzle-user-repository.js';
 import { AuthController, COOKIE_SETTINGS } from './interface/auth.controller.js';
 import { TwoFactorController } from './interface/two-factor.controller.js';
+import { PasskeysController } from './interface/passkeys.controller.js';
+import { DeletePasskey } from './application/delete-passkey.use-case.js';
+import { FinishPasskeyLogin } from './application/finish-passkey-login.use-case.js';
+import { FinishPasskeyRegistration } from './application/finish-passkey-registration.use-case.js';
+import { ListPasskeys } from './application/list-passkeys.use-case.js';
+import { StartPasskeyLogin } from './application/start-passkey-login.use-case.js';
+import { StartPasskeyRegistration } from './application/start-passkey-registration.use-case.js';
+import {
+  PASSKEY_CHALLENGE_STORE,
+  type PasskeyChallengeStore,
+} from './application/ports/passkey-challenge-store.js';
+import {
+  PASSKEY_REPOSITORY,
+  type PasskeyRepository,
+} from './application/ports/passkey-repository.js';
+import { WEB_AUTHN, type WebAuthn } from './application/ports/web-authn.js';
+import { DrizzlePasskeyRepository } from './infrastructure/persistence/drizzle-passkey-repository.js';
+import { RedisPasskeyChallengeStore } from './infrastructure/redis-passkey-challenge-store.js';
+import { SimpleWebAuthn } from './infrastructure/simple-web-authn.js';
 import { CompleteMfaLogin } from './application/complete-mfa-login.use-case.js';
 import { ConfirmTotpEnrollment } from './application/confirm-totp-enrollment.use-case.js';
 import { DisableTotp } from './application/disable-totp.use-case.js';
@@ -107,6 +126,13 @@ import { MeController } from './interface/me.controller.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const TOTP_ISSUER = 'Gestocolecciones';
+const RP_NAME = 'Gestocolecciones';
+
+/** Las passkeys quedan ligadas al dominio de la web (APP_URL), que es quien las pide. */
+function createWebAuthn(config: AppConfig): SimpleWebAuthn {
+  const url = new URL(config.APP_URL);
+  return new SimpleWebAuthn({ rpName: RP_NAME, rpId: url.hostname, origins: [url.origin] });
+}
 /** Contadores del segundo factor, separados de los de la contraseña. */
 const MFA_THROTTLE = Symbol('MfaThrottle');
 
@@ -139,7 +165,7 @@ async function createAccessTokens(config: AppConfig): Promise<JoseAccessTokens> 
 
 /** Composición del módulo identity: aquí (y solo aquí) se enchufan adaptadores a puertos. */
 @Module({
-  controllers: [AuthController, MeController, TwoFactorController],
+  controllers: [AuthController, MeController, TwoFactorController, PasskeysController],
   providers: [
     // Adaptadores
     {
@@ -173,6 +199,17 @@ async function createAccessTokens(config: AppConfig): Promise<JoseAccessTokens> 
       useFactory: (db: Database) => new DrizzleRecoveryCodeRepository(db),
     },
     { provide: TOTP, useFactory: () => new Rfc6238Totp(TOTP_ISSUER) },
+    {
+      provide: PASSKEY_REPOSITORY,
+      inject: [DRIZZLE],
+      useFactory: (db: Database) => new DrizzlePasskeyRepository(db),
+    },
+    {
+      provide: PASSKEY_CHALLENGE_STORE,
+      inject: [REDIS],
+      useFactory: (redis: Redis) => new RedisPasskeyChallengeStore(redis),
+    },
+    { provide: WEB_AUTHN, inject: [APP_CONFIG], useFactory: createWebAuthn },
     { provide: SECRET_CIPHER, inject: [APP_CONFIG], useFactory: createSecretCipher },
     { provide: RECOVERY_CODE_GENERATOR, useFactory: () => new CryptoRecoveryCodeGenerator() },
     { provide: PASSWORD_HASHER, useFactory: () => new Argon2PasswordHasher() },
@@ -378,6 +415,84 @@ async function createAccessTokens(config: AppConfig): Promise<JoseAccessTokens> 
         sessions: SessionIssuer,
         clock: Clock,
       ) => new CompleteMfaLogin(tokens, users, generator, twoFactor, sessions, clock),
+    },
+    {
+      provide: StartPasskeyRegistration,
+      inject: [
+        USER_REPOSITORY,
+        PASSWORD_HASHER,
+        PASSKEY_REPOSITORY,
+        WEB_AUTHN,
+        PASSKEY_CHALLENGE_STORE,
+        OPAQUE_TOKEN_GENERATOR,
+      ],
+      useFactory: (
+        users: UserRepository,
+        hasher: PasswordHasher,
+        passkeys: PasskeyRepository,
+        webAuthn: WebAuthn,
+        challenges: PasskeyChallengeStore,
+        generator: OpaqueTokenGenerator,
+      ) => new StartPasskeyRegistration(users, hasher, passkeys, webAuthn, challenges, generator),
+    },
+    {
+      provide: FinishPasskeyRegistration,
+      inject: [
+        USER_REPOSITORY,
+        PASSKEY_REPOSITORY,
+        WEB_AUTHN,
+        PASSKEY_CHALLENGE_STORE,
+        ACCOUNT_MAILER,
+        ID_GENERATOR,
+        CLOCK,
+      ],
+      useFactory: (
+        users: UserRepository,
+        passkeys: PasskeyRepository,
+        webAuthn: WebAuthn,
+        challenges: PasskeyChallengeStore,
+        mailer: AccountMailer,
+        ids: IdGenerator,
+        clock: Clock,
+      ) => new FinishPasskeyRegistration(users, passkeys, webAuthn, challenges, mailer, ids, clock),
+    },
+    {
+      provide: ListPasskeys,
+      inject: [PASSKEY_REPOSITORY],
+      useFactory: (passkeys: PasskeyRepository) => new ListPasskeys(passkeys),
+    },
+    {
+      provide: DeletePasskey,
+      inject: [PASSKEY_REPOSITORY],
+      useFactory: (passkeys: PasskeyRepository) => new DeletePasskey(passkeys),
+    },
+    {
+      provide: StartPasskeyLogin,
+      inject: [WEB_AUTHN, PASSKEY_CHALLENGE_STORE, OPAQUE_TOKEN_GENERATOR],
+      useFactory: (
+        webAuthn: WebAuthn,
+        challenges: PasskeyChallengeStore,
+        generator: OpaqueTokenGenerator,
+      ) => new StartPasskeyLogin(webAuthn, challenges, generator),
+    },
+    {
+      provide: FinishPasskeyLogin,
+      inject: [
+        USER_REPOSITORY,
+        PASSKEY_REPOSITORY,
+        WEB_AUTHN,
+        PASSKEY_CHALLENGE_STORE,
+        SessionIssuer,
+        CLOCK,
+      ],
+      useFactory: (
+        users: UserRepository,
+        passkeys: PasskeyRepository,
+        webAuthn: WebAuthn,
+        challenges: PasskeyChallengeStore,
+        sessions: SessionIssuer,
+        clock: Clock,
+      ) => new FinishPasskeyLogin(users, passkeys, webAuthn, challenges, sessions, clock),
     },
     {
       provide: GetTwoFactorStatus,

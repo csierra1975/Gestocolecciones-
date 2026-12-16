@@ -12,6 +12,7 @@ interface Templates {
   passwordChanged(resetLink: string): AccountEmailContent;
   twoFactorEnabled(securityLink: string): AccountEmailContent;
   twoFactorDisabled(securityLink: string): AccountEmailContent;
+  passkeyAdded(securityLink: string): AccountEmailContent;
 }
 
 /** Plantillas de los emails de cuenta por idioma (texto plano, sin HTML que sanear). */
@@ -80,6 +81,16 @@ export const ACCOUNT_EMAIL_TEMPLATES: Record<Locale, Templates> = {
         `Si no has sido tú, cambia tu contraseña y vuelve a activarla en ${securityLink}.`,
       ].join('\n'),
     }),
+    passkeyAdded: (securityLink) => ({
+      subject: 'Has añadido una passkey a tu cuenta',
+      text: [
+        'Hola:',
+        '',
+        'Se ha añadido una passkey a tu cuenta de Gestocolecciones: con ella se puede entrar sin contraseña.',
+        '',
+        `Si no has sido tú, bórrala y cambia tu contraseña en ${securityLink}.`,
+      ].join('\n'),
+    }),
   },
   en: {
     emailVerification: (link) => ({
@@ -143,6 +154,16 @@ export const ACCOUNT_EMAIL_TEMPLATES: Record<Locale, Templates> = {
         'Two-step verification on your Gestocolecciones account is off and your recovery codes no longer work.',
         '',
         `If it wasn't you, change your password and turn it back on at ${securityLink}.`,
+      ].join('\n'),
+    }),
+    passkeyAdded: (securityLink) => ({
+      subject: 'A passkey was added to your account',
+      text: [
+        'Hi,',
+        '',
+        'A passkey was added to your Gestocolecciones account: it can be used to sign in without a password.',
+        '',
+        `If it wasn't you, delete it and change your password at ${securityLink}.`,
       ].join('\n'),
     }),
   },

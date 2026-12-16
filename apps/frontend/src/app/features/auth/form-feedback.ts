@@ -20,6 +20,8 @@ const ERROR_CODES = new Set([
   'invalid_code',
   'invalid_password',
   'mfa_challenge_expired',
+  'passkey_cancelled',
+  'passkey_login_failed',
   'totp_already_enabled',
   'totp_not_enabled',
   'totp_enrollment_missing',

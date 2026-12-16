@@ -13,15 +13,26 @@ import { StrictHttpResponse } from '../strict-http-response';
 import { confirmTotpSetup } from '../fn/me/confirm-totp-setup';
 import { ConfirmTotpSetup$Params } from '../fn/me/confirm-totp-setup';
 import { CurrentUser } from '../models/current-user';
+import { deletePasskey } from '../fn/me/delete-passkey';
+import { DeletePasskey$Params } from '../fn/me/delete-passkey';
 import { disableTotp } from '../fn/me/disable-totp';
 import { DisableTotp$Params } from '../fn/me/disable-totp';
+import { finishPasskeyRegistration } from '../fn/me/finish-passkey-registration';
+import { FinishPasskeyRegistration$Params } from '../fn/me/finish-passkey-registration';
 import { getMe } from '../fn/me/get-me';
 import { GetMe$Params } from '../fn/me/get-me';
 import { getTwoFactorStatus } from '../fn/me/get-two-factor-status';
 import { GetTwoFactorStatus$Params } from '../fn/me/get-two-factor-status';
+import { listPasskeys } from '../fn/me/list-passkeys';
+import { ListPasskeys$Params } from '../fn/me/list-passkeys';
+import { Passkey } from '../models/passkey';
+import { PasskeyCeremony } from '../models/passkey-ceremony';
+import { PasskeyList } from '../models/passkey-list';
 import { RecoveryCodesResponse } from '../models/recovery-codes-response';
 import { regenerateRecoveryCodes } from '../fn/me/regenerate-recovery-codes';
 import { RegenerateRecoveryCodes$Params } from '../fn/me/regenerate-recovery-codes';
+import { startPasskeyRegistration } from '../fn/me/start-passkey-registration';
+import { StartPasskeyRegistration$Params } from '../fn/me/start-passkey-registration';
 import { startTotpSetup } from '../fn/me/start-totp-setup';
 import { StartTotpSetup$Params } from '../fn/me/start-totp-setup';
 import { TotpSetupResponse } from '../models/totp-setup-response';
@@ -67,6 +78,156 @@ export class MeService extends BaseService {
   getMe(params?: GetMe$Params, context?: HttpContext): Observable<CurrentUser> {
     const resp = this.getMe$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<CurrentUser>): CurrentUser => r.body));
+  }
+
+  /** Path part for operation `listPasskeys()` */
+  static readonly ListPasskeysPath = '/me/passkeys';
+
+  /**
+   * Passkeys de la cuenta.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listPasskeys()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listPasskeys$Response(
+    params?: ListPasskeys$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<PasskeyList>> {
+    const obs = listPasskeys(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Passkeys de la cuenta.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listPasskeys$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listPasskeys(params?: ListPasskeys$Params, context?: HttpContext): Observable<PasskeyList> {
+    const resp = this.listPasskeys$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<PasskeyList>): PasskeyList => r.body));
+  }
+
+  /** Path part for operation `deletePasskey()` */
+  static readonly DeletePasskeyPath = '/me/passkeys/{id}';
+
+  /**
+   * Borra una passkey propia.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `deletePasskey()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  deletePasskey$Response(
+    params: DeletePasskey$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<void>> {
+    const obs = deletePasskey(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Borra una passkey propia.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `deletePasskey$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  deletePasskey(params: DeletePasskey$Params, context?: HttpContext): Observable<void> {
+    const resp = this.deletePasskey$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<void>): void => r.body));
+  }
+
+  /** Path part for operation `startPasskeyRegistration()` */
+  static readonly StartPasskeyRegistrationPath = '/me/passkeys/registration/options';
+
+  /**
+   * Opciones para añadir una passkey (pide la contraseña).
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `startPasskeyRegistration()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  startPasskeyRegistration$Response(
+    params: StartPasskeyRegistration$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<PasskeyCeremony>> {
+    const obs = startPasskeyRegistration(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Opciones para añadir una passkey (pide la contraseña).
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `startPasskeyRegistration$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  startPasskeyRegistration(
+    params: StartPasskeyRegistration$Params,
+    context?: HttpContext,
+  ): Observable<PasskeyCeremony> {
+    const resp = this.startPasskeyRegistration$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<PasskeyCeremony>): PasskeyCeremony => r.body));
+  }
+
+  /** Path part for operation `finishPasskeyRegistration()` */
+  static readonly FinishPasskeyRegistrationPath = '/me/passkeys/registration/verify';
+
+  /**
+   * Guarda la passkey creada por el navegador.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `finishPasskeyRegistration()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  finishPasskeyRegistration$Response(
+    params: FinishPasskeyRegistration$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<Passkey>> {
+    const obs = finishPasskeyRegistration(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Guarda la passkey creada por el navegador.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `finishPasskeyRegistration$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  finishPasskeyRegistration(
+    params: FinishPasskeyRegistration$Params,
+    context?: HttpContext,
+  ): Observable<Passkey> {
+    const resp = this.finishPasskeyRegistration$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<Passkey>): Passkey => r.body));
   }
 
   /** Path part for operation `getTwoFactorStatus()` */
