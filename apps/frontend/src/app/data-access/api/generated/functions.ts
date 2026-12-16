@@ -169,6 +169,16 @@ export type { ListFollowers$Params as ListFollowers$Params } from './fn/profiles
 export { listFollowers as listFollowers } from './fn/profiles/list-followers';
 export type { ListFollowing$Params as ListFollowing$Params } from './fn/profiles/list-following';
 export { listFollowing as listFollowing } from './fn/profiles/list-following';
+export type { ListSets$Params as ListSets$Params } from './fn/sets/list-sets';
+export { listSets as listSets } from './fn/sets/list-sets';
+export type { CreateSet$Params as CreateSet$Params } from './fn/sets/create-set';
+export { createSet as createSet } from './fn/sets/create-set';
+export type { GetSet$Params as GetSet$Params } from './fn/sets/get-set';
+export { getSet as getSet } from './fn/sets/get-set';
+export type { ReplaceSet$Params as ReplaceSet$Params } from './fn/sets/replace-set';
+export { replaceSet as replaceSet } from './fn/sets/replace-set';
+export type { DeleteSet$Params as DeleteSet$Params } from './fn/sets/delete-set';
+export { deleteSet as deleteSet } from './fn/sets/delete-set';
 export type { ListTrades$Params as ListTrades$Params } from './fn/trading/list-trades';
 export { listTrades as listTrades } from './fn/trading/list-trades';
 export type { ProposeTrade$Params as ProposeTrade$Params } from './fn/trading/propose-trade';

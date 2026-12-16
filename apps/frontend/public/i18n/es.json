@@ -16,7 +16,8 @@
     "board": "Tablón",
     "news": "Noticias",
     "wishlist": "Deseos",
-    "loans": "Préstamos"
+    "loans": "Préstamos",
+    "sets": "Sets"
   },
   "home": {
     "title": "Bienvenido",
@@ -1165,5 +1166,39 @@
     },
     "lendHint": "Para prestar un ítem, ábrelo desde tu colección y pulsa «Prestar este ítem».",
     "lending": "Vas a prestar: {{ title }}"
+  },
+  "sets": {
+    "title": "Mis sets",
+    "intro": "Define lo que quieres reunir dentro de una colección (por ejemplo, toda una saga) y mira cuánto llevas. Un ítem cuenta si está en la colección como «En propiedad» y tiene el mismo título (sin tildes ni signos) o la misma ficha del catálogo. Solo tú ves esto.",
+    "form": {
+      "newTitle": "Nuevo set",
+      "editTitle": "Editar el set",
+      "name": "Nombre",
+      "collection": "Colección",
+      "entries": "Qué incluye (un título por línea, hasta {{ max }})",
+      "create": "Crear set",
+      "saveChanges": "Guardar cambios"
+    },
+    "empty": "Todavía no tienes ningún set.",
+    "progress": "{{ owned }} de {{ total }}",
+    "progressLabel": "Progreso de {{ name }}",
+    "show": "Ver lista",
+    "hide": "Ocultar",
+    "edit": "Editar",
+    "remove": "Borrar",
+    "owned": "Lo tienes",
+    "missing": "Te falta",
+    "errors": {
+      "load_failed": "No se han podido cargar los sets.",
+      "action_failed": "No se ha podido completar la acción.",
+      "collection_not_found": "Esa colección no existe.",
+      "too_many_sets": "Has llegado al máximo de 50 sets.",
+      "required": "Falta un nombre o un título.",
+      "too_long": "Es demasiado largo.",
+      "too_many": "Hay demasiadas entradas.",
+      "duplicate": "Hay un título repetido.",
+      "links_not_allowed": "No se admiten enlaces.",
+      "validation_failed": "Revisa los campos."
+    }
   }
 }
