@@ -27,3 +27,4 @@ export * from './notification-preferences.js';
 export * from './wishlist.js';
 export * from './loans.js';
 export * from './sets.js';
+export * from './appraisal.js';

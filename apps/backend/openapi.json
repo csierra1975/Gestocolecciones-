@@ -1160,6 +1160,81 @@
         }
       }
     },
+    "/collections/{collectionId}/appraisal": {
+      "get": {
+        "operationId": "downloadAppraisal",
+        "tags": ["Appraisal"],
+        "summary": "Informe en PDF de una colección propia: ítems en propiedad, estado y lo pagado, para un seguro o una venta",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "collectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": "es",
+              "type": "string",
+              "enum": ["es", "en"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fichero PDF",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada no válida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin autenticación válida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/collections/{collectionId}/custom-fields": {
       "put": {
         "operationId": "updateCustomFields",

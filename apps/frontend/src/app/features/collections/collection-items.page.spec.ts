@@ -143,4 +143,47 @@ describe('CollectionItemsPage', () => {
     expect(screen.getByRole('link', { name: 'Shadow of the Colossus' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Cargar más' })).toBeNull();
   });
+
+  it('descarga el informe en PDF en el idioma de la interfaz', async () => {
+    const user = userEvent.setup();
+    const created = vi.fn(() => 'blob:report');
+    const revoked = vi.fn();
+    vi.stubGlobal(
+      'URL',
+      Object.assign(URL, { createObjectURL: created, revokeObjectURL: revoked }),
+    );
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
+    const { http, nextItems } = await setup();
+    (await nextItems()).flush({ items: [anItem()], nextCursor: null });
+
+    await user.click(await screen.findByRole('button', { name: 'Informe PDF' }));
+    const req = await vi.waitFor(() =>
+      http.expectOne((r) => r.url === `${API}/collections/${COLLECTION_ID}/appraisal`),
+    );
+    expect(req.request.params.get('lang')).toBe('es');
+    req.flush(new Blob(['%PDF-'], { type: 'application/pdf' }));
+    await vi.waitFor(() => {
+      expect(click).toHaveBeenCalledOnce();
+    });
+    expect(created).toHaveBeenCalledOnce();
+    expect(revoked).toHaveBeenCalledWith('blob:report');
+    click.mockRestore();
+    vi.unstubAllGlobals();
+  });
+
+  it('avisa si no se puede generar el informe', async () => {
+    const user = userEvent.setup();
+    const { http, nextItems } = await setup();
+    (await nextItems()).flush({ items: [anItem()], nextCursor: null });
+
+    await user.click(await screen.findByRole('button', { name: 'Informe PDF' }));
+    (
+      await vi.waitFor(() =>
+        http.expectOne((r) => r.url === `${API}/collections/${COLLECTION_ID}/appraisal`),
+      )
+    ).flush(null, { status: 500, statusText: 'Server Error' });
+    expect(await screen.findByText(/No se ha podido generar el informe/)).toBeTruthy();
+  });
 });
