@@ -239,6 +239,13 @@
       "when": 1797407769110,
       "tag": "0033_photo_tags",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797408404340,
+      "tag": "0034_sets",
+      "breakpoints": true
     }
   ]
 }

@@ -16,7 +16,8 @@
     "board": "Board",
     "news": "News",
     "wishlist": "Wishlist",
-    "loans": "Loans"
+    "loans": "Loans",
+    "sets": "Sets"
   },
   "home": {
     "title": "Welcome",
@@ -1165,5 +1166,39 @@
     },
     "lendHint": "To lend an item, open it from your collection and press \"Lend this item\".",
     "lending": "You are about to lend: {{ title }}"
+  },
+  "sets": {
+    "title": "My sets",
+    "intro": "Define what you want to gather inside a collection (for example, a whole series) and see how far along you are. An item counts if it is in the collection as \"Owned\" and has the same title (ignoring accents and punctuation) or the same catalog entry. Only you see this.",
+    "form": {
+      "newTitle": "New set",
+      "editTitle": "Edit set",
+      "name": "Name",
+      "collection": "Collection",
+      "entries": "What it includes (one title per line, up to {{ max }})",
+      "create": "Create set",
+      "saveChanges": "Save changes"
+    },
+    "empty": "You have no sets yet.",
+    "progress": "{{ owned }} of {{ total }}",
+    "progressLabel": "Progress of {{ name }}",
+    "show": "View list",
+    "hide": "Hide",
+    "edit": "Edit",
+    "remove": "Delete",
+    "owned": "You have it",
+    "missing": "Missing",
+    "errors": {
+      "load_failed": "Sets could not be loaded.",
+      "action_failed": "The action could not be completed.",
+      "collection_not_found": "That collection doesn't exist.",
+      "too_many_sets": "You have reached the maximum of 50 sets.",
+      "required": "A name or a title is missing.",
+      "too_long": "It is too long.",
+      "too_many": "There are too many entries.",
+      "duplicate": "A title is repeated.",
+      "links_not_allowed": "Links are not allowed.",
+      "validation_failed": "Check the fields."
+    }
   }
 }

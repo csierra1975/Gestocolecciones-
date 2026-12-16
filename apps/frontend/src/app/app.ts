@@ -70,6 +70,13 @@ import { NotificationsStore } from './data-access/notifications/notifications.st
           >
           <a
             class="app-nav__link"
+            routerLink="/sets"
+            routerLinkActive="app-nav__link--active"
+            ariaCurrentWhenActive="page"
+            >{{ 'app.sets' | transloco }}</a
+          >
+          <a
+            class="app-nav__link"
             routerLink="/loans"
             routerLinkActive="app-nav__link--active"
             ariaCurrentWhenActive="page"

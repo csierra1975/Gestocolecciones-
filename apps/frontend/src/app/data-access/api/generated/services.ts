@@ -19,6 +19,7 @@ export { ActivityService } from './services/activity.service';
 export { LoansService } from './services/loans.service';
 export { NotificationsService } from './services/notifications.service';
 export { ProfilesService } from './services/profiles.service';
+export { SetsService } from './services/sets.service';
 export { TradingService } from './services/trading.service';
 export { WishlistService } from './services/wishlist.service';
 export { MetadataService } from './services/metadata.service';

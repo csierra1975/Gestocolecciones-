@@ -76,9 +76,12 @@ export type { ResendVerificationRequest } from './models/resend-verification-req
 export type { ResetPasswordRequest } from './models/reset-password-request';
 export type { ResolveReportRequest } from './models/resolve-report-request';
 export type { ReviewTradeRequest } from './models/review-trade-request';
+export type { SaveSetRequest } from './models/save-set-request';
 export type { SelectImportRowRequest } from './models/select-import-row-request';
 export type { SendMessageRequest } from './models/send-message-request';
 export type { SessionResponse } from './models/session-response';
+export type { SetDetail } from './models/set-detail';
+export type { SetList } from './models/set-list';
 export type { StartConversationRequest } from './models/start-conversation-request';
 export type { StartConversationResponse } from './models/start-conversation-response';
 export type { StartExportRequest } from './models/start-export-request';

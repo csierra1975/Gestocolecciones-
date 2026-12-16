@@ -74,6 +74,8 @@ import {
 } from '../../src/modules/moderation/testing/in-memory-moderation.js';
 import { MESSAGING_REPOSITORY } from '../../src/modules/messaging/index.js';
 import { AD_REPOSITORY } from '../../src/modules/board/index.js';
+import { SET_REPOSITORY } from '../../src/modules/sets/index.js';
+import { InMemorySetRepository } from '../../src/modules/sets/testing/in-memory-set-repository.js';
 import { LOAN_REPOSITORY, RemindOverdueLoans } from '../../src/modules/loans/index.js';
 import { InMemoryLoanRepository } from '../../src/modules/loans/testing/in-memory-loan-repository.js';
 import { WISH_REPOSITORY } from '../../src/modules/wishlist/index.js';
@@ -281,6 +283,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(new InMemoryPreferencesRepository())
     .overrideProvider(NOTIFICATION_MAILER)
     .useValue(notificationMails)
+    .overrideProvider(SET_REPOSITORY)
+    .useValue(new InMemorySetRepository())
     .overrideProvider(LOAN_REPOSITORY)
     .useValue(loans)
     .overrideProvider(WISH_REPOSITORY)

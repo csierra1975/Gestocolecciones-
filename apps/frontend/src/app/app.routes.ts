@@ -81,6 +81,11 @@ export const routes: Routes = [
       import('./features/wishlist/wishlist.routes').then((m) => m.WISHLIST_ROUTES),
   },
   {
+    path: 'sets',
+    canActivate: [authGuard],
+    loadChildren: () => import('./features/sets/sets.routes').then((m) => m.SETS_ROUTES),
+  },
+  {
     path: 'loans',
     canActivate: [authGuard],
     loadChildren: () => import('./features/loans/loans.routes').then((m) => m.LOANS_ROUTES),
