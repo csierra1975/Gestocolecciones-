@@ -217,6 +217,19 @@ describe('sesiones', () => {
       expect((await refresh.execute({ refreshToken: 'token-2', client })).ok).toBe(false);
     });
 
+    it('dos renovaciones simultáneas con el mismo token: una gana y la otra revoca la familia', async () => {
+      const first = await login();
+
+      const results = await Promise.all([
+        refresh.execute({ refreshToken: first.refreshToken, client }),
+        refresh.execute({ refreshToken: first.refreshToken, client }),
+      ]);
+
+      expect(results.filter((r) => r.ok)).toHaveLength(1);
+      // Ningún sucesor queda vivo: la carrera cuenta como reutilización.
+      expect(f.sessions.all().filter((s) => s.isActive(f.clock.now()))).toHaveLength(0);
+    });
+
     it('rechaza un refresh token caducado', async () => {
       const first = await login();
       f.clock.advance(REFRESH_TTL_MS);

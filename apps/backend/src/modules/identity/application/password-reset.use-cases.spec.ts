@@ -100,6 +100,18 @@ describe('recuperación de contraseña', () => {
       expect(!again.ok && again.error.code).toBe('invalid_token');
     });
 
+    it('dos restablecimientos simultáneos con el mismo token: solo uno lo gasta', async () => {
+      await request.execute({ email: 'ada@example.com' });
+      const token = resetToken()!;
+
+      const results = await Promise.all([
+        reset.execute({ token, password: NEW_PHRASE }),
+        reset.execute({ token, password: `${NEW_PHRASE} otra` }),
+      ]);
+
+      expect(results.filter((r) => r.ok)).toHaveLength(1);
+    });
+
     it('el token caduca a los 30 minutos', async () => {
       await request.execute({ email: 'ada@example.com' });
       f.clock.advance(30 * 60 * 1000);

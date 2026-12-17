@@ -58,10 +58,9 @@ export class CompleteMfaLogin {
       return checked;
     }
 
-    if (!challenge.consume(now).ok) {
+    if (!(await this.tokens.consume(challenge.id, now))) {
       return err(expiredChallenge());
     }
-    await this.tokens.save(challenge);
     return ok(await this.sessions.start(user, command.client));
   }
 }
