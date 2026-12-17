@@ -1,12 +1,14 @@
 import type { FindPublicContent } from '../../collections/index.js';
+import type { CheckUserRole } from '../../identity/index.js';
 import type { FindProfiles } from '../../profiles/index.js';
 import type {
   AuthorRef,
   Authors,
+  Moderators,
   PublicTarget,
   PublicTargets,
 } from '../application/ports/social-sources.js';
-import type { TargetKind } from '../domain/comment.js';
+import { MODERATOR_ROLES, type TargetKind } from '../domain/comment.js';
 
 /** Qué es público, a través del caso de uso que exporta collections. */
 export class CollectionsPublicTargets implements PublicTargets {
@@ -42,5 +44,14 @@ export class ProfilesAuthors implements Authors {
       const p = profile.toProps();
       return { userId: p.userId, handle: p.handle, displayName: p.displayName, since: p.createdAt };
     });
+  }
+}
+
+/** Quién modera, preguntando a identity por el rol guardado (ADR 055). */
+export class IdentityModerators implements Moderators {
+  constructor(private readonly checkRole: CheckUserRole) {}
+
+  isModerator(userId: string): Promise<boolean> {
+    return this.checkRole.execute({ userId, roles: MODERATOR_ROLES });
   }
 }

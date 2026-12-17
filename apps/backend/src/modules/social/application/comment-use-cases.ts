@@ -14,7 +14,7 @@ import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
 import { Comment, type TargetKind } from '../domain/comment.js';
 import type { CommentPosted } from '../domain/social-events.js';
 import type { CommentCursor, CommentRepository } from './ports/comment-repository.js';
-import type { AuthorRef, Authors, PublicTargets } from './ports/social-sources.js';
+import type { AuthorRef, Authors, Moderators, PublicTargets } from './ports/social-sources.js';
 
 /** Cuentas con un perfil más reciente que esto tienen un límite más bajo. */
 export const NEW_ACCOUNT_DAYS = 7;
@@ -150,23 +150,29 @@ export class ListComments {
   }
 }
 
-/** Retira un comentario: lo puede hacer su autora o quien modera. Repetirlo es inocuo. */
+/**
+ * Retira un comentario: lo puede hacer su autora o quien modera. El rol se relee en la base de
+ * datos, no se toma del token (ADR 055). Repetirlo es inocuo.
+ */
 export class RemoveComment {
   constructor(
     private readonly comments: CommentRepository,
+    private readonly moderators: Moderators,
     private readonly clock: Clock,
   ) {}
 
   async execute(command: {
     userId: string;
-    role: string;
     commentId: string;
   }): Promise<Result<void, NotFoundError | ForbiddenError>> {
     const comment = await this.comments.findById(command.commentId);
     if (!comment || comment.isDeleted) {
       return err(new NotFoundError('comment_not_found'));
     }
-    if (!comment.canBeRemovedBy(command)) {
+    if (
+      !comment.isAuthoredBy(command.userId) &&
+      !(await this.moderators.isModerator(command.userId))
+    ) {
       return err(new ForbiddenError('forbidden'));
     }
     await this.comments.save(comment.remove(this.clock.now()));

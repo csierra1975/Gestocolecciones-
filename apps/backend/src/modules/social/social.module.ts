@@ -18,6 +18,7 @@ import {
   type RateLimiter,
 } from '../../shared-kernel/application/ports/rate-limiter.js';
 import { CollectionsModule, FindPublicContent } from '../collections/index.js';
+import { CheckUserRole, IdentityModule } from '../identity/index.js';
 import { FindProfiles, ProfilesModule } from '../profiles/index.js';
 import {
   FindComment,
@@ -46,14 +47,20 @@ import {
 } from './application/rating-use-cases.js';
 import {
   AUTHORS,
+  MODERATORS,
   PUBLIC_TARGETS,
   type Authors,
+  type Moderators,
   type PublicTargets,
 } from './application/ports/social-sources.js';
 import { DrizzleCommentRepository } from './infrastructure/persistence/drizzle-comment-repository.js';
 import { DrizzleRatingRepository } from './infrastructure/persistence/drizzle-rating-repository.js';
 import { DrizzleLikeRepository } from './infrastructure/persistence/drizzle-like-repository.js';
-import { CollectionsPublicTargets, ProfilesAuthors } from './infrastructure/social-adapters.js';
+import {
+  CollectionsPublicTargets,
+  IdentityModerators,
+  ProfilesAuthors,
+} from './infrastructure/social-adapters.js';
 import {
   CommentsController,
   LikesController,
@@ -62,7 +69,7 @@ import {
 
 /** Comentarios y me gusta sobre colecciones e ítems públicos (ADR 039). */
 @Module({
-  imports: [CollectionsModule, ProfilesModule],
+  imports: [CollectionsModule, ProfilesModule, IdentityModule],
   controllers: [CommentsController, LikesController, RatingsController],
   exports: [FindComment, RemoveComment, CountRatingsGiven],
   providers: [
@@ -161,9 +168,15 @@ import {
         new ListComments(comments, targets, authors),
     },
     {
+      provide: MODERATORS,
+      inject: [CheckUserRole],
+      useFactory: (checkRole: CheckUserRole) => new IdentityModerators(checkRole),
+    },
+    {
       provide: RemoveComment,
-      inject: [COMMENT_REPOSITORY, CLOCK],
-      useFactory: (comments: CommentRepository, clock: Clock) => new RemoveComment(comments, clock),
+      inject: [COMMENT_REPOSITORY, MODERATORS, CLOCK],
+      useFactory: (comments: CommentRepository, moderators: Moderators, clock: Clock) =>
+        new RemoveComment(comments, moderators, clock),
     },
     {
       provide: FindComment,

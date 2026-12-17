@@ -16,7 +16,7 @@ El token de acceso (ADR 007) lleva el rol de la cuenta y dura hasta 15 minutos. 
 
 - Degradar a alguien surte efecto al momento en las rutas protegidas por rol y le obliga a iniciar sesión de nuevo.
 - Las rutas sin `@Roles` siguen confiando en el token durante su vida: el resto de permisos no dependen del rol, sino de quién es el dueño del recurso, que se comprueba siempre en base de datos.
-- Retirar un comentario como moderador (`RemoveComment`) sigue usando el rol del token; el margen es de 15 minutos como máximo.
+- Retirar un comentario ajeno (`RemoveComment`) también relee el rol en la base de datos, a través de `CheckUserRole`, aunque la ruta no lleve `@Roles` (#162).
 
 ## Alternativas descartadas
 

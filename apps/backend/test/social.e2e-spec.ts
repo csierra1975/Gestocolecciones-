@@ -299,6 +299,34 @@ describe('Comentarios y me gusta (e2e)', () => {
     ).toBe(401);
   });
 
+  it('quien deja de moderar no puede retirar comentarios ajenos aunque su token lo diga', async () => {
+    await publish('public');
+    const other = commentSchema.parse(
+      (
+        await t.app.inject({
+          method: 'POST',
+          url: comments(),
+          headers: bob,
+          payload: { body: 'hola' },
+        })
+      ).json(),
+    ).id;
+    const demoted = await t.users.findById(ids.mod);
+    if (!demoted) throw new Error('debería existir');
+    demoted.changeRole('user', new Date());
+    await t.users.save(demoted);
+
+    expect(
+      (
+        await t.app.inject({
+          method: 'DELETE',
+          url: `/api/v1/social/comments/${other}`,
+          headers: moderator,
+        })
+      ).statusCode,
+    ).toBe(403);
+  });
+
   it('da y quita me gusta, con contador público y estado propio', async () => {
     await publish('public');
     const count = async () =>
