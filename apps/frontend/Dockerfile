@@ -21,7 +21,8 @@ RUN npm run build -w @gestocolecciones/contracts \
  && npm run build -w @gestocolecciones/frontend
 
 FROM nginxinc/nginx-unprivileged:1.31-alpine AS runtime
-ENV API_UPSTREAM=http://api:3000
+ENV API_UPSTREAM=http://api:3000 \
+    CSP_IMG_SRC_EXTRA=""
 # La plantilla se resuelve al arrancar con las variables de entorno (envsubst de la imagen).
 COPY apps/frontend/nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/apps/frontend/dist/frontend/browser /usr/share/nginx/html

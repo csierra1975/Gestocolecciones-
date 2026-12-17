@@ -28,6 +28,7 @@ cat >"$ENV_FILE" <<EOF
 APP_URL=$WEB
 POSTGRES_PASSWORD=$(openssl rand -hex 24)
 REDIS_PASSWORD=$(openssl rand -hex 24)
+APP_DATABASE_PASSWORD=$(openssl rand -hex 24)
 SMTP_URL=smtp://mailpit:1025
 MAIL_FROM=Gestocolecciones <no-reply@example.com>
 JWT_PRIVATE_KEY=$(base64 -w0 "$KEY_DIR/jwt.pem")
@@ -59,7 +60,18 @@ curl --fail --silent "$WEB/" | grep -q '<app-root>' || fail "index.html"
 curl --fail --silent "$WEB/collections" | grep -q '<app-root>' || fail "ruta de la SPA"
 
 echo "Cabeceras de seguridad"
-curl --silent --head "$WEB/" | grep -qi '^content-security-policy:' || fail "CSP"
+HEADERS=$(curl --silent --head "$WEB/")
+grep -qi '^content-security-policy:' <<<"$HEADERS" || fail "CSP"
+grep -qi "^content-security-policy:.*img-src 'self' data: blob: https://images.igdb.com" <<<"$HEADERS" ||
+  fail "img-src de la CSP"
+if grep -qi '^strict-transport-security:' <<<"$HEADERS"; then fail "HSTS por HTTP"; fi
+HTTPS_HEADERS=$(curl --silent --head --header 'x-forwarded-proto: https' "$WEB/")
+grep -qi '^strict-transport-security: max-age=' <<<"$HTTPS_HEADERS" || fail "HSTS por HTTPS"
+
+echo "La API entra en PostgreSQL con un rol sin privilegios"
+API_DB_ROLE=$("${COMPOSE[@]}" exec -T postgres psql -U gesto -d gestocolecciones -tAc \
+  "SELECT rolsuper OR rolcreatedb OR rolcreaterole FROM pg_roles WHERE rolname = 'gesto_app'")
+[[ "$API_DB_ROLE" == "f" ]] || fail "rol de la API: '$API_DB_ROLE'"
 
 echo "Registro y email de verificación (PostgreSQL, Redis y SMTP)"
 EMAIL="humo-$(date +%s)@example.com"

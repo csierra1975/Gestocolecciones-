@@ -63,3 +63,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [065](065-identificar-juegos-por-foto-con-ocr-propio.md)         | Identificar juegos por la foto de la portada con OCR propio                             | Aceptada  |
 | [066](066-bloqueo-de-login-por-cuenta-e-ip.md)                   | Bloqueo de login por cuenta e IP, con IP de confianza                                   | Aceptada  |
 | [067](067-configuracion-segura-por-defecto.md)                   | Configuración segura por defecto y bloqueo de login cerrado sin Redis                   | Aceptada  |
+| [068](068-contenedores-y-base-de-datos-con-minimo-privilegio.md) | Contenedores y base de datos con el mínimo privilegio                                   | Aceptada  |

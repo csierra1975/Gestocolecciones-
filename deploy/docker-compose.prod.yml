@@ -10,7 +10,9 @@ x-api-environment: &api-environment
   LOG_LEVEL: ${LOG_LEVEL:-info}
   APP_URL: ${APP_URL:?Define APP_URL}
   CORS_ORIGINS: ${APP_URL}
-  DATABASE_URL: postgres://${POSTGRES_USER:-gesto}:${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-gestocolecciones}
+  # La API entra con un rol sin privilegios que solo lee y escribe datos (ADR 068); lo crea el
+  # paso de migraciones, que sí usa el rol propietario.
+  DATABASE_URL: postgres://${APP_DATABASE_USER:-gesto_app}:${APP_DATABASE_PASSWORD:?Define APP_DATABASE_PASSWORD}@postgres:5432/${POSTGRES_DB:-gestocolecciones}
   REDIS_URL: redis://:${REDIS_PASSWORD:?Define REDIS_PASSWORD}@redis:6379
   SMTP_URL: ${SMTP_URL:?Define SMTP_URL}
   MAIL_FROM: ${MAIL_FROM:?Define MAIL_FROM}
@@ -55,10 +57,16 @@ x-api-environment: &api-environment
   OTEL_SDK_DISABLED: ${OTEL_SDK_DISABLED:-true}
   OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
 
+# Endurecimiento común (ADR 068): sin escalada de privilegios dentro del contenedor.
+x-hardening: &hardening
+  security_opt:
+    - no-new-privileges:true
+
 services:
   postgres:
     image: postgres:17-alpine
     restart: unless-stopped
+    <<: *hardening
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-gestocolecciones}
       POSTGRES_USER: ${POSTGRES_USER:-gesto}
@@ -74,13 +82,24 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
+    <<: *hardening
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD:?Define REDIS_PASSWORD}
-    command: ['sh', '-c', 'exec redis-server --appendonly yes --requirepass "$${REDIS_PASSWORD}"']
+    # La contraseña va en un fichero de configuración, no en la línea de órdenes (visible con
+    # ps), y el entrypoint de la imagen arranca Redis con su usuario sin privilegios.
+    command:
+      - sh
+      - -c
+      - >-
+        umask 077 &&
+        printf 'requirepass "%s"\n' "$${REDIS_PASSWORD}" > /tmp/redis.conf &&
+        chown redis:redis /tmp/redis.conf &&
+        exec docker-entrypoint.sh redis-server /tmp/redis.conf --appendonly yes
     volumes:
       - redis-data:/data
     healthcheck:
-      test: ['CMD-SHELL', 'redis-cli -a "$${REDIS_PASSWORD}" --no-auth-warning ping | grep -q PONG']
+      # REDISCLI_AUTH en vez de -a: la contraseña no aparece en la lista de procesos.
+      test: ['CMD-SHELL', 'REDISCLI_AUTH="$${REDIS_PASSWORD}" redis-cli ping | grep -q PONG']
       interval: 5s
       timeout: 3s
       retries: 20
@@ -92,7 +111,15 @@ services:
       context: ..
       dockerfile: apps/backend/Dockerfile
     command: ['node', 'dist/migrate.js']
-    environment: *api-environment
+    <<: *hardening
+    cap_drop: [ALL]
+    read_only: true
+    environment:
+      NODE_ENV: production
+      # Rol propietario: aplica el esquema y prepara el rol de la API.
+      DATABASE_URL: postgres://${POSTGRES_USER:-gesto}:${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-gestocolecciones}
+      APP_DATABASE_USER: ${APP_DATABASE_USER:-gesto_app}
+      APP_DATABASE_PASSWORD: ${APP_DATABASE_PASSWORD:?Define APP_DATABASE_PASSWORD}
     depends_on:
       postgres:
         condition: service_healthy
@@ -101,6 +128,12 @@ services:
   api:
     image: ${API_IMAGE:-gestocolecciones-api:latest}
     restart: unless-stopped
+    <<: *hardening
+    cap_drop: [ALL]
+    # Sistema de ficheros de solo lectura: solo se escribe en las fotos y en /tmp (modelos del OCR).
+    read_only: true
+    tmpfs:
+      - /tmp
     environment: *api-environment
     volumes:
       - media-data:/app/var/media
@@ -116,8 +149,13 @@ services:
       context: ..
       dockerfile: apps/frontend/Dockerfile
     restart: unless-stopped
+    <<: *hardening
+    cap_drop: [ALL]
     environment:
       API_UPSTREAM: http://api:3000
+      # Origen de las fotos si se guardan en S3 o compatible (URL firmada), p. ej.
+      # https://mi-bucket.s3.eu-west-1.amazonaws.com. Vacío con MEDIA_STORAGE=local.
+      CSP_IMG_SRC_EXTRA: ${CSP_IMG_SRC_EXTRA:-}
     depends_on:
       api:
         condition: service_healthy
