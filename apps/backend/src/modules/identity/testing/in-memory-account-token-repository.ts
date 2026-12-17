@@ -17,6 +17,15 @@ export class InMemoryAccountTokenRepository implements AccountTokenRepository {
     return Promise.resolve(token ? copy(token) : null);
   }
 
+  consume(tokenId: string, now: Date): Promise<boolean> {
+    const token = this.tokens.get(tokenId);
+    if (!token?.isUsable(now)) {
+      return Promise.resolve(false);
+    }
+    this.tokens.set(tokenId, AccountToken.restore({ ...token.toSnapshot(), usedAt: now }));
+    return Promise.resolve(true);
+  }
+
   invalidateAll(userId: string, purpose: AccountTokenPurpose, now: Date): Promise<void> {
     for (const token of this.tokens.values()) {
       if (token.userId === userId && token.purpose === purpose && token.usedAt === null) {

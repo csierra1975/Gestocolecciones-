@@ -44,9 +44,14 @@ export class TwoFactorController {
   async setup(
     @CurrentUser() user: AuthenticatedUser,
     @Body(new ZodValidationPipe(totpSetupRequestSchema)) body: TotpSetupRequest,
+    @Req() request: FastifyRequest,
   ): Promise<TotpSetupResponse> {
     return unwrapOrThrow(
-      await this.startEnrollment.execute({ userId: user.userId, password: body.password }),
+      await this.startEnrollment.execute({
+        userId: user.userId,
+        password: body.password,
+        ip: ipOf(request),
+      }),
     );
   }
 

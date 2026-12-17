@@ -70,10 +70,13 @@ export class PasskeysService {
     return firstValueFrom(this.me.listWebAuthnCredentials()).then((page) => page.items);
   }
 
-  /** Añade una passkey: pide la contraseña al servidor y la crea en el dispositivo. */
-  async add(password: string, name: string): Promise<Passkey> {
+  /**
+   * Añade una passkey: pide la contraseña (y el código del segundo factor, si la cuenta lo
+   * tiene) al servidor y la crea en el dispositivo.
+   */
+  async add(password: string, name: string, code?: string): Promise<Passkey> {
     const { challengeId, options } = await firstValueFrom(
-      this.me.startWebAuthnRegistration({ body: { password } }),
+      this.me.startWebAuthnRegistration({ body: { password, ...(code ? { code } : {}) } }),
     );
     const credential = await browserStep(() =>
       startRegistration({

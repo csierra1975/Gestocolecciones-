@@ -135,6 +135,18 @@ describe('importación de un CSV', () => {
     expect(other).toMatchObject({ ok: false, error: { code: 'collection_not_found' } });
   });
 
+  it('solo una importación identificándose a la vez por persona', async () => {
+    const t = setup();
+    t.queue.paused = true;
+    expect((await t.upload('title\nIco')).ok).toBe(true);
+
+    const second = await t.upload('title\nZelda');
+    expect(second).toMatchObject({ ok: false, error: { code: 'import_in_progress' } });
+
+    await t.queue.drain();
+    expect((await t.upload('title\nZelda')).ok).toBe(true);
+  });
+
   it('si los proveedores no responden, la fila queda para alta manual', async () => {
     const t = setup();
     t.finder.failing = true;

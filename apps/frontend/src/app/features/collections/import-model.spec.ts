@@ -42,6 +42,7 @@ describe('modelo de la importación', () => {
     expect(fileErrorKey('payload_too_large')).toBe('import.fileErrors.too_large');
     expect(fileErrorKey('validation_failed', 'empty_file')).toBe('import.fileErrors.empty_file');
     expect(fileErrorKey('network_error')).toBe('errors.network_error');
+    expect(fileErrorKey('import_in_progress')).toBe('errors.import_in_progress');
   });
 
   it('acepta CSV aunque el sistema les dé otro tipo, y no ficheros grandes', () => {

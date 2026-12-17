@@ -5,6 +5,7 @@ import type { LoginAttemptStore } from '../application/ports/login-attempt-store
 export class InMemoryLoginAttemptStore implements LoginAttemptStore {
   private readonly failures = new Map<string, { count: number; expiresAt: number }>();
   private readonly locks = new Map<string, number>();
+  private readonly trusted = new Map<string, number>();
 
   constructor(private readonly clock: Clock) {}
 
@@ -29,6 +30,15 @@ export class InMemoryLoginAttemptStore implements LoginAttemptStore {
     this.failures.delete(key);
     this.locks.delete(key);
     return Promise.resolve();
+  }
+
+  trust(key: string, ttlMs: number): Promise<void> {
+    this.trusted.set(key, this.now() + ttlMs);
+    return Promise.resolve();
+  }
+
+  isTrusted(key: string): Promise<boolean> {
+    return Promise.resolve((this.trusted.get(key) ?? 0) > this.now());
   }
 
   private now(): number {

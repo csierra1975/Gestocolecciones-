@@ -40,6 +40,7 @@ import {
 } from '../application/review-import.use-cases.js';
 import { StartImport } from '../application/start-import.use-case.js';
 import { toImportJobDto, toImportRowDto } from './import.mapper.js';
+import { RateLimit } from '../../../shared-kernel/interface/http/rate-limit.js';
 
 const collectionIdPipe = new UuidParamPipe('collection_not_found');
 const importIdPipe = new UuidParamPipe('import_not_found');
@@ -78,6 +79,7 @@ export class ImportsController {
   }
 
   @Post()
+  @RateLimit({ name: 'import-start', by: 'user', limit: 10, windowSeconds: 86_400 })
   @HttpCode(202)
   async start(
     @CurrentUser() user: AuthenticatedUser,

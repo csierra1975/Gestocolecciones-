@@ -1,4 +1,9 @@
-import { ACCOUNT_LOCKOUT, IP_LOCKOUT, lockoutDurationMs } from './login-lockout.js';
+import {
+  ACCOUNT_DISTRIBUTED_LOCKOUT,
+  ACCOUNT_LOCKOUT,
+  IP_LOCKOUT,
+  lockoutDurationMs,
+} from './login-lockout.js';
 
 const MINUTE = 60_000;
 
@@ -17,6 +22,12 @@ describe('lockoutDurationMs', () => {
       15 * MINUTE,
       15 * MINUTE,
     ]);
+  });
+
+  it('por cuenta repartida entre IP tolera 20 fallos y bloquea hasta 15 minutos', () => {
+    expect(lockoutDurationMs(19, ACCOUNT_DISTRIBUTED_LOCKOUT)).toBe(0);
+    expect(lockoutDurationMs(20, ACCOUNT_DISTRIBUTED_LOCKOUT)).toBe(MINUTE);
+    expect(lockoutDurationMs(1000, ACCOUNT_DISTRIBUTED_LOCKOUT)).toBe(15 * MINUTE);
   });
 
   it('por IP tolera más fallos y bloquea hasta una hora', () => {

@@ -30,19 +30,31 @@ describe('Rate limiting y bloqueo progresivo (e2e)', () => {
       remoteAddress: ip,
     });
 
-  it('bloquea la cuenta tras 5 fallos con 429, Retry-After y código login_locked', async () => {
+  it('bloquea la cuenta desde una IP tras 5 fallos con 429, Retry-After y código login_locked', async () => {
     for (let i = 0; i < 5; i++) {
-      expect((await login('otra contraseña larga', `198.51.100.${i}`)).statusCode).toBe(401);
+      expect((await login('otra contraseña larga', '198.51.100.1')).statusCode).toBe(401);
     }
 
-    const locked = await login(CORRECT_HORSE, '198.51.100.99');
+    const locked = await login(CORRECT_HORSE, '198.51.100.1');
 
     expect(locked.statusCode).toBe(429);
     expect(locked.headers['retry-after']).toBe('60');
     expect(locked.json()).toMatchObject({ code: 'login_locked' });
+    // Desde otra IP la cuenta sigue entrando: el bloqueo no deja fuera a su dueña.
+    expect((await login(CORRECT_HORSE, '198.51.100.99')).statusCode).toBe(200);
 
     t.clock.advance(60_000);
-    expect((await login(CORRECT_HORSE, '198.51.100.99')).statusCode).toBe(200);
+    expect((await login(CORRECT_HORSE, '198.51.100.1')).statusCode).toBe(200);
+  });
+
+  it('un ataque desde muchas IP bloquea las nuevas, pero no la IP de confianza', async () => {
+    expect((await login(CORRECT_HORSE, '203.0.113.20')).statusCode).toBe(200);
+    for (let i = 0; i < 20; i++) {
+      expect((await login('otra contraseña larga', `198.51.100.${i}`)).statusCode).toBe(401);
+    }
+
+    expect((await login(CORRECT_HORSE, '198.51.100.200')).statusCode).toBe(429);
+    expect((await login(CORRECT_HORSE, '203.0.113.20')).statusCode).toBe(200);
   });
 
   it('limita los intentos de login por IP en cada minuto', async () => {

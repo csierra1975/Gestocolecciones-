@@ -58,8 +58,19 @@ export class SessionIssuer {
     return this.tokensFor(user, session, token, now);
   }
 
-  async rotate(user: User, current: RefreshSession, client: SessionClient): Promise<SessionTokens> {
+  /**
+   * Emite el sucesor de `current`. Devuelve null si otra petición ya lo había rotado entre la
+   * lectura y ahora: quien llama lo trata como una reutilización.
+   */
+  async rotate(
+    user: User,
+    current: RefreshSession,
+    client: SessionClient,
+  ): Promise<SessionTokens | null> {
     const now = this.clock.now();
+    if (!(await this.sessions.revokeIfActive(current.id, now, 'rotated'))) {
+      return null;
+    }
     const { token, hash } = this.generator.generate();
     const next = current.rotate({
       id: this.ids.next(),
@@ -68,7 +79,6 @@ export class SessionIssuer {
       now,
       client,
     });
-    await this.sessions.save(current);
     await this.sessions.save(next);
     return this.tokensFor(user, next, token, now);
   }

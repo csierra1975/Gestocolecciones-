@@ -1,4 +1,4 @@
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq, gt, isNull } from 'drizzle-orm';
 import type { Database } from '../../../../infrastructure/database/database.types.js';
 import type { AccountTokenRepository } from '../../application/ports/account-token-repository.js';
 import {
@@ -26,6 +26,21 @@ export class DrizzleAccountTokenRepository implements AccountTokenRepository {
       .where(and(eq(accountTokens.tokenHash, tokenHash), eq(accountTokens.purpose, purpose)))
       .limit(1);
     return row ? toDomain(row) : null;
+  }
+
+  async consume(tokenId: string, now: Date): Promise<boolean> {
+    const consumed = await this.db
+      .update(accountTokens)
+      .set({ usedAt: now })
+      .where(
+        and(
+          eq(accountTokens.id, tokenId),
+          isNull(accountTokens.usedAt),
+          gt(accountTokens.expiresAt, now),
+        ),
+      )
+      .returning({ id: accountTokens.id });
+    return consumed.length === 1;
   }
 
   async invalidateAll(userId: string, purpose: AccountTokenPurpose, now: Date): Promise<void> {

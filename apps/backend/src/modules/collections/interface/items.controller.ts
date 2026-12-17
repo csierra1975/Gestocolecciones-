@@ -45,6 +45,7 @@ import { UpdateItem } from '../application/update-item.use-case.js';
 import type { Item } from '../domain/item.js';
 import { decodeCursor, encodeCursor } from './item-cursor.js';
 import { toItemDto } from './item.mapper.js';
+import { RateLimit } from '../../../shared-kernel/interface/http/rate-limit.js';
 
 const collectionIdPipe = new UuidParamPipe('collection_not_found');
 const itemIdPipe = new UuidParamPipe('item_not_found');
@@ -111,6 +112,7 @@ export class ItemsController {
   }
 
   @Post()
+  @RateLimit({ name: 'item-create', by: 'user', limit: 600, windowSeconds: 3600 })
   async create(
     @CurrentUser() user: AuthenticatedUser,
     @Param('collectionId', collectionIdPipe) collectionId: string,

@@ -51,10 +51,10 @@ export const PasskeysStore = signalStore(
       cancelAdd(): void {
         patchState(store, { adding: false, errorCode: null });
       },
-      async add(password: string, name: string): Promise<boolean> {
+      async add(password: string, name: string, code?: string): Promise<boolean> {
         patchState(store, { pending: true, errorCode: null, added: false });
         try {
-          const passkey = await api.add(password, name);
+          const passkey = await api.add(password, name, code);
           patchState(store, {
             pending: false,
             adding: false,

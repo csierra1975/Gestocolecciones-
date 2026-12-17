@@ -31,6 +31,15 @@ export class DrizzleRefreshSessionRepository implements RefreshSessionRepository
     return row ? toDomain(row) : null;
   }
 
+  async revokeIfActive(sessionId: string, now: Date, reason: RevocationReason): Promise<boolean> {
+    const revoked = await this.db
+      .update(refreshTokens)
+      .set({ revokedAt: now, revokedReason: reason })
+      .where(and(eq(refreshTokens.id, sessionId), isNull(refreshTokens.revokedAt)))
+      .returning({ id: refreshTokens.id });
+    return revoked.length === 1;
+  }
+
   async revokeFamily(familyId: string, now: Date, reason: RevocationReason): Promise<void> {
     await this.db
       .update(refreshTokens)

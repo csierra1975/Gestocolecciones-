@@ -13459,6 +13459,11 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 1024
+          },
+          "code": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 32
           }
         },
         "required": ["password"],

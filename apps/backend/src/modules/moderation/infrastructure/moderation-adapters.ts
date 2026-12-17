@@ -101,7 +101,7 @@ export class SocialCommentRemover implements CommentRemover {
 
   async remove(commentId: string, moderator: { userId: string; role: string }): Promise<void> {
     // Que ya estuviera retirado no es un error: el resultado buscado es el mismo.
-    await this.removeComment.execute({ ...moderator, commentId });
+    await this.removeComment.execute({ userId: moderator.userId, commentId });
   }
 }
 

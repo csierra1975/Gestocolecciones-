@@ -43,6 +43,14 @@ export class RedisLoginAttemptStore implements LoginAttemptStore {
     await this.safely(() => this.redis.del(failuresKey(key), lockKey(key)), undefined);
   }
 
+  async trust(key: string, ttlMs: number): Promise<void> {
+    await this.safely(() => this.redis.set(trustedKey(key), '1', 'PX', ttlMs), undefined);
+  }
+
+  async isTrusted(key: string): Promise<boolean> {
+    return this.safely(async () => (await this.redis.exists(trustedKey(key))) === 1, false);
+  }
+
   private async safely<T>(operation: () => Promise<unknown>, fallback: T): Promise<T> {
     try {
       return (await operation()) as T;
@@ -58,3 +66,4 @@ export class RedisLoginAttemptStore implements LoginAttemptStore {
 const hash = (key: string) => createHash('sha256').update(key).digest('hex');
 const failuresKey = (key: string) => `login:failures:${hash(key)}`;
 const lockKey = (key: string) => `login:lock:${hash(key)}`;
+const trustedKey = (key: string) => `login:trusted:${hash(key)}`;
