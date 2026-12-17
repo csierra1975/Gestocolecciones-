@@ -6,6 +6,8 @@ import {
 } from '../testing/identity-fixture.js';
 import { aPasskey } from '../testing/passkey.builder.js';
 import { SoftwareAuthenticator } from '../testing/software-authenticator.js';
+import { TotpFactor } from '../domain/totp-factor.js';
+import { FakeTotp } from '../testing/fake-totp.js';
 import { aUser } from '../testing/user.builder.js';
 import { DeletePasskey } from './delete-passkey.use-case.js';
 import { FinishPasskeyLogin } from './finish-passkey-login.use-case.js';
@@ -35,7 +37,9 @@ describe('passkeys', () => {
     });
     startRegistration = new StartPasskeyRegistration(
       f.users,
-      f.hasher,
+      f.passwordConfirmation,
+      f.totpFactors,
+      f.twoFactorGuard,
       f.passkeys,
       f.webAuthn,
       f.passkeyChallenges,
@@ -70,7 +74,11 @@ describe('passkeys', () => {
   });
 
   async function register(name = '  Mi   móvil ') {
-    const started = await startRegistration.execute({ userId: 'u1', password: CORRECT_HORSE });
+    const started = await startRegistration.execute({
+      userId: 'u1',
+      password: CORRECT_HORSE,
+      ip: null,
+    });
     if (!started.ok) throw new Error(started.error.code);
     const credential = device.register(started.value.options as CreationOptions);
     return finishRegistration.execute({
@@ -107,10 +115,74 @@ describe('passkeys', () => {
     expect(await new ListPasskeys(f.passkeys).execute({ userId: 'u1' })).toHaveLength(1);
   });
 
+  describe('con la verificación en dos pasos activa', () => {
+    beforeEach(async () => {
+      const factor = TotpFactor.enroll({
+        userId: 'u1',
+        secretCiphertext: f.cipher.encrypt('secreto'),
+        now: f.clock.now(),
+      });
+      factor.confirm(FakeTotp.stepAt(f.clock.now()) - 1, f.clock.now());
+      await f.totpFactors.save(factor);
+    });
+
+    it('pide además un código: sin él no hay opciones de registro', async () => {
+      const started = await startRegistration.execute({
+        userId: 'u1',
+        password: CORRECT_HORSE,
+        ip: null,
+      });
+      expect(!started.ok && started.error).toMatchObject({
+        code: 'two_factor_code_required',
+        issues: [{ path: 'code', code: 'required' }],
+      });
+    });
+
+    it('acepta un código válido y rechaza uno erróneo', async () => {
+      const wrong = await startRegistration.execute({
+        userId: 'u1',
+        password: CORRECT_HORSE,
+        code: '000000',
+        ip: null,
+      });
+      expect(!wrong.ok && wrong.error.code).toBe('invalid_code');
+
+      const started = await startRegistration.execute({
+        userId: 'u1',
+        password: CORRECT_HORSE,
+        code: FakeTotp.codeAt(f.clock.now()),
+        ip: null,
+      });
+      expect(started.ok).toBe(true);
+    });
+  });
+
+  it('las contraseñas erróneas cuentan para el bloqueo progresivo del login', async () => {
+    for (let i = 0; i < 5; i++) {
+      const wrong = await startRegistration.execute({
+        userId: 'u1',
+        password: 'otra contraseña larga',
+        ip: '203.0.113.7',
+      });
+      expect(!wrong.ok && wrong.error.code).toBe('invalid_password');
+    }
+
+    const locked = await startRegistration.execute({
+      userId: 'u1',
+      password: CORRECT_HORSE,
+      ip: '203.0.113.7',
+    });
+    expect(!locked.ok && locked.error.code).toBe('login_locked');
+  });
+
   it('las opciones excluyen las passkeys que ya tiene', async () => {
     await register();
 
-    const started = await startRegistration.execute({ userId: 'u1', password: CORRECT_HORSE });
+    const started = await startRegistration.execute({
+      userId: 'u1',
+      password: CORRECT_HORSE,
+      ip: null,
+    });
 
     const options = started.ok ? started.value.options : {};
     expect((options as { excludeCredentials: unknown[] }).excludeCredentials).toHaveLength(1);
@@ -123,13 +195,21 @@ describe('passkeys', () => {
       );
     }
 
-    const started = await startRegistration.execute({ userId: 'u1', password: CORRECT_HORSE });
+    const started = await startRegistration.execute({
+      userId: 'u1',
+      password: CORRECT_HORSE,
+      ip: null,
+    });
 
     expect(!started.ok && started.error.code).toBe('passkey_limit_reached');
   });
 
   it('el reto caduca a los 5 minutos', async () => {
-    const started = await startRegistration.execute({ userId: 'u1', password: CORRECT_HORSE });
+    const started = await startRegistration.execute({
+      userId: 'u1',
+      password: CORRECT_HORSE,
+      ip: null,
+    });
     if (!started.ok) throw new Error(started.error.code);
     const credential = device.register(started.value.options as CreationOptions);
     f.clock.advance(PASSKEY_CHALLENGE_TTL_MS);
@@ -171,7 +251,11 @@ describe('passkeys', () => {
 
   it('un reto de registro no sirve para entrar', async () => {
     await register();
-    const started = await startRegistration.execute({ userId: 'u1', password: CORRECT_HORSE });
+    const started = await startRegistration.execute({
+      userId: 'u1',
+      password: CORRECT_HORSE,
+      ip: null,
+    });
     if (!started.ok) throw new Error(started.error.code);
     const credential = device.authenticate(started.value.options as { challenge: string });
 

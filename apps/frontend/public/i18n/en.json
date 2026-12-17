@@ -62,6 +62,7 @@
     "handle_taken": "Someone else already uses that handle.",
     "interaction_not_allowed": "You can't interact with this person.",
     "invalid_code": "That code isn't valid. Check that your phone's clock is right and try the next one.",
+    "two_factor_code_required": "Two-step verification is on: enter a code as well to add a passkey.",
     "invalid_password": "The password isn't correct.",
     "mfa_challenge_expired": "Too much time has passed. Enter your password again.",
     "totp_already_enabled": "Two-step verification is already on.",

@@ -8,6 +8,7 @@ import {
   Inject,
   Param,
   Post,
+  Req,
 } from '@nestjs/common';
 import {
   passkeyRegistrationFinishSchema,
@@ -17,6 +18,7 @@ import {
   type PasskeyList,
   type PasskeyRegistrationStart,
 } from '@gestocolecciones/contracts';
+import type { FastifyRequest } from 'fastify';
 import type { z } from 'zod';
 import {
   CurrentUser,
@@ -63,9 +65,15 @@ export class PasskeysController {
   async registrationOptions(
     @CurrentUser() user: AuthenticatedUser,
     @Body(new ZodValidationPipe(passkeyRegistrationStartSchema)) body: PasskeyRegistrationStart,
+    @Req() request: FastifyRequest,
   ): Promise<PasskeyCeremony> {
     return unwrapOrThrow(
-      await this.startRegistration.execute({ userId: user.userId, password: body.password }),
+      await this.startRegistration.execute({
+        userId: user.userId,
+        password: body.password,
+        code: body.code,
+        ip: request.ip || null,
+      }),
     );
   }
 

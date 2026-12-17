@@ -101,6 +101,7 @@ import { RecoveryCodeIssuer } from './application/recovery-code-issuer.js';
 import { RegenerateRecoveryCodes } from './application/regenerate-recovery-codes.use-case.js';
 import { SecondFactorVerifier } from './application/second-factor-verifier.js';
 import { StartTotpEnrollment } from './application/start-totp-enrollment.use-case.js';
+import { PasswordConfirmation } from './application/password-confirmation.js';
 import { TwoFactorGuard } from './application/two-factor-guard.js';
 import {
   RECOVERY_CODE_GENERATOR,
@@ -316,6 +317,12 @@ async function createAccessTokens(config: AppConfig): Promise<JoseAccessTokens> 
       ) => new SecondFactorVerifier(factors, codes, totp, cipher, generator, clock),
     },
     {
+      provide: PasswordConfirmation,
+      inject: [PASSWORD_HASHER, LoginThrottle],
+      useFactory: (hasher: PasswordHasher, throttle: LoginThrottle) =>
+        new PasswordConfirmation(hasher, throttle),
+    },
+    {
       provide: TwoFactorGuard,
       inject: [SecondFactorVerifier, MFA_THROTTLE],
       useFactory: (verifier: SecondFactorVerifier, throttle: LoginThrottle) =>
@@ -420,7 +427,9 @@ async function createAccessTokens(config: AppConfig): Promise<JoseAccessTokens> 
       provide: StartPasskeyRegistration,
       inject: [
         USER_REPOSITORY,
-        PASSWORD_HASHER,
+        PasswordConfirmation,
+        TOTP_FACTOR_REPOSITORY,
+        TwoFactorGuard,
         PASSKEY_REPOSITORY,
         WEB_AUTHN,
         PASSKEY_CHALLENGE_STORE,
@@ -428,12 +437,24 @@ async function createAccessTokens(config: AppConfig): Promise<JoseAccessTokens> 
       ],
       useFactory: (
         users: UserRepository,
-        hasher: PasswordHasher,
+        password: PasswordConfirmation,
+        factors: TotpFactorRepository,
+        twoFactor: TwoFactorGuard,
         passkeys: PasskeyRepository,
         webAuthn: WebAuthn,
         challenges: PasskeyChallengeStore,
         generator: OpaqueTokenGenerator,
-      ) => new StartPasskeyRegistration(users, hasher, passkeys, webAuthn, challenges, generator),
+      ) =>
+        new StartPasskeyRegistration(
+          users,
+          password,
+          factors,
+          twoFactor,
+          passkeys,
+          webAuthn,
+          challenges,
+          generator,
+        ),
     },
     {
       provide: FinishPasskeyRegistration,
@@ -504,7 +525,7 @@ async function createAccessTokens(config: AppConfig): Promise<JoseAccessTokens> 
       provide: StartTotpEnrollment,
       inject: [
         USER_REPOSITORY,
-        PASSWORD_HASHER,
+        PasswordConfirmation,
         TOTP_FACTOR_REPOSITORY,
         TOTP,
         SECRET_CIPHER,
@@ -512,12 +533,12 @@ async function createAccessTokens(config: AppConfig): Promise<JoseAccessTokens> 
       ],
       useFactory: (
         users: UserRepository,
-        hasher: PasswordHasher,
+        password: PasswordConfirmation,
         factors: TotpFactorRepository,
         totp: Totp,
         cipher: SecretCipher,
         clock: Clock,
-      ) => new StartTotpEnrollment(users, hasher, factors, totp, cipher, clock),
+      ) => new StartTotpEnrollment(users, password, factors, totp, cipher, clock),
     },
     {
       provide: ConfirmTotpEnrollment,

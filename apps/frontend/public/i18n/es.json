@@ -62,6 +62,7 @@
     "handle_taken": "Ese alias ya lo usa otra persona.",
     "interaction_not_allowed": "No puedes interactuar con esta persona.",
     "invalid_code": "El código no es válido. Comprueba que la hora del móvil esté bien y prueba con el siguiente.",
+    "two_factor_code_required": "Para añadir una passkey con la verificación en dos pasos activa, escribe también un código.",
     "invalid_password": "La contraseña no es correcta.",
     "mfa_challenge_expired": "Ha pasado demasiado tiempo. Vuelve a escribir tu contraseña.",
     "totp_already_enabled": "La verificación en dos pasos ya está activada.",

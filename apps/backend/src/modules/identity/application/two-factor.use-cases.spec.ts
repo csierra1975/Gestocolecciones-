@@ -24,7 +24,14 @@ describe('verificación en dos pasos', () => {
 
   beforeEach(async () => {
     f = identityFixture();
-    start = new StartTotpEnrollment(f.users, f.hasher, f.totpFactors, f.totp, f.cipher, f.clock);
+    start = new StartTotpEnrollment(
+      f.users,
+      f.passwordConfirmation,
+      f.totpFactors,
+      f.totp,
+      f.cipher,
+      f.clock,
+    );
     confirm = new ConfirmTotpEnrollment(
       f.users,
       f.totpFactors,
@@ -67,7 +74,7 @@ describe('verificación en dos pasos', () => {
 
   /** Activa TOTP y devuelve los códigos de recuperación. */
   async function enable(): Promise<string[]> {
-    const started = await start.execute({ userId: 'u1', password: CORRECT_HORSE });
+    const started = await start.execute({ userId: 'u1', password: CORRECT_HORSE, ip: null });
     if (!started.ok) throw new Error(started.error.code);
     const confirmed = await confirm.execute({ userId: 'u1', code: code() });
     if (!confirmed.ok) throw new Error(confirmed.error.code);
@@ -87,10 +94,10 @@ describe('verificación en dos pasos', () => {
 
   describe('alta', () => {
     it('pide la contraseña y guarda el secreto cifrado, pendiente de confirmar', async () => {
-      const wrong = await start.execute({ userId: 'u1', password: 'otra' });
+      const wrong = await start.execute({ userId: 'u1', password: 'otra', ip: null });
       expect(!wrong.ok && wrong.error.code).toBe('invalid_password');
 
-      const started = await start.execute({ userId: 'u1', password: CORRECT_HORSE });
+      const started = await start.execute({ userId: 'u1', password: CORRECT_HORSE, ip: null });
 
       expect(started.ok && started.value).toEqual({
         secret: 'SECRET1',
@@ -125,7 +132,7 @@ describe('verificación en dos pasos', () => {
       const missing = await confirm.execute({ userId: 'u1', code: code() });
       expect(!missing.ok && missing.error.code).toBe('totp_enrollment_missing');
 
-      await start.execute({ userId: 'u1', password: CORRECT_HORSE });
+      await start.execute({ userId: 'u1', password: CORRECT_HORSE, ip: null });
       for (const bad of [code(3), 'ABCD-EFGH-JKMN']) {
         const result = await confirm.execute({ userId: 'u1', code: bad });
         expect(!result.ok && result.error.code).toBe('invalid_code');
@@ -136,7 +143,7 @@ describe('verificación en dos pasos', () => {
     it('no se puede empezar otra alta ni confirmar dos veces con TOTP ya activo', async () => {
       await enable();
 
-      const again = await start.execute({ userId: 'u1', password: CORRECT_HORSE });
+      const again = await start.execute({ userId: 'u1', password: CORRECT_HORSE, ip: null });
       expect(!again.ok && again.error.code).toBe('totp_already_enabled');
       const reconfirm = await confirm.execute({ userId: 'u1', code: code() });
       expect(!reconfirm.ok && reconfirm.error.code).toBe('totp_already_enabled');
@@ -145,7 +152,7 @@ describe('verificación en dos pasos', () => {
 
   describe('login', () => {
     it('sin TOTP activo, la contraseña da la sesión directamente', async () => {
-      await start.execute({ userId: 'u1', password: CORRECT_HORSE });
+      await start.execute({ userId: 'u1', password: CORRECT_HORSE, ip: null });
 
       const result = await logIn.execute({
         email: 'ada@example.com',
