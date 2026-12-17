@@ -51,11 +51,9 @@ export class ResetPassword {
       return password;
     }
 
-    const consumed = token.consume(now);
-    if (!consumed.ok) {
-      return consumed;
+    if (!(await this.tokens.consume(token.id, now))) {
+      return err(invalidTokenError());
     }
-    await this.tokens.save(token);
     await this.tokens.invalidateAll(user.id, 'password_reset', now);
 
     user.changePassword(await this.hasher.hash(command.password), now);

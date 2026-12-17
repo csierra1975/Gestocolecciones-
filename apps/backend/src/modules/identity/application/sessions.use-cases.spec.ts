@@ -175,6 +175,31 @@ describe('sesiones', () => {
       ).toBe(true);
     });
 
+    it('cinco fallos desde una IP no bloquean la cuenta desde otra IP', async () => {
+      for (let i = 0; i < 5; i++) await fail('ada@example.com', '198.51.100.9');
+
+      const fromAttacker = await fail('ada@example.com', '198.51.100.9');
+      expect(!fromAttacker.ok && fromAttacker.error.code).toBe('login_locked');
+      expect(
+        (await logIn.execute({ email: 'ada@example.com', password: CORRECT_HORSE, client })).ok,
+      ).toBe(true);
+    });
+
+    it('un ataque repartido entre muchas IP bloquea las nuevas, no las de confianza', async () => {
+      await login();
+      for (let i = 0; i < 20; i++) await fail('ada@example.com', `198.51.100.${i}`);
+
+      const fromNewIp = await logIn.execute({
+        email: 'ada@example.com',
+        password: CORRECT_HORSE,
+        client: { ...client, ip: '198.51.100.200' },
+      });
+      expect(!fromNewIp.ok && fromNewIp.error.code).toBe('login_locked');
+      expect(
+        (await logIn.execute({ email: 'ada@example.com', password: CORRECT_HORSE, client })).ok,
+      ).toBe(true);
+    });
+
     it('bloquea la IP tras muchos fallos contra cuentas distintas', async () => {
       for (let i = 0; i < 20; i++) await fail(`user${i}@example.com`, '198.51.100.9');
 
@@ -215,6 +240,19 @@ describe('sesiones', () => {
       expect(f.sessions.all().map((s) => s.revokedReason)).toEqual(['rotated', 'reuse_detected']);
       // El sucesor legítimo también deja de servir.
       expect((await refresh.execute({ refreshToken: 'token-2', client })).ok).toBe(false);
+    });
+
+    it('dos renovaciones simultáneas con el mismo token: una gana y la otra revoca la familia', async () => {
+      const first = await login();
+
+      const results = await Promise.all([
+        refresh.execute({ refreshToken: first.refreshToken, client }),
+        refresh.execute({ refreshToken: first.refreshToken, client }),
+      ]);
+
+      expect(results.filter((r) => r.ok)).toHaveLength(1);
+      // Ningún sucesor queda vivo: la carrera cuenta como reutilización.
+      expect(f.sessions.all().filter((s) => s.isActive(f.clock.now()))).toHaveLength(0);
     });
 
     it('rechaza un refresh token caducado', async () => {

@@ -41,6 +41,7 @@ import { UpdateCustomFields } from '../application/update-custom-fields.use-case
 import { UpdateCollection } from '../application/update-collection.use-case.js';
 import type { Collection } from '../domain/collection.js';
 import { toCollectionDto } from './collection.mapper.js';
+import { RateLimit } from '../../../shared-kernel/interface/http/rate-limit.js';
 
 const collectionId = new UuidParamPipe('collection_not_found');
 
@@ -64,6 +65,7 @@ export class CollectionsController {
   }
 
   @Post()
+  @RateLimit({ name: 'collection-create', by: 'user', limit: 30, windowSeconds: 3600 })
   async create(
     @CurrentUser() user: AuthenticatedUser,
     @Body(new ZodValidationPipe(createCollectionRequestSchema)) body: CreateCollectionRequest,

@@ -7,6 +7,9 @@ export interface LoginAttemptStore {
   lock(key: string, durationMs: number): Promise<void>;
   /** Olvida fallos y bloqueo (tras un login correcto). */
   clear(key: string): Promise<void>;
+  /** Recuerda una clave durante `ttlMs` (una IP desde la que la cuenta ya entró bien). */
+  trust(key: string, ttlMs: number): Promise<void>;
+  isTrusted(key: string): Promise<boolean>;
 }
 
 export const LOGIN_ATTEMPT_STORE = Symbol('LoginAttemptStore');

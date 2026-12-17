@@ -39,6 +39,19 @@ export function loginAttemptStoreContract(
       expect(await store.registerFailure(a, 50)).toBe(1);
     });
 
+    it('recuerda una clave de confianza durante el tiempo indicado', async () => {
+      const { store, elapse } = await make();
+      const a = key();
+      expect(await store.isTrusted(a)).toBe(false);
+
+      await store.trust(a, 50);
+      expect(await store.isTrusted(a)).toBe(true);
+      expect(await store.isTrusted(key())).toBe(false);
+
+      await elapse(80);
+      expect(await store.isTrusted(a)).toBe(false);
+    });
+
     it('clear borra fallos y bloqueo', async () => {
       const { store } = await make();
       const a = key();

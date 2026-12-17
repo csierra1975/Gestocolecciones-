@@ -256,7 +256,10 @@ const errorKey = (code: string): string =>
         }
       </div>
 
-      <app-passkeys-panel class="panel" />
+      <app-passkeys-panel
+        class="panel"
+        [twoFactorEnabled]="store.twoFactor()?.totpEnabled ?? false"
+      />
     </section>
   `,
   styles: `

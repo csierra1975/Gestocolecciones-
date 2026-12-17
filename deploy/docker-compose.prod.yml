@@ -19,8 +19,9 @@ x-api-environment: &api-environment
   JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY:?Define JWT_PRIVATE_KEY}
   JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:?Define JWT_PUBLIC_KEY}
   MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:?Define MFA_ENCRYPTION_KEY}
-  # Saltos de proxy delante de la API: el nginx de la web (1) más el balanceador que haya delante.
-  TRUST_PROXY: ${TRUST_PROXY:-1}
+  # Saltos de proxy delante de la API: el nginx de la web (1) más el proxy TLS o balanceador que
+  # haya delante (2). Sin valor por defecto: uno equivocado rompe la IP del cliente (ADR 067).
+  TRUST_PROXY: ${TRUST_PROXY:?Define TRUST_PROXY (2 con un proxy TLS delante, 1 sin él)}
   COOKIE_SECURE: ${COOKIE_SECURE:-true}
   HIBP_ENABLED: ${HIBP_ENABLED:-true}
   # Alta asistida con IGDB (opcional, ADR 028): credenciales de una aplicación de Twitch.

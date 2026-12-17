@@ -25,5 +25,14 @@ export interface Authors {
   find(userIds: readonly string[]): Promise<AuthorRef[]>;
 }
 
+/**
+ * ¿Modera esta persona ahora mismo? Se pregunta a la base de datos, no al token, que puede
+ * tener hasta 15 minutos (lo sabe `identity`, ADR 055).
+ */
+export interface Moderators {
+  isModerator(userId: string): Promise<boolean>;
+}
+
 export const PUBLIC_TARGETS = Symbol('PublicTargets');
+export const MODERATORS = Symbol('Moderators');
 export const AUTHORS = Symbol('Authors');

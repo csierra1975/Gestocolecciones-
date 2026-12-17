@@ -45,6 +45,12 @@ export class RefreshUserSession {
       await this.sessions.revokeFamily(session.familyId, now, 'account_unavailable');
       return err(invalidRefresh());
     }
-    return ok(await this.issuer.rotate(user, session, command.client));
+    const tokens = await this.issuer.rotate(user, session, command.client);
+    if (!tokens) {
+      // Otra renovación con el mismo token ganó la carrera: es una reutilización.
+      await this.sessions.revokeFamily(session.familyId, now, 'reuse_detected');
+      return err(invalidRefresh());
+    }
+    return ok(tokens);
   }
 }

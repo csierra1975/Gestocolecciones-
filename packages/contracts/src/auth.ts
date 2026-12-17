@@ -160,7 +160,11 @@ export const passkeyCeremonySchema = z.object({
 export type PasskeyCeremony = z.infer<typeof passkeyCeremonySchema>;
 
 /** POST /me/passkeys/registration/options: pide la contraseña actual. */
-export const passkeyRegistrationStartSchema = z.strictObject({ password });
+/** Con la verificación en dos pasos activa, `code` (TOTP o de recuperación) es obligatorio. */
+export const passkeyRegistrationStartSchema = z.strictObject({
+  password,
+  code: secondFactorCode.optional(),
+});
 export type PasskeyRegistrationStart = z.infer<typeof passkeyRegistrationStartSchema>;
 
 export const PASSKEY_NAME_MAX_LENGTH = 60;

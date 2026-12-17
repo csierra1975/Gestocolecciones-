@@ -24,11 +24,12 @@ function fakeService(overrides: Partial<Record<keyof PasskeysService, unknown>> 
   };
 }
 
-async function setup(service = fakeService()) {
+async function setup(service = fakeService(), twoFactorEnabled = false) {
   const user = userEvent.setup();
   await render(PasskeysPanelComponent, {
     imports: [provideTestingI18n()],
     providers: [{ provide: PasskeysService, useValue: service }],
+    inputs: { twoFactorEnabled },
   });
   await screen.findByRole('heading', { name: 'Passkeys' });
   return { user, service };
@@ -51,9 +52,24 @@ describe('PasskeysPanelComponent', () => {
     await user.type(screen.getByLabelText('Contraseña'), 'mi contraseña');
     await user.click(screen.getByRole('button', { name: 'Crear passkey' }));
 
-    expect(service.add).toHaveBeenCalledWith('mi contraseña', 'Portátil');
+    expect(service.add).toHaveBeenCalledWith('mi contraseña', 'Portátil', undefined);
+    expect(screen.queryByLabelText('Código de la app o de recuperación')).toBeNull();
     expect(await screen.findByText('Portátil')).toBeTruthy();
     expect(screen.getByText(/Passkey añadida/)).toBeTruthy();
+  });
+
+  it('con la verificación en dos pasos activa pide también un código', async () => {
+    const { user, service } = await setup(fakeService(), true);
+    await screen.findByText('Móvil');
+
+    await user.click(screen.getByRole('button', { name: 'Añadir una passkey' }));
+    await user.type(screen.getByLabelText('Contraseña'), 'mi contraseña');
+    await user.click(screen.getByRole('button', { name: 'Crear passkey' }));
+    expect(service.add).not.toHaveBeenCalled();
+
+    await user.type(screen.getByLabelText('Código de la app o de recuperación'), ' 123456 ');
+    await user.click(screen.getByRole('button', { name: 'Crear passkey' }));
+    expect(service.add).toHaveBeenCalledWith('mi contraseña', '', '123456');
   });
 
   it('explica el error si la contraseña no vale', async () => {

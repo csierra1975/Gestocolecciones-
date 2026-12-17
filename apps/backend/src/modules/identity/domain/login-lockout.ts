@@ -11,8 +11,19 @@ export interface LockoutPolicy {
 
 const MINUTE = 60_000;
 
-/** Por cuenta: 5 fallos, después 1, 2, 4, 8 y como máximo 15 minutos. */
+/** Por cuenta desde una misma IP: 5 fallos, después 1, 2, 4, 8 y como máximo 15 minutos. */
 export const ACCOUNT_LOCKOUT: LockoutPolicy = { threshold: 5, baseMs: MINUTE, maxMs: 15 * MINUTE };
+
+/**
+ * Por cuenta sumando todas las IP (fuerza bruta distribuida): más margen, y no se aplica a
+ * las IP desde las que la cuenta ya entró bien. Así nadie puede dejar a otra persona sin
+ * acceso solo con saber su email.
+ */
+export const ACCOUNT_DISTRIBUTED_LOCKOUT: LockoutPolicy = {
+  threshold: 20,
+  baseMs: MINUTE,
+  maxMs: 15 * MINUTE,
+};
 
 /** Por IP: más margen (NAT, oficinas) y hasta una hora. */
 export const IP_LOCKOUT: LockoutPolicy = { threshold: 20, baseMs: MINUTE, maxMs: 60 * MINUTE };

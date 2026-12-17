@@ -54,6 +54,15 @@ export function refreshSessionRepositoryContract(
       expect((await sessions.findByHash('hash-2'))?.familyId).toBe(sessionId(1));
     });
 
+    it('revoca un token solo si sigue vigente (revokeIfActive)', async () => {
+      await sessions.save(start(1));
+
+      expect(await sessions.revokeIfActive(sessionId(1), later, 'rotated')).toBe(true);
+      expect(await sessions.revokeIfActive(sessionId(1), later, 'rotated')).toBe(false);
+      expect(await sessions.revokeIfActive(sessionId(9), later, 'rotated')).toBe(false);
+      expect((await sessions.findByHash('hash-1'))?.wasRotated).toBe(true);
+    });
+
     it('revoca una familia entera sin tocar las demás', async () => {
       const first = start(1);
       const next = first.rotate({

@@ -16,6 +16,15 @@ export class InMemoryRefreshSessionRepository implements RefreshSessionRepositor
     return Promise.resolve(found ? copy(found) : null);
   }
 
+  revokeIfActive(sessionId: string, now: Date, reason: RevocationReason): Promise<boolean> {
+    const session = this.sessions.get(sessionId);
+    if (!session || session.toSnapshot().revokedAt !== null) {
+      return Promise.resolve(false);
+    }
+    session.revoke(now, reason);
+    return Promise.resolve(true);
+  }
+
   revokeFamily(familyId: string, now: Date, reason: RevocationReason): Promise<void> {
     return this.revokeWhere((session) => session.familyId === familyId, now, reason);
   }

@@ -26,7 +26,9 @@ const optionalUrl = z.preprocess(
 /**
  * Proxies de confianza delante de la API (para la IP real del cliente en logs y rate limiting):
  * `false`, `true` (toda la cadena), un número de saltos o una lista de IPs/CIDR separadas por
- * comas. Sin valor: un salto en producción (un balanceador o nginx delante) y ninguno fuera.
+ * comas. Obligatoria en producción: un valor por defecto que no coincida con los proxies reales
+ * deja a todos con la IP del proxy (y un bloqueo por IP los bloquea a todos) o permite falsear
+ * la IP con X-Forwarded-For. Fuera de producción, sin valor, no se confía en ninguno.
  */
 const trustProxy = z
   .string()
@@ -51,7 +53,11 @@ const trustProxy = z
  */
 export const envSchema = z
   .object({
-    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    // Sin valor por defecto: si faltara en un despliegue, arrancaría con los valores de
+    // desarrollo (claves efímeras, clave fija para TOTP) sin avisar.
+    NODE_ENV: z.enum(['development', 'test', 'production'], {
+      error: 'Define NODE_ENV: development, test o production',
+    }),
     HOST: z.string().default('0.0.0.0'),
     PORT: z.coerce.number().int().min(1).max(65535).default(3000),
     LOG_LEVEL: z
@@ -200,6 +206,10 @@ export const envSchema = z
       error: 'S3_ACCESS_KEY_ID y S3_SECRET_ACCESS_KEY van juntas',
     },
   )
+  .refine((env) => env.NODE_ENV !== 'production' || env.TRUST_PROXY !== undefined, {
+    path: ['TRUST_PROXY'],
+    error: 'Obligatoria en producción: número de proxies delante de la API (1 o 2) o sus IPs',
+  })
   .refine((env) => env.NODE_ENV !== 'production' || env.COOKIE_SECURE, {
     path: ['COOKIE_SECURE'],
     error: 'Debe ser true en producción',
@@ -209,7 +219,7 @@ export type AppConfig = z.infer<typeof envSchema>;
 
 /** Valor de `trustProxy` de Fastify según la configuración (ver `TRUST_PROXY`). */
 export function resolveTrustProxy(config: AppConfig): boolean | number | string[] {
-  return config.TRUST_PROXY ?? (config.NODE_ENV === 'production' ? 1 : false);
+  return config.TRUST_PROXY ?? false;
 }
 
 export const APP_CONFIG = Symbol('AppConfig');
