@@ -1,7 +1,11 @@
 import { IMPORT_MAX_ROWS } from '@gestocolecciones/contracts';
 import type { Clock } from '../../../shared-kernel/application/ports/clock.js';
 import type { IdGenerator } from '../../../shared-kernel/application/ports/id-generator.js';
-import { ValidationError, type NotFoundError } from '../../../shared-kernel/domain/domain-error.js';
+import {
+  ConflictError,
+  ValidationError,
+  type NotFoundError,
+} from '../../../shared-kernel/domain/domain-error.js';
 import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
 import { ImportJob } from '../domain/import-job.js';
 import { newRow } from '../domain/import-row.js';
@@ -23,7 +27,8 @@ const fileIssue = (code: string) => new ValidationError([{ path: 'file', code }]
 /**
  * Primer paso de la importación: lee el fichero, convierte cada fila con el esquema de la
  * colección y deja el trabajo identificándose en segundo plano. Las filas con errores se
- * guardan igualmente (no se importarán) para que la persona las vea.
+ * guardan igualmente (no se importarán) para que la persona las vea. Solo una importación
+ * identificándose por persona a la vez, para no agotar el cupo compartido de los proveedores.
  */
 export class StartImport {
   constructor(
@@ -39,9 +44,12 @@ export class StartImport {
 
   async execute(
     command: StartImportCommand,
-  ): Promise<Result<ImportJob, NotFoundError | ValidationError>> {
+  ): Promise<Result<ImportJob, NotFoundError | ValidationError | ConflictError>> {
     const schema = await this.deps.target.schemaFor(command.collectionId, command.userId);
     if (!schema.ok) return schema;
+    if (await this.deps.jobs.hasIdentifying(command.userId)) {
+      return err(new ConflictError('import_in_progress'));
+    }
     if (command.bytes.length === 0) return err(fileIssue('empty_file'));
     const table = this.deps.format.parse(command.bytes, IMPORT_MAX_ROWS + 1);
     if (!table.ok) return table;

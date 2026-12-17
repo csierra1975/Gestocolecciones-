@@ -27,6 +27,7 @@ import { UploadPhoto } from '../application/upload-photo.use-case.js';
 import { ZodValidationPipe } from '../../../shared-kernel/interface/http/zod-validation.pipe.js';
 import { TagPhoto } from '../application/tag-photo.use-case.js';
 import { toPhotoDto } from './photo.mapper.js';
+import { RateLimit } from '../../../shared-kernel/interface/http/rate-limit.js';
 
 const collectionIdPipe = new UuidParamPipe('collection_not_found');
 const itemIdPipe = new UuidParamPipe('item_not_found');
@@ -57,6 +58,7 @@ export class PhotosController {
   }
 
   @Post()
+  @RateLimit({ name: 'photo-upload', by: 'user', limit: 100, windowSeconds: 3600 })
   async upload(
     @CurrentUser() user: AuthenticatedUser,
     @Param('collectionId', collectionIdPipe) collectionId: string,

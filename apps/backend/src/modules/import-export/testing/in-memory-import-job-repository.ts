@@ -27,6 +27,14 @@ export class InMemoryImportJobRepository implements ImportJobRepository {
     return Promise.resolve(props ? ImportJob.restore(structuredClone(props)) : null);
   }
 
+  hasIdentifying(ownerId: string): Promise<boolean> {
+    return Promise.resolve(
+      [...this.jobs.values()].some(
+        (job) => job.ownerId === ownerId && job.status === 'identifying',
+      ),
+    );
+  }
+
   findOwned(collectionId: string, importId: string, ownerId: string): Promise<ImportJob | null> {
     const props = this.jobs.get(importId);
     const owned = props?.collectionId === collectionId && props.ownerId === ownerId;

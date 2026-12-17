@@ -64,6 +64,15 @@ export class DrizzleImportJobRepository implements ImportJobRepository {
     return row ? this.load(row) : null;
   }
 
+  async hasIdentifying(ownerId: string): Promise<boolean> {
+    const [row] = await this.db
+      .select({ id: importJobs.id })
+      .from(importJobs)
+      .where(and(eq(importJobs.ownerId, ownerId), eq(importJobs.status, 'identifying')))
+      .limit(1);
+    return row !== undefined;
+  }
+
   async findOwned(
     collectionId: string,
     importId: string,

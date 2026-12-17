@@ -11,6 +11,7 @@ import {
 import { unwrapOrThrow } from '../../../shared-kernel/interface/http/domain-exception.js';
 import { ZodValidationPipe } from '../../../shared-kernel/interface/http/zod-validation.pipe.js';
 import { ConfirmBarcode, LookupBarcode } from '../application/barcode-use-cases.js';
+import { RateLimit } from '../../../shared-kernel/interface/http/rate-limit.js';
 
 /**
  * Índice propio de códigos de barras (ADR 054): consultar y confirmar. Solo con sesión; confirmar
@@ -29,6 +30,7 @@ export class BarcodesController {
   }
 
   @Put(':barcode')
+  @RateLimit({ name: 'barcode-link', by: 'user', limit: 60, windowSeconds: 3600 })
   async remember(
     @CurrentUser() user: AuthenticatedUser,
     @Param('barcode') barcode: string,

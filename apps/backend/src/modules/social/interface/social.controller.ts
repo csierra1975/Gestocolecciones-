@@ -60,6 +60,7 @@ import {
 import type { TargetKind } from '../domain/comment.js';
 import { isRatingDimension } from '../domain/rating.js';
 import { decodeCommentCursor, encodeCommentCursor } from './comment-cursor.js';
+import { RateLimit } from '../../../shared-kernel/interface/http/rate-limit.js';
 
 type ListQuery = ReturnType<typeof listCommentsQuerySchema.parse>;
 const listQueryPipe = new ZodValidationPipe(listCommentsQuerySchema);
@@ -161,6 +162,7 @@ export class LikesController {
   }
 
   @Put(':kind/:targetId/like')
+  @RateLimit({ name: 'like', by: 'user', limit: 120, windowSeconds: 60 })
   @HttpCode(HttpStatus.NO_CONTENT)
   async add(
     @CurrentUser() user: AuthenticatedUser,
