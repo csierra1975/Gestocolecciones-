@@ -112,6 +112,29 @@ describe('actividad', () => {
     expect(t.entries.all()).toHaveLength(3);
   });
 
+  it('dos altas simultáneas en la misma colección suman las dos a la entrada', async () => {
+    const t = setup();
+    await t.record.onItemAdded(added('i0', ADA, 'c-ada', later(0)));
+    // Las dos leen la entrada antes de que ninguna guarde.
+    const read = t.entries.latestOfActor.bind(t.entries);
+    let pending = 2;
+    let release: () => void = () => undefined;
+    const bothRead = new Promise<void>((resolve) => (release = resolve));
+    t.entries.latestOfActor = async (actorId) => {
+      const found = await read(actorId);
+      if (pending > 0 && --pending === 0) release();
+      await bothRead;
+      return found;
+    };
+    await Promise.all([
+      t.record.onItemAdded(added('i1', ADA, 'c-ada', later(1000))),
+      t.record.onItemAdded(added('i2', ADA, 'c-ada', later(2000))),
+    ]);
+    const stored = t.entries.all();
+    expect(stored).toHaveLength(1);
+    expect(stored[0]?.itemCount).toBe(3);
+  });
+
   it('el portal solo enseña lo público de personas con perfil y pagina', async () => {
     const t = setup();
     await t.record.onCollectionPublished({

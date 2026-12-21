@@ -81,7 +81,7 @@ function toDetails(entry: CatalogEntry, provider: string): GameDetails | null {
     genres: data.genres,
     developers: data.developers,
     publishers: data.publishers,
-    // Las fichas guardadas antes de las etiquetas (ADR 071) solo tienen géneros.
+    // Las fichas guardadas antes de las etiquetas (ADR 073) solo tienen géneros.
     tags: data.tags.length > 0 ? data.tags : data.genres,
   };
 }

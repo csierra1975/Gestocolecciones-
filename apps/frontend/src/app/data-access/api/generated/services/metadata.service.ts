@@ -19,12 +19,15 @@ import { getMovieDetails } from '../fn/metadata/get-movie-details';
 import { GetMovieDetails$Params } from '../fn/metadata/get-movie-details';
 import { identifyGameFromCover } from '../fn/metadata/identify-game-from-cover';
 import { IdentifyGameFromCover$Params } from '../fn/metadata/identify-game-from-cover';
+import { identifyGameFromVoice } from '../fn/metadata/identify-game-from-voice';
+import { IdentifyGameFromVoice$Params } from '../fn/metadata/identify-game-from-voice';
 import { MovieDetails } from '../models/movie-details';
 import { MovieSearchResult } from '../models/movie-search-result';
 import { searchGames } from '../fn/metadata/search-games';
 import { SearchGames$Params } from '../fn/metadata/search-games';
 import { searchMovies } from '../fn/metadata/search-movies';
 import { SearchMovies$Params } from '../fn/metadata/search-movies';
+import { VoiceIdentification } from '../models/voice-identification';
 
 @Injectable({ providedIn: 'root' })
 export class MetadataService extends BaseService {
@@ -215,5 +218,46 @@ export class MetadataService extends BaseService {
   searchGames(params: SearchGames$Params, context?: HttpContext): Observable<GameSearchResult> {
     const resp = this.searchGames$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<GameSearchResult>): GameSearchResult => r.body));
+  }
+
+  /** Path part for operation `identifyGameFromVoice()` */
+  static readonly IdentifyGameFromVoicePath = '/metadata/voice-identifications';
+
+  /**
+   * Identifica un juego por lo que dice la persona (transcripción en el servidor); la grabación no se guarda.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `identifyGameFromVoice()` instead.
+   *
+   * This method sends `application/octet-stream` and handles request body of type `application/octet-stream`.
+   */
+  identifyGameFromVoice$Response(
+    params: IdentifyGameFromVoice$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<VoiceIdentification>> {
+    const obs = identifyGameFromVoice(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Identifica un juego por lo que dice la persona (transcripción en el servidor); la grabación no se guarda.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `identifyGameFromVoice$Response()` instead.
+   *
+   * This method sends `application/octet-stream` and handles request body of type `application/octet-stream`.
+   */
+  identifyGameFromVoice(
+    params: IdentifyGameFromVoice$Params,
+    context?: HttpContext,
+  ): Observable<VoiceIdentification> {
+    const resp = this.identifyGameFromVoice$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<VoiceIdentification>): VoiceIdentification => r.body),
+    );
   }
 }

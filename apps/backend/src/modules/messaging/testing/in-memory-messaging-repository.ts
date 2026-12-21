@@ -29,13 +29,36 @@ export class InMemoryMessagingRepository implements MessagingRepository {
   }
 
   saveWithMessage(conversation: Conversation, message: Message): Promise<void> {
-    this.conversations.set(conversation.id, Conversation.restore(conversation.toProps()));
+    const next = conversation.toProps();
+    const stored = this.conversations.get(conversation.id)?.toProps();
+    const newest = !stored || next.lastMessageAt >= stored.lastMessageAt ? next : stored;
+    this.conversations.set(
+      conversation.id,
+      Conversation.restore({
+        ...next,
+        lastMessageAt: newest.lastMessageAt,
+        lastSenderId: newest.lastSenderId,
+        lastPreview: newest.lastPreview,
+        readAtA: latest(stored?.readAtA ?? null, next.readAtA),
+        readAtB: latest(stored?.readAtB ?? null, next.readAtB),
+      }),
+    );
     this.messages.push(Message.restore(message.toProps()));
     return Promise.resolve();
   }
 
   saveRead(conversation: Conversation): Promise<void> {
-    this.conversations.set(conversation.id, Conversation.restore(conversation.toProps()));
+    const next = conversation.toProps();
+    const stored = this.conversations.get(conversation.id)?.toProps();
+    if (!stored) return Promise.resolve();
+    this.conversations.set(
+      conversation.id,
+      Conversation.restore({
+        ...stored,
+        readAtA: latest(stored.readAtA, next.readAtA),
+        readAtB: latest(stored.readAtB, next.readAtB),
+      }),
+    );
     return Promise.resolve();
   }
 
@@ -83,4 +106,11 @@ export class InMemoryMessagingRepository implements MessagingRepository {
     }
     return Promise.resolve(recipients.size);
   }
+}
+
+/** Como `greatest` de PostgreSQL: la fecha más reciente, ignorando los nulos. */
+function latest(a: Date | null, b: Date | null): Date | null {
+  if (!a) return b;
+  if (!b) return a;
+  return a > b ? a : b;
 }

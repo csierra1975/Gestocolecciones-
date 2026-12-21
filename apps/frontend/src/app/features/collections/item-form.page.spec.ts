@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { provideTestingI18n } from '../../shared/testing/i18n.testing';
+import { stubMicrophone } from '../../shared/testing/media-recorder.testing';
 import {
   aCollection,
   anItem,
@@ -375,6 +376,92 @@ describe('ItemFormPage', () => {
         expect(
           await screen.findByText(/Has llegado al máximo de fotos de portada por hoy/),
         ).toBeTruthy();
+      });
+    });
+
+    describe('por voz', () => {
+      const VOICE_URL = `${API}/metadata/voice-identifications`;
+
+      afterEach(() => {
+        vi.unstubAllGlobals();
+        vi.restoreAllMocks();
+      });
+
+      /** Dicta el juego con el micrófono simulado y responde lo que entendió el servidor. */
+      async function dictate(response: object, init?: { status: number; statusText: string }) {
+        const { recording } = stubMicrophone();
+        const ctx = await setup();
+        const user = userEvent.setup();
+        // Dos segundos de grabación, sin esperar de verdad.
+        const now = vi.spyOn(Date, 'now').mockReturnValue(10_000);
+        await user.click(await screen.findByRole('button', { name: 'Dictar el juego' }));
+        now.mockReturnValue(12_000);
+        await user.click(await screen.findByRole('button', { name: 'Terminar' }));
+        now.mockRestore();
+        const request = await vi.waitFor(() => ctx.http.expectOne(VOICE_URL));
+        expect(request.request.method).toBe('POST');
+        // La grabación que se envía es la que salió del micrófono.
+        expect(request.request.body).toBeInstanceOf(Blob);
+        expect((request.request.body as Blob).size).toBe(recording.size);
+        request.flush(response, init);
+        return { user, ...ctx };
+      }
+
+      const HEARD = {
+        transcript: 'Tengo el Shadow of the Colossus de la Play 2 precintado, edición limitada',
+        query: 'Shadow of the Colossus',
+        platformId: PS2,
+        releaseYear: 2005,
+        copy: { format: 'physical', completeness: 'sealed', edition: 'Limitada' },
+        provider: 'igdb',
+        source: 'provider',
+        items: [SHADOW],
+      };
+
+      it('entiende el juego, enseña lo entendido y precarga los datos de la copia', async () => {
+        const { user, http } = await dictate(HEARD);
+
+        expect(await screen.findByText(`Hemos entendido: «${HEARD.transcript}».`)).toBeTruthy();
+        expect(
+          screen.getByText(
+            'Lo que has dicho de tu copia: PlayStation 2 · de 2005 · edición Limitada · Precintado · Físico. Lo rellenaremos al elegir el juego.',
+          ),
+        ).toBeTruthy();
+        await user.click(
+          await screen.findByRole('button', { name: 'Usar este juego: Shadow of the Colossus' }),
+        );
+        http.expectOne(DETAILS_URL).flush(SHADOW_DETAILS);
+        await screen.findByText(/Juego elegido: Shadow of the Colossus/);
+        await choose(/Estado general/, 'Muy bueno');
+        await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+        const created = http.expectOne(`${API}/collections/${COLLECTION_ID}/items`);
+        expect(created.request.body).toMatchObject({
+          title: 'Shadow of the Colossus',
+          attributes: {
+            platform: PS2,
+            format: 'physical',
+            completeness: 'sealed',
+            edition: 'Limitada',
+          },
+          metadata: { provider: 'igdb', externalId: '1001' },
+        });
+      });
+
+      it('si no entiende el título lo dice y deja buscar a mano', async () => {
+        await dictate({ ...HEARD, query: null, items: [], provider: null, source: null });
+
+        expect(await screen.findByText(/No hemos entendido el título/)).toBeTruthy();
+        expect(screen.getByRole('searchbox', { name: 'Título del juego' })).toBeTruthy();
+      });
+
+      it('avisa si la búsqueda por voz no está disponible', async () => {
+        await dictate(problem(503, 'voice.not_configured'), {
+          status: 503,
+          statusText: 'Service Unavailable',
+        });
+
+        expect(await screen.findByText(/La búsqueda por voz no está disponible/)).toBeTruthy();
       });
     });
 

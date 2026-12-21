@@ -330,6 +330,42 @@ describe('confirmar y completar', () => {
     expect((await f.trades.findById(tradeId))?.status).toBe('accepted');
   });
 
+  it('si la segunda entrega falla, el primer original vuelve a estar en propiedad', async () => {
+    const f = fixture();
+    const tradeId = await accepted(f);
+    await f.confirm.execute({ userId: ADA, tradeId });
+    const release = f.inventory.release.bind(f.inventory);
+    f.inventory.release = async (itemId, ownerId) => {
+      // Bob entrega su ítem por otro lado justo antes de la segunda entrega.
+      if (itemId === 'bob-1') await release('bob-1', BOB);
+      return release(itemId, ownerId);
+    };
+    expect(code(await f.confirm.execute({ userId: BOB, tradeId }))).toBe('trade_item_unavailable');
+    expect(f.inventory.items.get('ada-1')?.status).toBe('owned');
+    expect(f.inventory.discarded).toEqual(f.inventory.copies);
+    expect((await f.trades.findById(tradeId))?.status).toBe('accepted');
+  });
+
+  it('si alguien cancela mientras se completa, se deshace todo y los originales siguen en propiedad', async () => {
+    const f = fixture();
+    const tradeId = await accepted(f);
+    await f.confirm.execute({ userId: ADA, tradeId });
+    const release = f.inventory.release.bind(f.inventory);
+    let cancelled = false;
+    f.inventory.release = async (itemId, ownerId) => {
+      if (!cancelled) {
+        cancelled = true;
+        await f.cancel.execute({ userId: ADA, tradeId });
+      }
+      return release(itemId, ownerId);
+    };
+    expect(code(await f.confirm.execute({ userId: BOB, tradeId }))).toBe('trade_version_conflict');
+    expect(f.inventory.items.get('ada-1')?.status).toBe('owned');
+    expect(f.inventory.items.get('bob-1')?.status).toBe('owned');
+    expect(f.inventory.discarded).toEqual(f.inventory.copies);
+    expect((await f.trades.findById(tradeId))?.status).toBe('cancelled');
+  });
+
   it('desde propuesta no se confirma', async () => {
     const f = fixture();
     const tradeId = await proposed(f);

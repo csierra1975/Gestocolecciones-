@@ -163,6 +163,19 @@ export class Item {
     });
   }
 
+  /**
+   * Deshace `markTraded`: el intercambio no llegó a completarse (p. ej. se canceló a la vez) y
+   * el ítem vuelve a estar en propiedad.
+   */
+  returnFromTrade(now: Date): Item {
+    return new Item({
+      ...this.props,
+      status: 'owned',
+      version: this.props.version + 1,
+      updatedAt: now,
+    });
+  }
+
   /** Eventos pendientes de publicar; se vacían al leerlos. */
   pullEvents(): DomainEvent[] {
     return this.events.splice(0);

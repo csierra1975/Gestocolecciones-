@@ -27,7 +27,7 @@ export interface GameSearchResult {
  * alguien ya dio de alta) y, si ahí no hay nada, en los proveedores de metadatos (en cadena),
  * para no gastar su cuota en juegos que ya conocemos (ADR 069). La persona puede pedir que se
  * busque fuera si lo que tenemos no es lo que buscaba. Con etiquetas, solo quedan los juegos
- * que las tienen todas (ADR 071): se pide un margen de candidatos y se filtra aquí.
+ * que las tienen todas (ADR 073): se pide un margen de candidatos y se filtra aquí.
  */
 export class SearchGames {
   constructor(

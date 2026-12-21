@@ -18,6 +18,7 @@ export {
   CopyItemToCollection,
   FindTradableItem,
   ReleaseTradedItem,
+  RestoreTradedItem,
   type TradableItem,
 } from './application/trade-items.use-cases.js';
 // Caso de uso que achievements usa para los logros de catalogar.

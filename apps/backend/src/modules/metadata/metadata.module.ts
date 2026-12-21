@@ -38,6 +38,11 @@ import type { MovieQuery } from './domain/movie-query.js';
 import { CatalogLocalMovies } from './infrastructure/catalog/catalog-local-movies.js';
 import { TMDB_HOSTS, TmdbMovieProvider } from './infrastructure/tmdb/tmdb-movie-provider.js';
 import { IdentifyGameFromCover } from './application/identify-game-from-cover.use-case.js';
+import { IdentifyGameFromVoice } from './application/identify-game-from-voice.use-case.js';
+import {
+  SPEECH_TRANSCRIBER,
+  type SpeechTranscriber,
+} from './application/ports/speech-transcriber.js';
 import {
   LOCAL_GAME_CATALOG,
   type LocalGameCatalog,
@@ -69,6 +74,10 @@ import { IGDB_HOSTS, IgdbMetadataProvider } from './infrastructure/igdb/igdb-met
 import { TwitchAppToken } from './infrastructure/igdb/twitch-app-token.js';
 import { CatalogLocalGames } from './infrastructure/catalog/catalog-local-games.js';
 import { TesseractTextRecognizer } from './infrastructure/ocr/tesseract-text-recognizer.js';
+import {
+  OpenAiCompatibleSpeechTranscriber,
+  UnconfiguredSpeechTranscriber,
+} from './infrastructure/speech/openai-compatible-speech-transcriber.js';
 import { CatalogRefreshScheduler } from './infrastructure/jobs/catalog-refresh-scheduler.js';
 import { CachedMetadataProvider } from './infrastructure/resilience/cached-metadata-provider.js';
 import { CircuitBreakerMetadataProvider } from './infrastructure/resilience/circuit-breaker-metadata-provider.js';
@@ -317,6 +326,38 @@ function resilient<
           platforms,
           limiter,
           scansPerDay: config.COVER_SCANS_PER_DAY,
+        }),
+    },
+    {
+      provide: SPEECH_TRANSCRIBER,
+      inject: [APP_CONFIG],
+      useFactory: (config: AppConfig): SpeechTranscriber =>
+        config.SPEECH_API_URL
+          ? new OpenAiCompatibleSpeechTranscriber(fetch, {
+              baseUrl: config.SPEECH_API_URL,
+              apiKey: config.SPEECH_API_KEY,
+              model: config.SPEECH_MODEL,
+              language: config.SPEECH_LANGUAGE,
+              timeoutMs: config.SPEECH_TIMEOUT_MS,
+            })
+          : new UnconfiguredSpeechTranscriber(),
+    },
+    {
+      provide: IdentifyGameFromVoice,
+      inject: [SPEECH_TRANSCRIBER, SearchGames, PLATFORM_SLUGS, RATE_LIMITER, APP_CONFIG],
+      useFactory: (
+        transcriber: SpeechTranscriber,
+        searchGames: SearchGames,
+        platforms: PlatformSlugs,
+        limiter: RateLimiter,
+        config: AppConfig,
+      ) =>
+        new IdentifyGameFromVoice({
+          transcriber,
+          searchGames,
+          platforms,
+          limiter,
+          notesPerDay: config.VOICE_NOTES_PER_DAY,
         }),
     },
     {

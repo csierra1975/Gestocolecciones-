@@ -1,4 +1,4 @@
-# 071. Etiquetas de IGDB para distinguir juegos con el mismo nombre
+# 073. Etiquetas de IGDB para distinguir juegos con el mismo nombre
 
 - Estado: Aceptada
 - Fecha: 2026-12-21

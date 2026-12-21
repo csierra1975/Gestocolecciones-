@@ -242,7 +242,7 @@ describe('passkeys', () => {
     ['sin verificar el email', aUser().withId('u1')],
   ])('una cuenta %s no entra con passkey', async (_, builder) => {
     await register();
-    await f.users.save(builder.withEmail('ada@example.com').build());
+    f.users.replace(builder.withEmail('ada@example.com').build());
 
     const result = await login();
 

@@ -45,12 +45,15 @@ export class DrizzleMessagingRepository implements MessagingRepository {
         .values({ ...c })
         .onConflictDoUpdate({
           target: conversations.id,
+          // Dos mensajes a la vez, o un mensaje mientras la otra persona lee: los datos solo
+          // avanzan. El último mensaje es el más reciente (no el último en guardarse) y una
+          // marca de lectura nunca vuelve atrás con el valor viejo que traía la otra petición.
           set: {
-            lastMessageAt: c.lastMessageAt,
-            lastSenderId: c.lastSenderId,
-            lastPreview: c.lastPreview,
-            readAtA: c.readAtA,
-            readAtB: c.readAtB,
+            lastMessageAt: sql`greatest(${conversations.lastMessageAt}, excluded.last_message_at)`,
+            lastSenderId: sql`case when excluded.last_message_at >= ${conversations.lastMessageAt} then excluded.last_sender_id else ${conversations.lastSenderId} end`,
+            lastPreview: sql`case when excluded.last_message_at >= ${conversations.lastMessageAt} then excluded.last_preview else ${conversations.lastPreview} end`,
+            readAtA: sql`greatest(${conversations.readAtA}, excluded.read_at_a)`,
+            readAtB: sql`greatest(${conversations.readAtB}, excluded.read_at_b)`,
           },
         });
       await tx.insert(messages).values({ ...m });
@@ -61,7 +64,12 @@ export class DrizzleMessagingRepository implements MessagingRepository {
     const c = conversation.toProps();
     await this.db
       .update(conversations)
-      .set({ readAtA: c.readAtA, readAtB: c.readAtB })
+      // `greatest` ignora los nulos: la marca de lectura solo avanza, así que leer no deshace
+      // la marca que dejó a la vez un mensaje nuevo de la otra persona.
+      .set({
+        readAtA: sql`greatest(${conversations.readAtA}, ${c.readAtA})`,
+        readAtB: sql`greatest(${conversations.readAtB}, ${c.readAtB})`,
+      })
       .where(eq(conversations.id, c.id));
   }
 

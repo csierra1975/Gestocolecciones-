@@ -40,6 +40,7 @@ import {
   METADATA_PROVIDER_CHAIN,
   MetadataProviderChain,
   MOVIE_METADATA_PROVIDER,
+  SPEECH_TRANSCRIBER,
   TEXT_RECOGNIZER,
 } from '../../src/modules/metadata/index.js';
 import { PHOTO_REPOSITORY, PHOTO_STORAGE } from '../../src/modules/media/index.js';
@@ -124,6 +125,7 @@ import { InMemoryPhotoRepository } from '../../src/modules/media/testing/in-memo
 import { InMemoryPhotoStorage } from '../../src/modules/media/testing/in-memory-photo-storage.js';
 import { FakeMetadataProvider } from '../../src/modules/metadata/testing/fake-metadata-provider.js';
 import { FakeMovieProvider } from '../../src/modules/metadata/testing/fake-movie-provider.js';
+import { FakeSpeechTranscriber } from '../../src/modules/metadata/testing/fake-speech-transcriber.js';
 import { FakeTextRecognizer } from '../../src/modules/metadata/testing/fake-text-recognizer.js';
 import { FakeHealthIndicator } from '../../src/modules/health/testing/fake-health-indicator.js';
 import { FakeAccountMailer } from '../../src/modules/identity/testing/fake-account-mailer.js';
@@ -183,6 +185,7 @@ export interface TestApp {
   readonly movies: FakeMovieProvider;
   /** OCR de la identificación por portada: «lee» las líneas que se le configuren. */
   readonly ocr: FakeTextRecognizer;
+  readonly speech: FakeSpeechTranscriber;
   readonly catalogEntries: InMemoryCatalogEntryRepository;
   readonly photos: InMemoryPhotoRepository;
   readonly photoStorage: InMemoryPhotoStorage;
@@ -244,6 +247,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   const rawg = new FakeMetadataProvider(undefined, 'rawg');
   const movies = new FakeMovieProvider(undefined, 'tmdb');
   const ocr = new FakeTextRecognizer();
+  const speech = new FakeSpeechTranscriber();
   const catalogEntries = new InMemoryCatalogEntryRepository();
   const photos = new InMemoryPhotoRepository();
   const photoStorage = new InMemoryPhotoStorage();
@@ -310,6 +314,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(movies)
     .overrideProvider(TEXT_RECOGNIZER)
     .useValue(ocr)
+    .overrideProvider(SPEECH_TRANSCRIBER)
+    .useValue(speech)
     .overrideProvider(PHOTO_REPOSITORY)
     .useValue(photos)
     .overrideProvider(PHOTO_STORAGE)
@@ -417,6 +423,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     rawg,
     movies,
     ocr,
+    speech,
     catalogEntries,
     photos,
     photoStorage,

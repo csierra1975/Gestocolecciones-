@@ -26,12 +26,15 @@ export class DrizzleActivityRepository implements ActivityRepository {
     await this.db.insert(activityEntries).values(toRow(entry));
   }
 
-  async update(entry: ActivityEntry): Promise<void> {
+  async update(entry: ActivityEntry): Promise<boolean> {
     const { id, itemIds, itemCount, occurredAt } = toRow(entry);
-    await this.db
+    // Bloqueo optimista con el recuento: cada absorción suma exactamente uno.
+    const updated = await this.db
       .update(activityEntries)
       .set({ itemIds, itemCount, occurredAt })
-      .where(eq(activityEntries.id, id));
+      .where(and(eq(activityEntries.id, id), eq(activityEntries.itemCount, itemCount - 1)))
+      .returning({ id: activityEntries.id });
+    return updated.length === 1;
   }
 
   async page(request: ActivityPageRequest): Promise<ActivityPage> {

@@ -1,5 +1,8 @@
 import { z } from 'zod';
-import { COVER_SCANS_PER_DAY_DEFAULT } from '@gestocolecciones/contracts';
+import {
+  COVER_SCANS_PER_DAY_DEFAULT,
+  VOICE_NOTES_PER_DAY_DEFAULT,
+} from '@gestocolecciones/contracts';
 
 const csv = z
   .string()
@@ -129,6 +132,27 @@ export const envSchema = z
       .max(500)
       .default(COVER_SCANS_PER_DAY_DEFAULT),
     COVER_OCR_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(60_000).default(15_000),
+    // Alta por voz (ADR 072): un servicio compatible con la API de transcripción de OpenAI.
+    // SPEECH_API_URL es su base (`http://speaches:8000/v1` para un Whisper propio,
+    // `https://api.openai.com/v1`, `https://api.groq.com/openai/v1`); sin ella, el alta por voz
+    // queda desactivada. SPEECH_API_KEY solo hace falta en los servicios externos.
+    SPEECH_API_URL: z.preprocess(
+      (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+      z.url({ protocol: /^https?$/ }).optional(),
+    ),
+    SPEECH_API_KEY: optionalSecret,
+    SPEECH_MODEL: z.string().trim().min(1).max(100).default('whisper-1'),
+    SPEECH_LANGUAGE: z
+      .string()
+      .regex(/^[a-z]{2}$/)
+      .default('es'),
+    SPEECH_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(120_000).default(20_000),
+    VOICE_NOTES_PER_DAY: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(500)
+      .default(VOICE_NOTES_PER_DAY_DEFAULT),
     // Refresco en segundo plano de las fichas del catálogo (BullMQ sobre REDIS_URL). Solo se
     // activa si hay proveedor configurado. Cada pasada pide como mucho BATCH_SIZE fichas.
     METADATA_REFRESH_ENABLED: z.stringbool().default(true),
@@ -220,7 +244,17 @@ export const envSchema = z
   .refine((env) => env.NODE_ENV !== 'production' || env.COOKIE_SECURE, {
     path: ['COOKIE_SECURE'],
     error: 'Debe ser true en producción',
-  });
+  })
+  .refine(
+    (env) =>
+      env.SPEECH_API_KEY === undefined ||
+      env.SPEECH_API_URL === undefined ||
+      env.SPEECH_API_URL.startsWith('https://'),
+    {
+      path: ['SPEECH_API_URL'],
+      error: 'Con SPEECH_API_KEY la URL debe ser https: la clave no puede viajar en claro',
+    },
+  );
 
 export type AppConfig = z.infer<typeof envSchema>;
 

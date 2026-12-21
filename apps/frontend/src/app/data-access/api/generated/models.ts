@@ -126,6 +126,7 @@ export type { UpdateItemRequest } from './models/update-item-request';
 export type { UpdateNotificationPreferencesRequest } from './models/update-notification-preferences-request';
 export type { UpdateProfileRequest } from './models/update-profile-request';
 export type { VerifyEmailRequest } from './models/verify-email-request';
+export type { VoiceIdentification } from './models/voice-identification';
 export type { VoteChallengeRequest } from './models/vote-challenge-request';
 export type { Wish } from './models/wish';
 export type { WishList } from './models/wish-list';
