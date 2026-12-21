@@ -1,5 +1,8 @@
-import type { LocalGameCatalog } from '../application/ports/local-game-catalog.js';
-import type { GameCandidate, GameDetails } from '../domain/game-metadata.js';
+import type {
+  LocalGameCandidate,
+  LocalGameCatalog,
+} from '../application/ports/local-game-catalog.js';
+import type { GameDetails } from '../domain/game-metadata.js';
 
 /**
  * Catálogo local en memoria: busca por título exacto (sin mayúsculas) y por referencia.
@@ -7,10 +10,12 @@ import type { GameCandidate, GameDetails } from '../domain/game-metadata.js';
  */
 export class FakeLocalGameCatalog implements LocalGameCatalog {
   readonly calls: string[] = [];
+  /** Ids de los juegos con la ficha antigua, de la que solo se conocen los géneros. */
+  readonly untagged = new Set<string>();
 
   constructor(public games: readonly GameDetails[] = []) {}
 
-  search(title: string, platformId: string | null, limit: number): Promise<GameCandidate[]> {
+  search(title: string, platformId: string | null, limit: number): Promise<LocalGameCandidate[]> {
     this.calls.push(`search:${title}`);
     const found = this.games
       .filter((game) => game.title.toLowerCase() === title.toLowerCase())
@@ -35,6 +40,7 @@ export class FakeLocalGameCatalog implements LocalGameCatalog {
           coverUrl,
           sourceUrl,
           tags,
+          tagsComplete: !this.untagged.has(externalId),
         }),
       );
     return Promise.resolve(found);
