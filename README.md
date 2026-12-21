@@ -65,6 +65,8 @@ npm run dev:frontend                       # http://localhost:4200
 
 La primera vez, `infra:up` tarda varios minutos: construye la imagen de Whisper para el alta por voz, con el modelo dentro ([ADR 077](docs/adr/077-whisper-incluido-en-el-compose.md)). Si no la necesitas, pon `WHISPER_REPLICAS=0` en `.env`. Si ya tenías un `apps/backend/.env`, añádele `SPEECH_API_URL` y `SPEECH_MODEL` de `.env.example`.
 
+`dev:backend` y `dev:frontend` compilan `packages/contracts` antes de arrancar y lo recompilan cada vez que cambia: backend y frontend leen su versión compilada (`dist`, que no está en git), no `src`. Si tras un `git pull` ves `'@gestocolecciones/contracts' has no exported member…` al usar otro comando (por ejemplo, `start:dev` dentro de `apps/backend`), ejecuta `npm run build:contracts` en la raíz. Si el `pull` trae dependencias nuevas, ejecuta antes `npm install`.
+
 El frontend redirige `/api` al backend con el proxy de `ng serve` (`apps/frontend/proxy.conf.json`).
 
 La configuración del backend se valida con Zod al arrancar: si falta una variable obligatoria, la app no arranca y dice cuál. Todas las variables están documentadas en [`apps/backend/.env.example`](apps/backend/.env.example).
