@@ -146,9 +146,7 @@ describe('Acuerdos (e2e)', () => {
     });
     expect(status.statusCode).toBe(409);
     const collection = await api('DELETE', `/collections/${adaCollection}`, ada);
-    expect(problemDetailsSchema.parse(collection.json()).code).toBe(
-      'collection_has_locked_items',
-    );
+    expect(problemDetailsSchema.parse(collection.json()).code).toBe('collection_has_locked_items');
     expect((await sale(ada, { counterpartyHandle: 'cat' })).statusCode).toBe(400);
     const lent = await api('POST', '/me/loans', ada, { itemId: adaItem, borrower: 'Marta' });
     expect(lent.statusCode).toBe(404);

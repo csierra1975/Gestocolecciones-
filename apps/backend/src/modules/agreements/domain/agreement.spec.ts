@@ -62,9 +62,9 @@ describe('Agreement', () => {
   it('valida la forma de una venta', () => {
     expect(codes(sale({ price: undefined }))).toContain('price:required');
     expect(codes(sale({ proposerItems: [] }))).toContain('givenItemIds:required');
-    expect(
-      codes(sale({ counterpartyItems: [{ itemId: 'bob-1', title: 'Okami' }] })),
-    ).toContain('receivedItemIds:sale_one_side');
+    expect(codes(sale({ counterpartyItems: [{ itemId: 'bob-1', title: 'Okami' }] }))).toContain(
+      'receivedItemIds:sale_one_side',
+    );
     expect(codes(sale({ pricePaidBy: 'proposer' }))).toContain('pricePaidBy:invalid_value');
     expect(codes(sale({ price: { amountMinor: 0, currency: 'EUR' } }))).toContain(
       'price.amountMinor:invalid_amount',
@@ -99,12 +99,8 @@ describe('Agreement', () => {
   it('valida el envío, los textos y las partes', () => {
     expect(codes(sale({ delivery: 'in_person' }))).toContain('shippingCost:not_applicable');
     expect(codes(sale({ shippingPaidBy: undefined }))).toContain('shippingPaidBy:required');
-    expect(codes(sale({ terms: 'Mira www.estafa.example' }))).toContain(
-      'terms:links_not_allowed',
-    );
-    expect(codes(sale({ shippingDetails: 'x'.repeat(501) }))).toContain(
-      'shippingDetails:too_long',
-    );
+    expect(codes(sale({ terms: 'Mira www.estafa.example' }))).toContain('terms:links_not_allowed');
+    expect(codes(sale({ shippingDetails: 'x'.repeat(501) }))).toContain('shippingDetails:too_long');
     expect(codes(sale({ counterpartyId: ADA }))).toContain('counterpartyHandle:self_agreement');
     expect(
       codes(
@@ -115,7 +111,11 @@ describe('Agreement', () => {
         }),
       ),
     ).toContain('givenItemIds:duplicate');
-    const inPerson = sale({ delivery: 'in_person', shippingCost: undefined, shippingPaidBy: undefined });
+    const inPerson = sale({
+      delivery: 'in_person',
+      shippingCost: undefined,
+      shippingPaidBy: undefined,
+    });
     expect(inPerson.ok && inPerson.value.toProps().shippingCost).toBeNull();
   });
 

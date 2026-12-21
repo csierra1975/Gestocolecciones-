@@ -79,12 +79,8 @@
           "name": "account_tokens_user_id_users_id_fk",
           "tableFrom": "account_tokens",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -94,9 +90,7 @@
         "account_tokens_token_hash_unique": {
           "name": "account_tokens_token_hash_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token_hash"
-          ]
+          "columns": ["token_hash"]
         }
       },
       "policies": {},
@@ -210,12 +204,8 @@
           "name": "refresh_tokens_user_id_users_id_fk",
           "tableFrom": "refresh_tokens",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -225,9 +215,7 @@
         "refresh_tokens_token_hash_unique": {
           "name": "refresh_tokens_token_hash_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token_hash"
-          ]
+          "columns": ["token_hash"]
         }
       },
       "policies": {},
@@ -327,12 +315,8 @@
           "name": "user_passkeys_user_id_users_id_fk",
           "tableFrom": "user_passkeys",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -342,9 +326,7 @@
         "user_passkeys_credential_id_unique": {
           "name": "user_passkeys_credential_id_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "credential_id"
-          ]
+          "columns": ["credential_id"]
         }
       },
       "policies": {},
@@ -391,12 +373,8 @@
           "name": "user_recovery_codes_user_id_users_id_fk",
           "tableFrom": "user_recovery_codes",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -404,10 +382,7 @@
       "compositePrimaryKeys": {
         "user_recovery_codes_user_id_code_hash_pk": {
           "name": "user_recovery_codes_user_id_code_hash_pk",
-          "columns": [
-            "user_id",
-            "code_hash"
-          ]
+          "columns": ["user_id", "code_hash"]
         }
       },
       "uniqueConstraints": {},
@@ -456,12 +431,8 @@
           "name": "user_totp_factors_user_id_users_id_fk",
           "tableFrom": "user_totp_factors",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -541,9 +512,7 @@
         "users_email_unique": {
           "name": "users_email_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "email"
-          ]
+          "columns": ["email"]
         }
       },
       "policies": {},
@@ -995,12 +964,8 @@
           "name": "items_collection_id_collections_id_fk",
           "tableFrom": "items",
           "tableTo": "collections",
-          "columnsFrom": [
-            "collection_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["collection_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1152,12 +1117,8 @@
           "name": "external_references_catalog_entry_id_catalog_entries_id_fk",
           "tableFrom": "external_references",
           "tableTo": "catalog_entries",
-          "columnsFrom": [
-            "catalog_entry_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["catalog_entry_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1165,20 +1126,14 @@
       "compositePrimaryKeys": {
         "external_references_pk": {
           "name": "external_references_pk",
-          "columns": [
-            "catalog_entry_id",
-            "provider"
-          ]
+          "columns": ["catalog_entry_id", "provider"]
         }
       },
       "uniqueConstraints": {
         "external_references_provider_external_unique": {
           "name": "external_references_provider_external_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "provider",
-            "external_id"
-          ]
+          "columns": ["provider", "external_id"]
         }
       },
       "policies": {},
@@ -1214,12 +1169,8 @@
           "name": "platform_external_refs_platform_id_platforms_id_fk",
           "tableFrom": "platform_external_refs",
           "tableTo": "platforms",
-          "columnsFrom": [
-            "platform_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["platform_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1227,20 +1178,14 @@
       "compositePrimaryKeys": {
         "platform_external_refs_pk": {
           "name": "platform_external_refs_pk",
-          "columns": [
-            "platform_id",
-            "provider"
-          ]
+          "columns": ["platform_id", "provider"]
         }
       },
       "uniqueConstraints": {
         "platform_external_refs_provider_external_unique": {
           "name": "platform_external_refs_provider_external_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "provider",
-            "external_id"
-          ]
+          "columns": ["provider", "external_id"]
         }
       },
       "policies": {},
@@ -1295,9 +1240,7 @@
         "platforms_slug_unique": {
           "name": "platforms_slug_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "slug"
-          ]
+          "columns": ["slug"]
         }
       },
       "policies": {},
@@ -1432,9 +1375,7 @@
         "item_photos_storage_key_unique": {
           "name": "item_photos_storage_key_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "storage_key"
-          ]
+          "columns": ["storage_key"]
         }
       },
       "policies": {},
@@ -1518,12 +1459,8 @@
           "name": "export_files_export_id_export_jobs_id_fk",
           "tableFrom": "export_files",
           "tableTo": "export_jobs",
-          "columnsFrom": [
-            "export_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["export_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1818,12 +1755,8 @@
           "name": "import_rows_import_id_import_jobs_id_fk",
           "tableFrom": "import_rows",
           "tableTo": "import_jobs",
-          "columnsFrom": [
-            "import_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["import_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1831,10 +1764,7 @@
       "compositePrimaryKeys": {
         "import_rows_import_id_line_pk": {
           "name": "import_rows_import_id_line_pk",
-          "columns": [
-            "import_id",
-            "line"
-          ]
+          "columns": ["import_id", "line"]
         }
       },
       "uniqueConstraints": {},
@@ -1914,12 +1844,8 @@
           "name": "follows_follower_id_profiles_user_id_fk",
           "tableFrom": "follows",
           "tableTo": "profiles",
-          "columnsFrom": [
-            "follower_id"
-          ],
-          "columnsTo": [
-            "user_id"
-          ],
+          "columnsFrom": ["follower_id"],
+          "columnsTo": ["user_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1927,12 +1853,8 @@
           "name": "follows_followee_id_profiles_user_id_fk",
           "tableFrom": "follows",
           "tableTo": "profiles",
-          "columnsFrom": [
-            "followee_id"
-          ],
-          "columnsTo": [
-            "user_id"
-          ],
+          "columnsFrom": ["followee_id"],
+          "columnsTo": ["user_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1940,10 +1862,7 @@
       "compositePrimaryKeys": {
         "follows_follower_id_followee_id_pk": {
           "name": "follows_follower_id_followee_id_pk",
-          "columns": [
-            "follower_id",
-            "followee_id"
-          ]
+          "columns": ["follower_id", "followee_id"]
         }
       },
       "uniqueConstraints": {},
@@ -2010,9 +1929,7 @@
         "profiles_handle_unique": {
           "name": "profiles_handle_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "handle"
-          ]
+          "columns": ["handle"]
         }
       },
       "policies": {},
@@ -2272,11 +2189,7 @@
       "compositePrimaryKeys": {
         "likes_user_id_target_kind_target_id_pk": {
           "name": "likes_user_id_target_kind_target_id_pk",
-          "columns": [
-            "user_id",
-            "target_kind",
-            "target_id"
-          ]
+          "columns": ["user_id", "target_kind", "target_id"]
         }
       },
       "uniqueConstraints": {},
@@ -2369,12 +2282,7 @@
       "compositePrimaryKeys": {
         "ratings_user_id_target_kind_target_id_dimension_pk": {
           "name": "ratings_user_id_target_kind_target_id_dimension_pk",
-          "columns": [
-            "user_id",
-            "target_kind",
-            "target_id",
-            "dimension"
-          ]
+          "columns": ["user_id", "target_kind", "target_id", "dimension"]
         }
       },
       "uniqueConstraints": {},
@@ -2510,10 +2418,7 @@
         "notifications_event_recipient_unique": {
           "name": "notifications_event_recipient_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "outbox_event_id",
-            "recipient_id"
-          ]
+          "columns": ["outbox_event_id", "recipient_id"]
         }
       },
       "policies": {},
@@ -2725,10 +2630,7 @@
         "conversations_pair_unique": {
           "name": "conversations_pair_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "user_a",
-            "user_b"
-          ]
+          "columns": ["user_a", "user_b"]
         }
       },
       "policies": {},
@@ -2830,12 +2732,8 @@
           "name": "messages_conversation_id_conversations_id_fk",
           "tableFrom": "messages",
           "tableTo": "conversations",
-          "columnsFrom": [
-            "conversation_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["conversation_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2917,10 +2815,7 @@
       "compositePrimaryKeys": {
         "blocks_blocker_id_blocked_id_pk": {
           "name": "blocks_blocker_id_blocked_id_pk",
-          "columns": [
-            "blocker_id",
-            "blocked_id"
-          ]
+          "columns": ["blocker_id", "blocked_id"]
         }
       },
       "uniqueConstraints": {},
@@ -2996,12 +2891,8 @@
           "name": "moderation_audit_report_id_reports_id_fk",
           "tableFrom": "moderation_audit",
           "tableTo": "reports",
-          "columnsFrom": [
-            "report_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["report_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -3257,12 +3148,8 @@
           "name": "trade_reviews_trade_id_trades_id_fk",
           "tableFrom": "trade_reviews",
           "tableTo": "trades",
-          "columnsFrom": [
-            "trade_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["trade_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3270,10 +3157,7 @@
       "compositePrimaryKeys": {
         "trade_reviews_trade_id_reviewer_id_pk": {
           "name": "trade_reviews_trade_id_reviewer_id_pk",
-          "columns": [
-            "trade_id",
-            "reviewer_id"
-          ]
+          "columns": ["trade_id", "reviewer_id"]
         }
       },
       "uniqueConstraints": {},
@@ -3765,12 +3649,8 @@
           "name": "news_items_source_id_news_sources_id_fk",
           "tableFrom": "news_items",
           "tableTo": "news_sources",
-          "columnsFrom": [
-            "source_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["source_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3780,10 +3660,7 @@
         "news_items_source_guid_unique": {
           "name": "news_items_source_guid_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "source_id",
-            "guid"
-          ]
+          "columns": ["source_id", "guid"]
         }
       },
       "policies": {},
@@ -3844,9 +3721,7 @@
         "news_sources_url_unique": {
           "name": "news_sources_url_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "url"
-          ]
+          "columns": ["url"]
         }
       },
       "policies": {},
@@ -4229,10 +4104,7 @@
       "compositePrimaryKeys": {
         "achievements_user_id_code_pk": {
           "name": "achievements_user_id_code_pk",
-          "columns": [
-            "user_id",
-            "code"
-          ]
+          "columns": ["user_id", "code"]
         }
       },
       "uniqueConstraints": {},
@@ -4359,12 +4231,8 @@
           "name": "challenge_entries_challenge_id_challenges_id_fk",
           "tableFrom": "challenge_entries",
           "tableTo": "challenges",
-          "columnsFrom": [
-            "challenge_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["challenge_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4431,12 +4299,8 @@
           "name": "challenge_votes_challenge_id_challenges_id_fk",
           "tableFrom": "challenge_votes",
           "tableTo": "challenges",
-          "columnsFrom": [
-            "challenge_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["challenge_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4444,12 +4308,8 @@
           "name": "challenge_votes_entry_id_challenge_entries_id_fk",
           "tableFrom": "challenge_votes",
           "tableTo": "challenge_entries",
-          "columnsFrom": [
-            "entry_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["entry_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4457,10 +4317,7 @@
       "compositePrimaryKeys": {
         "challenge_votes_challenge_id_voter_id_pk": {
           "name": "challenge_votes_challenge_id_voter_id_pk",
-          "columns": [
-            "challenge_id",
-            "voter_id"
-          ]
+          "columns": ["challenge_id", "voter_id"]
         }
       },
       "uniqueConstraints": {},

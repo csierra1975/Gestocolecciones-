@@ -133,8 +133,7 @@ export class ProposeAgreement extends AgreementUseCase {
     const received = await this.findItems(command.receivedItemIds);
     if (
       received.some(
-        (item) =>
-          item?.ownerId !== counterparty.userId || item.hidden || !item.collectionPublic,
+        (item) => item?.ownerId !== counterparty.userId || item.hidden || !item.collectionPublic,
       )
     ) {
       return err(new NotFoundError('item_not_found'));
@@ -291,7 +290,14 @@ export class RejectAgreement extends ClosingTransition {
     clock: Clock,
     events: DomainEventPublisher,
   ) {
-    super(agreements, directory, inventory, (a, userId, now) => a.reject(userId, now), clock, events);
+    super(
+      agreements,
+      directory,
+      inventory,
+      (a, userId, now) => a.reject(userId, now),
+      clock,
+      events,
+    );
   }
 }
 
@@ -304,7 +310,14 @@ export class CancelAgreement extends ClosingTransition {
     clock: Clock,
     events: DomainEventPublisher,
   ) {
-    super(agreements, directory, inventory, (a, userId, now) => a.cancel(userId, now), clock, events);
+    super(
+      agreements,
+      directory,
+      inventory,
+      (a, userId, now) => a.cancel(userId, now),
+      clock,
+      events,
+    );
   }
 }
 

@@ -58,10 +58,7 @@ export const agreements = pgTable(
       sql`${table.status} in ('proposed', 'accepted', 'rejected', 'cancelled', 'fulfilled')`,
     ),
     check('agreements_delivery_check', sql`${table.delivery} in ('in_person', 'shipping')`),
-    check(
-      'agreements_distinct_people_check',
-      sql`${table.proposerId} <> ${table.counterpartyId}`,
-    ),
+    check('agreements_distinct_people_check', sql`${table.proposerId} <> ${table.counterpartyId}`),
     check(
       'agreements_price_check',
       sql`(${table.priceMinor} is null) = (${table.priceCurrency} is null) and (${table.priceMinor} is null) = (${table.pricePaidBy} is null) and (${table.priceMinor} is null or ${table.priceMinor} > 0)`,

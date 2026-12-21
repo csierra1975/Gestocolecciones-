@@ -48,7 +48,10 @@ const money = (value: Money | null) =>
   value ? { amountMinor: value.amountMinor, currency: value.currency } : null;
 const person = (p: PersonRef) => ({ handle: p.handle, displayName: p.displayName });
 
-const toDto = ({ agreement, proposer, counterparty }: AgreementView, userId: string): AgreementDto => {
+const toDto = (
+  { agreement, proposer, counterparty }: AgreementView,
+  userId: string,
+): AgreementDto => {
   const p = agreement.toProps();
   const mine = p.proposerId === userId;
   return {

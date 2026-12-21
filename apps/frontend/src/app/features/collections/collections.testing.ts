@@ -98,6 +98,7 @@ export function anItem(overrides: Partial<Item> = {}): Item {
     customValues: {},
     platformId: PS2,
     catalogEntryId: null,
+    lockedByAgreementId: null,
     source: 'manual',
     hidden: false,
     version: 1,

@@ -64,7 +64,9 @@ function fixture(people = [person(ADA), person(BOB), person(CAT)]) {
   };
 }
 
-const saleCommand = (overrides: Partial<ProposeAgreementCommand> = {}): ProposeAgreementCommand => ({
+const saleCommand = (
+  overrides: Partial<ProposeAgreementCommand> = {},
+): ProposeAgreementCommand => ({
   userId: ADA,
   kind: 'sale',
   counterpartyHandle: 'bob',
@@ -131,7 +133,9 @@ describe('acuerdos', () => {
     const f = fixture([person(ADA, NOW), person(BOB)]);
     for (let i = 0; i < NEW_ACCOUNT_PROPOSALS_PER_DAY; i += 1) {
       f.inventory.addItem({ id: `ada-extra-${String(i)}`, ownerId: ADA });
-      const result = await f.propose.execute(saleCommand({ givenItemIds: [`ada-extra-${String(i)}`] }));
+      const result = await f.propose.execute(
+        saleCommand({ givenItemIds: [`ada-extra-${String(i)}`] }),
+      );
       expect(result.ok).toBe(true);
     }
     const limited = await f.propose.execute(saleCommand());
@@ -195,7 +199,11 @@ describe('acuerdos', () => {
     const accepted = await f.accept.execute({ userId: BOB, agreementId: proposed.id });
     expect(!accepted.ok && accepted.error.code).toBe('agreement_version_conflict');
     expect(f.inventory.lockOf('bob-1')).toBeNull();
-    const stale = await f.reject.execute({ userId: BOB, agreementId: proposed.id, expectedVersion: 1 });
+    const stale = await f.reject.execute({
+      userId: BOB,
+      agreementId: proposed.id,
+      expectedVersion: 1,
+    });
     expect(!stale.ok && stale.error.code).toBe('agreement_invalid_transition');
   });
 

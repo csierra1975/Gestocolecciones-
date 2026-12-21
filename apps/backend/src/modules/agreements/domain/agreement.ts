@@ -208,7 +208,12 @@ class Accepted implements AgreementState {
     const counterpartyConfirmed = a.counterpartyConfirmed || !isProposer;
     if (proposerConfirmed && counterpartyConfirmed) {
       return ok({
-        changes: { status: 'fulfilled', proposerConfirmed, counterpartyConfirmed, fulfilledAt: now },
+        changes: {
+          status: 'fulfilled',
+          proposerConfirmed,
+          counterpartyConfirmed,
+          fulfilledAt: now,
+        },
         event: 'AgreementFulfilled',
       });
     }
@@ -236,8 +241,16 @@ function run(
   now: Date,
 ): Result<Transition, AgreementError> {
   const state = STATES[a.status];
-  const step = state[action];
-  return step ? step.call(state, a, actorId, now) : err(invalidTransition());
+  switch (action) {
+    case 'accept':
+      return state.accept ? state.accept(a, actorId, now) : err(invalidTransition());
+    case 'reject':
+      return state.reject ? state.reject(a, actorId, now) : err(invalidTransition());
+    case 'cancel':
+      return state.cancel ? state.cancel(a, actorId, now) : err(invalidTransition());
+    case 'confirm':
+      return state.confirm ? state.confirm(a, actorId, now) : err(invalidTransition());
+  }
 }
 
 /**

@@ -1,7 +1,4 @@
-import {
-  ConflictError,
-  type NotFoundError,
-} from '../../../shared-kernel/domain/domain-error.js';
+import { ConflictError, type NotFoundError } from '../../../shared-kernel/domain/domain-error.js';
 import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
 import { collectionNotFound } from './collection-errors.js';
 import type { CollectionRepository } from './ports/collection-repository.js';
