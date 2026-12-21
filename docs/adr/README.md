@@ -79,3 +79,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [081](081-enlace-secreto-renovable.md)                                   | Enlace secreto renovable para las colecciones no listadas                               | Aceptada  |
 | [082](082-silo-en-lugar-de-minio.md)                                     | Silo en lugar de MinIO en el compose de desarrollo                                      | Aceptada  |
 | [083](083-copias-de-seguridad-cifradas-con-restauracion-probada.md)      | Copias de seguridad cifradas, con restauración probada en la CI                         | Aceptada  |
+| [084](084-tipos-de-coleccion-enchufables.md)                             | Tipos de colección enchufables: un modelo común y solo lo que cambia en cada tipo       | Propuesta |
