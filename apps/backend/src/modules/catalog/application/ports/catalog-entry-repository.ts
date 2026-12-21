@@ -1,4 +1,5 @@
 import type { CatalogEntry } from '../../domain/catalog-entry.js';
+import type { WorkSummary } from '../../domain/work-summary.js';
 
 export interface TitleSearch {
   readonly typeId: string;
@@ -11,6 +12,8 @@ export interface TitleSearch {
 /** Fichas compartidas de obras (ADR 005). */
 export interface CatalogEntryRepository {
   findById(id: string): Promise<CatalogEntry | null>;
+  /** Resumen de las fichas que existen de entre `ids`, sin traer el resto de sus datos. */
+  findSummaries(ids: readonly string[]): Promise<WorkSummary[]>;
   findByExternalRef(provider: string, externalId: string): Promise<CatalogEntry | null>;
   /**
    * Fichas de un tipo cuyo título se parece al buscado (parecido por trigramas ≥

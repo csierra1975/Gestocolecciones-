@@ -138,6 +138,20 @@ export type Item = z.infer<typeof itemSchema>;
 export const itemSortFieldSchema = z.enum(['createdAt', 'updatedAt', 'title']);
 export type ItemSortField = z.infer<typeof itemSortFieldSchema>;
 
+/** Datos por los que se puede agrupar el listado de una colección propia (ADR 076). */
+export const itemGroupingSchema = z.enum(['platform', 'releaseYear', 'status', 'value']);
+export type ItemGrouping = z.infer<typeof itemGroupingSchema>;
+
+/** Orden del listado de una colección propia: el de las vistas públicas y el de los grupos. */
+export const itemListSortSchema = z.enum([
+  ...itemSortFieldSchema.options,
+  ...itemGroupingSchema.options,
+]);
+export type ItemListSort = z.infer<typeof itemListSortSchema>;
+
+/** Clave del grupo de los ítems sin ese dato (sin plataforma, sin año, sin precio). */
+export const NO_GROUP_VALUE = 'none';
+
 /** Prefijo de los filtros por campos específicos en la URL: `attr.region=pal`. */
 export const ATTRIBUTE_FILTER_PREFIX = 'attr.';
 
@@ -153,16 +167,40 @@ export const listItemsQuerySchema = z.strictObject({
   platform: z.uuid().optional(),
   status: itemStatusSchema.optional(),
   q: z.string().max(200).optional(),
-  sort: itemSortFieldSchema.default('createdAt'),
+  sort: itemListSortSchema.default('createdAt'),
   order: z.enum(['asc', 'desc']).default('desc'),
+  /** Junta los ítems por este dato; `sort` ordena dentro de cada grupo. */
+  group: itemGroupingSchema.optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),
   cursor: z.string().max(1000).optional(),
 });
 export type ListItemsQuery = z.input<typeof listItemsQuerySchema>;
 
-/** Página de ítems. `nextCursor` es opaco; null si no hay más. */
+/** Lo que el listado enseña de la ficha compartida de la obra, con su proveedor (ADR 028). */
+export const itemWorkSchema = z.object({
+  coverUrl: z.url().nullable(),
+  releaseYear: z.number().int().nullable(),
+  provider: z.string().nullable(),
+});
+export type ItemWork = z.infer<typeof itemWorkSchema>;
+
+export const listedItemSchema = itemSchema.extend({
+  /** null si el ítem no está ligado a ninguna ficha. */
+  work: itemWorkSchema.nullable(),
+  /** Clave de su grupo (una de `groups`), o null si no se ha pedido agrupar. */
+  group: z.string().nullable(),
+});
+export type ListedItem = z.infer<typeof listedItemSchema>;
+
+/**
+ * Página de ítems. `nextCursor` es opaco; null si no hay más. `groups` son todos los grupos del
+ * listado en su orden, no solo los de esta página, y está vacío sin `group`. La clave es el id
+ * de la plataforma, el año, el estado, el tramo de precio `desde-hasta` en unidades mínimas de la
+ * moneda de la colección (`1000-2500`; el último, `25000-`) o `none`.
+ */
 export const itemPageSchema = z.object({
-  items: z.array(itemSchema),
+  items: z.array(listedItemSchema),
+  groups: z.array(z.object({ key: z.string(), count: z.number().int() })),
   nextCursor: z.string().nullable(),
 });
 export type ItemPage = z.infer<typeof itemPageSchema>;

@@ -60,6 +60,33 @@ export function catalogEntryRepositoryContract(
       expect(await repo.findById('01940000-0000-7000-8000-00000000e002')).toBeNull();
     });
 
+    it('resume varias fichas a la vez: portada, año y proveedor', async () => {
+      const id = '01940000-0000-7000-8000-00000000e001';
+      const bare = '01940000-0000-7000-8000-00000000e002';
+      await repo.insertOrGetExisting(
+        CatalogEntry.restore({
+          id,
+          typeId: 'videogames',
+          kind: 'game',
+          title: 'Ico',
+          data: { coverUrl: 'https://images.igdb.com/ico.jpg', releaseDate: '2001-09-24' },
+          externalRefs: [{ provider: 'igdb', externalId: '7', url: null }],
+          fetchedAt: null,
+        }),
+      );
+      await repo.insertOrGetExisting(anEntry(bare, '8'));
+      const found = await repo.findSummaries([bare, id, '01940000-0000-7000-8000-00000000efff']);
+      expect(found.toSorted((a, b) => a.id.localeCompare(b.id))).toEqual([
+        {
+          id,
+          coverUrl: 'https://images.igdb.com/ico.jpg',
+          releaseYear: 2001,
+          provider: 'igdb',
+        },
+        { id: bare, coverUrl: null, releaseYear: null, provider: 'igdb' },
+      ]);
+    });
+
     it('devuelve null si no existe', async () => {
       expect(await repo.findById('01940000-0000-7000-8000-00000000efff')).toBeNull();
       expect(await repo.findByExternalRef('igdb', '0')).toBeNull();

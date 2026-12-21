@@ -8,6 +8,7 @@ import { provideApiConfiguration } from '../../data-access/api/generated/api-con
 import type { Collection } from '../../data-access/api/generated/models/collection';
 import type { Item } from '../../data-access/api/generated/models/item';
 import type { Platform } from '../../data-access/collections/collections-api.service';
+import type { ListedItem } from './collection-view-model';
 import movies from '../../shared/testing/movies-type.json';
 import videogames from '../../shared/testing/videogames-type.json';
 
@@ -106,6 +107,11 @@ export function anItem(overrides: Partial<Item> = {}): Item {
     updatedAt: '2026-12-01T10:00:00.000Z',
     ...overrides,
   };
+}
+
+/** Ítem tal como llega en el listado de la colección. */
+export function aListedItem(overrides: Partial<ListedItem> = {}): ListedItem {
+  return { ...anItem(), work: null, group: null, ...overrides };
 }
 
 /** HTTP de pruebas con el interceptor de Problem Details y el router. */

@@ -9,7 +9,13 @@ import {
   DOMAIN_EVENT_PUBLISHER,
   type DomainEventPublisher,
 } from '../../shared-kernel/application/ports/domain-event-publisher.js';
-import { CatalogModule, FindPlatform, ImportCatalogEntry } from '../catalog/index.js';
+import {
+  CatalogModule,
+  FindPlatform,
+  FindWorkSummaries,
+  ImportCatalogEntry,
+  ListPlatforms,
+} from '../catalog/index.js';
 import { GetWorkSnapshot, MetadataModule } from '../metadata/index.js';
 import { ConvertAmounts, ExchangeRatesModule } from '../exchange-rates/index.js';
 import {
@@ -39,6 +45,7 @@ import {
   type CollectionStatsReader,
 } from './application/ports/collection-stats-reader.js';
 import { DrizzleCollectionStatsReader } from './infrastructure/persistence/drizzle-collection-stats-reader.js';
+import { BrowseItems } from './application/browse-items.use-case.js';
 import { ListItems } from './application/list-items.use-case.js';
 import { FindPublicContent } from './application/public-content.use-case.js';
 import {
@@ -157,6 +164,25 @@ import { CollectionsController } from './interface/collections.controller.js';
         types: GetCollectionType,
         reader: ItemReader,
       ) => new ListItems(collections, types, reader),
+    },
+    {
+      provide: BrowseItems,
+      inject: [
+        COLLECTION_REPOSITORY,
+        GetCollectionType,
+        ITEM_READER,
+        ListPlatforms,
+        FindWorkSummaries,
+        CURRENCY_CONVERTER,
+      ],
+      useFactory: (
+        collections: CollectionRepository,
+        types: GetCollectionType,
+        reader: ItemReader,
+        platforms: ListPlatforms,
+        works: FindWorkSummaries,
+        converter: CurrencyConverter,
+      ) => new BrowseItems(collections, types, reader, platforms, works, converter),
     },
     {
       provide: ItemContextResolver,

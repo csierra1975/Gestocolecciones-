@@ -57,12 +57,14 @@ Una feature solo puede importar de `core`, `shared` y `data-access`, nunca de ot
 
 ```bash
 npm install
-npm run infra:up                           # PostgreSQL 17, Redis y MinIO
+npm run infra:up                           # PostgreSQL 17, Redis, Mailpit, MinIO y Whisper
 cp apps/backend/.env.example apps/backend/.env
 npm run dev:backend                        # http://localhost:3000/api/v1/health
 npm run infra:observabilidad                # opcional: Grafana con métricas, trazas y logs (docs/observabilidad.md)
 npm run dev:frontend                       # http://localhost:4200
 ```
+
+La primera vez, `infra:up` tarda varios minutos: construye la imagen de Whisper para el alta por voz, con el modelo dentro ([ADR 077](docs/adr/077-whisper-incluido-en-el-compose.md)). Si no la necesitas, pon `WHISPER_REPLICAS=0` en `.env`. Si ya tenías un `apps/backend/.env`, añádele `SPEECH_API_URL` y `SPEECH_MODEL` de `.env.example`.
 
 El frontend redirige `/api` al backend con el proxy de `ng serve` (`apps/frontend/proxy.conf.json`).
 
