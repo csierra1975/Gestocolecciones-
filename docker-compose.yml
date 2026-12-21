@@ -59,30 +59,24 @@ services:
       timeout: 3s
       retries: 10
 
-  # Whisper propio para el alta por voz (ADR 072), en http://localhost:8000/v1. Opcional:
-  #   docker compose --profile voz up -d
-  #   curl -X POST http://localhost:8000/v1/models/Systran/faster-whisper-small   # una vez
-  # y en apps/backend/.env: SPEECH_API_URL=http://localhost:8000/v1 y
-  # SPEECH_MODEL=Systran/faster-whisper-small.
+  # Whisper propio para el alta por voz (ADR 072 y 077), en http://localhost:8000/v1. La primera
+  # vez se construye la imagen con el modelo dentro (varios minutos). Para no arrancarlo:
+  # WHISPER_REPLICAS=0 en .env.
   whisper:
-    image: ghcr.io/speaches-ai/speaches:0.8.3-cpu
-    profiles: [voz]
+    image: gestocolecciones-whisper:dev
+    build:
+      context: ./infra/whisper
+      args:
+        WHISPER_MODEL: ${WHISPER_MODEL:-Systran/faster-whisper-small}
     restart: unless-stopped
+    deploy:
+      replicas: ${WHISPER_REPLICAS:-1}
     environment:
-      WHISPER__COMPUTE_TYPE: int8
-      STT_MODEL_TTL: '-1'
+      WHISPER_MODEL: ${WHISPER_MODEL:-Systran/faster-whisper-small}
     ports:
       - '127.0.0.1:8000:8000'
-    volumes:
-      - whisper-models:/home/ubuntu/.cache/huggingface/hub
-    healthcheck:
-      test: ['CMD', 'curl', '--fail', '--silent', 'http://localhost:8000/health']
-      interval: 10s
-      timeout: 5s
-      retries: 30
 
 volumes:
   postgres-data:
   minio-data:
   redis-data:
-  whisper-models:
