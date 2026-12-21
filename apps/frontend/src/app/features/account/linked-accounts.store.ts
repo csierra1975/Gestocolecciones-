@@ -14,6 +14,8 @@ interface LinkedAccountsState {
   identities: OAuthIdentity[];
   /** Proveedor con una operación en marcha (vincular o desvincular). */
   busy: OAuthProvider | null;
+  /** Proveedor cuyo formulario de vinculación está abierto (pide la contraseña). */
+  linking: OAuthProvider | null;
   errorCode: string | null;
   /** Se acaba de desvincular uno: para anunciarlo. */
   unlinked: boolean;
@@ -24,6 +26,7 @@ const initialState: LinkedAccountsState = {
   providers: [],
   identities: [],
   busy: null,
+  linking: null,
   errorCode: null,
   unlinked: false,
 };
@@ -47,11 +50,17 @@ export const LinkedAccountsStore = signalStore(
     identityOf(provider: OAuthProvider): OAuthIdentity | null {
       return store.identities().find((identity) => identity.provider === provider) ?? null;
     },
+    openLink(provider: OAuthProvider): void {
+      patchState(store, { linking: provider, errorCode: null, unlinked: false });
+    },
+    cancelLink(): void {
+      patchState(store, { linking: null, errorCode: null });
+    },
     /** Sale de la app hacia el proveedor; vuelve a la pantalla de seguridad al terminar. */
-    async link(provider: OAuthProvider): Promise<void> {
+    async link(provider: OAuthProvider, password: string, code?: string): Promise<void> {
       patchState(store, { busy: provider, errorCode: null, unlinked: false });
       try {
-        await api.startLink(provider);
+        await api.startLink(provider, password, code);
       } catch (error) {
         patchState(store, { busy: null, errorCode: codeOf(error) });
       }

@@ -263,7 +263,10 @@ const errorKey = (code: string): string =>
         [twoFactorEnabled]="store.twoFactor()?.totpEnabled ?? false"
       />
 
-      <app-linked-accounts-panel class="panel" />
+      <app-linked-accounts-panel
+        class="panel"
+        [twoFactorEnabled]="store.twoFactor()?.totpEnabled ?? false"
+      />
     </section>
   `,
   styles: `

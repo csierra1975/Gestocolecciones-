@@ -243,7 +243,8 @@
         "linkNamed": "Link {{name}}",
         "unlink": "Unlink",
         "unlinkNamed": "Unlink {{name}}",
-        "unlinked": "Account unlinked."
+        "unlinked": "Account unlinked.",
+        "continue": "Continue with {{name}}"
       }
     }
   },

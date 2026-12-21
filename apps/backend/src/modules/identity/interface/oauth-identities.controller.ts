@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   Delete,
   Get,
@@ -7,16 +8,23 @@ import {
   Inject,
   Param,
   Post,
+  Req,
   Res,
 } from '@nestjs/common';
-import type { OAuthIdentityList, OAuthStartResponse } from '@gestocolecciones/contracts';
-import type { FastifyReply } from 'fastify';
+import {
+  oauthLinkRequestSchema,
+  type OAuthIdentityList,
+  type OAuthLinkRequest,
+  type OAuthStartResponse,
+} from '@gestocolecciones/contracts';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import {
   CurrentUser,
   type AuthenticatedUser,
 } from '../../../shared-kernel/interface/http/auth-context.js';
 import { unwrapOrThrow } from '../../../shared-kernel/interface/http/domain-exception.js';
 import { RateLimit } from '../../../shared-kernel/interface/http/rate-limit.js';
+import { ZodValidationPipe } from '../../../shared-kernel/interface/http/zod-validation.pipe.js';
 import { ListOAuthIdentities } from '../application/list-oauth-identities.use-case.js';
 import { StartOAuthLink } from '../application/start-oauth-link.use-case.js';
 import { UnlinkOAuthIdentity } from '../application/unlink-oauth-identity.use-case.js';
@@ -52,9 +60,19 @@ export class OAuthIdentitiesController {
   async link(
     @CurrentUser() user: AuthenticatedUser,
     @Param('provider') provider: string,
+    @Body(new ZodValidationPipe(oauthLinkRequestSchema)) body: OAuthLinkRequest,
+    @Req() request: FastifyRequest,
     @Res({ passthrough: true }) reply: FastifyReply,
   ): Promise<OAuthStartResponse> {
-    const flow = unwrapOrThrow(await this.startLink.execute({ userId: user.userId, provider }));
+    const flow = unwrapOrThrow(
+      await this.startLink.execute({
+        userId: user.userId,
+        provider,
+        password: body.password,
+        code: body.code,
+        ip: request.ip || null,
+      }),
+    );
     setOAuthBindingCookie(reply, flow.browserBinding, this.cookies);
     return { authorizationUrl: flow.authorizationUrl };
   }

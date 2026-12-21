@@ -76,6 +76,7 @@ export type { NotificationPage } from './models/notification-page';
 export type { NotificationPreferences } from './models/notification-preferences';
 export type { OAuthCompleteRequest } from './models/o-auth-complete-request';
 export type { OAuthIdentityList } from './models/o-auth-identity-list';
+export type { OAuthLinkRequest } from './models/o-auth-link-request';
 export type { OAuthProvidersResponse } from './models/o-auth-providers-response';
 export type { OAuthStartRequest } from './models/o-auth-start-request';
 export type { OAuthStartResponse } from './models/o-auth-start-response';

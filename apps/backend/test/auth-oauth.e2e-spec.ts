@@ -6,11 +6,13 @@ import {
 } from '@gestocolecciones/contracts';
 import type { OAuthProfile } from '../src/modules/identity/application/ports/oauth-provider.js';
 import { aUser } from '../src/modules/identity/testing/user.builder.js';
-import { signInAs } from './support/auth.js';
+import { signInAs, TEST_PASSPHRASE } from './support/auth.js';
 import { createTestApp, type TestApp } from './support/test-app.js';
 
 const ADA = { id: '00000000-0000-7000-8000-000000000001', email: 'ada@example.com' };
 const BEA = { id: '00000000-0000-7000-8000-000000000002', email: 'bea@example.com' };
+// La contraseña con la que `signInAs` crea las cuentas.
+const CONFIRM = { password: TEST_PASSPHRASE };
 const GOOGLE_ADA: OAuthProfile = { subject: 'g-ada', email: 'ada@gmail.com', emailVerified: true };
 
 type Cookie = { name: string; value: string; httpOnly?: boolean; sameSite?: string; path?: string };
@@ -94,7 +96,12 @@ describe('Login social con Google (e2e)', () => {
   it('con Google ya vinculado a una cuenta, entrar con Google abre esa cuenta', async () => {
     const ada = await signInAs(t, ADA);
     await roundTrip(GOOGLE_ADA, () =>
-      t.app.inject({ method: 'POST', url: '/api/v1/me/oauth/google/link', headers: ada }),
+      t.app.inject({
+        method: 'POST',
+        url: '/api/v1/me/oauth/google/link',
+        headers: ada,
+        payload: CONFIRM,
+      }),
     );
 
     const result = await roundTrip(GOOGLE_ADA);
@@ -108,7 +115,12 @@ describe('Login social con Google (e2e)', () => {
     const bea = await signInAs(t, BEA);
 
     const linked = await roundTrip(GOOGLE_ADA, () =>
-      t.app.inject({ method: 'POST', url: '/api/v1/me/oauth/google/link', headers: ada }),
+      t.app.inject({
+        method: 'POST',
+        url: '/api/v1/me/oauth/google/link',
+        headers: ada,
+        payload: CONFIRM,
+      }),
     );
     expect(linked).toEqual({ linked: 'google' });
     expect(t.mailer.sent.map((mail) => mail.kind)).toContain('oauth_linked');
@@ -124,6 +136,7 @@ describe('Login social con Google (e2e)', () => {
       method: 'POST',
       url: '/api/v1/me/oauth/google/link',
       headers: ada,
+      payload: CONFIRM,
     });
     expect(again.statusCode).toBe(409);
 
@@ -140,6 +153,21 @@ describe('Login social con Google (e2e)', () => {
     });
     expect(byAda.statusCode).toBe(204);
     expect(await t.oauthIdentities.listByUser(ADA.id)).toEqual([]);
+  });
+
+  it('una sesión sin la contraseña no puede vincular Google', async () => {
+    const ada = await signInAs(t, ADA);
+
+    const res = await t.app.inject({
+      method: 'POST',
+      url: '/api/v1/me/oauth/google/link',
+      headers: ada,
+      payload: { password: 'no es la de Ada' },
+    });
+
+    expect(res.statusCode).toBe(400);
+    expect(res.json()).toMatchObject({ code: 'invalid_password' });
+    expect(res.cookies).toEqual([]);
   });
 
   it('un proveedor que no existe da 404', async () => {

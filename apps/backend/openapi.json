@@ -5932,7 +5932,7 @@
       "post": {
         "operationId": "startOAuthLink",
         "tags": ["Me"],
-        "summary": "Empieza a vincular un proveedor a la cuenta",
+        "summary": "Empieza a vincular un proveedor a la cuenta (pide la contraseña)",
         "security": [
           {
             "bearer": []
@@ -5948,6 +5948,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OAuthLinkRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "URL del proveedor a la que va el navegador",
@@ -5963,6 +5973,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OAuthStartResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada no válida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -15164,6 +15184,23 @@
           }
         },
         "required": ["items"],
+        "additionalProperties": false
+      },
+      "OAuthLinkRequest": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "code": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 32
+          }
+        },
+        "required": ["password"],
         "additionalProperties": false
       },
       "OAuthProvidersResponse": {

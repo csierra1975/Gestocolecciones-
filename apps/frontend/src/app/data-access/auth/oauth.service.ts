@@ -34,8 +34,10 @@ export class OAuthService {
   }
 
   /** Vincular el proveedor a la cuenta con sesión: sale de la app hacia él. */
-  async startLink(provider: OAuthProvider): Promise<void> {
-    const { authorizationUrl } = await firstValueFrom(this.me.startOAuthLink({ provider }));
+  async startLink(provider: OAuthProvider, password: string, code?: string): Promise<void> {
+    const { authorizationUrl } = await firstValueFrom(
+      this.me.startOAuthLink({ provider, body: { password, ...(code ? { code } : {}) } }),
+    );
     this.go(authorizationUrl);
   }
 

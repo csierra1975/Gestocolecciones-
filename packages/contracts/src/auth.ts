@@ -210,6 +210,13 @@ export type OAuthProvidersResponse = z.infer<typeof oauthProvidersResponseSchema
 export const oauthStartRequestSchema = z.strictObject({ locale: localeSchema.default('es') });
 export type OAuthStartRequest = z.input<typeof oauthStartRequestSchema>;
 
+/** POST /me/oauth/{provider}/link: la contraseña y, con 2FA activa, también un código. */
+export const oauthLinkRequestSchema = z.strictObject({
+  password,
+  code: secondFactorCode.optional(),
+});
+export type OAuthLinkRequest = z.infer<typeof oauthLinkRequestSchema>;
+
 /** Respuesta de los inicios de login o vinculación: el navegador va a esa URL. */
 export const oauthStartResponseSchema = z.object({ authorizationUrl: z.url() });
 export type OAuthStartResponse = z.infer<typeof oauthStartResponseSchema>;

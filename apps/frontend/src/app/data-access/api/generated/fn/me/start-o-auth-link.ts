@@ -7,10 +7,12 @@ import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
+import { OAuthLinkRequest } from '../../models/o-auth-link-request';
 import { OAuthStartResponse } from '../../models/o-auth-start-response';
 
 export interface StartOAuthLink$Params {
   provider: string;
+  body: OAuthLinkRequest;
 }
 
 export function startOAuthLink(
@@ -22,6 +24,7 @@ export function startOAuthLink(
   const rb = new RequestBuilder(rootUrl, startOAuthLink.PATH, 'post');
   if (params) {
     rb.path('provider', params.provider, {});
+    rb.body(params.body, 'application/json');
   }
 
   return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(

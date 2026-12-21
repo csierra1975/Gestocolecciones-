@@ -750,12 +750,22 @@ async function createAccessTokens(config: AppConfig): Promise<JoseAccessTokens> 
     },
     {
       provide: StartOAuthLink,
-      inject: [USER_REPOSITORY, OAUTH_IDENTITY_REPOSITORY, OAuthFlowStarter],
+      inject: [
+        USER_REPOSITORY,
+        PasswordConfirmation,
+        TOTP_FACTOR_REPOSITORY,
+        TwoFactorGuard,
+        OAUTH_IDENTITY_REPOSITORY,
+        OAuthFlowStarter,
+      ],
       useFactory: (
         users: UserRepository,
+        password: PasswordConfirmation,
+        factors: TotpFactorRepository,
+        twoFactor: TwoFactorGuard,
         identities: OAuthIdentityRepository,
         starter: OAuthFlowStarter,
-      ) => new StartOAuthLink(users, identities, starter),
+      ) => new StartOAuthLink(users, password, factors, twoFactor, identities, starter),
     },
     {
       provide: HandleOAuthCallback,

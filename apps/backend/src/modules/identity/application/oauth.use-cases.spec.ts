@@ -32,7 +32,14 @@ describe('login social', () => {
   beforeEach(() => {
     f = identityFixture();
     startLogin = new StartOAuthLogin(f.oauthStarter);
-    startLink = new StartOAuthLink(f.users, f.oauthIdentities, f.oauthStarter);
+    startLink = new StartOAuthLink(
+      f.users,
+      f.passwordConfirmation,
+      f.totpFactors,
+      f.twoFactorGuard,
+      f.oauthIdentities,
+      f.oauthStarter,
+    );
     callback = new HandleOAuthCallback(
       f.oauthProviders,
       f.oauthStates,
@@ -55,6 +62,16 @@ describe('login social', () => {
       f.clock,
     );
   });
+
+  const link = (overrides: { password?: string; code?: string } = {}) =>
+    startLink.execute({
+      userId: 'u1',
+      provider: 'google',
+      // La del builder de usuarios.
+      password: 'correct horse battery',
+      ip: client.ip,
+      ...overrides,
+    });
 
   /** Ida al proveedor, la persona elige cuenta y vuelta con la cookie del mismo navegador. */
   async function roundTrip(
@@ -311,11 +328,31 @@ describe('login social', () => {
       await f.users.save(aUser().withId('u1').verified().build());
     });
 
+    it('pide la contraseña actual: sin ella no sale hacia el proveedor', async () => {
+      const result = await link({ password: 'otra cosa distinta' });
+
+      expect(!result.ok && result.error.code).toBe('invalid_password');
+      expect(f.google.requests).toEqual([]);
+    });
+
+    it('con la verificación en dos pasos pide además un código', async () => {
+      const factor = TotpFactor.enroll({
+        userId: 'u1',
+        secretCiphertext: f.cipher.encrypt('semilla'),
+        now: f.clock.now(),
+      });
+      factor.confirm(FakeTotp.stepAt(f.clock.now()) - 1, f.clock.now());
+      await f.totpFactors.save(factor);
+
+      const without = await link();
+      expect(!without.ok && without.error.code).toBe('two_factor_code_required');
+      const wrong = await link({ code: '000000' });
+      expect(!wrong.ok && wrong.error.code).toBe('invalid_code');
+      expect(f.google.requests).toEqual([]);
+    });
+
     it('vincula el proveedor a la cuenta con sesión y avisa por email', async () => {
-      const outcome = await roundTrip(
-        { ...ADA_GOOGLE, email: 'otra@gmail.com' },
-        startLink.execute({ userId: 'u1', provider: 'google' }),
-      );
+      const outcome = await roundTrip({ ...ADA_GOOGLE, email: 'otra@gmail.com' }, link());
 
       expect(outcome).toEqual({ kind: 'linked', provider: 'google' });
       expect((await f.oauthIdentities.findBySubject('google', 'g-ada'))?.userId).toBe('u1');
@@ -337,21 +374,23 @@ describe('login social', () => {
         }),
       );
 
-      expect(
-        await roundTrip(ADA_GOOGLE, startLink.execute({ userId: 'u1', provider: 'google' })),
-      ).toEqual({ kind: 'failed', intent: 'link', code: 'oauth_identity_in_use' });
+      expect(await roundTrip(ADA_GOOGLE, link())).toEqual({
+        kind: 'failed',
+        intent: 'link',
+        code: 'oauth_identity_in_use',
+      });
     });
 
     it('si ya está vinculado no empieza otra vez', async () => {
-      await roundTrip(ADA_GOOGLE, startLink.execute({ userId: 'u1', provider: 'google' }));
+      await roundTrip(ADA_GOOGLE, link());
 
-      const again = await startLink.execute({ userId: 'u1', provider: 'google' });
+      const again = await link();
 
       expect(!again.ok && again.error.code).toBe('oauth_already_linked');
     });
 
     it('desvincula; desvincular lo que no está da 404', async () => {
-      await roundTrip(ADA_GOOGLE, startLink.execute({ userId: 'u1', provider: 'google' }));
+      await roundTrip(ADA_GOOGLE, link());
       const unlink = new UnlinkOAuthIdentity(f.oauthIdentities);
 
       expect((await unlink.execute({ userId: 'u1', provider: 'google' })).ok).toBe(true);

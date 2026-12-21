@@ -167,14 +167,14 @@ export class MeService extends BaseService {
   static readonly StartOAuthLinkPath = '/me/oauth/{provider}/link';
 
   /**
-   * Empieza a vincular un proveedor a la cuenta.
+   * Empieza a vincular un proveedor a la cuenta (pide la contraseña).
    *
    *
    *
    * This method provides access to the full `HttpResponse`, allowing access to response headers.
    * To access only the response body, use `startOAuthLink()` instead.
    *
-   * This method doesn't expect any request body.
+   * This method sends `application/json` and handles request body of type `application/json`.
    */
   startOAuthLink$Response(
     params: StartOAuthLink$Params,
@@ -185,14 +185,14 @@ export class MeService extends BaseService {
   }
 
   /**
-   * Empieza a vincular un proveedor a la cuenta.
+   * Empieza a vincular un proveedor a la cuenta (pide la contraseña).
    *
    *
    *
    * This method provides access only to the response body.
    * To access the full response (for headers, for example), `startOAuthLink$Response()` instead.
    *
-   * This method doesn't expect any request body.
+   * This method sends `application/json` and handles request body of type `application/json`.
    */
   startOAuthLink(
     params: StartOAuthLink$Params,

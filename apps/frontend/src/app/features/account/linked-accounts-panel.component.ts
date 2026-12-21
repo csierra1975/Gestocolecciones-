@@ -1,11 +1,20 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
+import { PasswordModule } from 'primeng/password';
 import { SkeletonModule } from 'primeng/skeleton';
+import { required } from '../../shared/forms/validators';
+import { FieldErrorComponent } from '../../shared/ui/field-error.component';
 import { LinkedAccountsStore } from './linked-accounts.store';
 
 const LINKED_ACCOUNT_ERRORS = new Set([
+  'invalid_password',
+  'invalid_code',
+  'two_factor_code_required',
+  'login_locked',
   'oauth_already_linked',
   'oauth_identity_not_found',
   'oauth_provider_not_found',
@@ -16,7 +25,16 @@ const LINKED_ACCOUNT_ERRORS = new Set([
 /** Cuentas de Google (y futuros proveedores) para entrar sin contraseña (ADR 076). */
 @Component({
   selector: 'app-linked-accounts-panel',
-  imports: [TranslocoPipe, ButtonModule, MessageModule, SkeletonModule],
+  imports: [
+    ReactiveFormsModule,
+    TranslocoPipe,
+    ButtonModule,
+    InputTextModule,
+    MessageModule,
+    PasswordModule,
+    SkeletonModule,
+    FieldErrorComponent,
+  ],
   providers: [LinkedAccountsStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Sin proveedores configurados en el despliegue, el panel no ocupa sitio.
@@ -89,9 +107,58 @@ const LINKED_ACCOUNT_ERRORS = new Set([
                     [outlined]="true"
                     [label]="'account.security.linked.link' | transloco"
                     [ariaLabel]="'account.security.linked.linkNamed' | transloco: { name }"
-                    [loading]="store.busy() === provider"
-                    (onClick)="store.link(provider)"
+                    (onClick)="openLink(provider)"
                   />
+                }
+                @if (store.linking() === provider && !store.identityOf(provider)) {
+                  <form class="form-stack link-form" [formGroup]="form" (ngSubmit)="link(provider)">
+                    <div class="form-field">
+                      <label for="link-password">{{ 'auth.fields.password' | transloco }}</label>
+                      <p-password
+                        inputId="link-password"
+                        formControlName="password"
+                        autocomplete="current-password"
+                        [feedback]="false"
+                        [toggleMask]="true"
+                        [fluid]="true"
+                      />
+                      @if (passwordError()) {
+                        <app-field-error
+                          id="link-password-error"
+                          messageKey="fieldErrors.required"
+                        />
+                      }
+                    </div>
+                    @if (twoFactorEnabled()) {
+                      <div class="form-field">
+                        <label for="link-code">{{
+                          'account.security.codeLabel' | transloco
+                        }}</label>
+                        <input
+                          pInputText
+                          id="link-code"
+                          formControlName="code"
+                          autocomplete="one-time-code"
+                          maxlength="32"
+                        />
+                        @if (codeError()) {
+                          <app-field-error id="link-code-error" messageKey="fieldErrors.required" />
+                        }
+                      </div>
+                    }
+                    <div class="actions">
+                      <p-button
+                        type="submit"
+                        [label]="'account.security.linked.continue' | transloco: { name }"
+                        [loading]="store.busy() === provider"
+                      />
+                      <p-button
+                        [label]="'account.security.cancel' | transloco"
+                        [text]="true"
+                        (onClick)="store.cancelLink()"
+                      />
+                    </div>
+                  </form>
                 }
               </li>
             }
@@ -138,6 +205,14 @@ const LINKED_ACCOUNT_ERRORS = new Set([
       min-width: 0;
       overflow-wrap: anywhere;
     }
+    .link-form {
+      flex-basis: 100%;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
     .account-meta {
       color: var(--p-text-muted-color);
       font-size: 0.9rem;
@@ -145,6 +220,13 @@ const LINKED_ACCOUNT_ERRORS = new Set([
   `,
 })
 export class LinkedAccountsPanelComponent {
+  /** Con la verificación en dos pasos activa, vincular pide también un código. */
+  readonly twoFactorEnabled = input(false);
+  protected readonly form = inject(NonNullableFormBuilder).group({
+    password: ['', required],
+    code: [''],
+  });
+  private readonly submitted = signal(false);
   protected readonly store = inject(LinkedAccountsStore);
   private readonly transloco = inject(TranslocoService);
   protected readonly hidden = computed(
@@ -153,6 +235,39 @@ export class LinkedAccountsPanelComponent {
 
   constructor() {
     void this.store.load();
+  }
+
+  protected openLink(provider: string): void {
+    this.submitted.set(false);
+    this.form.reset();
+    this.store.openLink(provider);
+  }
+
+  protected passwordError(): boolean {
+    const control = this.form.controls.password;
+    return control.invalid && (control.touched || this.submitted());
+  }
+
+  protected codeError(): boolean {
+    const control = this.form.controls.code;
+    return (
+      this.twoFactorEnabled() &&
+      control.value.trim() === '' &&
+      (control.touched || this.submitted())
+    );
+  }
+
+  protected async link(provider: string): Promise<void> {
+    this.submitted.set(true);
+    if (this.form.invalid || this.codeError()) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    const { password, code } = this.form.getRawValue();
+    await this.store.link(provider, password, this.twoFactorEnabled() ? code.trim() : undefined);
+    // Si sigue aquí es que no se pudo: se vuelven a pedir.
+    this.submitted.set(false);
+    this.form.reset();
   }
 
   protected errorKey(code: string): string {

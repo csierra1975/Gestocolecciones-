@@ -21,11 +21,18 @@ function fakeService(overrides: Partial<Record<keyof OAuthService, unknown>> = {
   };
 }
 
-async function setup(service = fakeService()) {
+async function submitPassword(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole('button', { name: 'Vincular Google' }));
+  await user.type(screen.getByLabelText('Contraseña'), 'mi contraseña');
+  await user.click(screen.getByRole('button', { name: 'Continuar con Google' }));
+}
+
+async function setup(service = fakeService(), twoFactorEnabled = false) {
   const user = userEvent.setup();
   const { container } = await render(LinkedAccountsPanelComponent, {
     imports: [provideTestingI18n()],
     providers: [{ provide: OAuthService, useValue: service }],
+    inputs: { twoFactorEnabled },
   });
   return { user, service, container };
 }
@@ -43,14 +50,30 @@ describe('LinkedAccountsPanelComponent', () => {
     expect(screen.getByRole('button', { name: 'Vincular Google' })).toBeTruthy();
   });
 
-  it('sin vincular, ofrece vincular y sale hacia Google', async () => {
+  it('sin vincular, pide la contraseña y sale hacia Google', async () => {
     const { user, service } = await setup(
       fakeService({ identities: vi.fn(() => Promise.resolve([])) }),
     );
 
-    await user.click(await screen.findByRole('button', { name: 'Vincular Google' }));
+    await submitPassword(user);
 
-    expect(service.startLink).toHaveBeenCalledWith('google');
+    expect(service.startLink).toHaveBeenCalledWith('google', 'mi contraseña', undefined);
+  });
+
+  it('con verificación en dos pasos no sale sin el código', async () => {
+    const { user, service } = await setup(
+      fakeService({ identities: vi.fn(() => Promise.resolve([])) }),
+      true,
+    );
+
+    await submitPassword(user);
+    expect(service.startLink).not.toHaveBeenCalled();
+
+    await user.type(screen.getByLabelText('Código de la app o de recuperación'), '123456');
+    await user.type(screen.getByLabelText('Contraseña'), 'x');
+    await user.click(screen.getByRole('button', { name: 'Continuar con Google' }));
+
+    expect(service.startLink).toHaveBeenCalledWith('google', 'mi contraseñax', '123456');
   });
 
   it('avisa si no se puede empezar a vincular', async () => {
@@ -61,7 +84,7 @@ describe('LinkedAccountsPanelComponent', () => {
       }),
     );
 
-    await user.click(await screen.findByRole('button', { name: 'Vincular Google' }));
+    await submitPassword(user);
 
     expect(await screen.findByText('Ya tienes esa cuenta vinculada.')).toBeTruthy();
   });

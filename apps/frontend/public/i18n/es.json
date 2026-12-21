@@ -243,7 +243,8 @@
         "linkNamed": "Vincular {{name}}",
         "unlink": "Desvincular",
         "unlinkNamed": "Desvincular {{name}}",
-        "unlinked": "Cuenta desvinculada."
+        "unlinked": "Cuenta desvinculada.",
+        "continue": "Continuar con {{name}}"
       }
     }
   },
