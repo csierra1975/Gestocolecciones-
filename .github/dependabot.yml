@@ -40,9 +40,9 @@ updates:
       default-days: 7
     schedule:
       interval: monthly
-  # Imágenes base de los Dockerfile de producción (Node y nginx).
+  # Imágenes base de los Dockerfile de producción (Node, nginx y speaches).
   - package-ecosystem: docker
-    directories: ['/apps/backend', '/apps/frontend']
+    directories: ['/apps/backend', '/apps/frontend', '/infra/whisper']
     cooldown:
       default-days: 7
     schedule:
