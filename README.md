@@ -65,6 +65,20 @@ npm run dev:frontend                       # http://localhost:4200
 
 La primera vez, `infra:up` tarda varios minutos: construye la imagen de Whisper para el alta por voz, con el modelo dentro ([ADR 077](docs/adr/077-whisper-incluido-en-el-compose.md)). Si no la necesitas, pon `WHISPER_REPLICAS=0` en `.env`. Si ya tenías un `apps/backend/.env`, añádele `SPEECH_API_URL` y `SPEECH_MODEL` de `.env.example`.
 
+Si «Dictar el juego» avisa de que el servicio de voz no responde, la API tiene `SPEECH_API_URL`, pero la transcripción ha fallado. El log de `dev:backend` dice el motivo; el estado de Whisper se ve así:
+
+```sh
+docker compose ps -a whisper                                              # tiene que decir «healthy»
+docker compose logs --tail 50 whisper
+curl http://localhost:8000/v1/models/Systran/faster-whisper-small         # tiene que devolver el modelo
+```
+
+- **No aparece el contenedor:** la imagen no se ha construido; `docker compose up -d --build whisper` y espera a que termine.
+- **`unhealthy` o 404 al pedir el modelo:** `WHISPER_MODEL` (`.env`) y `SPEECH_MODEL` (`apps/backend/.env`) no son el mismo, o cambió el modelo sin reconstruir la imagen con `--build`.
+- **Se agota el tiempo:** la primera grabación carga el modelo y puede tardar más; vuelve a probar o sube `SPEECH_TIMEOUT_MS` en `apps/backend/.env`.
+
+Tras cambiar `apps/backend/.env`, reinicia `dev:backend`.
+
 `dev:backend` y `dev:frontend` compilan `packages/contracts` antes de arrancar y lo recompilan cada vez que cambia: backend y frontend leen su versión compilada (`dist`, que no está en git), no `src`. Si tras un `git pull` ves `'@gestocolecciones/contracts' has no exported member…` al usar otro comando (por ejemplo, `start:dev` dentro de `apps/backend`), ejecuta `npm run build:contracts` en la raíz. Si el `pull` trae dependencias nuevas, ejecuta antes `npm install`.
 
 El frontend redirige `/api` al backend con el proxy de `ng serve` (`apps/frontend/proxy.conf.json`).

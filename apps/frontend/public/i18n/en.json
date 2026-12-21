@@ -766,7 +766,7 @@
         "noTitle": "We couldn't make out the title. Try again saying the game's name first, or search by title.",
         "dailyLimit": "You've reached today's limit for voice searches. Search by title or try again tomorrow.",
         "busy": "You've sent many recordings in a row. Wait a minute and try again.",
-        "unavailable": "We can't understand recordings right now. Search for the game by title.",
+        "unavailable": "The voice service isn't responding right now. Try again in a few minutes or search for the game by title.",
         "notConfigured": "Voice search isn't available on this server. Search for the game by title.",
         "invalid": "We couldn't play that recording. Please try again."
       }

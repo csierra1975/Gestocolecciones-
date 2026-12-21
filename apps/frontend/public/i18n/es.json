@@ -766,7 +766,7 @@
         "noTitle": "No hemos entendido el título. Vuelve a probar diciendo primero el nombre del juego, o búscalo por título.",
         "dailyLimit": "Has llegado al máximo de búsquedas por voz por hoy. Busca el juego por título o vuelve a probar mañana.",
         "busy": "Has enviado muchas grabaciones seguidas. Espera un minuto y vuelve a probar.",
-        "unavailable": "Ahora mismo no podemos entender grabaciones. Busca el juego por título.",
+        "unavailable": "El servicio de voz no responde ahora mismo. Vuelve a probar en unos minutos o busca el juego por título.",
         "notConfigured": "La búsqueda por voz no está disponible en este servidor. Busca el juego por título.",
         "invalid": "No hemos podido escuchar esa grabación. Vuelve a probar."
       }
