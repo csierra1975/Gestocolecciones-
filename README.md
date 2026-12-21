@@ -57,7 +57,7 @@ Una feature solo puede importar de `core`, `shared` y `data-access`, nunca de ot
 
 ```bash
 npm install
-npm run infra:up                           # PostgreSQL 17, Redis, Mailpit, MinIO y Whisper
+npm run infra:up                           # PostgreSQL 17, Redis, Mailpit, MinIO y Whisper, y Grafana (docs/observabilidad.md)
 cp apps/backend/.env.example apps/backend/.env
 npm run dev:backend                        # http://localhost:3000/api/v1/health
 npm run dev:frontend                       # http://localhost:4200
@@ -105,7 +105,7 @@ La configuración del backend se valida con Zod al arrancar: si falta una variab
 - Límite de tamaño del cuerpo y validación estricta de entrada con Zod.
 - Errores en formato Problem Details (RFC 9457); los errores inesperados devuelven un 500 genérico sin trazas.
 - Logs estructurados con Pino, id de correlación (`x-request-id`) y redacción de cabeceras sensibles.
-- Trazas con OpenTelemetry (HTTP, PostgreSQL y Redis) al arrancar con `npm start`; cada log lleva su `trace_id`. Se exportan por OTLP solo si se define `OTEL_EXPORTER_OTLP_ENDPOINT` (ADR 013).
+- Métricas, trazas y logs con OpenTelemetry, con un panel de Grafana en <http://localhost:3001>; cada log lleva su `trace_id`. `TELEMETRY_ENABLED=false` lo apaga ([observabilidad](docs/observabilidad.md)).
 - CI con gitleaks, `npm audit`, Semgrep (SAST) y Dependabot.
 
 ## Despliegue

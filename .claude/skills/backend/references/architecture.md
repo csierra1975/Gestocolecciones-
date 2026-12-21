@@ -119,7 +119,7 @@ export class AddItemToCollection {
 ## Configuración y operación
 
 - Toda configuración por variables de entorno, validadas en `config/env.schema.ts`. Variable nueva: añádela al esquema, a `.env.example` y al Docker Compose.
-- Logs estructurados con Pino e id de correlación; trazas con OpenTelemetry.
+- Logs estructurados con Pino e id de correlación; trazas, métricas y logs con OpenTelemetry. Los eventos de dominio ya cuentan solos; las tareas en segundo plano se envuelven en `runJob` y el resto usa `appMeter` e `inSpan`, siempre en `infrastructure` (`docs/observabilidad.md`).
 - Health checks en el módulo `health`.
 
 ## Comandos

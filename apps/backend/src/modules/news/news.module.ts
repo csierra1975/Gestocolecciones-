@@ -6,6 +6,7 @@ import {
   ID_GENERATOR,
   type IdGenerator,
 } from '../../shared-kernel/application/ports/id-generator.js';
+import { runJob } from '../../shared-kernel/infrastructure/telemetry/telemetry.js';
 import {
   DeleteNewsSource,
   ListNews,
@@ -102,7 +103,7 @@ export class NewsModule implements OnModuleInit, OnModuleDestroy {
     if (this.running) return;
     this.running = true;
     try {
-      const { refreshed, added } = await this.refreshAll.execute();
+      const { refreshed, added } = await runJob('news-refresh', () => this.refreshAll.execute());
       logger.log(`Noticias: ${refreshed} fuentes revisadas, ${added} noticias nuevas`);
     } catch (error) {
       logger.error({ err: error }, 'Fallo al refrescar las noticias');

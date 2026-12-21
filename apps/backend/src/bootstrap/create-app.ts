@@ -12,7 +12,8 @@ import {
   XSRF_HEADER,
 } from '@gestocolecciones/contracts';
 import { NestFactory } from '@nestjs/core';
-import { trace } from '@opentelemetry/api';
+import { context, trace } from '@opentelemetry/api';
+import { getRPCMetadata } from '@opentelemetry/core';
 import { ATTR_HTTP_ROUTE } from '@opentelemetry/semantic-conventions';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Logger } from 'nestjs-pino';
@@ -117,6 +118,9 @@ export async function configureApp(app: NestFastifyApplication, config: AppConfi
       if (route) {
         span.setAttribute(ATTR_HTTP_ROUTE, route);
         span.updateName(`${request.method} ${route}`);
+        // De aquí saca la instrumentación HTTP la ruta de la métrica http.server.request.duration.
+        const rpcMetadata = getRPCMetadata(context.active());
+        if (rpcMetadata) rpcMetadata.route = route;
       }
     }
     done();

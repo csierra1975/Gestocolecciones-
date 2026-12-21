@@ -76,7 +76,30 @@ services:
     ports:
       - '127.0.0.1:8000:8000'
 
+  # Observabilidad (ADR 079): Grafana con métricas, trazas y logs en un solo contenedor, en
+  # http://localhost:3001 sin contraseña (el 3000 es de la API). Para no arrancarlo:
+  # OBSERVABILITY_REPLICAS=0 en .env y TELEMETRY_ENABLED=false en apps/backend/.env.
+  observabilidad:
+    image: grafana/otel-lgtm:0.44.0
+    restart: unless-stopped
+    deploy:
+      replicas: ${OBSERVABILITY_REPLICAS:-1}
+    environment:
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /otel-lgtm/gestocolecciones/gestocolecciones.json
+      # Los datos se borran solos a los 7 días.
+      PROMETHEUS_EXTRA_ARGS: --storage.tsdb.retention.time=7d
+      LOKI_EXTRA_ARGS: -store.retention=7d -compactor.retention-enabled=true -compactor.delete-request-store=filesystem
+      TEMPO_EXTRA_ARGS: -backend-worker.compaction.block-retention=168h -backend-scheduler.provider.work.compaction.block-retention=168h
+    ports:
+      - '127.0.0.1:3001:3000'
+      - '127.0.0.1:4318:4318'
+    volumes:
+      - observability-data:/data
+      - ./infra/observabilidad:/otel-lgtm/gestocolecciones:ro
+      - ./infra/observabilidad/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/gestocolecciones.yaml:ro
+
 volumes:
   postgres-data:
   minio-data:
   redis-data:
+  observability-data:

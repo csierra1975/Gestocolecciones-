@@ -1,6 +1,7 @@
 import { Inject, Logger, Module, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { APP_CONFIG, type AppConfig } from '../../config/env.schema.js';
 import { DRIZZLE, type Database } from '../../infrastructure/database/database.module.js';
+import { runJob } from '../../shared-kernel/infrastructure/telemetry/telemetry.js';
 import { ConvertAmounts, RefreshExchangeRates } from './application/exchange-rate-use-cases.js';
 import {
   EXCHANGE_RATE_REPOSITORY,
@@ -79,7 +80,7 @@ export class ExchangeRatesModule implements OnModuleInit, OnModuleDestroy {
     if (this.running) return;
     this.running = true;
     try {
-      const result = await this.refresh.execute();
+      const result = await runJob('exchange-rates', () => this.refresh.execute());
       if (result.ok) {
         logger.log(
           `Tipos de cambio del ${result.value.date}: ${String(result.value.currencies)} monedas`,

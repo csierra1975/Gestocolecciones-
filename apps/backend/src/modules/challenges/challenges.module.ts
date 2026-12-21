@@ -14,6 +14,7 @@ import {
   ID_GENERATOR,
   type IdGenerator,
 } from '../../shared-kernel/application/ports/id-generator.js';
+import { runJob } from '../../shared-kernel/infrastructure/telemetry/telemetry.js';
 import { CollectionsModule, FindPublicContent } from '../collections/index.js';
 import { FindProfiles, ProfilesModule } from '../profiles/index.js';
 import {
@@ -157,7 +158,7 @@ export class ChallengesModule implements OnModuleInit, OnModuleDestroy {
     if (this.running) return;
     this.running = true;
     try {
-      const done = await this.results.execute();
+      const done = await runJob('challenge-results', () => this.results.execute());
       if (done > 0) logger.log(`Retos con resultados: ${String(done)}`);
     } catch (error) {
       logger.error({ err: error }, 'Fallo al dar los resultados de los retos');
