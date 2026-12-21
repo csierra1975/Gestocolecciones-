@@ -117,7 +117,7 @@ cp deploy/.env.example deploy/.env   # rellénalo
 docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d --build
 ```
 
-`deploy/smoke-test.sh` levanta todo con secretos de usar y tirar y comprueba que funciona; la CI lo ejecuta en cada PR.
+`deploy/smoke-test.sh` levanta todo con secretos de usar y tirar y comprueba que funciona; la CI lo ejecuta en cada PR. Las copias de seguridad cifradas son el perfil `copias` ([guía](docs/despliegue.md#copias-de-seguridad)).
 
 ## Integración continua
 

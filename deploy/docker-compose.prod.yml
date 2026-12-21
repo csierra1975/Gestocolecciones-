@@ -86,6 +86,30 @@ x-hardening: &hardening
   security_opt:
     - no-new-privileges:true
 
+# Copias de seguridad cifradas (ADR 080). El servicio que las hace y el que las restaura usan la
+# misma imagen; cambia lo que puede escribir cada uno.
+x-backup: &backup
+  image: ${BACKUP_IMAGE:-gestocolecciones-copias:latest}
+  build:
+    context: ../infra/copias
+  security_opt:
+    - no-new-privileges:true
+  cap_drop: [ALL]
+  read_only: true
+  tmpfs:
+    - /tmp
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+x-backup-environment:
+  &backup-environment # Rol propietario: el de la API no puede leer el registro de migraciones ni crear bases de datos.
+  PGHOST: postgres
+  PGDATABASE: ${POSTGRES_DB:-gestocolecciones}
+  PGUSER: ${POSTGRES_USER:-gesto}
+  PGPASSWORD: ${POSTGRES_PASSWORD}
+  MEDIA_STORAGE: ${MEDIA_STORAGE:-local}
+
 services:
   postgres:
     image: postgres:17-alpine
@@ -221,6 +245,40 @@ services:
       - ../infra/observabilidad:/otel-lgtm/gestocolecciones:ro
       - ../infra/observabilidad/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/gestocolecciones.yaml:ro
 
+  # Copia diaria cifrada de la base de datos y las fotos (ADR 080). Opcional: perfil `copias`.
+  # Solo conoce la clave pública: quien entre en el servidor no puede leer las copias antiguas.
+  copias:
+    <<: *backup
+    profiles: [copias]
+    restart: unless-stopped
+    environment:
+      <<: *backup-environment
+      BACKUP_AGE_RECIPIENT: ${BACKUP_AGE_RECIPIENT:-}
+      BACKUP_HOUR_UTC: ${BACKUP_HOUR_UTC:-3}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+      BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET:-}
+      BACKUP_S3_REGION: ${BACKUP_S3_REGION:-us-east-1}
+      BACKUP_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
+      BACKUP_S3_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY_ID:-}
+      BACKUP_S3_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_ACCESS_KEY:-}
+    volumes:
+      - backup-data:/copias
+      - media-data:/fotos:ro
+
+  # Prueba o restaura una copia con la clave privada. Solo se usa a mano, con `run --rm`
+  # (docs/despliegue.md, «Copias de seguridad»): nunca arranca con el resto.
+  restauracion:
+    <<: *backup
+    profiles: [restauracion]
+    restart: 'no'
+    command: ['listar']
+    environment: *backup-environment
+    healthcheck:
+      disable: true
+    volumes:
+      - backup-data:/copias:ro
+      - media-data:/fotos
+
   web:
     image: ${WEB_IMAGE:-gestocolecciones-web:latest}
     build:
@@ -246,3 +304,4 @@ volumes:
   redis-data:
   media-data:
   observability-data:
+  backup-data:
