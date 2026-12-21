@@ -13,8 +13,8 @@
   ],
   "scripts": {
     "build": "npm run build:contracts && npm run build -w @gestocolecciones/backend && npm run build -w @gestocolecciones/frontend",
-    "dev:backend": "npm run start:dev -w @gestocolecciones/backend",
-    "dev:frontend": "npm run start -w @gestocolecciones/frontend",
+    "dev:backend": "npm run build:contracts && concurrently -k -n contracts,backend \"npm run build:watch -w @gestocolecciones/contracts\" \"npm run start:dev -w @gestocolecciones/backend\"",
+    "dev:frontend": "npm run build:contracts && concurrently -k -n contracts,frontend \"npm run build:watch -w @gestocolecciones/contracts\" \"npm run start -w @gestocolecciones/frontend\"",
     "lint": "npm run build:contracts && eslint . && npm run lint:deps -w @gestocolecciones/backend",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -33,6 +33,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "angular-eslint": "^22.8.0",
+    "concurrently": "^10.1.0",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-import-resolver-typescript": "^4.4.6",
