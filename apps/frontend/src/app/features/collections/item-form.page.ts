@@ -509,13 +509,18 @@ export class ItemFormPage implements OnInit {
     this.savePhoto.set(false);
   }
 
-  protected applyPick({ details, platformId, photo }: PickedGame): void {
+  protected applyPick({ details, platformId, photo, copy }: PickedGame): void {
     this.pickedPhoto.set(photo);
     this.savePhoto.set(false);
     this.applyWork(details);
     const known = new Set(this.store.platforms().map((p) => p.id));
     const platform = platformId ?? details.platformIds.find((id) => known.has(id)) ?? null;
-    if (platform) this.kindSections()?.attributes.form.get('platform')?.setValue(platform);
+    const attributes = this.kindSections()?.attributes.form;
+    if (platform) attributes?.get('platform')?.setValue(platform);
+    // Lo que se dijo de la copia al dictar el juego (ADR 072); lo no dicho se queda como está.
+    if (copy?.format) attributes?.get('format')?.setValue(copy.format);
+    if (copy?.completeness) attributes?.get('completeness')?.setValue(copy.completeness);
+    if (copy?.edition) attributes?.get('edition')?.setValue(copy.edition);
   }
 
   /** Película elegida: título y clase; formato, región y edición son de la copia. */

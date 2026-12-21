@@ -1,6 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { API, backend, collectionsTestingProviders, problem } from './collections.testing';
-import { coverErrorKey, GameSearchStore, providerName, searchErrorKey } from './game-search.store';
+import {
+  coverErrorKey,
+  GameSearchStore,
+  providerName,
+  searchErrorKey,
+  voiceErrorKey,
+} from './game-search.store';
 
 const SEARCH_URL = `${API}/metadata/search`;
 const candidate = (externalId: string, title: string) => ({
@@ -150,5 +156,64 @@ describe('GameSearchStore: foto de la portada', () => {
     expect(coverErrorKey('too_many_requests')).toBe('items.search.cover.busy');
     expect(coverErrorKey('validation_failed')).toBe('items.search.cover.invalid');
     expect(coverErrorKey('metadata.not_configured')).toBe('items.search.notConfigured');
+  });
+});
+
+describe('GameSearchStore: voz', () => {
+  const VOICE_URL = `${API}/metadata/voice-identifications`;
+  const audio = new Blob([new Uint8Array([0x1a, 0x45, 0xdf, 0xa3])], { type: 'audio/webm' });
+  const heard = {
+    transcript: 'Tengo el Ico de PS2 precintado',
+    query: 'Ico',
+    platformId: null,
+    releaseYear: null,
+    copy: { format: 'physical', completeness: 'sealed', edition: null },
+    provider: 'igdb',
+    source: 'provider',
+    items: [candidate('1002', 'Ico')],
+  };
+
+  it('muestra los juegos entendidos como resultados y guarda lo dicho', async () => {
+    const { store, http } = setup();
+    const identify = store.identifyVoice(audio);
+    const request = http.expectOne(VOICE_URL);
+    expect(request.request.body).toBe(audio);
+    request.flush(heard);
+
+    expect((await identify)?.query).toBe('Ico');
+    expect(store.voice()).toBe('done');
+    expect(store.status()).toBe('ready');
+    expect(store.voiceResult()?.copy.completeness).toBe('sealed');
+    expect(store.results().map((game) => game.title)).toEqual(['Ico']);
+  });
+
+  it('sin título entendido no muestra resultados', async () => {
+    const { store, http } = setup();
+    const identify = store.identifyVoice(audio);
+    http.expectOne(VOICE_URL).flush({ ...heard, query: null, items: [], provider: null });
+    await identify;
+
+    expect(store.status()).toBe('idle');
+    expect(store.voiceResult()?.transcript).toBe(heard.transcript);
+  });
+
+  it('guarda el código del error para avisar', async () => {
+    const { store, http } = setup();
+    const identify = store.identifyVoice(audio);
+    http
+      .expectOne(VOICE_URL)
+      .flush(problem(503, 'voice.not_configured'), { status: 503, statusText: 'Unavailable' });
+
+    expect(await identify).toBeNull();
+    expect(store.voice()).toBe('error');
+    expect(voiceErrorKey(store.voiceErrorCode())).toBe('items.search.voice.notConfigured');
+  });
+
+  it('traduce cada error de la voz a su aviso', () => {
+    expect(voiceErrorKey('voice.daily_limit')).toBe('items.search.voice.dailyLimit');
+    expect(voiceErrorKey('too_many_requests')).toBe('items.search.voice.busy');
+    expect(voiceErrorKey('voice.unavailable')).toBe('items.search.voice.unavailable');
+    expect(voiceErrorKey('validation_failed')).toBe('items.search.voice.invalid');
+    expect(voiceErrorKey('metadata.unavailable')).toBe('items.search.unavailable');
   });
 });

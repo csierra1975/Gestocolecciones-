@@ -67,3 +67,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [069](069-busqueda-escrita-primero-en-el-catalogo.md)              | La búsqueda de juegos escrita a mano mira primero en nuestro catálogo                   | Aceptada  |
 | [070](070-peliculas-con-tmdb.md)                                   | Películas como segundo tipo de colección, con TMDB                                      | Aceptada  |
 | [071](071-escrituras-concurrentes-sin-actualizaciones-perdidas.md) | Escrituras concurrentes sin actualizaciones perdidas                                    | Aceptada  |
+| [072](072-alta-por-voz-con-whisper.md)                             | Alta de juegos por voz con Whisper detrás de un puerto                                  | Aceptada  |

@@ -15,6 +15,7 @@ export {
 } from './domain/game-metadata.js';
 export { GameQuery, type GameQueryInput } from './domain/game-query.js';
 export { TEXT_RECOGNIZER } from './application/ports/text-recognizer.js';
+export { SPEECH_TRANSCRIBER } from './application/ports/speech-transcriber.js';
 export { METADATA_OPERATIONS } from './interface/metadata.openapi.js';
 export {
   GetWorkSnapshot,

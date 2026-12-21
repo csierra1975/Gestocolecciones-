@@ -699,6 +699,20 @@
         "busy": "Has enviado muchas fotos seguidas. Espera un minuto y vuelve a probar.",
         "unavailable": "Ahora mismo no podemos leer fotos. Busca el juego por título.",
         "invalid": "No hemos podido abrir esa foto. Prueba con otra (JPEG, PNG o WebP)."
+      },
+      "voice": {
+        "title": "O dilo en voz alta",
+        "listening": "Entendiendo lo que has dicho…",
+        "heard": "Hemos entendido: «{{text}}».",
+        "details": "Lo que has dicho de tu copia: {{details}}. Lo rellenaremos al elegir el juego.",
+        "year": "de {{year}}",
+        "edition": "edición {{edition}}",
+        "noTitle": "No hemos entendido el título. Vuelve a probar diciendo primero el nombre del juego, o búscalo por título.",
+        "dailyLimit": "Has llegado al máximo de búsquedas por voz por hoy. Busca el juego por título o vuelve a probar mañana.",
+        "busy": "Has enviado muchas grabaciones seguidas. Espera un minuto y vuelve a probar.",
+        "unavailable": "Ahora mismo no podemos entender grabaciones. Busca el juego por título.",
+        "notConfigured": "La búsqueda por voz no está disponible en este servidor. Busca el juego por título.",
+        "invalid": "No hemos podido escuchar esa grabación. Vuelve a probar."
       }
     },
     "catalog": {
@@ -1651,6 +1665,19 @@
     "hint": "La foto solo se usa para leer el título y no se guarda, salvo que lo pidas al elegir el juego.",
     "errors": {
       "unreadable": "No hemos podido abrir esa foto. Prueba con otra (JPEG, PNG o WebP)."
+    }
+  },
+  "voiceNote": {
+    "start": "Dictar el juego",
+    "stop": "Terminar",
+    "recording": "Grabando {{elapsed}} de {{max}}",
+    "hint": "Di el título y, si quieres, la plataforma, el año, la edición y cómo está. Por ejemplo: «Shadow of the Colossus de PS2, precintado». La grabación no se guarda.",
+    "unsupported": "Este navegador no puede grabar audio. Busca el juego por título o con una foto.",
+    "errors": {
+      "denied": "No tenemos permiso para usar el micrófono. Actívalo en los ajustes del navegador y vuelve a probar.",
+      "noMicrophone": "No hemos encontrado un micrófono que funcione.",
+      "tooShort": "La grabación es demasiado corta. Mantén la grabación mientras hablas y pulsa «Terminar» al acabar.",
+      "tooLong": "La grabación es demasiado larga. Prueba a decir solo un juego."
     }
   }
 }

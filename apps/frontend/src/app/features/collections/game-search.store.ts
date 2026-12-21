@@ -6,6 +6,7 @@ import {
   type CoverIdentification,
   type GameCandidate,
   type GameDetails,
+  type VoiceIdentification,
 } from '../../data-access/metadata/metadata-api.service';
 import { toApiError } from './feedback';
 
@@ -28,9 +29,15 @@ interface GameSearchState {
   coverTitles: string[];
   /** Los candidatos salieron de nuestro catálogo (juegos que ya tiene alguien), no del proveedor. */
   fromCatalog: boolean;
+  /** Identificación por voz (ADR 072). */
+  voice: VoiceStatus;
+  voiceErrorCode: string | null;
+  /** Lo que se entendió al dictar el juego: transcripción, año y datos de la copia. */
+  voiceResult: VoiceIdentification | null;
 }
 
 type CoverStatus = 'idle' | 'reading' | 'done' | 'error';
+type VoiceStatus = 'idle' | 'listening' | 'done' | 'error';
 
 const initialState: GameSearchState = {
   status: 'idle',
@@ -42,6 +49,9 @@ const initialState: GameSearchState = {
   coverErrorCode: null,
   coverTitles: [],
   fromCatalog: false,
+  voice: 'idle',
+  voiceErrorCode: null,
+  voiceResult: null,
 };
 
 /**
@@ -108,6 +118,8 @@ export const GameSearchStore = signalStore(
           coverErrorCode: null,
           coverTitles: [],
           fromCatalog: false,
+          voice: 'idle',
+          voiceResult: null,
         });
         try {
           const result = await firstValueFrom(api.identifyCover(photo));
@@ -132,9 +144,53 @@ export const GameSearchStore = signalStore(
           return null;
         }
       },
+      /**
+       * Manda lo dictado a identificar: el servidor lo transcribe, saca título y detalles y
+       * devuelve los juegos que encajan, ya ordenados por lo dicho. Devuelve lo entendido, o
+       * null si falló (con su código).
+       */
+      async identifyVoice(audio: Blob): Promise<VoiceIdentification | null> {
+        const current = ++request;
+        patchState(store, {
+          status: 'loading',
+          errorCode: null,
+          voice: 'listening',
+          voiceErrorCode: null,
+          voiceResult: null,
+          cover: 'idle',
+          coverTitles: [],
+          fromCatalog: false,
+        });
+        try {
+          const result = await firstValueFrom(api.identifyVoice(audio));
+          if (current !== request) return null;
+          patchState(store, {
+            status: result.query ? 'ready' : 'idle',
+            provider: result.provider,
+            results: result.items,
+            voice: 'done',
+            voiceResult: result,
+            fromCatalog: result.source === 'catalog',
+          });
+          return result;
+        } catch (error) {
+          if (current !== request) return null;
+          patchState(store, {
+            status: 'idle',
+            results: [],
+            voice: 'error',
+            voiceErrorCode: toApiError(error).code,
+          });
+          return null;
+        }
+      },
       clear(): void {
         request++;
-        patchState(store, { ...initialState, coverTitles: store.coverTitles() });
+        patchState(store, {
+          ...initialState,
+          coverTitles: store.coverTitles(),
+          voiceResult: store.voiceResult(),
+        });
       },
     };
   }),
@@ -161,6 +217,25 @@ export function searchErrorKey(code: string | null): string {
     return 'items.search.busy';
   }
   return 'items.search.unavailable';
+}
+
+/** Clave del aviso cuando no se pudo identificar lo dictado. */
+export function voiceErrorKey(code: string | null): string {
+  switch (code) {
+    case 'voice.daily_limit':
+      return 'items.search.voice.dailyLimit';
+    case 'too_many_requests':
+      return 'items.search.voice.busy';
+    case 'voice.not_configured':
+      return 'items.search.voice.notConfigured';
+    case 'voice.unavailable':
+      return 'items.search.voice.unavailable';
+    case 'validation_failed':
+    case 'payload_too_large':
+      return 'items.search.voice.invalid';
+    default:
+      return searchErrorKey(code);
+  }
 }
 
 /** Clave del aviso cuando no se pudo identificar la foto de la portada. */
