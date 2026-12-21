@@ -6,7 +6,11 @@ export interface UserRepository {
   findById(id: string): Promise<User | null>;
   /** Búsqueda insensible a mayúsculas. */
   findByEmail(email: Email): Promise<User | null>;
-  /** Inserta o actualiza. Devuelve `false` si el email ya pertenece a otra cuenta. */
+  /**
+   * Inserta una cuenta nueva o, si ya existe, escribe solo los cambios pendientes del agregado
+   * (`pullChanges`), para no pisar cambios simultáneos en otros datos. Devuelve `false` si el
+   * email ya pertenece a otra cuenta.
+   */
   save(user: User): Promise<boolean>;
 }
 

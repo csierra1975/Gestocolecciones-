@@ -24,9 +24,11 @@ export class InMemoryActivityRepository implements ActivityRepository {
     return Promise.resolve();
   }
 
-  update(entry: ActivityEntry): Promise<void> {
-    if (this.rows.has(entry.id)) this.rows.set(entry.id, entry.toProps());
-    return Promise.resolve();
+  update(entry: ActivityEntry): Promise<boolean> {
+    const next = entry.toProps();
+    if (this.rows.get(entry.id)?.itemCount !== next.itemCount - 1) return Promise.resolve(false);
+    this.rows.set(entry.id, next);
+    return Promise.resolve(true);
   }
 
   page(request: ActivityPageRequest): Promise<ActivityPage> {

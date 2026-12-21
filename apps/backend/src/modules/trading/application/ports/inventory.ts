@@ -35,6 +35,8 @@ export interface Inventory {
   ): Promise<Result<CopiedItem, NotFoundError | ValidationError>>;
   /** El ítem de quien lo da pasa a vendido. */
   release(itemId: string, ownerId: string): Promise<Result<void, NotFoundError | ConflictError>>;
+  /** Deshace una entrega: el ítem vuelve a estar en propiedad (si el intercambio no se completa). */
+  restore(itemId: string, ownerId: string): Promise<void>;
   /** Deshace una copia (si el intercambio no llega a completarse). */
   discard(copy: CopiedItem): Promise<void>;
 }

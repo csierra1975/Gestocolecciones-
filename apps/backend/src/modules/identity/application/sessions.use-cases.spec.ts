@@ -272,7 +272,7 @@ describe('sesiones', () => {
     it('cierra la familia si la cuenta se ha desactivado', async () => {
       const first = await login();
       const user = await f.users.findById('u1');
-      await f.users.save(
+      f.users.replace(
         aUser().withId('u1').withEmail('ada@example.com').withStatus('disabled').build(),
       );
       expect(user).not.toBeNull();

@@ -1,4 +1,5 @@
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
+import type { PgUpdateSetSource } from 'drizzle-orm/pg-core';
 import type { Database } from '../../../../infrastructure/database/database.types.js';
 import { isUniqueViolation } from '../../../../infrastructure/database/pg-errors.js';
 import type { UserRepository } from '../../application/ports/user-repository.js';
@@ -22,12 +23,26 @@ export class DrizzleUserRepository implements UserRepository {
   }
 
   async save(user: User): Promise<boolean> {
-    const { id, createdAt, ...changes } = toUserRow(user);
+    const row = toUserRow(user);
+    const changes = user.pullChanges();
+    // Solo se escribe lo que cambió: dos peticiones simultáneas sobre la misma cuenta (rol y
+    // contraseña, por ejemplo) no se pisan con los valores viejos de la otra.
+    const set: PgUpdateSetSource<typeof users> = {
+      ...(changes.has('role') ? { role: row.role } : {}),
+      ...(changes.has('password') ? { passwordHash: row.passwordHash } : {}),
+      // La primera verificación manda, como en el dominio.
+      ...(changes.has('emailVerified')
+        ? { emailVerifiedAt: sql`coalesce(${users.emailVerifiedAt}, excluded.email_verified_at)` }
+        : {}),
+    };
     try {
-      await this.db
-        .insert(users)
-        .values({ id, createdAt, ...changes })
-        .onConflictDoUpdate({ target: users.id, set: changes });
+      const insert = this.db.insert(users).values(row);
+      await (Object.keys(set).length === 0
+        ? insert.onConflictDoNothing({ target: users.id })
+        : insert.onConflictDoUpdate({
+            target: users.id,
+            set: { ...set, updatedAt: sql`greatest(${users.updatedAt}, excluded.updated_at)` },
+          }));
       return true;
     } catch (error) {
       if (isUniqueViolation(error, 'users_email_unique')) {

@@ -22,6 +22,9 @@ export interface UserProps {
   readonly updatedAt: Date;
 }
 
+/** Qué cambió desde que se cargó la cuenta: persistencia escribe solo eso (ver `pullChanges`). */
+export type UserChange = 'role' | 'password' | 'emailVerified';
+
 export interface RegisterUserProps {
   readonly id: string;
   readonly email: Email;
@@ -35,6 +38,8 @@ export interface RegisterUserProps {
  * nunca la contraseña. Toda cuenta nace con rol `user` y el email sin verificar.
  */
 export class User {
+  private readonly changes = new Set<UserChange>();
+
   private constructor(private props: UserProps) {}
 
   static register({ id, email, passwordHash, locale, now }: RegisterUserProps): User {
@@ -110,6 +115,7 @@ export class User {
       return;
     }
     this.props = { ...this.props, role, updatedAt: now };
+    this.changes.add('role');
   }
 
   /** Marca el email como verificado. Es idempotente: conserva la primera fecha. */
@@ -118,10 +124,23 @@ export class User {
       return;
     }
     this.props = { ...this.props, emailVerifiedAt: now, updatedAt: now };
+    this.changes.add('emailVerified');
   }
 
   changePassword(passwordHash: string, now: Date): void {
     this.props = { ...this.props, passwordHash, updatedAt: now };
+    this.changes.add('password');
+  }
+
+  /**
+   * Cambios hechos desde que se cargó (o desde la última llamada); se vacían al leerlos. Así
+   * guardar una cuenta no pisa lo que otra petición cambió a la vez en otros datos (p. ej. un
+   * cambio de rol mientras se restablece la contraseña).
+   */
+  pullChanges(): ReadonlySet<UserChange> {
+    const pulled = new Set(this.changes);
+    this.changes.clear();
+    return pulled;
   }
 
   /** Copia de las propiedades para los mappers de persistencia. */

@@ -45,7 +45,8 @@ export class LendItem {
     });
     if (!loan.ok) return loan;
     if (await this.loans.hasActiveLoan(item.id)) return err(new ConflictError('item_already_lent'));
-    await this.loans.insert(loan.value);
+    // La comprobación de arriba es solo un atajo: quien decide es el índice único al guardar.
+    if (!(await this.loans.insert(loan.value))) return err(new ConflictError('item_already_lent'));
     return ok(loan.value);
   }
 }
@@ -84,7 +85,8 @@ export class ReturnLoan {
     if (!loan) return err(new NotFoundError('loan_not_found'));
     const returned = loan.markReturned(this.clock.now());
     if (!returned.ok) return returned;
-    await this.loans.save(loan);
+    if (!(await this.loans.saveReturn(loan)))
+      return err(new ConflictError('loan_already_returned'));
     return ok(loan);
   }
 }
@@ -110,7 +112,8 @@ export class RemindOverdueLoans {
     for (const loan of due) {
       const owner = await this.directory.find(loan.ownerId);
       loan.markReminded(now);
-      await this.loans.save(loan);
+      // Si se devolvió o se avisó mientras tanto (otra pasada a la vez), no se avisa.
+      if (!(await this.loans.saveReminder(loan))) continue;
       if (!owner) continue;
       const p = loan.toProps();
       const event: LoanOverdue = {

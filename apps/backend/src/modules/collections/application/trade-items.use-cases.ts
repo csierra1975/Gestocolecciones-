@@ -132,3 +132,26 @@ export class ReleaseTradedItem {
     return updated ? ok(undefined) : err(new ConflictError('item_version_conflict'));
   }
 }
+
+/**
+ * Deshace una entrega (`ReleaseTradedItem`) cuando el intercambio no llega a completarse: el
+ * ítem vuelve a estar en propiedad, solo si sigue siendo de quien lo dio y figura como vendido.
+ */
+export class RestoreTradedItem {
+  constructor(
+    private readonly items: ItemRepository,
+    private readonly clock: Clock,
+  ) {}
+
+  async execute(command: {
+    itemId: string;
+    ownerId: string;
+  }): Promise<Result<void, NotFoundError | ConflictError>> {
+    const item = await this.items.findById(command.itemId);
+    if (item?.ownerId !== command.ownerId || item.toProps().status !== 'sold') {
+      return err(itemNotFound());
+    }
+    const updated = await this.items.update(item.returnFromTrade(this.clock.now()));
+    return updated ? ok(undefined) : err(new ConflictError('item_version_conflict'));
+  }
+}
