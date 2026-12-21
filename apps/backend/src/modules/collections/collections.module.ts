@@ -21,6 +21,11 @@ import {
 } from '../type-system/index.js';
 import { AddItem } from './application/add-item.use-case.js';
 import { DeleteItem } from './application/delete-item.use-case.js';
+import {
+  HandOverReservedItems,
+  ReleaseReservedItems,
+  ReserveItems,
+} from './application/agreement-items.use-cases.js';
 import { GetItem } from './application/get-item.use-case.js';
 import { GetCollectionStats } from './application/get-collection-stats.use-case.js';
 import {
@@ -117,8 +122,9 @@ import { CollectionsController } from './interface/collections.controller.js';
     },
     {
       provide: DeleteCollection,
-      inject: [COLLECTION_REPOSITORY],
-      useFactory: (repo: CollectionRepository) => new DeleteCollection(repo),
+      inject: [COLLECTION_REPOSITORY, ITEM_REPOSITORY],
+      useFactory: (repo: CollectionRepository, items: ItemRepository) =>
+        new DeleteCollection(repo, items),
     },
     {
       provide: ITEM_REPOSITORY,
@@ -203,6 +209,21 @@ import { CollectionsController } from './interface/collections.controller.js';
       useFactory: (items: ItemRepository, clock: Clock) => new ReleaseTradedItem(items, clock),
     },
     {
+      provide: ReserveItems,
+      inject: [ITEM_REPOSITORY, CLOCK],
+      useFactory: (items: ItemRepository, clock: Clock) => new ReserveItems(items, clock),
+    },
+    {
+      provide: ReleaseReservedItems,
+      inject: [ITEM_REPOSITORY, CLOCK],
+      useFactory: (items: ItemRepository, clock: Clock) => new ReleaseReservedItems(items, clock),
+    },
+    {
+      provide: HandOverReservedItems,
+      inject: [ITEM_REPOSITORY, CLOCK],
+      useFactory: (items: ItemRepository, clock: Clock) => new HandOverReservedItems(items, clock),
+    },
+    {
       provide: GetItem,
       inject: [ITEM_REPOSITORY],
       useFactory: (items: ItemRepository) => new GetItem(items),
@@ -271,6 +292,9 @@ import { CollectionsController } from './interface/collections.controller.js';
   ],
   exports: [
     FindTradableItem,
+    ReserveItems,
+    ReleaseReservedItems,
+    HandOverReservedItems,
     CopyItemToCollection,
     ReleaseTradedItem,
     GetItem,

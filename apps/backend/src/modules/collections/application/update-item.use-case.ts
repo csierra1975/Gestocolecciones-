@@ -7,7 +7,12 @@ import type {
 import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
 import type { ConditionReport } from '../domain/condition-report.js';
 import type { Item, ItemDetailsInput } from '../domain/item.js';
-import { collectionNotFound, itemNotFound, itemVersionConflict } from './collection-errors.js';
+import {
+  collectionNotFound,
+  itemLocked,
+  itemNotFound,
+  itemVersionConflict,
+} from './collection-errors.js';
 import type { ItemQuery } from './get-item.use-case.js';
 import type { ItemContextResolver } from './item-context-resolver.js';
 import type { CollectionRepository } from './ports/collection-repository.js';
@@ -54,6 +59,14 @@ export class UpdateItem {
     if (!current) return err(itemNotFound());
     if (command.expectedVersion !== undefined && command.expectedVersion !== current.version) {
       return err(itemVersionConflict());
+    }
+    // Reservado por un acuerdo: se puede retocar, pero no cambiar de estado (ADR 072).
+    if (
+      current.locked &&
+      command.patch.status !== undefined &&
+      command.patch.status !== current.details().status
+    ) {
+      return err(itemLocked());
     }
     // Los valores de campos que la colección ya no define se descartan al editar.
     const defined = new Set(collection.customFields.map((field) => field.key));

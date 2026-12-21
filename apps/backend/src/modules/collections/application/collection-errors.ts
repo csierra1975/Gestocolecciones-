@@ -9,3 +9,6 @@ export const collectionVersionConflict = (): ConflictError =>
 export const itemNotFound = (): NotFoundError => new NotFoundError('item_not_found');
 
 export const itemVersionConflict = (): ConflictError => new ConflictError('item_version_conflict');
+
+/** El ítem está reservado por un acuerdo abierto (ADR 072). */
+export const itemLocked = (): ConflictError => new ConflictError('item_locked');

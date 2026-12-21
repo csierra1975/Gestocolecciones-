@@ -76,6 +76,11 @@ export interface ItemProps extends ItemDetails {
   readonly platformId: string | null;
   readonly catalogEntryId: string | null;
   readonly source: ItemSource;
+  /**
+   * Acuerdo abierto que reserva el ítem (ADR 072), o null. Solo lo cambian las operaciones de
+   * reserva del repositorio, nunca una edición.
+   */
+  readonly lockedBy: string | null;
   readonly version: number;
   readonly createdAt: Date;
   readonly updatedAt: Date;
@@ -115,6 +120,7 @@ export class Item {
       platformId: input.context.platformId,
       catalogEntryId: input.origin?.catalogEntryId ?? null,
       source: input.origin?.source ?? 'manual',
+      lockedBy: null,
       version: 1,
       createdAt: input.now,
       updatedAt: input.now,
@@ -211,6 +217,10 @@ export class Item {
   }
   get hidden(): boolean {
     return this.props.hidden;
+  }
+  /** Reservado por un acuerdo abierto: ni se borra, ni cambia de estado, ni se compromete en otro sitio. */
+  get locked(): boolean {
+    return this.props.lockedBy !== null;
   }
 
   toProps(): ItemProps {

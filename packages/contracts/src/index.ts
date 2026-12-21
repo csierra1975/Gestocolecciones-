@@ -33,3 +33,4 @@ export * from './sets.js';
 export * from './appraisal.js';
 export * from './barcodes.js';
 export * from './valuation.js';
+export * from './agreements.js';
