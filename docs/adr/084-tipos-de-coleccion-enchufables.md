@@ -154,7 +154,7 @@ Cada fase se entrega y se puede usar por separado. Cada tipo termina con su defi
 4. **Juegos de mesa.** El alta manual no depende de nadie; el buscador necesita la aprobación de BoardGameGeek, que conviene pedir desde la fase 1.
 5. **Extras.** Foto de cartas, voz para todos los tipos, importación CSV identificada, set de una expansión entera y valor de mercado de cartas.
 
-El orden de las fases 2, 3 y 4 se puede cambiar: solo dependen de la primera. Las cartas van antes porque son el caso más exigente y ponen a prueba el diseño.
+Las fases 2, 3 y 4 solo dependen de la primera. El 2026-12-21 la persona responsable del proyecto decidió empezar por las cartas Pokémon y Magic, que además son el caso más exigente y ponen a prueba el diseño.
 
 ## Alternativas
 
