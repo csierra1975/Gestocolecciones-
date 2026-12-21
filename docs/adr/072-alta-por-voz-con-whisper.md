@@ -1,6 +1,6 @@
 # 072. Alta de juegos por voz con Whisper detrás de un puerto
 
-- Estado: Aceptada
+- Estado: Aceptada (el punto 2 lo cambia el [ADR 077](077-whisper-incluido-en-el-compose.md))
 - Fecha: 2026-12-21
 
 ## Contexto
