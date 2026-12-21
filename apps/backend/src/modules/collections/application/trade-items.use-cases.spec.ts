@@ -86,6 +86,13 @@ describe('ítems de un intercambio', () => {
     expect((await f.find.execute({ itemId: ITEM })).ok).toBe(false);
   });
 
+  it('no encuentra ni entrega un ítem reservado por un acuerdo (ADR 074)', async () => {
+    const f = await fixture();
+    await f.items.reserve(ITEM, ADA, '00000000-0000-7000-8000-00000000a001', new Date());
+    expect((await f.find.execute({ itemId: ITEM })).ok).toBe(false);
+    expect((await f.release.execute({ itemId: ITEM, ownerId: ADA })).ok).toBe(false);
+  });
+
   it('copia el ítem a otra persona, limpio de datos privados, y publica el alta', async () => {
     const f = await fixture();
     const copied = await f.copy.execute({

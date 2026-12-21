@@ -1,0 +1,31 @@
+{
+  "adult": false,
+  "backdrop_path": "/eIi3klFf7mp3oL5EEF4mLIDs26r.jpg",
+  "budget": 28000000,
+  "genres": [
+    { "id": 878, "name": "Ciencia ficción" },
+    { "id": 18, "name": "Drama" }
+  ],
+  "homepage": "",
+  "id": 78,
+  "imdb_id": "tt0083658",
+  "original_language": "en",
+  "original_title": "Blade Runner",
+  "overview": "Los Ángeles, 2019. Deckard persigue a cuatro replicantes.",
+  "poster_path": "/63N9uy8nd9j7Eog2axPQ8lbr3Wj.jpg",
+  "release_date": "1982-06-25",
+  "runtime": 117,
+  "status": "Released",
+  "title": "Blade Runner",
+  "credits": {
+    "cast": [
+      { "id": 3, "name": "Harrison Ford", "character": "Rick Deckard", "order": 0 },
+      { "id": 585, "name": "Sean Young", "character": "Rachael", "order": 2 },
+      { "id": 2, "name": "Rutger Hauer", "character": "Roy Batty", "order": 1 }
+    ],
+    "crew": [
+      { "id": 578, "name": "Ridley Scott", "job": "Director", "department": "Directing" },
+      { "id": 579, "name": "Hampton Fancher", "job": "Screenplay", "department": "Writing" }
+    ]
+  }
+}

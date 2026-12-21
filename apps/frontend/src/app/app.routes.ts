@@ -106,6 +106,12 @@ export const routes: Routes = [
     loadChildren: () => import('./features/loans/loans.routes').then((m) => m.LOANS_ROUTES),
   },
   {
+    path: 'agreements',
+    canActivate: [authGuard],
+    loadChildren: () =>
+      import('./features/agreements/agreements.routes').then((m) => m.AGREEMENTS_ROUTES),
+  },
+  {
     path: 'news',
     loadChildren: () => import('./features/news/news.routes').then((m) => m.NEWS_ROUTES),
   },

@@ -65,8 +65,15 @@ describe('RawgMetadataProvider', () => {
         platformIds: [PS2],
         coverUrl: 'https://media.rawg.io/media/games/sotc/background.jpg',
         sourceUrl: 'https://rawg.io/games/shadow-of-the-colossus',
+        // Géneros y etiquetas en inglés, sin repetir («action» ya es un género).
+        tags: ['Action', 'Singleplayer', 'Steam Achievements'],
       },
-      expect.objectContaining({ externalId: '4563', coverUrl: null, platformIds: [PS4] }),
+      expect.objectContaining({
+        externalId: '4563',
+        coverUrl: null,
+        platformIds: [PS4],
+        tags: [],
+      }),
     ]);
   });
 

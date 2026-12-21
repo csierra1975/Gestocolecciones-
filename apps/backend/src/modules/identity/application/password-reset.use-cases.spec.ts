@@ -135,7 +135,7 @@ describe('recuperación de contraseña', () => {
       expect(!unknown.ok && unknown.error.code).toBe('invalid_token');
 
       await request.execute({ email: 'ada@example.com' });
-      await f.users.save(
+      f.users.replace(
         aUser().withId('u1').withEmail('ada@example.com').withStatus('disabled').build(),
       );
       const disabled = await reset.execute({ token: resetToken()!, password: NEW_PHRASE });

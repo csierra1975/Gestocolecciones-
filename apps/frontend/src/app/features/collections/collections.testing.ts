@@ -8,6 +8,7 @@ import { provideApiConfiguration } from '../../data-access/api/generated/api-con
 import type { Collection } from '../../data-access/api/generated/models/collection';
 import type { Item } from '../../data-access/api/generated/models/item';
 import type { Platform } from '../../data-access/collections/collections-api.service';
+import movies from '../../shared/testing/movies-type.json';
 import videogames from '../../shared/testing/videogames-type.json';
 
 export const API = '/api/v1';
@@ -17,6 +18,7 @@ export const PS2 = '01940000-0000-7000-8000-000000000202';
 export const SWITCH = '01940000-0000-7000-8000-000000000307';
 
 export const VIDEOGAMES = videogames as CollectionType;
+export const MOVIES = movies as CollectionType;
 
 export const PLATFORMS: Platform[] = [
   {
@@ -96,6 +98,7 @@ export function anItem(overrides: Partial<Item> = {}): Item {
     customValues: {},
     platformId: PS2,
     catalogEntryId: null,
+    lockedByAgreementId: null,
     source: 'manual',
     hidden: false,
     version: 1,
@@ -125,8 +128,10 @@ export async function flushCollectionContext(
   http.expectOne(`${API}/collections/${collection.id}`).flush(collection);
   http.expectOne(`${API}/platforms`).flush({ items: PLATFORMS });
   // El tipo se pide cuando llega la colección.
-  const type = await vi.waitFor(() => http.expectOne(`${API}/collection-types/videogames`));
-  type.flush(VIDEOGAMES);
+  const type = await vi.waitFor(() =>
+    http.expectOne(`${API}/collection-types/${collection.typeId}`),
+  );
+  type.flush(collection.typeId === 'movies' ? MOVIES : VIDEOGAMES);
 }
 
 export const problem = (

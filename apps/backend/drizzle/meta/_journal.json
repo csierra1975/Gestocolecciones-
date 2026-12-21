@@ -292,8 +292,15 @@
     {
       "idx": 41,
       "version": "7",
-      "when": 1797861887415,
-      "tag": "0041_exchange_rates",
+      "when": 1797879821828,
+      "tag": "0041_agreements",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797881542685,
+      "tag": "0042_exchange_rates",
       "breakpoints": true
     }
   ]

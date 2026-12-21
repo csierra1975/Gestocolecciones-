@@ -91,6 +91,18 @@ interface Loaded {
             [queryParams]="{ collection: data.collection.id, item: data.item.id }"
             >{{ 'trading.propose' | transloco }}</a
           >
+          @if (data.collection.owner; as owner) {
+            <a
+              class="trade-link"
+              routerLink="/agreements/new"
+              [queryParams]="{
+                with: owner.handle,
+                theirCollection: data.collection.id,
+                theirItem: data.item.id,
+              }"
+              >{{ 'agreements.fromPublicItem' | transloco }}</a
+            >
+          }
         }
         @if (session.isAuthenticated() && data.item.catalogEntryId) {
           <a

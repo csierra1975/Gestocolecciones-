@@ -71,6 +71,93 @@ export function itemRepositoryContract(name: string, setup: () => Promise<ItemRe
       expect(await repo.findOwned(bobCollection, item.id, CONTRACT_ADA)).toBeNull();
     });
 
+    describe('reservas de acuerdos (ADR 074)', () => {
+      const AGREEMENT = '00000000-0000-7000-8000-00000000a001';
+      const OTHER = '00000000-0000-7000-8000-00000000a002';
+
+      it('reserva un ítem propio en propiedad, una sola vez, y suma versión', async () => {
+        const item = anItem().inCollection(adaCollection).ownedBy(CONTRACT_ADA).build();
+        await repo.insert(item);
+        expect(await repo.reserve(item.id, CONTRACT_BOB, AGREEMENT, LATER)).toBe(false);
+        expect(await repo.reserve(item.id, CONTRACT_ADA, AGREEMENT, LATER)).toBe(true);
+        expect(await repo.reserve(item.id, CONTRACT_ADA, OTHER, LATER)).toBe(false);
+        const p = (await repo.findById(item.id))?.toProps();
+        expect(p?.lockedBy).toBe(AGREEMENT);
+        expect(p?.version).toBe(item.version + 1);
+        expect(await repo.hasReserved(adaCollection)).toBe(true);
+      });
+
+      it('no reserva lo que no está en propiedad', async () => {
+        const item = anItem()
+          .inCollection(adaCollection)
+          .ownedBy(CONTRACT_ADA)
+          .with({ status: 'sold' })
+          .build();
+        await repo.insert(item);
+        expect(await repo.reserve(item.id, CONTRACT_ADA, AGREEMENT, LATER)).toBe(false);
+      });
+
+      it('una edición con la versión anterior a la reserva no se guarda ni la borra', async () => {
+        const item = anItem().inCollection(adaCollection).ownedBy(CONTRACT_ADA).build();
+        await repo.insert(item);
+        await repo.reserve(item.id, CONTRACT_ADA, AGREEMENT, LATER);
+        const stale = anItem()
+          .inCollection(adaCollection)
+          .ownedBy(CONTRACT_ADA)
+          .with({ ...item.toProps(), status: 'sold', version: item.version + 1 })
+          .build();
+        expect(await repo.update(stale)).toBe(false);
+        const fresh = await repo.findById(item.id);
+        if (!fresh) throw new Error('setup');
+        const edited = anItem()
+          .with({ ...fresh.toProps(), title: 'Otro', lockedBy: null, version: fresh.version + 1 })
+          .build();
+        expect(await repo.update(edited)).toBe(true);
+        expect((await repo.findById(item.id))?.toProps().lockedBy).toBe(AGREEMENT);
+      });
+
+      it('no borra un ítem reservado', async () => {
+        const item = anItem().inCollection(adaCollection).ownedBy(CONTRACT_ADA).build();
+        await repo.insert(item);
+        await repo.reserve(item.id, CONTRACT_ADA, AGREEMENT, LATER);
+        expect(await repo.deleteOwned(adaCollection, item.id, CONTRACT_ADA)).toBe(false);
+        expect(await repo.findById(item.id)).not.toBeNull();
+      });
+
+      it('libera solo la reserva de ese acuerdo', async () => {
+        const item = anItem().inCollection(adaCollection).ownedBy(CONTRACT_ADA).build();
+        await repo.insert(item);
+        await repo.reserve(item.id, CONTRACT_ADA, AGREEMENT, LATER);
+        expect(await repo.release(item.id, OTHER, LATER)).toBe(false);
+        expect(await repo.release(item.id, AGREEMENT, LATER)).toBe(true);
+        expect(await repo.release(item.id, AGREEMENT, LATER)).toBe(false);
+        expect((await repo.findById(item.id))?.toProps().lockedBy).toBeNull();
+        expect(await repo.hasReserved(adaCollection)).toBe(false);
+      });
+
+      it('entrega el ítem reservado: vendido y libre', async () => {
+        const item = anItem().inCollection(adaCollection).ownedBy(CONTRACT_ADA).build();
+        await repo.insert(item);
+        expect(await repo.handOver(item.id, AGREEMENT, LATER)).toBe(false);
+        await repo.reserve(item.id, CONTRACT_ADA, AGREEMENT, LATER);
+        expect(await repo.handOver(item.id, OTHER, LATER)).toBe(false);
+        expect(await repo.handOver(item.id, AGREEMENT, LATER)).toBe(true);
+        const p = (await repo.findById(item.id))?.toProps();
+        expect(p?.status).toBe('sold');
+        expect(p?.lockedBy).toBeNull();
+      });
+
+      it('dos reservas simultáneas del mismo ítem: solo una gana', async () => {
+        const item = anItem().inCollection(adaCollection).ownedBy(CONTRACT_ADA).build();
+        await repo.insert(item);
+        const results = await Promise.all([
+          repo.reserve(item.id, CONTRACT_ADA, AGREEMENT, LATER),
+          repo.reserve(item.id, CONTRACT_ADA, OTHER, LATER),
+        ]);
+        expect(results.filter(Boolean)).toHaveLength(1);
+      });
+    });
+
     it('encuentra un ítem por su id sea de quien sea', async () => {
       const item = anItem().inCollection(adaCollection).ownedBy(CONTRACT_ADA).build();
       await repo.insert(item);

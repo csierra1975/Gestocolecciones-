@@ -1,64 +1,9 @@
 import type { CollectionTypeDefinition } from '../collection-type-definition.js';
-import type { DataType, FieldConstraints, FieldDefinition } from '../field-definition.js';
+import { fieldBuilders } from './field-builders.js';
 
 const PREFIX = 'collectionTypes.videogames';
 
-const field = (
-  key: string,
-  dataType: DataType,
-  extra: { required?: boolean; constraints?: FieldConstraints; promoted?: boolean } = {},
-): FieldDefinition => ({
-  key,
-  labelKey: `${PREFIX}.fields.${key}`,
-  dataType,
-  required: extra.required ?? false,
-  ...(extra.constraints ? { constraints: extra.constraints } : {}),
-  ...(extra.promoted ? { promoted: true } : {}),
-});
-
-/** Campo select o multiselect cuyas opciones se traducen con `options.<lista>.<valor>`. */
-const choice = (
-  key: string,
-  list: string,
-  values: readonly string[],
-  extra: { required?: boolean; multiple?: boolean } = {},
-): FieldDefinition => ({
-  ...field(key, extra.multiple ? 'multiselect' : 'select', extra),
-  options: values.map((value) => ({ value, labelKey: `${PREFIX}.options.${list}.${value}` })),
-});
-
-/** Plantilla de campo personalizado sugerida (etiqueta y opciones en `templates.<clave>`). */
-const template = (
-  key: string,
-  dataType: DataType,
-  extra: { constraints?: FieldConstraints; options?: readonly string[] } = {},
-): FieldDefinition => ({
-  key,
-  labelKey: `${PREFIX}.templates.${key}.label`,
-  dataType,
-  required: false,
-  ...(extra.constraints ? { constraints: extra.constraints } : {}),
-  ...(extra.options
-    ? {
-        options: extra.options.map((value) => ({
-          value,
-          labelKey: `${PREFIX}.templates.${key}.options.${value}`,
-        })),
-      }
-    : {}),
-});
-
-const shortText = (key: string, maxLength = 100): FieldDefinition =>
-  field(key, 'text', { constraints: { maxLength } });
-
-/** Texto sensible: identifica la unidad concreta y no se comparte nunca. */
-const privateText = (key: string, maxLength = 100): FieldDefinition => ({
-  ...shortText(key, maxLength),
-  private: true,
-});
-
-const conditionOptions = (list: string, values: readonly string[]) =>
-  values.map((value) => ({ value, labelKey: `${PREFIX}.condition.${list}.${value}` }));
+const { field, choice, template, shortText, privateText, conditionOptions } = fieldBuilders(PREFIX);
 
 const DEFECTS = conditionOptions('defects', [
   'sun_fade',

@@ -1,7 +1,11 @@
 import type { RateLimiter } from '../../../../shared-kernel/application/ports/rate-limiter.js';
 import { ExternalServiceUnavailableError } from '../../../../shared-kernel/domain/domain-error.js';
 import { err, type Result } from '../../../../shared-kernel/domain/result.js';
-import type { MetadataProvider } from '../../application/ports/metadata-provider.js';
+import type {
+  MetadataProvider,
+  ProviderCandidate,
+  ProviderQuery,
+} from '../../application/ports/metadata-provider.js';
 import type { GameCandidate, GameDetails } from '../../domain/game-metadata.js';
 import type { GameQuery } from '../../domain/game-query.js';
 
@@ -23,12 +27,16 @@ export const realSleep: Sleep = (ms) => new Promise((resolve) => setTimeout(reso
  * espera a la siguiente ventana; pasado `maxWaitMs` responde como servicio no disponible
  * en vez de dejar colgada la petición del usuario.
  */
-export class RateLimitedMetadataProvider implements MetadataProvider {
+export class RateLimitedMetadataProvider<
+  Q extends ProviderQuery = GameQuery,
+  C extends ProviderCandidate = GameCandidate,
+  D extends ProviderCandidate = GameDetails,
+> implements MetadataProvider<Q, C, D> {
   private active = 0;
   private readonly waiting: (() => void)[] = [];
 
   constructor(
-    private readonly inner: MetadataProvider,
+    private readonly inner: MetadataProvider<Q, C, D>,
     private readonly limiter: RateLimiter,
     private readonly rule: OutboundRateLimit,
     private readonly sleep: Sleep = realSleep,
@@ -38,15 +46,11 @@ export class RateLimitedMetadataProvider implements MetadataProvider {
     return this.inner.id;
   }
 
-  search(
-    query: GameQuery,
-  ): Promise<Result<readonly GameCandidate[], ExternalServiceUnavailableError>> {
+  search(query: Q): Promise<Result<readonly C[], ExternalServiceUnavailableError>> {
     return this.throttled(() => this.inner.search(query));
   }
 
-  getDetails(
-    externalId: string,
-  ): Promise<Result<GameDetails | null, ExternalServiceUnavailableError>> {
+  getDetails(externalId: string): Promise<Result<D | null, ExternalServiceUnavailableError>> {
     return this.throttled(() => this.inner.getDetails(externalId));
   }
 

@@ -17,6 +17,7 @@
     "news": "Noticias",
     "wishlist": "Deseos",
     "loans": "Préstamos",
+    "agreements": "Acuerdos",
     "sets": "Sets",
     "achievements": "Logros",
     "challenges": "Retos"
@@ -51,6 +52,8 @@
     "collection_type_not_found": "Este tipo de colección no existe.",
     "collection_version_conflict": "La colección ha cambiado desde que la abriste. Recarga e inténtalo de nuevo.",
     "item_version_conflict": "El ítem ha cambiado desde que lo abriste. Recarga e inténtalo de nuevo.",
+    "item_locked": "Este ítem está reservado en un acuerdo abierto: no se puede borrar ni cambiar de estado hasta que se cumpla o se cancele.",
+    "collection_has_locked_items": "Hay ítems de esta colección reservados en acuerdos abiertos. Cancélalos o cúmplelos antes de borrarla.",
     "import_not_found": "Esa importación no existe.",
     "import_wrong_status": "La importación ya no está en ese paso. Recarga la página.",
     "import_in_progress": "Ya tienes una importación identificando juegos. Espera a que termine para empezar otra.",
@@ -379,6 +382,129 @@
           "label": "Prestado a"
         }
       }
+    },
+    "movies": {
+      "label": "Películas",
+      "kinds": {
+        "movie": "Película"
+      },
+      "fields": {
+        "format": "Formato",
+        "region": "Región",
+        "videoStandard": "Sistema de vídeo",
+        "edition": "Edición",
+        "packaging": "Empaque",
+        "discCount": "Número de discos",
+        "audioLanguages": "Idiomas de audio",
+        "subtitleLanguages": "Subtítulos",
+        "barcode": "Código de barras",
+        "digitalStore": "Tienda digital",
+        "watchStatus": "¿La has visto?"
+      },
+      "options": {
+        "format": {
+          "dvd": "DVD",
+          "bluray": "Blu-ray",
+          "uhd_bluray": "4K Ultra HD Blu-ray",
+          "bluray_3d": "Blu-ray 3D",
+          "vhs": "VHS",
+          "laserdisc": "LaserDisc",
+          "umd": "UMD",
+          "vcd": "Video CD",
+          "digital": "Digital"
+        },
+        "region": {
+          "region_free": "Sin región",
+          "dvd_1": "DVD región 1",
+          "dvd_2": "DVD región 2",
+          "dvd_3": "DVD región 3",
+          "dvd_4": "DVD región 4",
+          "dvd_5": "DVD región 5",
+          "dvd_6": "DVD región 6",
+          "bluray_a": "Blu-ray región A",
+          "bluray_b": "Blu-ray región B",
+          "bluray_c": "Blu-ray región C"
+        },
+        "videoStandard": {
+          "pal": "PAL",
+          "ntsc": "NTSC"
+        },
+        "packaging": {
+          "keep_case": "Caja estándar",
+          "steelbook": "Steelbook",
+          "digipak": "Digipak",
+          "slipcase": "Funda",
+          "mediabook": "Mediabook",
+          "box_set": "Caja recopilatoria",
+          "other": "Otro"
+        },
+        "language": {
+          "es": "Español",
+          "en": "Inglés",
+          "fr": "Francés",
+          "de": "Alemán",
+          "it": "Italiano",
+          "pt": "Portugués",
+          "ja": "Japonés",
+          "zh": "Chino",
+          "ko": "Coreano",
+          "other": "Otro"
+        },
+        "digitalStore": {
+          "apple_tv": "Apple TV",
+          "google_play": "Google Play",
+          "prime_video": "Prime Video",
+          "movies_anywhere": "Movies Anywhere",
+          "rakuten": "Rakuten TV",
+          "other": "Otra"
+        },
+        "watchStatus": {
+          "not_watched": "Sin ver",
+          "watched": "Vista",
+          "rewatch_pending": "Para volver a verla"
+        }
+      },
+      "condition": {
+        "components": {
+          "case": "Caja",
+          "discs": "Discos o cinta",
+          "slipcover": "Funda exterior",
+          "booklet": "Libreto",
+          "inserts": "Insertos"
+        },
+        "defects": {
+          "disc_scratched": "Disco rayado",
+          "case_cracked": "Caja rota",
+          "slipcover_damaged": "Funda dañada",
+          "sun_fade": "Decoloración por sol",
+          "price_sticker": "Pegatina de precio",
+          "handwriting": "Escritura a mano",
+          "water_damage": "Daños por agua",
+          "smoke_odor": "Olor a tabaco",
+          "missing_parts": "Faltan piezas",
+          "rental_copy": "Copia de videoclub"
+        }
+      },
+      "templates": {
+        "timesWatched": {
+          "label": "Veces vista"
+        },
+        "favorite": {
+          "label": "Favorita"
+        },
+        "personalRating": {
+          "label": "Mi valoración"
+        },
+        "estimatedValue": {
+          "label": "Valor estimado"
+        },
+        "shelfLocation": {
+          "label": "Ubicación en la estantería"
+        },
+        "lentTo": {
+          "label": "Prestada a"
+        }
+      }
     }
   },
   "dynamicForm": {
@@ -550,6 +676,13 @@
       "viewAt": "Ver en {{provider}}",
       "attribution": "Datos de {{provider}}",
       "fromCatalog": "Resultados de nuestro catálogo: juegos que alguien ya ha dado de alta.",
+      "tags": {
+        "title": "Afinar por etiquetas",
+        "hint": "Elige las que tenga tu juego (género, temática, modo de juego...) y quedarán solo los que las tienen todas.",
+        "clear": "Quitar etiquetas",
+        "empty": "Ningún juego tiene todas esas etiquetas. Quita alguna para ver más.",
+        "label": "Etiquetas"
+      },
       "searchOutside": "¿No es ninguno de estos? Buscar fuera de nuestro catálogo",
       "picked": "Juego elegido: {{title}}.",
       "unlink": "Quitar",
@@ -576,6 +709,20 @@
         "busy": "Has enviado muchas fotos seguidas. Espera un minuto y vuelve a probar.",
         "unavailable": "Ahora mismo no podemos leer fotos. Busca el juego por título.",
         "invalid": "No hemos podido abrir esa foto. Prueba con otra (JPEG, PNG o WebP)."
+      },
+      "voice": {
+        "title": "O dilo en voz alta",
+        "listening": "Entendiendo lo que has dicho…",
+        "heard": "Hemos entendido: «{{text}}».",
+        "details": "Lo que has dicho de tu copia: {{details}}. Lo rellenaremos al elegir el juego.",
+        "year": "de {{year}}",
+        "edition": "edición {{edition}}",
+        "noTitle": "No hemos entendido el título. Vuelve a probar diciendo primero el nombre del juego, o búscalo por título.",
+        "dailyLimit": "Has llegado al máximo de búsquedas por voz por hoy. Busca el juego por título o vuelve a probar mañana.",
+        "busy": "Has enviado muchas grabaciones seguidas. Espera un minuto y vuelve a probar.",
+        "unavailable": "Ahora mismo no podemos entender grabaciones. Busca el juego por título.",
+        "notConfigured": "La búsqueda por voz no está disponible en este servidor. Busca el juego por título.",
+        "invalid": "No hemos podido escuchar esa grabación. Vuelve a probar."
       }
     },
     "catalog": {
@@ -585,9 +732,28 @@
       "publishers": "Distribución",
       "genres": "Géneros",
       "attribution": "Datos de {{provider}}",
-      "updated": "actualizados el {{date}}"
+      "updated": "actualizados el {{date}}",
+      "movieTitle": "Sobre la película",
+      "originalTitle": "Título original",
+      "runtime": "Duración",
+      "directors": "Dirección",
+      "cast": "Reparto"
     },
-    "hiddenBadge": "Oculto al compartir"
+    "hiddenBadge": "Oculto al compartir",
+    "movieSearch": {
+      "title": "Buscar la película",
+      "hint": "Busca la película y elige la tuya para rellenar el título. Formato, región y edición son de tu copia.",
+      "text": "Título de la película",
+      "year": "Año de estreno",
+      "use": "Usar esta película",
+      "picked": "Película elegida: {{title}}.",
+      "empty": "Ninguna película coincide. Prueba con otro título o rellena el formulario a mano.",
+      "fromCatalog": "Estas películas ya están en nuestro catálogo.",
+      "searchProvider": "¿No está la tuya? Buscar en {{provider}}",
+      "tmdbNotice": "Este producto usa la API de TMDB, pero TMDB no lo respalda ni lo certifica.",
+      "unavailable": "El buscador de películas no responde ahora mismo. Puedes rellenar el formulario a mano.",
+      "notConfigured": "El buscador de películas no está disponible en este servidor. Rellena el formulario a mano."
+    }
   },
   "customFields": {
     "title": "Campos propios",
@@ -1295,6 +1461,109 @@
     "lendHint": "Para prestar un ítem, ábrelo desde tu colección y pulsa «Prestar este ítem».",
     "lending": "Vas a prestar: {{ title }}"
   },
+  "agreements": {
+    "title": "Acuerdos",
+    "intro": "Deja constancia de una compraventa o un intercambio con otra persona: qué se entrega, el precio, el envío y lo que hayáis pactado. Los ítems quedan reservados mientras el acuerdo sigue abierto.",
+    "disclaimer": "Un acuerdo es solo una constancia entre las dos partes: no tiene valor legal, la app no cobra ni garantiza nada y cada parte decide cómo cumplirlo.",
+    "filters": "Filtrar por estado",
+    "empty": "Todavía no tienes acuerdos registrados.",
+    "status": {
+      "all": "Todos",
+      "proposed": "Propuestos",
+      "accepted": "Aceptados",
+      "fulfilled": "Cumplidos",
+      "rejected": "Rechazados",
+      "cancelled": "Cancelados"
+    },
+    "kind": {
+      "sale": "Compraventa con @{{ handle }}",
+      "exchange": "Intercambio con @{{ handle }}"
+    },
+    "you": "Tú",
+    "nothing": "Nada",
+    "gives": "Entrega {{ who }}",
+    "price": "Precio",
+    "paidBy": "{{ amount }}, lo paga {{ who }}",
+    "delivery": "Entrega",
+    "deliveryMethod": {
+      "in_person": "En mano",
+      "shipping": "Por envío"
+    },
+    "shippingPaidBy": "envío {{ amount }}, lo paga {{ who }}",
+    "shippingDetails": "Datos de envío o de la cita",
+    "terms": "Otros términos",
+    "history": "Constancia",
+    "registered": "Registrado el {{ date }}",
+    "acceptedOn": "aceptado el {{ date }}",
+    "fulfilledOn": "cumplido el {{ date }}",
+    "confirmation": "Confirmaciones de que se cumplió: tú {{me}}/1 · la otra parte {{them}}/1. Cuando confirméis las dos, los ítems pasan a vendidos.",
+    "actions": {
+      "accept": "Aceptar los términos",
+      "reject": "Rechazar",
+      "cancel": "Cancelar el acuerdo",
+      "confirm": "Confirmar que se cumplió"
+    },
+    "talk": "Escribir a la otra parte",
+    "lockedItem": "Reservado en un acuerdo",
+    "fromItem": "Registrar un acuerdo",
+    "fromPublicItem": "Registrar un acuerdo de compra o intercambio",
+    "new": {
+      "link": "Registrar un acuerdo",
+      "title": "Registrar un acuerdo",
+      "intro": "Apunta lo que habéis pactado. La otra parte tiene que aceptarlo; tus ítems quedan reservados desde ahora y los suyos cuando acepte.",
+      "kind": "Tipo de acuerdo",
+      "kinds": {
+        "sale": "Compraventa (ítems por dinero)",
+        "exchange": "Intercambio (ítems por ítems, con o sin compensación)"
+      },
+      "with": "Con quién (su nombre de usuario)",
+      "loadTheirs": "Ver sus colecciones públicas",
+      "give": "Lo que entregas tú",
+      "receive": "Lo que entrega la otra parte",
+      "receiveHint": "Escribe su nombre de usuario y pulsa «Ver sus colecciones públicas» para elegir sus ítems.",
+      "collection": "Colección",
+      "pickCollection": "Elige una colección",
+      "amount": "Importe",
+      "currency": "Moneda",
+      "whoPays": "Quién paga la compensación",
+      "saleHint": "En una compraventa paga quien no entrega ítems.",
+      "shippingCost": "Gastos de envío",
+      "whoPaysShipping": "Quién paga el envío",
+      "shippingHint": "Lo ven solo las dos partes. Sin enlaces.",
+      "termsHint": "Estado, forma de pago, plazos… Sin enlaces.",
+      "parties": {
+        "proposer": "Yo",
+        "counterparty": "La otra parte"
+      },
+      "submit": "Registrar el acuerdo",
+      "cancel": "Cancelar"
+    },
+    "errors": {
+      "agreement_not_found": "Ese acuerdo no existe.",
+      "agreement_not_allowed": "No puedes hacer esto en este acuerdo.",
+      "agreement_invalid_transition": "El acuerdo ya no está en un estado que lo permita.",
+      "agreement_version_conflict": "El acuerdo ha cambiado mientras lo mirabas. Te enseñamos cómo está ahora.",
+      "agreement_already_confirmed": "Ya habías confirmado este acuerdo.",
+      "item_unavailable": "Alguno de los ítems ya no está libre: está vendido o reservado en otro acuerdo.",
+      "item_not_available": "Alguno de tus ítems ya no está libre: está vendido o reservado en otro acuerdo.",
+      "item_not_found": "Alguno de los ítems de la otra parte ya no está disponible.",
+      "profile_required": "Necesitas un perfil público para registrar acuerdos.",
+      "profile_not_found": "No encontramos a nadie con ese nombre de usuario.",
+      "self_agreement": "No puedes registrar un acuerdo contigo.",
+      "required": "Falta algo obligatorio: revisa los ítems y el precio.",
+      "sale_one_side": "En una compraventa los ítems van solo de un lado.",
+      "duplicate": "Has elegido el mismo ítem dos veces.",
+      "too_many": "Como mucho 10 ítems por cada lado.",
+      "invalid_value": "Quien paga no encaja con el tipo de acuerdo.",
+      "invalid_amount": "El importe no es válido.",
+      "invalid_currency": "La moneda no es válida.",
+      "not_applicable": "Los gastos de envío solo se indican si hay envío.",
+      "too_long": "Alguno de los textos es demasiado largo.",
+      "links_not_allowed": "Por seguridad, no se admiten enlaces.",
+      "too_many_requests": "Has registrado muchos acuerdos hoy. Inténtalo mañana.",
+      "validation_failed": "Revisa los datos del acuerdo."
+    }
+  },
   "sets": {
     "title": "Mis sets",
     "intro": "Define lo que quieres reunir dentro de una colección (por ejemplo, toda una saga) y mira cuánto llevas. Un ítem cuenta si está en la colección como «En propiedad» y tiene el mismo título (sin tildes ni signos) o la misma ficha del catálogo. Solo tú ves esto.",
@@ -1516,6 +1785,19 @@
     "hint": "La foto solo se usa para leer el título y no se guarda, salvo que lo pidas al elegir el juego.",
     "errors": {
       "unreadable": "No hemos podido abrir esa foto. Prueba con otra (JPEG, PNG o WebP)."
+    }
+  },
+  "voiceNote": {
+    "start": "Dictar el juego",
+    "stop": "Terminar",
+    "recording": "Grabando {{elapsed}} de {{max}}",
+    "hint": "Di el título y, si quieres, la plataforma, el año, la edición y cómo está. Por ejemplo: «Shadow of the Colossus de PS2, precintado». La grabación no se guarda.",
+    "unsupported": "Este navegador no puede grabar audio. Busca el juego por título o con una foto.",
+    "errors": {
+      "denied": "No tenemos permiso para usar el micrófono. Actívalo en los ajustes del navegador y vuelve a probar.",
+      "noMicrophone": "No hemos encontrado un micrófono que funcione.",
+      "tooShort": "La grabación es demasiado corta. Mantén la grabación mientras hablas y pulsa «Terminar» al acabar.",
+      "tooLong": "La grabación es demasiado larga. Prueba a decir solo un juego."
     }
   }
 }

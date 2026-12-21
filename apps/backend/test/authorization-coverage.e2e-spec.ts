@@ -83,6 +83,13 @@ const OWNERSHIP: Readonly<Record<Key, 'own-scope' | `${string}.e2e-spec.ts`>> = 
   'get /me/sets/{id}': 'sets.e2e-spec.ts',
   'put /me/sets/{id}': 'sets.e2e-spec.ts',
   'delete /me/sets/{id}': 'sets.e2e-spec.ts',
+  'get /me/agreements': 'own-scope',
+  'post /me/agreements': 'agreements.e2e-spec.ts',
+  'get /me/agreements/{id}': 'agreements.e2e-spec.ts',
+  'post /me/agreements/{id}/accept': 'agreements.e2e-spec.ts',
+  'post /me/agreements/{id}/reject': 'agreements.e2e-spec.ts',
+  'post /me/agreements/{id}/cancel': 'agreements.e2e-spec.ts',
+  'post /me/agreements/{id}/confirm': 'agreements.e2e-spec.ts',
   'get /me/trades': 'own-scope',
   'post /me/trades': 'trading.e2e-spec.ts',
   'get /me/trades/{id}': 'trading.e2e-spec.ts',
@@ -115,6 +122,9 @@ const OWNERSHIP: Readonly<Record<Key, 'own-scope' | `${string}.e2e-spec.ts`>> = 
   'get /metadata/search': 'own-scope',
   'get /metadata/games/{provider}/{externalId}': 'own-scope',
   'post /metadata/cover-identifications': 'own-scope',
+  'post /metadata/voice-identifications': 'own-scope',
+  'get /metadata/movies/search': 'own-scope',
+  'get /metadata/movies/{provider}/{externalId}': 'own-scope',
 };
 
 const ANY_ID = '00000000-0000-7000-8000-0000000000ff';

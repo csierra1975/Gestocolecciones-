@@ -248,6 +248,20 @@ describe('casos de uso de ítems', () => {
     expect(!invalid.ok && invalid.error.code).toBe('validation_failed');
   });
 
+  it('un ítem reservado por un acuerdo se edita, pero no cambia de estado ni se borra', async () => {
+    const f = await fixture();
+    const added = await f.add.execute({ userId: ADA, collectionId: COLLECTION, ...game });
+    if (!added.ok) throw new Error('setup');
+    const query = { userId: ADA, collectionId: COLLECTION, itemId: added.value.id };
+    await f.items.reserve(added.value.id, ADA, '00000000-0000-7000-8000-00000000a001', new Date());
+    const status = await f.update.execute({ ...query, patch: { status: 'sold' } });
+    expect(!status.ok && status.error.code).toBe('item_locked');
+    const same = await f.update.execute({ ...query, patch: { status: 'owned', title: 'FFX' } });
+    expect(same.ok && same.value.toProps().lockedBy).toBe('00000000-0000-7000-8000-00000000a001');
+    const removed = await f.remove.execute(query);
+    expect(!removed.ok && removed.error.code).toBe('item_locked');
+  });
+
   it('un ítem ajeno no existe para otro usuario', async () => {
     const f = await fixture();
     const added = await f.add.execute({ userId: ADA, collectionId: COLLECTION, ...game });

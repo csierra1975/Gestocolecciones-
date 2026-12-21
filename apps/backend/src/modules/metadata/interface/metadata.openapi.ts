@@ -1,8 +1,12 @@
 import {
   coverIdentificationSchema,
+  voiceIdentificationSchema,
   gameDetailsSchema,
   gameSearchResultSchema,
+  movieDetailsSchema,
+  movieSearchResultSchema,
   searchGamesQuerySchema,
+  searchMoviesQuerySchema,
 } from '@gestocolecciones/contracts';
 import type { ApiOperation } from '../../../openapi/api-operation.js';
 
@@ -59,5 +63,57 @@ export const METADATA_OPERATIONS: readonly ApiOperation[] = [
       },
     },
     errors: [400, 401, 413, 429, 503],
+  },
+  {
+    method: 'post',
+    path: '/metadata/voice-identifications',
+    operationId: 'identifyGameFromVoice',
+    tag,
+    summary:
+      'Identifica un juego por lo que dice la persona (transcripción en el servidor); la grabación no se guarda',
+    auth: 'bearer',
+    // El servidor también acepta audio/webm, audio/ogg, audio/mp4, audio/mpeg y audio/wav; el
+    // tipo real lo decide la firma del fichero.
+    binaryRequestBody: ['application/octet-stream'],
+    responses: {
+      200: {
+        description:
+          'Transcripción, título y detalles entendidos (plataforma, año, edición, formato, estado) y juegos que encajan',
+        body: { name: 'VoiceIdentification', schema: voiceIdentificationSchema },
+      },
+    },
+    errors: [400, 401, 413, 429, 503],
+  },
+  {
+    method: 'get',
+    path: '/metadata/movies/search',
+    operationId: 'searchMovies',
+    tag,
+    summary:
+      'Busca películas para el alta asistida: primero en el catálogo compartido y luego en TMDB',
+    auth: 'bearer',
+    query: searchMoviesQuerySchema,
+    responses: {
+      200: {
+        description: 'Candidatos, de dónde salen y proveedor que se cita',
+        body: { name: 'MovieSearchResult', schema: movieSearchResultSchema },
+      },
+    },
+    errors: [400, 401, 429, 503],
+  },
+  {
+    method: 'get',
+    path: '/metadata/movies/{provider}/{externalId}',
+    operationId: 'getMovieDetails',
+    tag,
+    summary: 'Ficha de una película en un proveedor para precargar el alta',
+    auth: 'bearer',
+    responses: {
+      200: {
+        description: 'Ficha de la película',
+        body: { name: 'MovieDetails', schema: movieDetailsSchema },
+      },
+    },
+    errors: [400, 401, 404, 429, 503],
   },
 ];

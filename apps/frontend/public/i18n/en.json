@@ -17,6 +17,7 @@
     "news": "News",
     "wishlist": "Wishlist",
     "loans": "Loans",
+    "agreements": "Agreements",
     "sets": "Sets",
     "achievements": "Achievements",
     "challenges": "Challenges"
@@ -51,6 +52,8 @@
     "collection_type_not_found": "This collection type does not exist.",
     "collection_version_conflict": "The collection changed since you opened it. Reload and try again.",
     "item_version_conflict": "The item changed since you opened it. Reload and try again.",
+    "item_locked": "This item is reserved in an open agreement: it can’t be deleted or change status until the agreement is fulfilled or cancelled.",
+    "collection_has_locked_items": "Some items in this collection are reserved in open agreements. Fulfil or cancel them before deleting it.",
     "import_not_found": "That import doesn't exist.",
     "import_wrong_status": "The import is no longer at that step. Reload the page.",
     "import_in_progress": "You already have an import identifying games. Wait for it to finish before starting another.",
@@ -379,6 +382,129 @@
           "label": "Lent to"
         }
       }
+    },
+    "movies": {
+      "label": "Movies",
+      "kinds": {
+        "movie": "Movie"
+      },
+      "fields": {
+        "format": "Format",
+        "region": "Region",
+        "videoStandard": "Video standard",
+        "edition": "Edition",
+        "packaging": "Packaging",
+        "discCount": "Number of discs",
+        "audioLanguages": "Audio languages",
+        "subtitleLanguages": "Subtitles",
+        "barcode": "Barcode",
+        "digitalStore": "Digital store",
+        "watchStatus": "Have you watched it?"
+      },
+      "options": {
+        "format": {
+          "dvd": "DVD",
+          "bluray": "Blu-ray",
+          "uhd_bluray": "4K Ultra HD Blu-ray",
+          "bluray_3d": "Blu-ray 3D",
+          "vhs": "VHS",
+          "laserdisc": "LaserDisc",
+          "umd": "UMD",
+          "vcd": "Video CD",
+          "digital": "Digital"
+        },
+        "region": {
+          "region_free": "Region free",
+          "dvd_1": "DVD region 1",
+          "dvd_2": "DVD region 2",
+          "dvd_3": "DVD region 3",
+          "dvd_4": "DVD region 4",
+          "dvd_5": "DVD region 5",
+          "dvd_6": "DVD region 6",
+          "bluray_a": "Blu-ray region A",
+          "bluray_b": "Blu-ray region B",
+          "bluray_c": "Blu-ray region C"
+        },
+        "videoStandard": {
+          "pal": "PAL",
+          "ntsc": "NTSC"
+        },
+        "packaging": {
+          "keep_case": "Standard case",
+          "steelbook": "Steelbook",
+          "digipak": "Digipak",
+          "slipcase": "Slipcase",
+          "mediabook": "Mediabook",
+          "box_set": "Box set",
+          "other": "Other"
+        },
+        "language": {
+          "es": "Spanish",
+          "en": "English",
+          "fr": "French",
+          "de": "German",
+          "it": "Italian",
+          "pt": "Portuguese",
+          "ja": "Japanese",
+          "zh": "Chinese",
+          "ko": "Korean",
+          "other": "Other"
+        },
+        "digitalStore": {
+          "apple_tv": "Apple TV",
+          "google_play": "Google Play",
+          "prime_video": "Prime Video",
+          "movies_anywhere": "Movies Anywhere",
+          "rakuten": "Rakuten TV",
+          "other": "Other"
+        },
+        "watchStatus": {
+          "not_watched": "Not watched",
+          "watched": "Watched",
+          "rewatch_pending": "To rewatch"
+        }
+      },
+      "condition": {
+        "components": {
+          "case": "Case",
+          "discs": "Discs or tape",
+          "slipcover": "Slipcover",
+          "booklet": "Booklet",
+          "inserts": "Inserts"
+        },
+        "defects": {
+          "disc_scratched": "Scratched disc",
+          "case_cracked": "Cracked case",
+          "slipcover_damaged": "Damaged slipcover",
+          "sun_fade": "Sun fading",
+          "price_sticker": "Price sticker",
+          "handwriting": "Handwriting",
+          "water_damage": "Water damage",
+          "smoke_odor": "Smoke odor",
+          "missing_parts": "Missing parts",
+          "rental_copy": "Rental copy"
+        }
+      },
+      "templates": {
+        "timesWatched": {
+          "label": "Times watched"
+        },
+        "favorite": {
+          "label": "Favorite"
+        },
+        "personalRating": {
+          "label": "My rating"
+        },
+        "estimatedValue": {
+          "label": "Estimated value"
+        },
+        "shelfLocation": {
+          "label": "Shelf location"
+        },
+        "lentTo": {
+          "label": "Lent to"
+        }
+      }
     }
   },
   "dynamicForm": {
@@ -550,6 +676,13 @@
       "viewAt": "View on {{provider}}",
       "attribution": "Data from {{provider}}",
       "fromCatalog": "Results from our catalog: games someone has already added.",
+      "tags": {
+        "title": "Narrow down by tags",
+        "hint": "Pick the ones your game has (genre, theme, game mode...) and only the games with all of them will remain.",
+        "clear": "Clear tags",
+        "empty": "No game has all those tags. Remove some to see more.",
+        "label": "Tags"
+      },
       "searchOutside": "Not one of these? Search beyond our catalog",
       "picked": "Picked game: {{title}}.",
       "unlink": "Remove",
@@ -576,6 +709,20 @@
         "busy": "You’ve sent many photos in a row. Wait a minute and try again.",
         "unavailable": "We can’t read photos right now. Search the game by title.",
         "invalid": "We couldn’t open that photo. Try another one (JPEG, PNG or WebP)."
+      },
+      "voice": {
+        "title": "Or say it out loud",
+        "listening": "Working out what you said…",
+        "heard": "We understood: “{{text}}”.",
+        "details": "What you said about your copy: {{details}}. We'll fill it in when you pick the game.",
+        "year": "from {{year}}",
+        "edition": "{{edition}} edition",
+        "noTitle": "We couldn't make out the title. Try again saying the game's name first, or search by title.",
+        "dailyLimit": "You've reached today's limit for voice searches. Search by title or try again tomorrow.",
+        "busy": "You've sent many recordings in a row. Wait a minute and try again.",
+        "unavailable": "We can't understand recordings right now. Search for the game by title.",
+        "notConfigured": "Voice search isn't available on this server. Search for the game by title.",
+        "invalid": "We couldn't play that recording. Please try again."
       }
     },
     "catalog": {
@@ -585,9 +732,28 @@
       "publishers": "Publisher",
       "genres": "Genres",
       "attribution": "Data from {{provider}}",
-      "updated": "updated on {{date}}"
+      "updated": "updated on {{date}}",
+      "movieTitle": "About the movie",
+      "originalTitle": "Original title",
+      "runtime": "Running time",
+      "directors": "Directed by",
+      "cast": "Cast"
     },
-    "hiddenBadge": "Hidden when shared"
+    "hiddenBadge": "Hidden when shared",
+    "movieSearch": {
+      "title": "Find the movie",
+      "hint": "Search for the movie and pick yours to fill in the title. Format, region and edition are about your copy.",
+      "text": "Movie title",
+      "year": "Release year",
+      "use": "Use this movie",
+      "picked": "Movie selected: {{title}}.",
+      "empty": "No movie matches. Try another title or fill in the form by hand.",
+      "fromCatalog": "These movies are already in our catalog.",
+      "searchProvider": "Not yours? Search {{provider}}",
+      "tmdbNotice": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
+      "unavailable": "The movie search isn't responding right now. You can fill in the form by hand.",
+      "notConfigured": "Movie search isn't available on this server. Fill in the form by hand."
+    }
   },
   "customFields": {
     "title": "Your own fields",
@@ -1295,6 +1461,109 @@
     "lendHint": "To lend an item, open it from your collection and press \"Lend this item\".",
     "lending": "You are about to lend: {{ title }}"
   },
+  "agreements": {
+    "title": "Agreements",
+    "intro": "Keep a record of a sale or a swap with someone: what each side hands over, the price, shipping and anything else you agreed. Items stay reserved while the agreement is open.",
+    "disclaimer": "An agreement is only a record between both parties: it has no legal value, the app doesn't charge or guarantee anything, and each side decides how to fulfil it.",
+    "filters": "Filter by status",
+    "empty": "You haven't recorded any agreements yet.",
+    "status": {
+      "all": "All",
+      "proposed": "Proposed",
+      "accepted": "Accepted",
+      "fulfilled": "Fulfilled",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled"
+    },
+    "kind": {
+      "sale": "Sale with @{{ handle }}",
+      "exchange": "Swap with @{{ handle }}"
+    },
+    "you": "You",
+    "nothing": "Nothing",
+    "gives": "{{ who }} hands over",
+    "price": "Price",
+    "paidBy": "{{ amount }}, paid by {{ who }}",
+    "delivery": "Delivery",
+    "deliveryMethod": {
+      "in_person": "In person",
+      "shipping": "Shipping"
+    },
+    "shippingPaidBy": "shipping {{ amount }}, paid by {{ who }}",
+    "shippingDetails": "Shipping or meeting details",
+    "terms": "Other terms",
+    "history": "Record",
+    "registered": "Recorded on {{ date }}",
+    "acceptedOn": "accepted on {{ date }}",
+    "fulfilledOn": "fulfilled on {{ date }}",
+    "confirmation": "Confirmations that it was fulfilled: you {{me}}/1 · the other side {{them}}/1. Once you both confirm, the items are marked as sold.",
+    "actions": {
+      "accept": "Accept the terms",
+      "reject": "Reject",
+      "cancel": "Cancel the agreement",
+      "confirm": "Confirm it was fulfilled"
+    },
+    "talk": "Message the other side",
+    "lockedItem": "Reserved in an agreement",
+    "fromItem": "Record an agreement",
+    "fromPublicItem": "Record a purchase or swap agreement",
+    "new": {
+      "link": "Record an agreement",
+      "title": "Record an agreement",
+      "intro": "Write down what you agreed. The other side has to accept it; your items are reserved from now on, and theirs once they accept.",
+      "kind": "Kind of agreement",
+      "kinds": {
+        "sale": "Sale (items for money)",
+        "exchange": "Swap (items for items, with or without compensation)"
+      },
+      "with": "With whom (their username)",
+      "loadTheirs": "See their public collections",
+      "give": "What you hand over",
+      "receive": "What the other side hands over",
+      "receiveHint": "Type their username and press “See their public collections” to pick their items.",
+      "collection": "Collection",
+      "pickCollection": "Pick a collection",
+      "amount": "Amount",
+      "currency": "Currency",
+      "whoPays": "Who pays the compensation",
+      "saleHint": "In a sale, whoever doesn't hand over items pays.",
+      "shippingCost": "Shipping cost",
+      "whoPaysShipping": "Who pays shipping",
+      "shippingHint": "Only both parties see this. No links.",
+      "termsHint": "Condition, payment method, deadlines… No links.",
+      "parties": {
+        "proposer": "Me",
+        "counterparty": "The other side"
+      },
+      "submit": "Record the agreement",
+      "cancel": "Cancel"
+    },
+    "errors": {
+      "agreement_not_found": "That agreement doesn't exist.",
+      "agreement_not_allowed": "You can't do that in this agreement.",
+      "agreement_invalid_transition": "The agreement is no longer in a state that allows this.",
+      "agreement_version_conflict": "The agreement changed while you were looking at it. Here's how it is now.",
+      "agreement_already_confirmed": "You had already confirmed this agreement.",
+      "item_unavailable": "Some of the items are no longer free: sold or reserved in another agreement.",
+      "item_not_available": "Some of your items are no longer free: sold or reserved in another agreement.",
+      "item_not_found": "Some of the other side's items are no longer available.",
+      "profile_required": "You need a public profile to record agreements.",
+      "profile_not_found": "We couldn't find anyone with that username.",
+      "self_agreement": "You can't record an agreement with yourself.",
+      "required": "Something required is missing: check the items and the price.",
+      "sale_one_side": "In a sale, items only come from one side.",
+      "duplicate": "You picked the same item twice.",
+      "too_many": "At most 10 items per side.",
+      "invalid_value": "Who pays doesn't fit the kind of agreement.",
+      "invalid_amount": "The amount isn't valid.",
+      "invalid_currency": "The currency isn't valid.",
+      "not_applicable": "Shipping cost only applies when shipping.",
+      "too_long": "One of the texts is too long.",
+      "links_not_allowed": "For safety, links aren't allowed.",
+      "too_many_requests": "You've recorded many agreements today. Try again tomorrow.",
+      "validation_failed": "Check the agreement details."
+    }
+  },
   "sets": {
     "title": "My sets",
     "intro": "Define what you want to gather inside a collection (for example, a whole series) and see how far along you are. An item counts if it is in the collection as \"Owned\" and has the same title (ignoring accents and punctuation) or the same catalog entry. Only you see this.",
@@ -1516,6 +1785,19 @@
     "hint": "The photo is only used to read the title and isn’t stored, unless you ask for it when picking the game.",
     "errors": {
       "unreadable": "We couldn’t open that photo. Try another one (JPEG, PNG or WebP)."
+    }
+  },
+  "voiceNote": {
+    "start": "Say the game",
+    "stop": "Done",
+    "recording": "Recording {{elapsed}} of {{max}}",
+    "hint": "Say the title and, if you like, the platform, year, edition and condition. For example: “Shadow of the Colossus for PS2, sealed”. The recording isn't kept.",
+    "unsupported": "This browser can't record audio. Search for the game by title or with a photo.",
+    "errors": {
+      "denied": "We don't have permission to use the microphone. Allow it in your browser settings and try again.",
+      "noMicrophone": "We couldn't find a working microphone.",
+      "tooShort": "The recording is too short. Keep recording while you speak and press “Done” when you finish.",
+      "tooLong": "The recording is too long. Try saying just one game."
     }
   }
 }

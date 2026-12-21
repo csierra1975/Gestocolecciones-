@@ -18,7 +18,31 @@ import {
   SearchCatalogEntries,
 } from '../catalog/index.js';
 import { GetGameDetails } from './application/get-game-details.use-case.js';
+import { GetMovieDetails } from './application/get-movie-details.use-case.js';
+import {
+  gameSnapshotSource,
+  GetWorkSnapshot,
+  movieSnapshotSource,
+} from './application/get-work-snapshot.use-case.js';
+import {
+  LOCAL_MOVIE_CATALOG,
+  type LocalMovieCatalog,
+} from './application/ports/local-movie-catalog.js';
+import {
+  MOVIE_METADATA_PROVIDER,
+  type MovieMetadataProvider,
+} from './application/ports/movie-metadata-provider.js';
+import { SearchMovies } from './application/search-movies.use-case.js';
+import type { MovieCandidate, MovieDetails } from './domain/movie-metadata.js';
+import type { MovieQuery } from './domain/movie-query.js';
+import { CatalogLocalMovies } from './infrastructure/catalog/catalog-local-movies.js';
+import { TMDB_HOSTS, TmdbMovieProvider } from './infrastructure/tmdb/tmdb-movie-provider.js';
 import { IdentifyGameFromCover } from './application/identify-game-from-cover.use-case.js';
+import { IdentifyGameFromVoice } from './application/identify-game-from-voice.use-case.js';
+import {
+  SPEECH_TRANSCRIBER,
+  type SpeechTranscriber,
+} from './application/ports/speech-transcriber.js';
 import {
   LOCAL_GAME_CATALOG,
   type LocalGameCatalog,
@@ -29,19 +53,31 @@ import {
   METADATA_PROVIDER_CHAIN,
   MetadataProviderChain,
 } from './application/metadata-provider-chain.js';
-import type { MetadataProvider } from './application/ports/metadata-provider.js';
+import type {
+  MetadataProvider,
+  ProviderCandidate,
+  ProviderQuery,
+} from './application/ports/metadata-provider.js';
 import { PLATFORM_MAPPING, type PlatformMapping } from './application/ports/platform-mapping.js';
 import {
   REFRESHABLE_CATALOG,
   type RefreshableCatalog,
 } from './application/ports/refreshable-catalog.js';
-import { RefreshCatalogEntries } from './application/refresh-catalog-entries.use-case.js';
+import {
+  gameRefreshSource,
+  movieRefreshSource,
+  RefreshCatalogEntries,
+} from './application/refresh-catalog-entries.use-case.js';
 import { SearchGames } from './application/search-games.use-case.js';
 import { allowlistedFetch } from './infrastructure/http/allowlisted-fetch.js';
 import { IGDB_HOSTS, IgdbMetadataProvider } from './infrastructure/igdb/igdb-metadata-provider.js';
 import { TwitchAppToken } from './infrastructure/igdb/twitch-app-token.js';
 import { CatalogLocalGames } from './infrastructure/catalog/catalog-local-games.js';
 import { TesseractTextRecognizer } from './infrastructure/ocr/tesseract-text-recognizer.js';
+import {
+  OpenAiCompatibleSpeechTranscriber,
+  UnconfiguredSpeechTranscriber,
+} from './infrastructure/speech/openai-compatible-speech-transcriber.js';
 import { CatalogRefreshScheduler } from './infrastructure/jobs/catalog-refresh-scheduler.js';
 import { CachedMetadataProvider } from './infrastructure/resilience/cached-metadata-provider.js';
 import { CircuitBreakerMetadataProvider } from './infrastructure/resilience/circuit-breaker-metadata-provider.js';
@@ -61,7 +97,8 @@ export const CATALOG_REFRESH_SCHEDULER = Symbol('CatalogRefreshScheduler');
 
 const hasProvider = (config: AppConfig): boolean =>
   (config.IGDB_CLIENT_ID !== undefined && config.IGDB_CLIENT_SECRET !== undefined) ||
-  config.RAWG_API_KEY !== undefined;
+  config.RAWG_API_KEY !== undefined ||
+  config.TMDB_API_TOKEN !== undefined;
 
 interface ProviderDeps {
   readonly config: AppConfig;
@@ -116,10 +153,36 @@ function rawgProvider(
   return resilient(budgeted, { redis, clock, config });
 }
 
-function resilient(
-  inner: MetadataProvider,
+/**
+ * TMDB con los mismos decoradores (ADR 070). TMDB admite unas 40 peticiones por segundo; nos
+ * quedamos en la mitad, compartida entre réplicas.
+ */
+function tmdbProvider(
+  { config, limiter, redis, clock }: Omit<ProviderDeps, 'platforms'>,
+  accessToken: string,
+): MovieMetadataProvider {
+  const tmdb = new TmdbMovieProvider(allowlistedFetch(TMDB_HOSTS), {
+    accessToken,
+    language: config.TMDB_LANGUAGE,
+    timeoutMs: HTTP_TIMEOUT_MS,
+  });
+  const limited = new RateLimitedMetadataProvider(tmdb, limiter, {
+    limit: 20,
+    windowMs: 1_000,
+    maxConcurrent: 8,
+    maxWaitMs: 2_000,
+  });
+  return resilient(limited, { redis, clock, config });
+}
+
+function resilient<
+  Q extends ProviderQuery,
+  C extends ProviderCandidate,
+  D extends ProviderCandidate,
+>(
+  inner: MetadataProvider<Q, C, D>,
   { redis, clock }: Pick<ProviderDeps, 'redis' | 'clock' | 'config'>,
-): MetadataProvider {
+): MetadataProvider<Q, C, D> {
   const retrying = new RetryingMetadataProvider(inner, [200, 600]);
   const breaker = new CircuitBreakerMetadataProvider(retrying, clock, {
     failureThreshold: 5,
@@ -187,6 +250,44 @@ function resilient(
         new GetGameDetails(chain, local),
     },
     {
+      provide: MOVIE_METADATA_PROVIDER,
+      inject: [APP_CONFIG, RATE_LIMITER, REDIS, CLOCK],
+      useFactory: (
+        config: AppConfig,
+        limiter: RateLimiter,
+        redis: Redis,
+        clock: Clock,
+      ): MovieMetadataProvider =>
+        config.TMDB_API_TOKEN
+          ? tmdbProvider({ config, limiter, redis, clock }, config.TMDB_API_TOKEN)
+          : new UnconfiguredMetadataProvider<MovieQuery, MovieCandidate, MovieDetails>(),
+    },
+    {
+      provide: LOCAL_MOVIE_CATALOG,
+      inject: [SearchCatalogEntries, FindCatalogEntryByExternalRef],
+      useFactory: (search: SearchCatalogEntries, find: FindCatalogEntryByExternalRef) =>
+        new CatalogLocalMovies(search, find),
+    },
+    {
+      provide: SearchMovies,
+      inject: [MOVIE_METADATA_PROVIDER, LOCAL_MOVIE_CATALOG],
+      useFactory: (provider: MovieMetadataProvider, local: LocalMovieCatalog) =>
+        new SearchMovies(provider, local),
+    },
+    {
+      provide: GetMovieDetails,
+      inject: [MOVIE_METADATA_PROVIDER, LOCAL_MOVIE_CATALOG],
+      useFactory: (provider: MovieMetadataProvider, local: LocalMovieCatalog) =>
+        new GetMovieDetails(provider, local),
+    },
+    {
+      provide: GetWorkSnapshot,
+      inject: [GetGameDetails, GetMovieDetails],
+      useFactory: (games: GetGameDetails, movies: GetMovieDetails) =>
+        // Tipos de colección con alta asistida. Un tipo nuevo registra aquí su fuente.
+        new GetWorkSnapshot([gameSnapshotSource('videogames', games), movieSnapshotSource(movies)]),
+    },
+    {
       provide: TEXT_RECOGNIZER,
       inject: [APP_CONFIG],
       useFactory: (config: AppConfig): TextRecognizer =>
@@ -228,6 +329,38 @@ function resilient(
         }),
     },
     {
+      provide: SPEECH_TRANSCRIBER,
+      inject: [APP_CONFIG],
+      useFactory: (config: AppConfig): SpeechTranscriber =>
+        config.SPEECH_API_URL
+          ? new OpenAiCompatibleSpeechTranscriber(fetch, {
+              baseUrl: config.SPEECH_API_URL,
+              apiKey: config.SPEECH_API_KEY,
+              model: config.SPEECH_MODEL,
+              language: config.SPEECH_LANGUAGE,
+              timeoutMs: config.SPEECH_TIMEOUT_MS,
+            })
+          : new UnconfiguredSpeechTranscriber(),
+    },
+    {
+      provide: IdentifyGameFromVoice,
+      inject: [SPEECH_TRANSCRIBER, SearchGames, PLATFORM_SLUGS, RATE_LIMITER, APP_CONFIG],
+      useFactory: (
+        transcriber: SpeechTranscriber,
+        searchGames: SearchGames,
+        platforms: PlatformSlugs,
+        limiter: RateLimiter,
+        config: AppConfig,
+      ) =>
+        new IdentifyGameFromVoice({
+          transcriber,
+          searchGames,
+          platforms,
+          limiter,
+          notesPerDay: config.VOICE_NOTES_PER_DAY,
+        }),
+    },
+    {
       provide: REFRESHABLE_CATALOG,
       inject: [ListStaleCatalogEntries, RefreshCatalogEntry],
       useFactory: (
@@ -247,12 +380,27 @@ function resilient(
     },
     {
       provide: RefreshCatalogEntries,
-      inject: [REFRESHABLE_CATALOG, METADATA_PROVIDER_CHAIN, APP_CONFIG],
-      useFactory: (catalog: RefreshableCatalog, chain: MetadataProviderChain, config: AppConfig) =>
-        new RefreshCatalogEntries(catalog, chain, {
-          maxAgeDays: config.METADATA_REFRESH_MAX_AGE_DAYS,
-          batchSize: config.METADATA_REFRESH_BATCH_SIZE,
-        }),
+      inject: [REFRESHABLE_CATALOG, METADATA_PROVIDER_CHAIN, MOVIE_METADATA_PROVIDER, APP_CONFIG],
+      useFactory: (
+        catalog: RefreshableCatalog,
+        chain: MetadataProviderChain,
+        movies: MovieMetadataProvider,
+        config: AppConfig,
+      ) =>
+        new RefreshCatalogEntries(
+          catalog,
+          [
+            ...chain.ids.flatMap((id) => {
+              const provider = chain.provider(id);
+              return provider ? [gameRefreshSource(provider)] : [];
+            }),
+            movieRefreshSource(movies),
+          ],
+          {
+            maxAgeDays: config.METADATA_REFRESH_MAX_AGE_DAYS,
+            batchSize: config.METADATA_REFRESH_BATCH_SIZE,
+          },
+        ),
     },
     {
       provide: CATALOG_REFRESH_SCHEDULER,
@@ -266,6 +414,6 @@ function resilient(
           : null,
     },
   ],
-  exports: [GetGameDetails, SearchGames],
+  exports: [GetGameDetails, SearchGames, GetWorkSnapshot],
 })
 export class MetadataModule {}

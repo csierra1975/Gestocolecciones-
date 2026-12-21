@@ -29,6 +29,7 @@ export function toItemDto(item: Item): ItemDto {
     catalogEntryId: p.catalogEntryId,
     source: p.source,
     hidden: p.hidden,
+    lockedByAgreementId: p.lockedBy,
     version: p.version,
     createdAt: p.createdAt.toISOString(),
     updatedAt: p.updatedAt.toISOString(),

@@ -26,6 +26,7 @@ export class ItemBuilder {
     catalogEntryId: null,
     source: 'manual',
     hidden: false,
+    lockedBy: null,
     version: 1,
     createdAt: DEFAULT_NOW,
     updatedAt: DEFAULT_NOW,

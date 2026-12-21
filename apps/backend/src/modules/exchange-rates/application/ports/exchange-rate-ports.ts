@@ -7,7 +7,7 @@ export interface PublishedRates {
 }
 
 /**
- * Fuente externa de tipos de cambio de referencia (ADR 071): hoy, los tipos diarios del BCE.
+ * Fuente externa de tipos de cambio de referencia (ADR 075): hoy, los tipos diarios del BCE.
  * Otra fuente sería otro adaptador.
  */
 export interface ExchangeRateSource {

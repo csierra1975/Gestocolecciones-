@@ -1,4 +1,4 @@
-# 071. Conversión de moneda en las estadísticas con los tipos de referencia del BCE
+# 075. Conversión de moneda en las estadísticas con los tipos de referencia del BCE
 
 - Estado: Aceptada
 - Fecha: 2026-12-21
@@ -17,7 +17,7 @@ Cada importe guarda su moneda y las estadísticas de una colección suman por mo
 6. **Pasada periódica** (`EXCHANGE_RATES_ENABLED`, `EXCHANGE_RATES_INTERVAL_HOURS`, cada 6 h por defecto, y la primera 30 s después de arrancar), como las otras pasadas en proceso. Un fallo de la fuente se registra y no tumba el servidor: se sigue con los últimos tipos guardados.
 7. **Estadísticas**: `GET /collections/{collectionId}/stats` añade `converted`, con los totales de lo pagado y de cada campo propio de importe en la moneda de la colección, el día y la fuente de los tipos y cuánto vale una unidad de cada moneda convertida. Una moneda sin tipo de referencia queda fuera de la suma y se nombra en `missingCurrencies`. `converted` es `null` mientras no haya tipos guardados o si la moneda de la colección no tiene tipo del BCE. Los totales por moneda siguen como estaban. `collections` usa `ConvertAmounts` a través de su puerto `CurrencyConverter`.
 8. **Frontend**: en cada cifra que mezcla monedas (o que no está en la de la colección) se enseña el total convertido, y debajo la fecha y la fuente de los tipos, los tipos usados y las monedas que han quedado fuera.
-9. Migración 0041: tabla `exchange_rates` con clave primaria (fuente, día, moneda) y un `check` de tipo positivo. Se deshace borrando la tabla; ninguna otra depende de ella.
+9. Migración 0042: tabla `exchange_rates` con clave primaria (fuente, día, moneda) y un `check` de tipo positivo. Se deshace borrando la tabla; ninguna otra depende de ella.
 
 ## Alternativas
 

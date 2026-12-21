@@ -28,7 +28,9 @@ import { DynamicFormComponent } from '../../shared/dynamic-form/dynamic-form.com
 import type { DynamicFormLookups } from '../../shared/dynamic-form/field-type';
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
 import { errorKey, fieldErrorsAt, isNotFound } from './feedback';
+import type { MovieDetails } from '../../data-access/metadata/movie-metadata-api.service';
 import { GameSearchComponent, type PickedGame } from './game-search.component';
+import { MovieSearchComponent } from './movie-search.component';
 import { providerName } from './game-search.store';
 import { ItemEditorStore } from './item-editor.store';
 import {
@@ -45,9 +47,11 @@ import {
   PURCHASE_FIELDS,
 } from './item-form-model';
 
-/** Tipo y clase con alta asistida (el proveedor de metadatos es de videojuegos). */
-const ASSISTED_TYPE = 'videogames';
-const ASSISTED_KIND = 'game';
+/**
+ * Tipos con alta asistida y la clase que se elige al escoger una obra del buscador: juegos
+ * (IGDB/RAWG) y películas (TMDB, ADR 070).
+ */
+const ASSISTED_KINDS: Readonly<Record<string, string>> = { videogames: 'game', movies: 'movie' };
 
 /** Un bloque del formulario: sus campos y su grupo de controles. */
 interface Section {
@@ -81,6 +85,7 @@ interface KindSections {
     DynamicFormComponent,
     LoadErrorComponent,
     GameSearchComponent,
+    MovieSearchComponent,
   ],
   providers: [ItemEditorStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -108,10 +113,10 @@ interface KindSections {
         }
         @case ('ready') {
           @if (assisted()) {
-            @if (pickedGame(); as game) {
+            @if (pickedWork(); as game) {
               <div class="picked panel gc-rise" aria-live="polite">
                 <p class="picked__text">
-                  {{ 'items.search.picked' | transloco: { title: game.title } }}
+                  {{ pickedKey() | transloco: { title: game.title } }}
                   <a [href]="game.sourceUrl" target="_blank" rel="noopener noreferrer">{{
                     'items.search.attribution' | transloco: { provider: game.providerName }
                   }}</a>
@@ -136,6 +141,8 @@ interface KindSections {
                   </div>
                 }
               </div>
+            } @else if (store.type()?.id === 'movies') {
+              <app-movie-search (picked)="applyMoviePick($event)" />
             } @else {
               <app-game-search [platforms]="store.platforms()" (picked)="applyPick($event)" />
             }
@@ -412,13 +419,24 @@ export class ItemFormPage implements OnInit {
     };
   });
 
-  /** Alta asistida: solo al crear y si hay proveedor de metadatos para el tipo (videojuegos). */
+  /** Alta asistida: solo al crear y si hay proveedor de metadatos para el tipo. */
   protected readonly assisted = computed(
-    () => this.loadedItem() === null && this.store.type()?.id === ASSISTED_TYPE,
+    () => this.loadedItem() === null && this.assistedKind() !== null,
   );
 
-  /** Juego elegido en el buscador: el ítem se enlazará con su ficha al guardar. */
-  protected readonly pickedGame = signal<{
+  /** Clase que se elige con el buscador, si el tipo de la colección tiene alta asistida. */
+  private readonly assistedKind = computed(() => {
+    const typeId = this.store.type()?.id;
+    return typeId ? (ASSISTED_KINDS[typeId] ?? null) : null;
+  });
+
+  /** «Juego elegido» o «Película elegida». */
+  protected readonly pickedKey = computed(() =>
+    this.assistedKind() === 'movie' ? 'items.movieSearch.picked' : 'items.search.picked',
+  );
+
+  /** Obra elegida en el buscador: el ítem se enlazará con su ficha al guardar. */
+  protected readonly pickedWork = signal<{
     readonly provider: string;
     readonly providerName: string;
     readonly externalId: string;
@@ -486,24 +504,46 @@ export class ItemFormPage implements OnInit {
    * datos de la copia (estado, precio, conservación) y se quedan para la persona.
    */
   protected unlink(): void {
-    this.pickedGame.set(null);
+    this.pickedWork.set(null);
     this.pickedPhoto.set(null);
     this.savePhoto.set(false);
   }
 
-  protected applyPick({ details, platformId, photo }: PickedGame): void {
+  protected applyPick({ details, platformId, photo, copy }: PickedGame): void {
     this.pickedPhoto.set(photo);
     this.savePhoto.set(false);
-    this.general()?.form.get('title')?.setValue(details.title);
-    const kinds = this.store.type()?.kinds ?? [];
-    if (kinds.some((k) => k.kind === ASSISTED_KIND)) {
-      this.kindPicker()?.form.get('kind')?.setValue(ASSISTED_KIND);
-      this.selectedKind.set(ASSISTED_KIND);
-    }
+    this.applyWork(details);
     const known = new Set(this.store.platforms().map((p) => p.id));
     const platform = platformId ?? details.platformIds.find((id) => known.has(id)) ?? null;
-    if (platform) this.kindSections()?.attributes.form.get('platform')?.setValue(platform);
-    this.pickedGame.set({
+    const attributes = this.kindSections()?.attributes.form;
+    if (platform) attributes?.get('platform')?.setValue(platform);
+    // Lo que se dijo de la copia al dictar el juego (ADR 072); lo no dicho se queda como está.
+    if (copy?.format) attributes?.get('format')?.setValue(copy.format);
+    if (copy?.completeness) attributes?.get('completeness')?.setValue(copy.completeness);
+    if (copy?.edition) attributes?.get('edition')?.setValue(copy.edition);
+  }
+
+  /** Película elegida: título y clase; formato, región y edición son de la copia. */
+  protected applyMoviePick(details: MovieDetails): void {
+    this.pickedPhoto.set(null);
+    this.savePhoto.set(false);
+    this.applyWork(details);
+  }
+
+  private applyWork(details: {
+    readonly provider: string;
+    readonly externalId: string;
+    readonly title: string;
+    readonly sourceUrl: string;
+  }): void {
+    this.general()?.form.get('title')?.setValue(details.title);
+    const kind = this.assistedKind();
+    const kinds = this.store.type()?.kinds ?? [];
+    if (kind && kinds.some((k) => k.kind === kind)) {
+      this.kindPicker()?.form.get('kind')?.setValue(kind);
+      this.selectedKind.set(kind);
+    }
+    this.pickedWork.set({
       provider: details.provider,
       providerName: providerName(details.provider),
       externalId: details.externalId,
@@ -570,7 +610,7 @@ export class ItemFormPage implements OnInit {
   }
 
   private metadataLink(): Pick<CreateItemRequest, 'metadata'> {
-    const game = this.pickedGame();
-    return game ? { metadata: { provider: game.provider, externalId: game.externalId } } : {};
+    const work = this.pickedWork();
+    return work ? { metadata: { provider: work.provider, externalId: work.externalId } } : {};
   }
 }

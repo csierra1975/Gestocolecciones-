@@ -10,7 +10,7 @@ import {
   type DomainEventPublisher,
 } from '../../shared-kernel/application/ports/domain-event-publisher.js';
 import { CatalogModule, FindPlatform, ImportCatalogEntry } from '../catalog/index.js';
-import { GetGameDetails, MetadataModule } from '../metadata/index.js';
+import { GetWorkSnapshot, MetadataModule } from '../metadata/index.js';
 import { ConvertAmounts, ExchangeRatesModule } from '../exchange-rates/index.js';
 import {
   CURRENCY_CONVERTER,
@@ -27,6 +27,11 @@ import {
 } from '../type-system/index.js';
 import { AddItem } from './application/add-item.use-case.js';
 import { DeleteItem } from './application/delete-item.use-case.js';
+import {
+  HandOverReservedItems,
+  ReleaseReservedItems,
+  ReserveItems,
+} from './application/agreement-items.use-cases.js';
 import { GetItem } from './application/get-item.use-case.js';
 import { GetCollectionStats } from './application/get-collection-stats.use-case.js';
 import {
@@ -50,6 +55,7 @@ import {
   CopyItemToCollection,
   FindTradableItem,
   ReleaseTradedItem,
+  RestoreTradedItem,
 } from './application/trade-items.use-cases.js';
 import { UpdateItem } from './application/update-item.use-case.js';
 import { randomKeyGenerator } from './infrastructure/random-key-generator.js';
@@ -132,8 +138,9 @@ import { CollectionsController } from './interface/collections.controller.js';
     },
     {
       provide: DeleteCollection,
-      inject: [COLLECTION_REPOSITORY],
-      useFactory: (repo: CollectionRepository) => new DeleteCollection(repo),
+      inject: [COLLECTION_REPOSITORY, ITEM_REPOSITORY],
+      useFactory: (repo: CollectionRepository, items: ItemRepository) =>
+        new DeleteCollection(repo, items),
     },
     {
       provide: ITEM_REPOSITORY,
@@ -162,9 +169,9 @@ import { CollectionsController } from './interface/collections.controller.js';
     },
     {
       provide: CATALOG_LINKER,
-      inject: [GetGameDetails, ImportCatalogEntry],
-      useFactory: (details: GetGameDetails, importEntry: ImportCatalogEntry) =>
-        new MetadataCatalogLinker(details, importEntry),
+      inject: [GetWorkSnapshot, ImportCatalogEntry],
+      useFactory: (snapshots: GetWorkSnapshot, importEntry: ImportCatalogEntry) =>
+        new MetadataCatalogLinker(snapshots, importEntry),
     },
     {
       provide: AddItem,
@@ -216,6 +223,26 @@ import { CollectionsController } from './interface/collections.controller.js';
       provide: ReleaseTradedItem,
       inject: [ITEM_REPOSITORY, CLOCK],
       useFactory: (items: ItemRepository, clock: Clock) => new ReleaseTradedItem(items, clock),
+    },
+    {
+      provide: ReserveItems,
+      inject: [ITEM_REPOSITORY, CLOCK],
+      useFactory: (items: ItemRepository, clock: Clock) => new ReserveItems(items, clock),
+    },
+    {
+      provide: ReleaseReservedItems,
+      inject: [ITEM_REPOSITORY, CLOCK],
+      useFactory: (items: ItemRepository, clock: Clock) => new ReleaseReservedItems(items, clock),
+    },
+    {
+      provide: HandOverReservedItems,
+      inject: [ITEM_REPOSITORY, CLOCK],
+      useFactory: (items: ItemRepository, clock: Clock) => new HandOverReservedItems(items, clock),
+    },
+    {
+      provide: RestoreTradedItem,
+      inject: [ITEM_REPOSITORY, CLOCK],
+      useFactory: (items: ItemRepository, clock: Clock) => new RestoreTradedItem(items, clock),
     },
     {
       provide: GetItem,
@@ -286,8 +313,12 @@ import { CollectionsController } from './interface/collections.controller.js';
   ],
   exports: [
     FindTradableItem,
+    ReserveItems,
+    ReleaseReservedItems,
+    HandOverReservedItems,
     CopyItemToCollection,
     ReleaseTradedItem,
+    RestoreTradedItem,
     GetItem,
     GetCollection,
     AddItem,

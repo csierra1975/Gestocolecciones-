@@ -48,7 +48,7 @@ export type Money = z.infer<typeof moneySchema>;
 export const itemStatusSchema = z.enum(['owned', 'wishlist', 'sold', 'lent', 'ordered']);
 export type ItemStatus = z.infer<typeof itemStatusSchema>;
 
-export const itemSourceSchema = z.enum(['manual', 'igdb', 'rawg']);
+export const itemSourceSchema = z.enum(['manual', 'igdb', 'rawg', 'tmdb']);
 export type ItemSource = z.infer<typeof itemSourceSchema>;
 
 // Límites de transporte; las reglas de negocio las aplica el backend con códigos por campo.
@@ -124,6 +124,11 @@ export const itemSchema = z.object({
   source: itemSourceSchema,
   /** Oculto cuando la colección se comparte. */
   hidden: z.boolean(),
+  /**
+   * Acuerdo abierto que reserva el ítem (ADR 074), o null. Mientras lo está no se puede borrar,
+   * cambiar de estado, intercambiar, prestar ni poner en otro acuerdo.
+   */
+  lockedByAgreementId: z.uuid().nullable(),
   version: z.number().int(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),

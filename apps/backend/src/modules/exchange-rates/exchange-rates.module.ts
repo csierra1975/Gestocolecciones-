@@ -18,7 +18,7 @@ const FIRST_PASS_DELAY_MS = 30_000;
 const ECB_TIMEOUT_MS = 10_000;
 
 /**
- * Tipos de cambio de referencia (ADR 071): se descargan del BCE en segundo plano, se guarda
+ * Tipos de cambio de referencia (ADR 075): se descargan del BCE en segundo plano, se guarda
  * el histórico por día y se convierten importes con los últimos guardados.
  */
 @Module({

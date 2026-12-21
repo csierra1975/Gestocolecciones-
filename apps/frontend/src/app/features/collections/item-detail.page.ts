@@ -111,14 +111,28 @@ import { DetailSectionsComponent } from '../../shared/ui/detail-sections.compone
                     >{{ 'board.publishItem' | transloco }}</a
                   >
                 }
-                <a
-                  pButton
-                  [text]="true"
-                  severity="contrast"
-                  routerLink="/loans"
-                  [queryParams]="{ item: item.id, title: item.title }"
-                  >{{ 'loans.lendFromItem' | transloco }}</a
-                >
+                @if (item.lockedByAgreementId) {
+                  <a pButton [text]="true" severity="contrast" routerLink="/agreements">{{
+                    'agreements.lockedItem' | transloco
+                  }}</a>
+                } @else if (item.status === 'owned') {
+                  <a
+                    pButton
+                    [text]="true"
+                    severity="contrast"
+                    routerLink="/loans"
+                    [queryParams]="{ item: item.id, title: item.title }"
+                    >{{ 'loans.lendFromItem' | transloco }}</a
+                  >
+                  <a
+                    pButton
+                    [text]="true"
+                    severity="contrast"
+                    routerLink="/agreements/new"
+                    [queryParams]="{ collection: item.collectionId, item: item.id }"
+                    >{{ 'agreements.fromItem' | transloco }}</a
+                  >
+                }
                 <a
                   pButton
                   [text]="true"

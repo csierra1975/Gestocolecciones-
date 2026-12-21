@@ -28,7 +28,7 @@ export class FakeMetadataProvider implements MetadataProvider {
     const found = this.games
       .filter((game) => game.title.toLowerCase().includes(text))
       .filter((game) => query.platformId === null || game.platformIds.includes(query.platformId))
-      .slice(0, query.limit)
+      .slice(0, query.providerLimit)
       .map((game) => toCandidate({ ...game, provider: this.id }));
     return Promise.resolve(ok(found));
   }
@@ -44,6 +44,6 @@ export class FakeMetadataProvider implements MetadataProvider {
 }
 
 function toCandidate(game: GameDetails): GameCandidate {
-  const { provider, externalId, title, releaseYear, platformIds, coverUrl, sourceUrl } = game;
-  return { provider, externalId, title, releaseYear, platformIds, coverUrl, sourceUrl };
+  const { provider, externalId, title, releaseYear, platformIds, coverUrl, sourceUrl, tags } = game;
+  return { provider, externalId, title, releaseYear, platformIds, coverUrl, sourceUrl, tags };
 }

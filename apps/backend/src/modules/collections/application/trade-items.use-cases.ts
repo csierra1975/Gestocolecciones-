@@ -27,8 +27,8 @@ export interface TradableItem {
 }
 
 /**
- * Un ítem que se puede intercambiar: existe y sigue en propiedad (`owned`). Quien lo pide
- * decide si además debe ser público.
+ * Un ítem que se puede intercambiar, prestar o poner en un acuerdo: existe, sigue en propiedad
+ * (`owned`) y no lo reserva ningún acuerdo. Quien lo pide decide si además debe ser público.
  */
 export class FindTradableItem {
   constructor(
@@ -38,7 +38,8 @@ export class FindTradableItem {
 
   async execute(query: { itemId: string }): Promise<Result<TradableItem, NotFoundError>> {
     const item = await this.items.findById(query.itemId);
-    if (item?.toProps().status !== 'owned') return err(itemNotFound());
+    // Lo reservado por un acuerdo abierto no se puede comprometer en otro sitio (ADR 074).
+    if (item?.toProps().status !== 'owned' || item.locked) return err(itemNotFound());
     const collection = await this.collections.findOwned(item.collectionId, item.ownerId);
     if (!collection) return err(collectionNotFound());
     const props = item.toProps();
@@ -125,10 +126,33 @@ export class ReleaseTradedItem {
     ownerId: string;
   }): Promise<Result<void, NotFoundError | ConflictError>> {
     const item = await this.items.findById(command.itemId);
-    if (item?.ownerId !== command.ownerId || item.toProps().status !== 'owned') {
+    if (item?.ownerId !== command.ownerId || item.toProps().status !== 'owned' || item.locked) {
       return err(itemNotFound());
     }
     const updated = await this.items.update(item.markTraded(this.clock.now()));
+    return updated ? ok(undefined) : err(new ConflictError('item_version_conflict'));
+  }
+}
+
+/**
+ * Deshace una entrega (`ReleaseTradedItem`) cuando el intercambio no llega a completarse: el
+ * ítem vuelve a estar en propiedad, solo si sigue siendo de quien lo dio y figura como vendido.
+ */
+export class RestoreTradedItem {
+  constructor(
+    private readonly items: ItemRepository,
+    private readonly clock: Clock,
+  ) {}
+
+  async execute(command: {
+    itemId: string;
+    ownerId: string;
+  }): Promise<Result<void, NotFoundError | ConflictError>> {
+    const item = await this.items.findById(command.itemId);
+    if (item?.ownerId !== command.ownerId || item.toProps().status !== 'sold') {
+      return err(itemNotFound());
+    }
+    const updated = await this.items.update(item.returnFromTrade(this.clock.now()));
     return updated ? ok(undefined) : err(new ConflictError('item_version_conflict'));
   }
 }

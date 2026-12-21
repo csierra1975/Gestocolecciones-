@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { healthReportSchema, livenessSchema, problemDetailsSchema } from './index.js';
+import {
+  healthReportSchema,
+  livenessSchema,
+  problemDetailsSchema,
+  searchGamesQuerySchema,
+  searchMoviesQuerySchema,
+} from './index.js';
 
 describe('contracts', () => {
   it('acepta un informe de salud válido', () => {
@@ -19,5 +25,30 @@ describe('contracts', () => {
     const problem = { type: 'about:blank', title: 'Not Found', status: 404, code: 'not_found' };
     expect(problemDetailsSchema.parse(problem)).toEqual(problem);
     expect(problemDetailsSchema.safeParse({ ...problem, status: 200 }).success).toBe(false);
+  });
+
+  it('lee skipCatalog de la query como booleano y el año como número', () => {
+    expect(
+      searchMoviesQuerySchema.parse({ text: 'dune', year: '1984', skipCatalog: 'true' }),
+    ).toEqual({ text: 'dune', year: 1984, limit: 10, skipCatalog: true });
+    expect(searchMoviesQuerySchema.parse({ text: 'dune', skipCatalog: 'false' }).skipCatalog).toBe(
+      false,
+    );
+    expect(searchMoviesQuerySchema.safeParse({ text: 'dune', skipCatalog: 'si' }).success).toBe(
+      false,
+    );
+  });
+
+  it('lee las etiquetas de la búsqueda de juegos separadas por comas', () => {
+    expect(
+      searchGamesQuerySchema.parse({ text: 'metal gear', tags: ' Stealth, ,Shooter ' }).tags,
+    ).toEqual(['Stealth', 'Shooter']);
+    expect(searchGamesQuerySchema.parse({ text: 'metal gear' }).tags).toBeUndefined();
+    expect(searchGamesQuerySchema.safeParse({ text: 'ico', tags: 'a,b,c,d,e,f' }).success).toBe(
+      false,
+    );
+    expect(searchGamesQuerySchema.safeParse({ text: 'ico', tags: 'x'.repeat(41) }).success).toBe(
+      false,
+    );
   });
 });

@@ -2,7 +2,7 @@ import { ExternalServiceUnavailableError } from '../../../shared-kernel/domain/d
 import { FakeLocalGameCatalog } from '../testing/fake-local-game-catalog.js';
 import { FakeMetadataProvider } from '../testing/fake-metadata-provider.js';
 import { GameQuery } from '../domain/game-query.js';
-import { SHADOW_OF_THE_COLOSSUS } from '../testing/game.fixtures.js';
+import { ICO, SHADOW_OF_THE_COLOSSUS } from '../testing/game.fixtures.js';
 import { GetGameDetails } from './get-game-details.use-case.js';
 import { MetadataProviderChain } from './metadata-provider-chain.js';
 import { SearchGames } from './search-games.use-case.js';
@@ -36,6 +36,64 @@ describe('SearchGames', () => {
     const result = await new SearchGames(chainOf(provider)).execute({ text: 'colossus' });
 
     expect(result.ok ? null : result.error).toBeInstanceOf(ExternalServiceUnavailableError);
+  });
+});
+
+describe('SearchGames con etiquetas', () => {
+  const games = [
+    { ...SHADOW_OF_THE_COLOSSUS, externalId: '1', title: 'Metal Gear Solid', tags: ['Stealth'] },
+    {
+      ...ICO,
+      externalId: '2',
+      title: 'Metal Gear Solid: Master Collection Vol. 2',
+      tags: ['Stealth', 'Bundle', 'Single player'],
+    },
+    { ...ICO, externalId: '3', title: 'Metal Gear Survive', tags: ['Survival', 'Multiplayer'] },
+  ];
+
+  it('deja solo los juegos que tienen todas las etiquetas pedidas', async () => {
+    const provider = new FakeMetadataProvider(games);
+
+    const result = await new SearchGames(chainOf(provider)).execute({
+      text: 'metal gear',
+      tags: ['stealth', 'single-player'],
+    });
+
+    expect(result.ok && result.value.items.map((game) => game.externalId)).toEqual(['2']);
+    // Pide un margen al proveedor y filtra después.
+    expect(provider.calls).toEqual(['search:metal gear|*|40']);
+  });
+
+  it('corta en el límite pedido después de filtrar', async () => {
+    const result = await new SearchGames(chainOf(new FakeMetadataProvider(games))).execute({
+      text: 'metal gear',
+      tags: ['stealth'],
+      limit: 1,
+    });
+
+    expect(result.ok && result.value.items.map((game) => game.externalId)).toEqual(['1']);
+  });
+
+  it('filtra también el catálogo; si ahí no queda ninguno, pregunta al proveedor', async () => {
+    const provider = new FakeMetadataProvider(games);
+    const local = new FakeLocalGameCatalog([{ ...games[0]!, provider: 'igdb' }]);
+
+    const result = await new SearchGames(chainOf(provider), local).execute({
+      text: 'Metal Gear Solid',
+      tags: ['bundle'],
+    });
+
+    expect(result.ok && result.value.source).toBe('provider');
+    expect(result.ok && result.value.items.map((game) => game.externalId)).toEqual(['2']);
+  });
+
+  it('rechaza más de cinco etiquetas', async () => {
+    const result = await new SearchGames(chainOf(new FakeMetadataProvider(games))).execute({
+      text: 'metal gear',
+      tags: ['a', 'b', 'c', 'd', 'e', 'f'],
+    });
+
+    expect(result.ok ? null : result.error.code).toBe('validation_failed');
   });
 });
 

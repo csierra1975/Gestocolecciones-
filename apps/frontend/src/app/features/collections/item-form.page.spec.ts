@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { provideTestingI18n } from '../../shared/testing/i18n.testing';
+import { stubMicrophone } from '../../shared/testing/media-recorder.testing';
 import {
   aCollection,
   anItem,
@@ -30,6 +31,7 @@ const SHADOW = {
   platformIds: [PS2],
   coverUrl: 'https://images.igdb.com/igdb/image/upload/t_cover_big/co1.jpg',
   sourceUrl: 'https://www.igdb.com/games/shadow-of-the-colossus',
+  tags: ['Adventure', 'Fantasy', 'Single player'],
 };
 const SHADOW_DETAILS = {
   ...SHADOW,
@@ -40,7 +42,7 @@ const SHADOW_DETAILS = {
   publishers: [],
 };
 
-async function setup(itemId?: string) {
+async function setup(itemId?: string, collection = aCollection()) {
   await render(ItemFormPage, {
     imports: [provideTestingI18n()],
     providers: collectionsTestingProviders(),
@@ -49,7 +51,7 @@ async function setup(itemId?: string) {
   const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   const http = backend();
   if (itemId) http.expectOne(ITEM_URL).flush(anItem({ version: 4, tags: ['favorito'] }));
-  await flushCollectionContext(http);
+  await flushCollectionContext(http, collection);
   return { http, navigate };
 }
 
@@ -377,6 +379,92 @@ describe('ItemFormPage', () => {
       });
     });
 
+    describe('por voz', () => {
+      const VOICE_URL = `${API}/metadata/voice-identifications`;
+
+      afterEach(() => {
+        vi.unstubAllGlobals();
+        vi.restoreAllMocks();
+      });
+
+      /** Dicta el juego con el micrófono simulado y responde lo que entendió el servidor. */
+      async function dictate(response: object, init?: { status: number; statusText: string }) {
+        const { recording } = stubMicrophone();
+        const ctx = await setup();
+        const user = userEvent.setup();
+        // Dos segundos de grabación, sin esperar de verdad.
+        const now = vi.spyOn(Date, 'now').mockReturnValue(10_000);
+        await user.click(await screen.findByRole('button', { name: 'Dictar el juego' }));
+        now.mockReturnValue(12_000);
+        await user.click(await screen.findByRole('button', { name: 'Terminar' }));
+        now.mockRestore();
+        const request = await vi.waitFor(() => ctx.http.expectOne(VOICE_URL));
+        expect(request.request.method).toBe('POST');
+        // La grabación que se envía es la que salió del micrófono.
+        expect(request.request.body).toBeInstanceOf(Blob);
+        expect((request.request.body as Blob).size).toBe(recording.size);
+        request.flush(response, init);
+        return { user, ...ctx };
+      }
+
+      const HEARD = {
+        transcript: 'Tengo el Shadow of the Colossus de la Play 2 precintado, edición limitada',
+        query: 'Shadow of the Colossus',
+        platformId: PS2,
+        releaseYear: 2005,
+        copy: { format: 'physical', completeness: 'sealed', edition: 'Limitada' },
+        provider: 'igdb',
+        source: 'provider',
+        items: [SHADOW],
+      };
+
+      it('entiende el juego, enseña lo entendido y precarga los datos de la copia', async () => {
+        const { user, http } = await dictate(HEARD);
+
+        expect(await screen.findByText(`Hemos entendido: «${HEARD.transcript}».`)).toBeTruthy();
+        expect(
+          screen.getByText(
+            'Lo que has dicho de tu copia: PlayStation 2 · de 2005 · edición Limitada · Precintado · Físico. Lo rellenaremos al elegir el juego.',
+          ),
+        ).toBeTruthy();
+        await user.click(
+          await screen.findByRole('button', { name: 'Usar este juego: Shadow of the Colossus' }),
+        );
+        http.expectOne(DETAILS_URL).flush(SHADOW_DETAILS);
+        await screen.findByText(/Juego elegido: Shadow of the Colossus/);
+        await choose(/Estado general/, 'Muy bueno');
+        await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+        const created = http.expectOne(`${API}/collections/${COLLECTION_ID}/items`);
+        expect(created.request.body).toMatchObject({
+          title: 'Shadow of the Colossus',
+          attributes: {
+            platform: PS2,
+            format: 'physical',
+            completeness: 'sealed',
+            edition: 'Limitada',
+          },
+          metadata: { provider: 'igdb', externalId: '1001' },
+        });
+      });
+
+      it('si no entiende el título lo dice y deja buscar a mano', async () => {
+        await dictate({ ...HEARD, query: null, items: [], provider: null, source: null });
+
+        expect(await screen.findByText(/No hemos entendido el título/)).toBeTruthy();
+        expect(screen.getByRole('searchbox', { name: 'Título del juego' })).toBeTruthy();
+      });
+
+      it('avisa si la búsqueda por voz no está disponible', async () => {
+        await dictate(problem(503, 'voice.not_configured'), {
+          status: 503,
+          statusText: 'Service Unavailable',
+        });
+
+        expect(await screen.findByText(/La búsqueda por voz no está disponible/)).toBeTruthy();
+      });
+    });
+
     it('al quitar el juego elegido el alta vuelve a ser manual', async () => {
       const user = userEvent.setup();
       const { http } = await setup();
@@ -419,6 +507,32 @@ describe('ItemFormPage', () => {
       await vi.waitFor(() => {
         expect(screen.queryByText(/Resultados de nuestro catálogo/)).toBeNull();
       });
+    });
+
+    it('afina la búsqueda con las etiquetas de los resultados', async () => {
+      const user = userEvent.setup();
+      const { http } = await setup();
+      await user.type(await screen.findByRole('searchbox', { name: 'Título del juego' }), 'shadow');
+      const first = await vi.waitFor(() => http.expectOne((req) => req.url === SEARCH_URL));
+      first.flush({ provider: 'igdb', source: 'provider', items: [SHADOW] });
+
+      const tags = await screen.findByRole('group', { name: 'Afinar por etiquetas' });
+      expect(screen.getByText(/Adventure · Fantasy · Single player/)).toBeTruthy();
+      await user.click(within(tags).getByRole('button', { name: 'Fantasy' }));
+
+      const filtered = http.expectOne((req) => req.url === SEARCH_URL);
+      expect(filtered.request.params.get('tags')).toBe('Fantasy');
+      filtered.flush({ provider: 'igdb', source: 'provider', items: [] });
+      expect(
+        await screen.findByText(
+          'Ningún juego tiene todas esas etiquetas. Quita alguna para ver más.',
+        ),
+      ).toBeTruthy();
+
+      await user.click(screen.getByRole('button', { name: 'Quitar etiquetas' }));
+      const cleared = http.expectOne((req) => req.url === SEARCH_URL);
+      expect(cleared.request.params.has('tags')).toBe(false);
+      cleared.flush({ provider: 'igdb', source: 'provider', items: [SHADOW] });
     });
 
     it('si el buscador no está configurado lo avisa y deja el alta manual', async () => {
@@ -526,6 +640,84 @@ describe('ItemFormPage', () => {
         );
 
       expect(await screen.findByText('El valor está fuera del rango permitido.')).toBeTruthy();
+    });
+  });
+
+  describe('alta asistida de películas', () => {
+    const MOVIE_SEARCH_URL = `${API}/metadata/movies/search`;
+    const BLADE_RUNNER = {
+      provider: 'tmdb',
+      externalId: '78',
+      title: 'Blade Runner',
+      originalTitle: null,
+      releaseYear: 1982,
+      posterUrl: null,
+      sourceUrl: 'https://www.themoviedb.org/movie/78',
+    };
+    const movies = () => setup(undefined, aCollection({ typeId: 'movies', name: 'Videoteca' }));
+
+    it('elige una película, precarga título y clase y la enlaza con TMDB al guardar', async () => {
+      const user = userEvent.setup();
+      const { http } = await movies();
+
+      expect(screen.queryByRole('textbox', { name: 'Título del juego' })).toBeNull();
+      await user.type(
+        await screen.findByRole('searchbox', { name: 'Título de la película' }),
+        'blade runner',
+      );
+      const search = await vi.waitFor(() => http.expectOne((req) => req.url === MOVIE_SEARCH_URL));
+      search.flush({ provider: 'tmdb', source: 'catalog', items: [BLADE_RUNNER] });
+      expect(await screen.findByText('Estas películas ya están en nuestro catálogo.')).toBeTruthy();
+      expect(
+        screen.getByText(/Este producto usa la API de TMDB, pero TMDB no lo respalda/),
+      ).toBeTruthy();
+
+      await user.click(screen.getByRole('button', { name: 'Usar esta película: Blade Runner' }));
+      http.expectOne(`${API}/metadata/movies/tmdb/78`).flush({
+        ...BLADE_RUNNER,
+        summary: null,
+        releaseDate: '1982-06-25',
+        runtimeMinutes: 117,
+        genres: [],
+        directors: ['Ridley Scott'],
+        cast: [],
+      });
+
+      expect(await screen.findByText('Película elegida: Blade Runner.')).toBeTruthy();
+      const title = screen.getByRole('textbox', { name: /^Título/ });
+      expect((title as HTMLInputElement).value).toBe('Blade Runner');
+      await choose(/Formato/, 'Blu-ray');
+      await choose(/Estado general/, 'Muy bueno');
+      await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+      const request = http.expectOne(`${API}/collections/${COLLECTION_ID}/items`);
+      expect(request.request.body).toMatchObject({
+        kind: 'movie',
+        title: 'Blade Runner',
+        attributes: { format: 'bluray' },
+        metadata: { provider: 'tmdb', externalId: '78' },
+      });
+    });
+
+    it('si el catálogo no tiene la suya, busca directamente en TMDB', async () => {
+      const user = userEvent.setup();
+      const { http } = await movies();
+
+      await user.type(
+        await screen.findByRole('searchbox', { name: 'Título de la película' }),
+        'dune',
+      );
+      (await vi.waitFor(() => http.expectOne((req) => req.url === MOVIE_SEARCH_URL))).flush({
+        provider: 'tmdb',
+        source: 'catalog',
+        items: [{ ...BLADE_RUNNER, externalId: '438631', title: 'Dune', releaseYear: 2021 }],
+      });
+      await user.click(
+        await screen.findByRole('button', { name: '¿No está la tuya? Buscar en TMDB' }),
+      );
+
+      const direct = http.expectOne((req) => req.url === MOVIE_SEARCH_URL);
+      expect(direct.request.params.get('skipCatalog')).toBe('true');
     });
   });
 });

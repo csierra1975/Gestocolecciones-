@@ -12,7 +12,7 @@ import type { ItemAdded } from './item-events.js';
 export const ITEM_STATUSES = ['owned', 'wishlist', 'sold', 'lent', 'ordered'] as const;
 export type ItemStatus = (typeof ITEM_STATUSES)[number];
 
-export const ITEM_SOURCES = ['manual', 'igdb', 'rawg'] as const;
+export const ITEM_SOURCES = ['manual', 'igdb', 'rawg', 'tmdb'] as const;
 export type ItemSource = (typeof ITEM_SOURCES)[number];
 
 export function isItemSource(value: string): value is ItemSource {
@@ -76,6 +76,11 @@ export interface ItemProps extends ItemDetails {
   readonly platformId: string | null;
   readonly catalogEntryId: string | null;
   readonly source: ItemSource;
+  /**
+   * Acuerdo abierto que reserva el ítem (ADR 074), o null. Solo lo cambian las operaciones de
+   * reserva del repositorio, nunca una edición.
+   */
+  readonly lockedBy: string | null;
   readonly version: number;
   readonly createdAt: Date;
   readonly updatedAt: Date;
@@ -115,6 +120,7 @@ export class Item {
       platformId: input.context.platformId,
       catalogEntryId: input.origin?.catalogEntryId ?? null,
       source: input.origin?.source ?? 'manual',
+      lockedBy: null,
       version: 1,
       createdAt: input.now,
       updatedAt: input.now,
@@ -158,6 +164,19 @@ export class Item {
     return new Item({
       ...this.props,
       status: 'sold',
+      version: this.props.version + 1,
+      updatedAt: now,
+    });
+  }
+
+  /**
+   * Deshace `markTraded`: el intercambio no llegó a completarse (p. ej. se canceló a la vez) y
+   * el ítem vuelve a estar en propiedad.
+   */
+  returnFromTrade(now: Date): Item {
+    return new Item({
+      ...this.props,
+      status: 'owned',
       version: this.props.version + 1,
       updatedAt: now,
     });
@@ -211,6 +230,10 @@ export class Item {
   }
   get hidden(): boolean {
     return this.props.hidden;
+  }
+  /** Reservado por un acuerdo abierto: ni se borra, ni cambia de estado, ni se compromete en otro sitio. */
+  get locked(): boolean {
+    return this.props.lockedBy !== null;
   }
 
   toProps(): ItemProps {

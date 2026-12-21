@@ -1,5 +1,5 @@
 {
-  "id": "aff69d3e-3ee8-445e-a888-18c5de3e58ce",
+  "id": "cb4785eb-a698-4d4e-bcde-016baf55cdc3",
   "prevId": "ff26de3e-308e-4c2d-b540-b4469fc7a0ca",
   "version": "7",
   "dialect": "postgresql",
@@ -834,6 +834,12 @@
           "notNull": true,
           "default": false
         },
+        "locked_by": {
+          "name": "locked_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
         "version": {
           "name": "version",
           "type": "integer",
@@ -872,6 +878,22 @@
             }
           ],
           "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "items_locked_by_idx": {
+          "name": "items_locked_by_idx",
+          "columns": [
+            {
+              "expression": "locked_by",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"items\".\"locked_by\" is not null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -4532,49 +4554,239 @@
       },
       "isRLSEnabled": false
     },
-    "public.exchange_rates": {
-      "name": "exchange_rates",
+    "public.agreements": {
+      "name": "agreements",
       "schema": "",
       "columns": {
-        "source": {
-          "name": "source",
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
           "type": "text",
           "primaryKey": false,
           "notNull": true
         },
-        "rate_date": {
-          "name": "rate_date",
-          "type": "date",
+        "proposer_id": {
+          "name": "proposer_id",
+          "type": "uuid",
           "primaryKey": false,
           "notNull": true
         },
-        "currency": {
-          "name": "currency",
+        "counterparty_id": {
+          "name": "counterparty_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "proposer_items": {
+          "name": "proposer_items",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "counterparty_items": {
+          "name": "counterparty_items",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "price_minor": {
+          "name": "price_minor",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "price_currency": {
+          "name": "price_currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "price_paid_by": {
+          "name": "price_paid_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "delivery": {
+          "name": "delivery",
           "type": "text",
           "primaryKey": false,
           "notNull": true
         },
-        "units_per_eur": {
-          "name": "units_per_eur",
-          "type": "numeric(20, 10)",
+        "shipping_cost_minor": {
+          "name": "shipping_cost_minor",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "shipping_currency": {
+          "name": "shipping_currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "shipping_paid_by": {
+          "name": "shipping_paid_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "shipping_details": {
+          "name": "shipping_details",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "terms": {
+          "name": "terms",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "proposer_confirmed": {
+          "name": "proposer_confirmed",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "counterparty_confirmed": {
+          "name": "counterparty_confirmed",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "accepted_at": {
+          "name": "accepted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fulfilled_at": {
+          "name": "fulfilled_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true
         }
       },
-      "indexes": {},
+      "indexes": {
+        "agreements_proposer_idx": {
+          "name": "agreements_proposer_idx",
+          "columns": [
+            {
+              "expression": "proposer_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "agreements_counterparty_idx": {
+          "name": "agreements_counterparty_idx",
+          "columns": [
+            {
+              "expression": "counterparty_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {},
-      "compositePrimaryKeys": {
-        "exchange_rates_source_rate_date_currency_pk": {
-          "name": "exchange_rates_source_rate_date_currency_pk",
-          "columns": ["source", "rate_date", "currency"]
-        }
-      },
+      "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
-        "exchange_rates_positive_check": {
-          "name": "exchange_rates_positive_check",
-          "value": "\"exchange_rates\".\"units_per_eur\" > 0"
+        "agreements_kind_check": {
+          "name": "agreements_kind_check",
+          "value": "\"agreements\".\"kind\" in ('sale', 'exchange')"
+        },
+        "agreements_status_check": {
+          "name": "agreements_status_check",
+          "value": "\"agreements\".\"status\" in ('proposed', 'accepted', 'rejected', 'cancelled', 'fulfilled')"
+        },
+        "agreements_delivery_check": {
+          "name": "agreements_delivery_check",
+          "value": "\"agreements\".\"delivery\" in ('in_person', 'shipping')"
+        },
+        "agreements_distinct_people_check": {
+          "name": "agreements_distinct_people_check",
+          "value": "\"agreements\".\"proposer_id\" <> \"agreements\".\"counterparty_id\""
+        },
+        "agreements_price_check": {
+          "name": "agreements_price_check",
+          "value": "(\"agreements\".\"price_minor\" is null) = (\"agreements\".\"price_currency\" is null) and (\"agreements\".\"price_minor\" is null) = (\"agreements\".\"price_paid_by\" is null) and (\"agreements\".\"price_minor\" is null or \"agreements\".\"price_minor\" > 0)"
+        },
+        "agreements_shipping_cost_check": {
+          "name": "agreements_shipping_cost_check",
+          "value": "(\"agreements\".\"shipping_cost_minor\" is null) = (\"agreements\".\"shipping_currency\" is null) and (\"agreements\".\"shipping_cost_minor\" is null) = (\"agreements\".\"shipping_paid_by\" is null) and (\"agreements\".\"shipping_cost_minor\" is null or \"agreements\".\"shipping_cost_minor\" >= 0)"
+        },
+        "agreements_paid_by_check": {
+          "name": "agreements_paid_by_check",
+          "value": "coalesce(\"agreements\".\"price_paid_by\", 'proposer') in ('proposer', 'counterparty') and coalesce(\"agreements\".\"shipping_paid_by\", 'proposer') in ('proposer', 'counterparty')"
         }
       },
       "isRLSEnabled": false

@@ -83,7 +83,7 @@ describe('Préstamos (e2e)', () => {
   const expire = async (loanId: string) => {
     const loan = await t.loans.findOwned(loanId, ADA_ID);
     if (!loan) throw new Error('falta el préstamo');
-    await t.loans.save(Loan.restore({ ...loan.toProps(), dueDate: PAST_DAY }));
+    t.loans.replace(Loan.restore({ ...loan.toProps(), dueDate: PAST_DAY }));
   };
 
   it('exige sesión', async () => {

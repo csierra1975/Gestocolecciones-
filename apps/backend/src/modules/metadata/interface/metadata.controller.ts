@@ -11,7 +11,12 @@ import {
 } from '@nestjs/common';
 import {
   searchGamesQuerySchema,
+  searchMoviesQuerySchema,
+  type MovieDetails as MovieDetailsDto,
+  type MovieSearchResult as MovieSearchResultDto,
   type CoverIdentification as CoverIdentificationDto,
+  type GameCandidate as GameCandidateDto,
+  type VoiceIdentification as VoiceIdentificationDto,
   type GameDetails as GameDetailsDto,
   type GameSearchResult as GameSearchResultDto,
 } from '@gestocolecciones/contracts';
@@ -25,9 +30,14 @@ import { RateLimit } from '../../../shared-kernel/interface/http/rate-limit.js';
 import { ZodValidationPipe } from '../../../shared-kernel/interface/http/zod-validation.pipe.js';
 import { GetGameDetails } from '../application/get-game-details.use-case.js';
 import { IdentifyGameFromCover } from '../application/identify-game-from-cover.use-case.js';
+import { IdentifyGameFromVoice } from '../application/identify-game-from-voice.use-case.js';
+import { GetMovieDetails } from '../application/get-movie-details.use-case.js';
 import { SearchGames } from '../application/search-games.use-case.js';
+import { SearchMovies } from '../application/search-movies.use-case.js';
+import type { GameCandidate } from '../domain/game-metadata.js';
 
 const searchQueryPipe = new ZodValidationPipe(searchGamesQuerySchema);
+const movieQueryPipe = new ZodValidationPipe(searchMoviesQuerySchema);
 /** Segmento de ruta (proveedor o id externo): corto y sin caracteres especiales. */
 export const pathSegmentPipe = new ZodValidationPipe(z.string().regex(/^[\w-]{1,40}$/));
 
@@ -41,7 +51,43 @@ export class MetadataController {
     @Inject(SearchGames) private readonly searchGames: SearchGames,
     @Inject(GetGameDetails) private readonly getGameDetails: GetGameDetails,
     @Inject(IdentifyGameFromCover) private readonly identifyCover: IdentifyGameFromCover,
+    @Inject(IdentifyGameFromVoice) private readonly identifyVoice: IdentifyGameFromVoice,
+    @Inject(SearchMovies) private readonly searchMovies: SearchMovies,
+    @Inject(GetMovieDetails) private readonly getMovieDetails: GetMovieDetails,
   ) {}
+
+  /** Películas para el alta asistida: primero el catálogo compartido y luego TMDB (ADR 070). */
+  @Get('movies/search')
+  @RateLimit({ name: 'metadata-search', limit: 30, windowSeconds: 60 })
+  @Header('Cache-Control', 'private, max-age=300')
+  async searchMovie(@Query() rawQuery: Record<string, unknown>): Promise<MovieSearchResultDto> {
+    const query = movieQueryPipe.transform(rawQuery);
+    const result = unwrapOrThrow(
+      await this.searchMovies.execute({
+        text: query.text,
+        year: query.year,
+        limit: query.limit,
+        skipCatalog: query.skipCatalog,
+      }),
+    );
+    return { provider: result.provider, source: result.source, items: [...result.items] };
+  }
+
+  @Get('movies/:provider/:externalId')
+  @RateLimit({ name: 'metadata-details', limit: 60, windowSeconds: 60 })
+  @Header('Cache-Control', 'private, max-age=3600')
+  async movieDetails(
+    @Param('provider', pathSegmentPipe) provider: string,
+    @Param('externalId', pathSegmentPipe) externalId: string,
+  ): Promise<MovieDetailsDto> {
+    const movie = unwrapOrThrow(await this.getMovieDetails.execute({ provider, externalId }));
+    return {
+      ...movie,
+      genres: [...movie.genres],
+      directors: [...movie.directors],
+      cast: [...movie.cast],
+    };
+  }
 
   @Get('search')
   @RateLimit({ name: 'metadata-search', limit: 30, windowSeconds: 60 })
@@ -54,12 +100,13 @@ export class MetadataController {
         platformId: query.platform,
         limit: query.limit,
         skipCatalog: query.skipCatalog,
+        tags: query.tags,
       }),
     );
     return {
       provider: result.provider,
       source: result.source,
-      items: result.items.map((item) => ({ ...item, platformIds: [...item.platformIds] })),
+      items: result.items.map(candidateDto),
     };
   }
 
@@ -73,7 +120,7 @@ export class MetadataController {
     const game = unwrapOrThrow(await this.getGameDetails.execute({ provider, externalId }));
     return {
       ...game,
-      platformIds: [...game.platformIds],
+      ...candidateDto(game),
       genres: [...game.genres],
       developers: [...game.developers],
       publishers: [...game.publishers],
@@ -106,7 +153,38 @@ export class MetadataController {
       platformId: result.platformId,
       provider: result.provider,
       source: result.source,
-      items: result.items.map((item) => ({ ...item, platformIds: [...item.platformIds] })),
+      items: result.items.map(candidateDto),
     };
   }
+
+  /**
+   * Identifica un juego por lo que la persona dice (ADR 072). El cuerpo es la grabación tal
+   * cual (WebM, Ogg, MP4, MP3 o WAV; como mucho 30 s); no se guarda. Además del cupo diario
+   * por persona, un límite por minuto frena las ráfagas.
+   */
+  @Post('voice-identifications')
+  @HttpCode(200)
+  @RateLimit({ name: 'metadata-voice', limit: 6, windowSeconds: 60 })
+  @Header('Cache-Control', 'no-store')
+  async identifyFromVoice(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() body: unknown,
+  ): Promise<VoiceIdentificationDto> {
+    const result = unwrapOrThrow(
+      await this.identifyVoice.execute({
+        userId: user.userId,
+        // Con otro Content-Type el cuerpo no llega como bytes: se trata como vacío (sin firma).
+        audio: Buffer.isBuffer(body) ? new Uint8Array(body) : new Uint8Array(),
+      }),
+    );
+    return {
+      ...result,
+      copy: { ...result.copy },
+      items: result.items.map(candidateDto),
+    };
+  }
+}
+
+function candidateDto(game: GameCandidate): GameCandidateDto {
+  return { ...game, platformIds: [...game.platformIds], tags: [...game.tags] };
 }
