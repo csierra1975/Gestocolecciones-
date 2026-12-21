@@ -87,6 +87,47 @@ describe('SearchGames con etiquetas', () => {
     expect(result.ok && result.value.items.map((game) => game.externalId)).toEqual(['2']);
   });
 
+  describe('con una ficha antigua del catálogo, de la que solo se conocen los géneros', () => {
+    // El primero encaja; del segundo el catálogo no sabe que también es «Stealth».
+    const catalog = () => {
+      const local = new FakeLocalGameCatalog([
+        { ...games[0]!, provider: 'igdb' },
+        { ...games[1]!, title: 'Metal Gear Solid', tags: ['Adventure'], provider: 'igdb' },
+      ]);
+      local.untagged.add('2');
+      return local;
+    };
+    const search = (provider: FakeMetadataProvider, tags: string[]) =>
+      new SearchGames(chainOf(provider), catalog()).execute({ text: 'Metal Gear Solid', tags });
+
+    it('pregunta al proveedor en vez de descartarla', async () => {
+      const result = await search(new FakeMetadataProvider(games), ['stealth']);
+
+      expect(result.ok && result.value.source).toBe('provider');
+      expect(result.ok && result.value.items.map((game) => game.externalId)).toEqual(['1', '2']);
+    });
+
+    it('si el proveedor falla o no encuentra nada, da los del catálogo que encajan', async () => {
+      const failing = new FakeMetadataProvider(games);
+      failing.failing = true;
+
+      for (const provider of [failing, new FakeMetadataProvider([])]) {
+        const result = await search(provider, ['stealth']);
+        expect(result.ok && result.value.source).toBe('catalog');
+        expect(result.ok && result.value.items.map((game) => game.externalId)).toEqual(['1']);
+      }
+    });
+
+    it('sin etiquetas pedidas no gasta cuota del proveedor', async () => {
+      const provider = new FakeMetadataProvider(games);
+
+      const result = await search(provider, []);
+
+      expect(result.ok && result.value.source).toBe('catalog');
+      expect(provider.calls).toEqual([]);
+    });
+  });
+
   it('rechaza más de cinco etiquetas', async () => {
     const result = await new SearchGames(chainOf(new FakeMetadataProvider(games))).execute({
       text: 'metal gear',
@@ -239,8 +280,8 @@ describe('GetGameDetails', () => {
 });
 
 describe('MetadataProviderChain', () => {
-  const query = (text: string) => {
-    const result = GameQuery.create({ text });
+  const query = (text: string, tags: string[] = []) => {
+    const result = GameQuery.create({ text, tags });
     if (!result.ok) throw new Error('consulta no válida');
     return result.value;
   };
@@ -267,6 +308,34 @@ describe('MetadataProviderChain', () => {
 
     expect(result.ok && result.value).toEqual({ provider: 'igdb', items: [] });
     expect(rawg.calls).toEqual([]);
+  });
+
+  it('si con las etiquetas no queda ningún juego, prueba el siguiente', async () => {
+    const igdb = new FakeMetadataProvider([{ ...ICO, tags: ['Puzzle'] }], 'igdb');
+    const rawg = new FakeMetadataProvider([{ ...ICO, tags: ['Puzzle', 'Atmospheric'] }], 'rawg');
+    const chain = chainOf(igdb, rawg);
+
+    const inFirst = await chain.search(query('ico', ['puzzle']));
+    expect(inFirst.ok && inFirst.value.provider).toBe('igdb');
+    expect(rawg.calls).toEqual([]);
+
+    const inSecond = await chain.search(query('ico', ['atmospheric']));
+    expect(inSecond.ok && inSecond.value.provider).toBe('rawg');
+    expect(inSecond.ok && inSecond.value.items).toHaveLength(1);
+  });
+
+  it('si ninguno tiene juegos con esas etiquetas, responde vacío aunque el respaldo falle', async () => {
+    const igdb = new FakeMetadataProvider(undefined, 'igdb');
+    const rawg = new FakeMetadataProvider(undefined, 'rawg');
+    const chain = chainOf(igdb, rawg);
+    const none = { provider: 'igdb', items: [] };
+
+    const both = await chain.search(query('ico', ['carreras']));
+    rawg.failing = true;
+    const onlyFirst = await chain.search(query('ico', ['carreras']));
+
+    expect(both.ok && both.value).toEqual(none);
+    expect(onlyFirst.ok && onlyFirst.value).toEqual(none);
   });
 
   it('si fallan todos devuelve el último error', async () => {

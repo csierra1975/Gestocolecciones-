@@ -95,7 +95,7 @@ Las dos imágenes traen su `HEALTHCHECK`. La API cierra de forma ordenada al rec
 
 ## Copias de seguridad
 
-El compose de `deploy/` trae el perfil `copias` ([ADR 080](adr/080-copias-de-seguridad-cifradas-con-restauracion-probada.md)): una copia cifrada al día de la base de datos y de las fotos guardadas en disco. Con PostgreSQL gestionado (RDS, Azure...) usa mejor las copias automáticas del proveedor; con las fotos en S3, activa el versionado del bucket.
+El compose de `deploy/` trae el perfil `copias` ([ADR 082](adr/082-copias-de-seguridad-cifradas-con-restauracion-probada.md)): una copia cifrada al día de la base de datos y de las fotos guardadas en disco. Con PostgreSQL gestionado (RDS, Azure...) usa mejor las copias automáticas del proveedor; con las fotos en S3, activa el versionado del bucket.
 
 ### Activarlas
 

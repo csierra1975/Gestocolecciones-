@@ -2,7 +2,7 @@
 # Prueba de humo del despliegue con Docker: construye las imágenes, levanta el compose de
 # producción (más Mailpit), aplica las migraciones y comprueba web, API, base de datos,
 # Redis, Whisper y envío de email a través del nginx de la web. Después hace una copia de seguridad,
-# borra los datos y los restaura (ADR 080). Lo usa la CI y se puede lanzar en local:
+# borra los datos y los restaura (ADR 082). Lo usa la CI y se puede lanzar en local:
 #   deploy/smoke-test.sh
 # Genera secretos de usar y tirar; no toca deploy/.env. Con SKIP_BUILD=true usa las imágenes
 # ya construidas (gestocolecciones-api y gestocolecciones-web) en vez de construirlas.

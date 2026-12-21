@@ -1,4 +1,4 @@
-# 080. Copias de seguridad cifradas, con restauración probada en la CI
+# 082. Copias de seguridad cifradas, con restauración probada en la CI
 
 - Estado: Aceptada
 - Fecha: 2026-12-21

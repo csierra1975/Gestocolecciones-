@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Copias de seguridad cifradas y su restauración (ADR 080). Lo construye el compose de deploy/:
+# Copias de seguridad cifradas y su restauración (ADR 082). Lo construye el compose de deploy/:
 #   docker compose --profile copias build copias
 # La versión mayor de PostgreSQL tiene que ser la del servidor: pg_dump no copia uno más nuevo.
 FROM postgres:17-alpine

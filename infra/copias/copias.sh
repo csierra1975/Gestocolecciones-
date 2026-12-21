@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copias de seguridad cifradas de la base de datos y las fotos (ADR 080, guía en
+# Copias de seguridad cifradas de la base de datos y las fotos (ADR 082, guía en
 # docs/despliegue.md, «Copias de seguridad»).
 #
 #   copias programar            una copia al día a partir de BACKUP_HOUR_UTC (por defecto)
