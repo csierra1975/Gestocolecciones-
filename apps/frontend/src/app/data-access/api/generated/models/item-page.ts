@@ -47,7 +47,7 @@ export interface ItemPage {
     };
     platformId: string | null;
     catalogEntryId: string | null;
-    source: 'manual' | 'igdb' | 'rawg' | 'tmdb';
+    source: string;
     hidden: boolean;
     lockedByAgreementId: string | null;
     version: number;

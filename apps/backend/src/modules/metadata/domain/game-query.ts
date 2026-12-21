@@ -1,11 +1,7 @@
 import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
 import { ValidationError } from '../../../shared-kernel/domain/domain-error.js';
+import { searchText } from './search-text.js';
 import { GAME_TAG_MAX_LENGTH, GAME_TAGS_MAX, TAGGED_SEARCH_POOL, uniqueTags } from './game-tags.js';
-
-export const GAME_QUERY_MIN_LENGTH = 2;
-export const GAME_QUERY_MAX_LENGTH = 100;
-export const GAME_QUERY_DEFAULT_LIMIT = 10;
-export const GAME_QUERY_MAX_LIMIT = 20;
 
 export interface GameQueryInput {
   readonly text: string;
@@ -20,8 +16,7 @@ export interface GameQueryInput {
 }
 
 /**
- * Búsqueda de juegos en un proveedor de metadatos. El texto se normaliza (espacios) y se
- * acota para no lanzar consultas vacías o desmesuradas contra servicios con cuota.
+ * Búsqueda de juegos en un proveedor de metadatos, por texto, plataforma y etiquetas.
  */
 export class GameQuery {
   private constructor(
@@ -32,14 +27,9 @@ export class GameQuery {
   ) {}
 
   static create(input: GameQueryInput): Result<GameQuery, ValidationError> {
-    const text = input.text.replace(/\s+/g, ' ').trim();
-    if (text.length < GAME_QUERY_MIN_LENGTH || text.length > GAME_QUERY_MAX_LENGTH) {
-      return err(new ValidationError([{ path: 'text', code: 'metadata.query_length' }]));
-    }
-    const limit = input.limit ?? GAME_QUERY_DEFAULT_LIMIT;
-    if (!Number.isInteger(limit) || limit < 1 || limit > GAME_QUERY_MAX_LIMIT) {
-      return err(new ValidationError([{ path: 'limit', code: 'metadata.query_limit' }]));
-    }
+    const search = searchText(input);
+    if (!search.ok) return search;
+    const { text, limit } = search.value;
     const tags = uniqueTags(input.tags ?? []);
     if (tags.length > GAME_TAGS_MAX || tags.some((tag) => tag.length > GAME_TAG_MAX_LENGTH)) {
       return err(new ValidationError([{ path: 'tags', code: 'metadata.query_tags' }]));

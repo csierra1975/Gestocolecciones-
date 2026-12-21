@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/angular';
 import type { CatalogEntry } from '../../../data-access/catalog/catalog-api.service';
 import { provideTestingI18n } from '../../../shared/testing/i18n.testing';
+import { MOVIES } from '../collections.testing';
 import { CatalogEntryCardComponent } from './catalog-entry-card.component';
 
 const BLADE_RUNNER: CatalogEntry = {
@@ -17,6 +18,13 @@ const BLADE_RUNNER: CatalogEntry = {
   runtimeMinutes: 117,
   directors: ['Ridley Scott'],
   cast: ['Harrison Ford', 'Rutger Hauer'],
+  facts: {
+    genres: ['Ciencia ficción'],
+    originalTitle: 'Blade Runner: The Final Cut',
+    runtimeMinutes: 117,
+    directors: ['Ridley Scott'],
+    cast: ['Harrison Ford', 'Rutger Hauer'],
+  },
   sources: [{ provider: 'tmdb', url: 'https://www.themoviedb.org/movie/78' }],
   fetchedAt: null,
 };
@@ -25,7 +33,7 @@ describe('CatalogEntryCardComponent', () => {
   it('muestra la ficha de una película con dirección, reparto y duración, citando a TMDB', async () => {
     await render(CatalogEntryCardComponent, {
       imports: [provideTestingI18n()],
-      inputs: { entry: BLADE_RUNNER },
+      inputs: { entry: BLADE_RUNNER, typeId: 'movies', work: MOVIES.work },
     });
 
     const work = screen.getByRole('region', { name: 'Sobre la película' });

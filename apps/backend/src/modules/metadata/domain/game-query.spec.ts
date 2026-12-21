@@ -1,4 +1,5 @@
-import { GAME_QUERY_MAX_LENGTH, GAME_QUERY_MAX_LIMIT, GameQuery } from './game-query.js';
+import { GameQuery } from './game-query.js';
+import { SEARCH_MAX_LIMIT, SEARCH_TEXT_MAX_LENGTH } from './search-text.js';
 
 describe('GameQuery', () => {
   it('normaliza los espacios y aplica el límite por defecto', () => {
@@ -9,7 +10,7 @@ describe('GameQuery', () => {
     expect(result.ok && result.value.platformId).toBeNull();
   });
 
-  it.each(['', ' a ', 'x'.repeat(GAME_QUERY_MAX_LENGTH + 1)])(
+  it.each(['', ' a ', 'x'.repeat(SEARCH_TEXT_MAX_LENGTH + 1)])(
     'rechaza un texto demasiado corto o largo (%#)',
     (text) => {
       const result = GameQuery.create({ text });
@@ -19,7 +20,7 @@ describe('GameQuery', () => {
     },
   );
 
-  it.each([0, GAME_QUERY_MAX_LIMIT + 1, 1.5])('rechaza el límite %s', (limit) => {
+  it.each([0, SEARCH_MAX_LIMIT + 1, 1.5])('rechaza el límite %s', (limit) => {
     const result = GameQuery.create({ text: 'ico', limit });
     expect(result.ok ? null : result.error.issues).toEqual([
       { path: 'limit', code: 'metadata.query_limit' },

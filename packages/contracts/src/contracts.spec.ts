@@ -4,7 +4,7 @@ import {
   livenessSchema,
   problemDetailsSchema,
   searchGamesQuerySchema,
-  searchMoviesQuerySchema,
+  searchWorksQuerySchema,
 } from './index.js';
 
 describe('contracts', () => {
@@ -27,16 +27,21 @@ describe('contracts', () => {
     expect(problemDetailsSchema.safeParse({ ...problem, status: 200 }).success).toBe(false);
   });
 
-  it('lee skipCatalog de la query como booleano y el año como número', () => {
+  it('lee skipCatalog de la query como booleano y los filtros, uno o varios, como clave:valor', () => {
     expect(
-      searchMoviesQuerySchema.parse({ text: 'dune', year: '1984', skipCatalog: 'true' }),
-    ).toEqual({ text: 'dune', year: 1984, limit: 10, skipCatalog: true });
-    expect(searchMoviesQuerySchema.parse({ text: 'dune', skipCatalog: 'false' }).skipCatalog).toBe(
+      searchWorksQuerySchema.parse({ text: 'dune', filter: 'year:1984', skipCatalog: 'true' }),
+    ).toEqual({ text: 'dune', filter: 'year:1984', limit: 10, skipCatalog: true });
+    expect(
+      searchWorksQuerySchema.parse({
+        text: 'dune',
+        filter: ['a:1', 'b:x:y'],
+        skipCatalog: 'false',
+      }),
+    ).toMatchObject({ filter: ['a:1', 'b:x:y'], skipCatalog: false });
+    expect(searchWorksQuerySchema.safeParse({ text: 'dune', skipCatalog: 'si' }).success).toBe(
       false,
     );
-    expect(searchMoviesQuerySchema.safeParse({ text: 'dune', skipCatalog: 'si' }).success).toBe(
-      false,
-    );
+    expect(searchWorksQuerySchema.safeParse({ text: 'dune', filter: '1984' }).success).toBe(false);
   });
 
   it('lee las etiquetas de la búsqueda de juegos separadas por comas', () => {

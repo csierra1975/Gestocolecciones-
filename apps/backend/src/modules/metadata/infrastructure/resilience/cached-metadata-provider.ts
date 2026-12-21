@@ -33,6 +33,8 @@ export class CachedMetadataProvider<
     private readonly inner: MetadataProvider<Q, C, D>,
     private readonly cache: KeyValueCache,
     private readonly ttl: CacheTtl,
+    /** Prefijo de las claves; por defecto, el id del proveedor. */
+    private readonly namespace: string = inner.id,
   ) {}
 
   get id(): string {
@@ -42,15 +44,18 @@ export class CachedMetadataProvider<
   search(query: Q): Promise<Result<readonly C[], ExternalServiceUnavailableError>> {
     return this.cached(
       'search',
-      `${this.id}:search:${query.cacheKey}`,
+      `${this.namespace}:search:${query.cacheKey}`,
       this.ttl.searchSeconds,
       () => this.inner.search(query),
     );
   }
 
   getDetails(externalId: string): Promise<Result<D | null, ExternalServiceUnavailableError>> {
-    return this.cached('details', `${this.id}:details:${externalId}`, this.ttl.detailsSeconds, () =>
-      this.inner.getDetails(externalId),
+    return this.cached(
+      'details',
+      `${this.namespace}:details:${externalId}`,
+      this.ttl.detailsSeconds,
+      () => this.inner.getDetails(externalId),
     );
   }
 

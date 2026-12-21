@@ -17,26 +17,18 @@ import {
   ResolveExternalPlatforms,
   SearchCatalogEntries,
 } from '../catalog/index.js';
+import {
+  GetWorkDefinition,
+  ReadWorkFacts,
+  TypeSystemModule,
+  ValidateFieldValues,
+} from '../type-system/index.js';
 import { GetGameDetails } from './application/get-game-details.use-case.js';
-import { GetMovieDetails } from './application/get-movie-details.use-case.js';
 import {
   gameSnapshotSource,
   GetWorkSnapshot,
-  movieSnapshotSource,
+  workSnapshotSource,
 } from './application/get-work-snapshot.use-case.js';
-import {
-  LOCAL_MOVIE_CATALOG,
-  type LocalMovieCatalog,
-} from './application/ports/local-movie-catalog.js';
-import {
-  MOVIE_METADATA_PROVIDER,
-  type MovieMetadataProvider,
-} from './application/ports/movie-metadata-provider.js';
-import { SearchMovies } from './application/search-movies.use-case.js';
-import type { MovieCandidate, MovieDetails } from './domain/movie-metadata.js';
-import type { MovieQuery } from './domain/movie-query.js';
-import { CatalogLocalMovies } from './infrastructure/catalog/catalog-local-movies.js';
-import { TMDB_HOSTS, TmdbMovieProvider } from './infrastructure/tmdb/tmdb-movie-provider.js';
 import { IdentifyGameFromCover } from './application/identify-game-from-cover.use-case.js';
 import { IdentifyGameFromVoice } from './application/identify-game-from-voice.use-case.js';
 import {
@@ -53,11 +45,6 @@ import {
   METADATA_PROVIDER_CHAIN,
   MetadataProviderChain,
 } from './application/metadata-provider-chain.js';
-import type {
-  MetadataProvider,
-  ProviderCandidate,
-  ProviderQuery,
-} from './application/ports/metadata-provider.js';
 import { PLATFORM_MAPPING, type PlatformMapping } from './application/ports/platform-mapping.js';
 import {
   REFRESHABLE_CATALOG,
@@ -65,13 +52,21 @@ import {
 } from './application/ports/refreshable-catalog.js';
 import {
   gameRefreshSource,
-  movieRefreshSource,
   RefreshCatalogEntries,
+  workRefreshSource,
 } from './application/refresh-catalog-entries.use-case.js';
+import {
+  LOCAL_WORK_CATALOG,
+  type LocalWorkCatalog,
+} from './application/ports/local-work-catalog.js';
+import { GetWorkDetails } from './application/get-work-details.use-case.js';
+import { SearchWorks } from './application/search-works.use-case.js';
+import { WorkDescriber } from './application/work-describer.js';
+import {
+  WORK_PROVIDER_REGISTRY,
+  type WorkProviderRegistry,
+} from './application/work-provider-registry.js';
 import { SearchGames } from './application/search-games.use-case.js';
-import { allowlistedFetch } from './infrastructure/http/allowlisted-fetch.js';
-import { IGDB_HOSTS, IgdbMetadataProvider } from './infrastructure/igdb/igdb-metadata-provider.js';
-import { TwitchAppToken } from './infrastructure/igdb/twitch-app-token.js';
 import { CatalogLocalGames } from './infrastructure/catalog/catalog-local-games.js';
 import { TesseractTextRecognizer } from './infrastructure/ocr/tesseract-text-recognizer.js';
 import {
@@ -79,124 +74,40 @@ import {
   UnconfiguredSpeechTranscriber,
 } from './infrastructure/speech/openai-compatible-speech-transcriber.js';
 import { CatalogRefreshScheduler } from './infrastructure/jobs/catalog-refresh-scheduler.js';
-import { CachedMetadataProvider } from './infrastructure/resilience/cached-metadata-provider.js';
-import { CircuitBreakerMetadataProvider } from './infrastructure/resilience/circuit-breaker-metadata-provider.js';
 import { RedisKeyValueCache } from './infrastructure/resilience/key-value-cache.js';
-import { RateLimitedMetadataProvider } from './infrastructure/resilience/rate-limited-metadata-provider.js';
-import { RAWG_HOSTS, RawgMetadataProvider } from './infrastructure/rawg/rawg-metadata-provider.js';
-import { RetryingMetadataProvider } from './infrastructure/resilience/retrying-metadata-provider.js';
-import { UnconfiguredMetadataProvider } from './infrastructure/resilience/unconfigured-metadata-provider.js';
+import { CatalogLocalWorks } from './infrastructure/catalog/catalog-local-works.js';
+import { mountProvider, type MountDeps } from './infrastructure/providers/provider-descriptor.js';
+import {
+  createWorkProviderRegistry,
+  GAME_PROVIDERS,
+  GAMES_TYPE_ID,
+  WORK_PROVIDERS,
+} from './infrastructure/providers/providers.js';
+import {
+  UNCONFIGURED_PROVIDER_ID,
+  UnconfiguredMetadataProvider,
+} from './infrastructure/resilience/unconfigured-metadata-provider.js';
+import { WorkMetadataController } from './interface/work-metadata.controller.js';
 import { MetadataController } from './interface/metadata.controller.js';
 
-const HTTP_TIMEOUT_MS = 5_000;
 const HOUR_MS = 60 * 60 * 1000;
-const MONTH_MS = 30 * 24 * HOUR_MS;
 
 /** Token del planificador del refresco; `null` si está desactivado o no hay proveedor. */
 export const CATALOG_REFRESH_SCHEDULER = Symbol('CatalogRefreshScheduler');
 
-const hasProvider = (config: AppConfig): boolean =>
-  (config.IGDB_CLIENT_ID !== undefined && config.IGDB_CLIENT_SECRET !== undefined) ||
-  config.RAWG_API_KEY !== undefined ||
-  config.TMDB_API_TOKEN !== undefined;
-
-interface ProviderDeps {
-  readonly config: AppConfig;
-  readonly platforms: PlatformMapping;
-  readonly limiter: RateLimiter;
-  readonly redis: Redis;
-  readonly clock: Clock;
-}
-
-/**
- * IGDB con sus decoradores. De dentro a fuera: límites de IGDB (4/s y 8 abiertas),
- * reintentos, circuit breaker y, por fuera, la caché, que evita todo lo demás cuando acierta.
- */
-function igdbProvider(
-  { config, platforms, limiter, redis, clock }: ProviderDeps,
-  clientId: string,
-  clientSecret: string,
-): MetadataProvider {
-  const http = allowlistedFetch(IGDB_HOSTS);
-  const token = new TwitchAppToken(clientId, clientSecret, http, clock, HTTP_TIMEOUT_MS);
-  const igdb = new IgdbMetadataProvider(http, token, platforms, {
-    clientId,
-    timeoutMs: HTTP_TIMEOUT_MS,
-  });
-  const limited = new RateLimitedMetadataProvider(igdb, limiter, {
-    limit: 4,
-    windowMs: 1_000,
-    maxConcurrent: 8,
-    maxWaitMs: 2_000,
-  });
-  return resilient(limited, { redis, clock, config });
-}
-
-/**
- * RAWG con sus decoradores: el presupuesto mensual (sin esperas: agotado, la cadena lo trata
- * como caído), reintentos, circuit breaker y caché.
- */
-function rawgProvider(
-  { config, platforms, limiter, redis, clock }: ProviderDeps,
-  apiKey: string,
-): MetadataProvider {
-  const rawg = new RawgMetadataProvider(allowlistedFetch(RAWG_HOSTS), platforms, {
-    apiKey,
-    timeoutMs: HTTP_TIMEOUT_MS,
-  });
-  const budgeted = new RateLimitedMetadataProvider(rawg, limiter, {
-    limit: config.RAWG_MONTHLY_BUDGET,
-    windowMs: MONTH_MS,
-    maxConcurrent: 4,
-    maxWaitMs: 0,
-  });
-  return resilient(budgeted, { redis, clock, config });
-}
-
-/**
- * TMDB con los mismos decoradores (ADR 070). TMDB admite unas 40 peticiones por segundo; nos
- * quedamos en la mitad, compartida entre réplicas.
- */
-function tmdbProvider(
-  { config, limiter, redis, clock }: Omit<ProviderDeps, 'platforms'>,
-  accessToken: string,
-): MovieMetadataProvider {
-  const tmdb = new TmdbMovieProvider(allowlistedFetch(TMDB_HOSTS), {
-    accessToken,
-    language: config.TMDB_LANGUAGE,
-    timeoutMs: HTTP_TIMEOUT_MS,
-  });
-  const limited = new RateLimitedMetadataProvider(tmdb, limiter, {
-    limit: 20,
-    windowMs: 1_000,
-    maxConcurrent: 8,
-    maxWaitMs: 2_000,
-  });
-  return resilient(limited, { redis, clock, config });
-}
-
-function resilient<
-  Q extends ProviderQuery,
-  C extends ProviderCandidate,
-  D extends ProviderCandidate,
->(
-  inner: MetadataProvider<Q, C, D>,
-  { redis, clock }: Pick<ProviderDeps, 'redis' | 'clock' | 'config'>,
-): MetadataProvider<Q, C, D> {
-  const retrying = new RetryingMetadataProvider(inner, [200, 600]);
-  const breaker = new CircuitBreakerMetadataProvider(retrying, clock, {
-    failureThreshold: 5,
-    openMs: 30_000,
-  });
-  return new CachedMetadataProvider(breaker, new RedisKeyValueCache(redis), {
-    searchSeconds: 6 * 3600,
-    detailsSeconds: 24 * 3600,
-  });
-}
+/** Lo que necesita `mountProvider` para montar cualquier proveedor. */
+const MOUNT_DEPS = [APP_CONFIG, PLATFORM_MAPPING, RATE_LIMITER, REDIS, CLOCK];
+const mountDeps = (
+  config: AppConfig,
+  platforms: PlatformMapping,
+  limiter: RateLimiter,
+  redis: Redis,
+  clock: Clock,
+): MountDeps => ({ config, platforms, limiter, clock, cache: new RedisKeyValueCache(redis) });
 
 @Module({
-  imports: [CatalogModule],
-  controllers: [MetadataController],
+  imports: [CatalogModule, TypeSystemModule],
+  controllers: [MetadataController, WorkMetadataController],
   providers: [
     {
       provide: PLATFORM_MAPPING,
@@ -211,25 +122,20 @@ function resilient<
     },
     {
       provide: METADATA_PROVIDER_CHAIN,
-      inject: [APP_CONFIG, PLATFORM_MAPPING, RATE_LIMITER, REDIS, CLOCK],
-      useFactory: (
-        config: AppConfig,
-        platforms: PlatformMapping,
-        limiter: RateLimiter,
-        redis: Redis,
-        clock: Clock,
-      ): MetadataProviderChain => {
-        const deps = { config, platforms, limiter, redis, clock };
-        // Orden de consulta: IGDB y, de respaldo, RAWG (ADR 006). Solo los configurados.
-        const providers: MetadataProvider[] = [];
-        if (config.IGDB_CLIENT_ID && config.IGDB_CLIENT_SECRET) {
-          providers.push(igdbProvider(deps, config.IGDB_CLIENT_ID, config.IGDB_CLIENT_SECRET));
-        }
-        if (config.RAWG_API_KEY) providers.push(rawgProvider(deps, config.RAWG_API_KEY));
+      inject: MOUNT_DEPS,
+      useFactory: (...args: Parameters<typeof mountDeps>): MetadataProviderChain => {
+        const deps = mountDeps(...args);
+        const providers = GAME_PROVIDERS.flatMap((game) => mountProvider(game, deps) ?? []);
         return new MetadataProviderChain(
           providers.length > 0 ? providers : [new UnconfiguredMetadataProvider()],
         );
       },
+    },
+    {
+      provide: WORK_PROVIDER_REGISTRY,
+      inject: MOUNT_DEPS,
+      useFactory: (...args: Parameters<typeof mountDeps>) =>
+        createWorkProviderRegistry(WORK_PROVIDERS, mountDeps(...args)),
     },
     {
       provide: SearchGames,
@@ -250,42 +156,53 @@ function resilient<
         new GetGameDetails(chain, local),
     },
     {
-      provide: MOVIE_METADATA_PROVIDER,
-      inject: [APP_CONFIG, RATE_LIMITER, REDIS, CLOCK],
+      provide: LOCAL_WORK_CATALOG,
+      inject: [SearchCatalogEntries, FindCatalogEntryByExternalRef, ReadWorkFacts],
       useFactory: (
-        config: AppConfig,
-        limiter: RateLimiter,
-        redis: Redis,
-        clock: Clock,
-      ): MovieMetadataProvider =>
-        config.TMDB_API_TOKEN
-          ? tmdbProvider({ config, limiter, redis, clock }, config.TMDB_API_TOKEN)
-          : new UnconfiguredMetadataProvider<MovieQuery, MovieCandidate, MovieDetails>(),
+        search: SearchCatalogEntries,
+        find: FindCatalogEntryByExternalRef,
+        readFacts: ReadWorkFacts,
+      ) => new CatalogLocalWorks(search, find, readFacts),
     },
     {
-      provide: LOCAL_MOVIE_CATALOG,
-      inject: [SearchCatalogEntries, FindCatalogEntryByExternalRef],
-      useFactory: (search: SearchCatalogEntries, find: FindCatalogEntryByExternalRef) =>
-        new CatalogLocalMovies(search, find),
+      provide: WorkDescriber,
+      inject: [GetWorkDefinition, ReadWorkFacts],
+      useFactory: (definitions: GetWorkDefinition, facts: ReadWorkFacts) =>
+        new WorkDescriber(definitions, facts),
     },
     {
-      provide: SearchMovies,
-      inject: [MOVIE_METADATA_PROVIDER, LOCAL_MOVIE_CATALOG],
-      useFactory: (provider: MovieMetadataProvider, local: LocalMovieCatalog) =>
-        new SearchMovies(provider, local),
+      provide: SearchWorks,
+      inject: [WORK_PROVIDER_REGISTRY, LOCAL_WORK_CATALOG, WorkDescriber, ValidateFieldValues],
+      useFactory: (
+        registry: WorkProviderRegistry,
+        local: LocalWorkCatalog,
+        describer: WorkDescriber,
+        validate: ValidateFieldValues,
+      ) => new SearchWorks(registry, local, describer, validate),
     },
     {
-      provide: GetMovieDetails,
-      inject: [MOVIE_METADATA_PROVIDER, LOCAL_MOVIE_CATALOG],
-      useFactory: (provider: MovieMetadataProvider, local: LocalMovieCatalog) =>
-        new GetMovieDetails(provider, local),
+      provide: GetWorkDetails,
+      inject: [WORK_PROVIDER_REGISTRY, LOCAL_WORK_CATALOG, WorkDescriber],
+      useFactory: (
+        registry: WorkProviderRegistry,
+        local: LocalWorkCatalog,
+        describer: WorkDescriber,
+      ) => new GetWorkDetails(registry, local, describer),
     },
     {
       provide: GetWorkSnapshot,
-      inject: [GetGameDetails, GetMovieDetails],
-      useFactory: (games: GetGameDetails, movies: GetMovieDetails) =>
-        // Tipos de colección con alta asistida. Un tipo nuevo registra aquí su fuente.
-        new GetWorkSnapshot([gameSnapshotSource('videogames', games), movieSnapshotSource(movies)]),
+      inject: [GetGameDetails, GetWorkDetails, WORK_PROVIDER_REGISTRY, WorkDescriber],
+      useFactory: (
+        games: GetGameDetails,
+        works: GetWorkDetails,
+        registry: WorkProviderRegistry,
+        describer: WorkDescriber,
+      ) =>
+        // Tipos de colección con alta asistida.
+        new GetWorkSnapshot([
+          gameSnapshotSource(GAMES_TYPE_ID, games),
+          ...registry.typeIds.map((typeId) => workSnapshotSource(typeId, works, describer)),
+        ]),
     },
     {
       provide: TEXT_RECOGNIZER,
@@ -380,11 +297,18 @@ function resilient<
     },
     {
       provide: RefreshCatalogEntries,
-      inject: [REFRESHABLE_CATALOG, METADATA_PROVIDER_CHAIN, MOVIE_METADATA_PROVIDER, APP_CONFIG],
+      inject: [
+        REFRESHABLE_CATALOG,
+        METADATA_PROVIDER_CHAIN,
+        WORK_PROVIDER_REGISTRY,
+        WorkDescriber,
+        APP_CONFIG,
+      ],
       useFactory: (
         catalog: RefreshableCatalog,
         chain: MetadataProviderChain,
-        movies: MovieMetadataProvider,
+        registry: WorkProviderRegistry,
+        describer: WorkDescriber,
         config: AppConfig,
       ) =>
         new RefreshCatalogEntries(
@@ -394,7 +318,9 @@ function resilient<
               const provider = chain.provider(id);
               return provider ? [gameRefreshSource(provider)] : [];
             }),
-            movieRefreshSource(movies),
+            ...registry
+              .all()
+              .map(({ typeId, provider }) => workRefreshSource(typeId, provider, describer)),
           ],
           {
             maxAgeDays: config.METADATA_REFRESH_MAX_AGE_DAYS,
@@ -404,9 +330,17 @@ function resilient<
     },
     {
       provide: CATALOG_REFRESH_SCHEDULER,
-      inject: [APP_CONFIG, RefreshCatalogEntries],
-      useFactory: (config: AppConfig, refresh: RefreshCatalogEntries) =>
-        config.METADATA_REFRESH_ENABLED && hasProvider(config)
+      inject: [APP_CONFIG, RefreshCatalogEntries, METADATA_PROVIDER_CHAIN, WORK_PROVIDER_REGISTRY],
+      useFactory: (
+        config: AppConfig,
+        refresh: RefreshCatalogEntries,
+        chain: MetadataProviderChain,
+        registry: WorkProviderRegistry,
+      ) =>
+        config.METADATA_REFRESH_ENABLED &&
+        [...chain.ids, ...registry.all().map(({ provider }) => provider.id)].some(
+          (id) => id !== UNCONFIGURED_PROVIDER_ID,
+        )
           ? new CatalogRefreshScheduler(refresh, {
               redisUrl: config.REDIS_URL,
               intervalMs: config.METADATA_REFRESH_INTERVAL_HOURS * HOUR_MS,

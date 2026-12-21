@@ -18,6 +18,7 @@ import {
 export const RAWG_PROVIDER_ID = 'rawg';
 export const RAWG_API_URL = 'https://api.rawg.io/api';
 export const RAWG_HOSTS = ['api.rawg.io'] as const;
+export const RAWG_IMAGE_HOSTS = ['media.rawg.io'] as const;
 const SITE_URL = 'https://rawg.io/games';
 /** RAWG devuelve muchas etiquetas (algunas técnicas): se guardan las primeras. */
 const MAX_TAGS = 15;

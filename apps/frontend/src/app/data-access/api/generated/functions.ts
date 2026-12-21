@@ -289,12 +289,12 @@ export type { IdentifyGameFromCover$Params as IdentifyGameFromCover$Params } fro
 export { identifyGameFromCover as identifyGameFromCover } from './fn/metadata/identify-game-from-cover';
 export type { GetGameDetails$Params as GetGameDetails$Params } from './fn/metadata/get-game-details';
 export { getGameDetails as getGameDetails } from './fn/metadata/get-game-details';
-export type { GetMovieDetails$Params as GetMovieDetails$Params } from './fn/metadata/get-movie-details';
-export { getMovieDetails as getMovieDetails } from './fn/metadata/get-movie-details';
-export type { SearchMovies$Params as SearchMovies$Params } from './fn/metadata/search-movies';
-export { searchMovies as searchMovies } from './fn/metadata/search-movies';
 export type { SearchGames$Params as SearchGames$Params } from './fn/metadata/search-games';
 export { searchGames as searchGames } from './fn/metadata/search-games';
+export type { SearchWorks$Params as SearchWorks$Params } from './fn/metadata/search-works';
+export { searchWorks as searchWorks } from './fn/metadata/search-works';
+export type { GetWorkDetails$Params as GetWorkDetails$Params } from './fn/metadata/get-work-details';
+export { getWorkDetails as getWorkDetails } from './fn/metadata/get-work-details';
 export type { IdentifyGameFromVoice$Params as IdentifyGameFromVoice$Params } from './fn/metadata/identify-game-from-voice';
 export { identifyGameFromVoice as identifyGameFromVoice } from './fn/metadata/identify-game-from-voice';
 export type { ListPlatforms$Params as ListPlatforms$Params } from './fn/platforms/list-platforms';

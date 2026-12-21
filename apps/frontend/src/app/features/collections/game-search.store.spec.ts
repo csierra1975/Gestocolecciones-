@@ -1,12 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { API, backend, collectionsTestingProviders, problem } from './collections.testing';
-import {
-  coverErrorKey,
-  GameSearchStore,
-  providerName,
-  searchErrorKey,
-  voiceErrorKey,
-} from './game-search.store';
+import { coverErrorKey, GameSearchStore, searchErrorKey, voiceErrorKey } from './game-search.store';
+import { providerName } from './metadata-providers';
 
 const SEARCH_URL = `${API}/metadata/search`;
 const candidate = (externalId: string, title: string, tags: string[] = []) => ({

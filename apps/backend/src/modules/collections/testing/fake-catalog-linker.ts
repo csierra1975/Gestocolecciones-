@@ -16,6 +16,10 @@ export class FakeCatalogLinker implements CatalogLinker {
     },
   ) {}
 
+  knows(provider: string): boolean {
+    return Object.keys(this.known).some((ref) => ref.startsWith(`${provider}:`));
+  }
+
   link(
     request: CatalogLinkRequest,
   ): Promise<Result<{ catalogEntryId: string }, NotFoundError | ExternalServiceUnavailableError>> {

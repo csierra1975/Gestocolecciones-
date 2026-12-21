@@ -3,7 +3,8 @@ import { fieldBuilders } from './field-builders.js';
 
 const PREFIX = 'collectionTypes.videogames';
 
-const { field, choice, template, shortText, privateText, conditionOptions } = fieldBuilders(PREFIX);
+const { factList, field, choice, template, shortText, privateText, conditionOptions } =
+  fieldBuilders(PREFIX);
 
 const DEFECTS = conditionOptions('defects', [
   'sun_fade',
@@ -125,6 +126,15 @@ export const VIDEOGAMES_TYPE: CollectionTypeDefinition = {
       ],
     },
   ],
+  work: {
+    kind: 'game',
+    facts: [factList('developers'), factList('publishers'), factList('genres')],
+    subtitleFacts: [],
+    // El buscador de juegos es propio (plataformas, etiquetas, foto y voz) y no usa el común.
+    searchFilters: [],
+    catalogMatch: 'title',
+    cover: { ratio: '3 / 4', crop: true },
+  },
   customFieldTemplates: [
     template('hoursPlayed', 'number', { constraints: { integer: true, min: 0, max: 100_000 } }),
     template('favorite', 'boolean'),

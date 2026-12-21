@@ -155,7 +155,11 @@ import { DetailSectionsComponent } from '../../shared/ui/detail-sections.compone
             </div>
 
             @if (store.entry(); as entry) {
-              <app-catalog-entry-card [entry]="entry" />
+              <app-catalog-entry-card
+                [entry]="entry"
+                [typeId]="store.type()?.id ?? ''"
+                [work]="store.type()?.work ?? null"
+              />
             }
 
             <app-item-photos

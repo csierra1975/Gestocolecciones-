@@ -1,11 +1,13 @@
 import { Module } from '@nestjs/common';
 import { GetCollectionType } from './application/get-collection-type.use-case.js';
+import { GetWorkDefinition } from './application/get-work-definition.use-case.js';
 import { ListCollectionTypes } from './application/list-collection-types.use-case.js';
 import {
   ATTRIBUTES_VALIDATOR,
   type AttributesValidator,
 } from './application/ports/attributes-validator.js';
 import { TYPE_REGISTRY } from './application/ports/type-registry.token.js';
+import { ReadWorkFacts } from './application/read-work-facts.use-case.js';
 import { ValidateFieldValues } from './application/validate-field-values.use-case.js';
 import { ValidateItemAttributes } from './application/validate-item-attributes.use-case.js';
 import { MOVIES_TYPE } from './domain/definitions/movies.js';
@@ -37,6 +39,17 @@ export const createAttributesValidator = (): AttributesValidator => new ZodAttri
       useFactory: (registry: TypeRegistry) => new GetCollectionType(registry),
     },
     {
+      provide: GetWorkDefinition,
+      inject: [TYPE_REGISTRY],
+      useFactory: (registry: TypeRegistry) => new GetWorkDefinition(registry),
+    },
+    {
+      provide: ReadWorkFacts,
+      inject: [TYPE_REGISTRY, ATTRIBUTES_VALIDATOR],
+      useFactory: (registry: TypeRegistry, validator: AttributesValidator) =>
+        new ReadWorkFacts(registry, validator),
+    },
+    {
       provide: ValidateFieldValues,
       inject: [ATTRIBUTES_VALIDATOR],
       useFactory: (validator: AttributesValidator) => new ValidateFieldValues(validator),
@@ -52,6 +65,8 @@ export const createAttributesValidator = (): AttributesValidator => new ZodAttri
     TYPE_REGISTRY,
     ATTRIBUTES_VALIDATOR,
     GetCollectionType,
+    GetWorkDefinition,
+    ReadWorkFacts,
     ValidateItemAttributes,
     ValidateFieldValues,
   ],

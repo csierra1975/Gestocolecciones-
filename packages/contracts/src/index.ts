@@ -5,6 +5,8 @@ export * from './collections.js';
 export * from './health.js';
 export * from './items.js';
 export * from './metadata.js';
+export * from './metadata-providers.js';
+export * from './works.js';
 export * from './problem-details.js';
 export * from './platforms.js';
 export * from './media.js';

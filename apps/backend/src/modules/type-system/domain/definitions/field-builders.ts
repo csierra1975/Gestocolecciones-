@@ -67,5 +67,22 @@ export function fieldBuilders(prefix: string) {
   const conditionOptions = (list: string, values: readonly string[]): FieldOption[] =>
     values.map((value) => ({ value, labelKey: `${prefix}.condition.${list}.${value}` }));
 
-  return { field, choice, template, shortText, privateText, conditionOptions };
+  /** Dato de la ficha de la obra (etiqueta en `facts.<clave>`). */
+  const fact = (
+    key: string,
+    dataType: DataType,
+    extra: Pick<FieldDefinition, 'constraints' | 'numberFormat'> = {},
+  ): FieldDefinition => ({
+    key,
+    labelKey: `${prefix}.facts.${key}`,
+    dataType,
+    required: false,
+    ...extra,
+  });
+
+  /** Lista de nombres de la ficha (géneros, autores...), con cotas holgadas. */
+  const factList = (key: string): FieldDefinition =>
+    fact(key, 'textList', { constraints: { maxItems: 200, maxLength: 500 } });
+
+  return { fact, factList, field, choice, template, shortText, privateText, conditionOptions };
 }

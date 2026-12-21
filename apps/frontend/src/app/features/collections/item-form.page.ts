@@ -28,10 +28,10 @@ import { DynamicFormComponent } from '../../shared/dynamic-form/dynamic-form.com
 import type { DynamicFormLookups } from '../../shared/dynamic-form/field-type';
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
 import { errorKey, fieldErrorsAt, isNotFound } from './feedback';
-import type { MovieDetails } from '../../data-access/metadata/movie-metadata-api.service';
+import type { WorkDetails } from '../../data-access/metadata/work-metadata-api.service';
 import { GameSearchComponent, type PickedGame } from './game-search.component';
-import { MovieSearchComponent } from './movie-search.component';
-import { providerName } from './game-search.store';
+import { providerName } from './metadata-providers';
+import { WorkSearchComponent, workSearchKey } from './work-search.component';
 import { ItemEditorStore } from './item-editor.store';
 import {
   conditionFields,
@@ -47,11 +47,8 @@ import {
   PURCHASE_FIELDS,
 } from './item-form-model';
 
-/**
- * Tipos con alta asistida y la clase que se elige al escoger una obra del buscador: juegos
- * (IGDB/RAWG) y películas (TMDB, ADR 070).
- */
-const ASSISTED_KINDS: Readonly<Record<string, string>> = { videogames: 'game', movies: 'movie' };
+/** Tipo con buscador propio (plataformas, etiquetas, foto y voz); los demás usan el común. */
+const GAMES_TYPE_ID = 'videogames';
 
 /** Un bloque del formulario: sus campos y su grupo de controles. */
 interface Section {
@@ -85,7 +82,7 @@ interface KindSections {
     DynamicFormComponent,
     LoadErrorComponent,
     GameSearchComponent,
-    MovieSearchComponent,
+    WorkSearchComponent,
   ],
   providers: [ItemEditorStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -112,7 +109,7 @@ interface KindSections {
           <a [routerLink]="cancelLink()">{{ 'common.back' | transloco }}</a>
         }
         @case ('ready') {
-          @if (assisted()) {
+          @if (assisted(); as type) {
             @if (pickedWork(); as game) {
               <div class="picked panel gc-rise" aria-live="polite">
                 <p class="picked__text">
@@ -141,10 +138,14 @@ interface KindSections {
                   </div>
                 }
               </div>
-            } @else if (store.type()?.id === 'movies') {
-              <app-movie-search (picked)="applyMoviePick($event)" />
-            } @else {
+            } @else if (type.id === gamesTypeId) {
               <app-game-search [platforms]="store.platforms()" (picked)="applyPick($event)" />
+            } @else {
+              <app-work-search
+                [typeId]="type.id"
+                [work]="type.work"
+                (picked)="applyWorkPick($event)"
+              />
             }
           }
           @if (general(); as general) {
@@ -419,20 +420,17 @@ export class ItemFormPage implements OnInit {
     };
   });
 
-  /** Alta asistida: solo al crear y si hay proveedor de metadatos para el tipo. */
-  protected readonly assisted = computed(
-    () => this.loadedItem() === null && this.assistedKind() !== null,
-  );
+  protected readonly gamesTypeId = GAMES_TYPE_ID;
 
-  /** Clase que se elige con el buscador, si el tipo de la colección tiene alta asistida. */
-  private readonly assistedKind = computed(() => {
-    const typeId = this.store.type()?.id;
-    return typeId ? (ASSISTED_KINDS[typeId] ?? null) : null;
+  /** Tipo con alta asistida y la definición de su obra: solo al crear y si el tipo la tiene. */
+  protected readonly assisted = computed(() => {
+    const type = this.store.type();
+    return this.loadedItem() === null && type?.work ? { id: type.id, work: type.work } : null;
   });
 
   /** «Juego elegido» o «Película elegida». */
   protected readonly pickedKey = computed(() =>
-    this.assistedKind() === 'movie' ? 'items.movieSearch.picked' : 'items.search.picked',
+    workSearchKey(this.assisted()?.id ?? GAMES_TYPE_ID, 'picked'),
   );
 
   /** Obra elegida en el buscador: el ítem se enlazará con su ficha al guardar. */
@@ -523,8 +521,8 @@ export class ItemFormPage implements OnInit {
     if (copy?.edition) attributes?.get('edition')?.setValue(copy.edition);
   }
 
-  /** Película elegida: título y clase; formato, región y edición son de la copia. */
-  protected applyMoviePick(details: MovieDetails): void {
+  /** Obra del buscador común: título y clase; lo demás son datos de la copia. */
+  protected applyWorkPick(details: WorkDetails): void {
     this.pickedPhoto.set(null);
     this.savePhoto.set(false);
     this.applyWork(details);
@@ -537,7 +535,7 @@ export class ItemFormPage implements OnInit {
     readonly sourceUrl: string;
   }): void {
     this.general()?.form.get('title')?.setValue(details.title);
-    const kind = this.assistedKind();
+    const kind = this.assisted()?.work.kind;
     const kinds = this.store.type()?.kinds ?? [];
     if (kind && kinds.some((k) => k.kind === kind)) {
       this.kindPicker()?.form.get('kind')?.setValue(kind);

@@ -1,3 +1,4 @@
+import { providerSite } from './metadata-providers';
 import type { CollectionType, ItemGrouping, ItemStatus } from '@gestocolecciones/contracts';
 import type { ItemPage } from '../../data-access/api/generated/models/item-page';
 import type { ItemQuery } from '../../data-access/collections/collections-api.service';
@@ -156,13 +157,6 @@ export function cardFacts(
   };
 }
 
-/** Página de cada proveedor, para la atribución de sus portadas y años (ADR 028). */
-const PROVIDER_SITES: Readonly<Record<string, string>> = {
-  igdb: 'https://www.igdb.com',
-  rawg: 'https://rawg.io',
-  tmdb: 'https://www.themoviedb.org',
-};
-
 export interface ProviderCredit {
   readonly provider: string;
   readonly url: string | null;
@@ -170,7 +164,5 @@ export interface ProviderCredit {
 
 export function creditsOf(items: readonly ListedItem[]): ProviderCredit[] {
   const providers = new Set(items.flatMap((item) => item.work?.provider ?? []));
-  return [...providers]
-    .sort()
-    .map((provider) => ({ provider, url: PROVIDER_SITES[provider] ?? null }));
+  return [...providers].sort().map((provider) => ({ provider, url: providerSite(provider) }));
 }

@@ -7,10 +7,17 @@ import { CatalogEntry, type ImportCatalogEntryCommand } from '../../catalog/inde
 import {
   gameSnapshotSource,
   GetWorkSnapshot,
-  movieSnapshotSource,
+  WorkDescriber,
+  workSnapshotSource,
   type GameDetails,
-  type MovieDetails,
+  type WorkDetails,
 } from '../../metadata/index.js';
+import {
+  createAttributesValidator,
+  createTypeRegistry,
+  GetWorkDefinition,
+  ReadWorkFacts,
+} from '../../type-system/index.js';
 import { MetadataCatalogLinker } from './metadata-catalog-linker.js';
 
 const GAME: GameDetails = {
@@ -29,30 +36,42 @@ const GAME: GameDetails = {
   publishers: ['Sony Computer Entertainment'],
 };
 
-const MOVIE: MovieDetails = {
+const MOVIE: WorkDetails = {
   provider: 'tmdb',
   externalId: '78',
   title: 'Blade Runner',
-  originalTitle: null,
+  subtitle: null,
   releaseYear: 1982,
-  posterUrl: 'https://image.tmdb.org/t/p/w342/poster.jpg',
+  coverUrl: 'https://image.tmdb.org/t/p/w342/poster.jpg',
   sourceUrl: 'https://www.themoviedb.org/movie/78',
   summary: 'Replicantes.',
   releaseDate: '1982-06-25',
-  runtimeMinutes: 117,
-  genres: ['Ciencia ficción'],
-  directors: ['Ridley Scott'],
-  cast: ['Harrison Ford'],
+  facts: {
+    runtimeMinutes: 117,
+    genres: ['Ciencia ficción'],
+    directors: ['Ridley Scott'],
+    cast: ['Harrison Ford'],
+  },
 };
+
+const types = createTypeRegistry();
+const describer = new WorkDescriber(
+  new GetWorkDefinition(types),
+  new ReadWorkFacts(types, createAttributesValidator()),
+);
 
 /** Metadatos por tipo: juegos y películas responden con su ficha o con el error dado. */
 const snapshots = (games: { execute: GameExecute }, movies?: { execute: MovieExecute }) =>
   new GetWorkSnapshot([
     gameSnapshotSource('videogames', games),
-    movieSnapshotSource(movies ?? { execute: () => Promise.resolve(ok(MOVIE)) }),
+    workSnapshotSource(
+      'movies',
+      movies ?? { execute: () => Promise.resolve(ok(MOVIE)) },
+      describer,
+    ),
   ]);
 type GameExecute = Parameters<typeof gameSnapshotSource>[1]['execute'];
-type MovieExecute = Parameters<typeof movieSnapshotSource>[0]['execute'];
+type MovieExecute = Parameters<typeof workSnapshotSource>[1]['execute'];
 
 const importing = (imported: ImportCatalogEntryCommand[]) => ({
   execute: (command: ImportCatalogEntryCommand) => {
@@ -74,6 +93,14 @@ const importing = (imported: ImportCatalogEntryCommand[]) => ({
 const request = { provider: 'igdb', externalId: '1972', typeId: 'videogames', kind: 'game' };
 
 describe('MetadataCatalogLinker', () => {
+  it('conoce los proveedores registrados, estén configurados o no', () => {
+    const linker = new MetadataCatalogLinker(snapshots({ execute: vi.fn() }), importing([]));
+
+    expect(['igdb', 'rawg', 'tmdb'].every((id) => linker.knows(id))).toBe(true);
+    expect(linker.knows('manual')).toBe(false);
+    expect(linker.knows('steam')).toBe(false);
+  });
+
   it('importa la ficha del proveedor con los datos de la obra y su atribución', async () => {
     const imported: ImportCatalogEntryCommand[] = [];
     const linker = new MetadataCatalogLinker(
@@ -151,12 +178,12 @@ describe('MetadataCatalogLinker', () => {
         data: {
           summary: MOVIE.summary,
           releaseDate: MOVIE.releaseDate,
-          genres: MOVIE.genres,
-          coverUrl: MOVIE.posterUrl,
+          genres: ['Ciencia ficción'],
+          coverUrl: MOVIE.coverUrl,
           originalTitle: null,
           runtimeMinutes: 117,
-          directors: MOVIE.directors,
-          cast: MOVIE.cast,
+          directors: ['Ridley Scott'],
+          cast: ['Harrison Ford'],
         },
       },
     ]);

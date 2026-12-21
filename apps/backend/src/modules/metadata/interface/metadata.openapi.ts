@@ -3,16 +3,16 @@ import {
   voiceIdentificationSchema,
   gameDetailsSchema,
   gameSearchResultSchema,
-  movieDetailsSchema,
-  movieSearchResultSchema,
   searchGamesQuerySchema,
-  searchMoviesQuerySchema,
+  searchWorksQuerySchema,
+  workDetailsSchema,
+  workSearchResultSchema,
 } from '@gestocolecciones/contracts';
 import type { ApiOperation } from '../../../openapi/api-operation.js';
 
 const tag = 'Metadata';
 
-/** Contrato OpenAPI de MetadataController. */
+/** Contrato OpenAPI de MetadataController y WorkMetadataController. */
 export const METADATA_OPERATIONS: readonly ApiOperation[] = [
   {
     method: 'get',
@@ -86,32 +86,34 @@ export const METADATA_OPERATIONS: readonly ApiOperation[] = [
   },
   {
     method: 'get',
-    path: '/metadata/movies/search',
-    operationId: 'searchMovies',
+    path: '/metadata/types/{typeId}/search',
+    operationId: 'searchWorks',
     tag,
     summary:
-      'Busca películas para el alta asistida: primero en el catálogo compartido y luego en TMDB',
+      'Busca obras de un tipo de colección para el alta asistida: primero en el catálogo compartido y luego en su proveedor',
     auth: 'bearer',
-    query: searchMoviesQuerySchema,
+    query: searchWorksQuerySchema,
+    queryNote:
+      '`filter` se puede repetir y lleva `clave:valor` con los filtros que declara el tipo en `work.searchFilters` (por ejemplo, `year:1982`).',
     responses: {
       200: {
         description: 'Candidatos, de dónde salen y proveedor que se cita',
-        body: { name: 'MovieSearchResult', schema: movieSearchResultSchema },
+        body: { name: 'WorkSearchResult', schema: workSearchResultSchema },
       },
     },
-    errors: [400, 401, 429, 503],
+    errors: [400, 401, 404, 429, 503],
   },
   {
     method: 'get',
-    path: '/metadata/movies/{provider}/{externalId}',
-    operationId: 'getMovieDetails',
+    path: '/metadata/types/{typeId}/works/{provider}/{externalId}',
+    operationId: 'getWorkDetails',
     tag,
-    summary: 'Ficha de una película en un proveedor para precargar el alta',
+    summary: 'Ficha de una obra en un proveedor para precargar el alta',
     auth: 'bearer',
     responses: {
       200: {
-        description: 'Ficha de la película',
-        body: { name: 'MovieDetails', schema: movieDetailsSchema },
+        description: 'Ficha de la obra',
+        body: { name: 'WorkDetails', schema: workDetailsSchema },
       },
     },
     errors: [400, 401, 404, 429, 503],

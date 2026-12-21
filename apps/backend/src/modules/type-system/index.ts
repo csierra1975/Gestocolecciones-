@@ -20,12 +20,15 @@ export {
   type ValidateItemAttributesCommand,
   type ValidatedAttributes,
 } from './application/validate-item-attributes.use-case.js';
+export { GetWorkDefinition } from './application/get-work-definition.use-case.js';
+export { ReadWorkFacts } from './application/read-work-facts.use-case.js';
 export { TypeRegistry } from './domain/type-registry.js';
 export {
   findKind,
   type CollectionTypeDefinition,
   type ConditionCatalog,
   type ItemKindDefinition,
+  type WorkDefinition,
 } from './domain/collection-type-definition.js';
 export {
   CUSTOM_FIELD_DATA_TYPES,

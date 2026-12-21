@@ -397,6 +397,79 @@
       ]
     }
   ],
+  "work": {
+    "kind": "movie",
+    "facts": [
+      {
+        "key": "originalTitle",
+        "labelKey": "collectionTypes.movies.facts.originalTitle",
+        "dataType": "text",
+        "required": false,
+        "constraints": {
+          "maxLength": 500
+        }
+      },
+      {
+        "key": "runtimeMinutes",
+        "labelKey": "collectionTypes.movies.facts.runtimeMinutes",
+        "dataType": "number",
+        "required": false,
+        "constraints": {
+          "integer": true,
+          "min": 1
+        },
+        "numberFormat": "minutes"
+      },
+      {
+        "key": "directors",
+        "labelKey": "collectionTypes.movies.facts.directors",
+        "dataType": "textList",
+        "required": false,
+        "constraints": {
+          "maxItems": 200,
+          "maxLength": 500
+        }
+      },
+      {
+        "key": "cast",
+        "labelKey": "collectionTypes.movies.facts.cast",
+        "dataType": "textList",
+        "required": false,
+        "constraints": {
+          "maxItems": 200,
+          "maxLength": 500
+        }
+      },
+      {
+        "key": "genres",
+        "labelKey": "collectionTypes.movies.facts.genres",
+        "dataType": "textList",
+        "required": false,
+        "constraints": {
+          "maxItems": 200,
+          "maxLength": 500
+        }
+      }
+    ],
+    "searchFilters": [
+      {
+        "key": "year",
+        "labelKey": "collectionTypes.movies.search.year",
+        "dataType": "number",
+        "required": false,
+        "constraints": {
+          "integer": true,
+          "min": 1870,
+          "max": 2200
+        },
+        "numberFormat": "year"
+      }
+    ],
+    "cover": {
+      "ratio": "2 / 3",
+      "crop": true
+    }
+  },
   "customFieldTemplates": [
     {
       "key": "timesWatched",

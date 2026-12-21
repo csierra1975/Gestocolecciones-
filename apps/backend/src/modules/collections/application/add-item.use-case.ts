@@ -7,7 +7,7 @@ import {
   type NotFoundError,
 } from '../../../shared-kernel/domain/domain-error.js';
 import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
-import { isItemSource, Item, type ItemDetailsInput, type ItemSource } from '../domain/item.js';
+import { Item, type ItemDetailsInput, type ItemSource } from '../domain/item.js';
 import { collectionNotFound } from './collection-errors.js';
 import type { ItemContextResolver } from './item-context-resolver.js';
 import type { CatalogLinker } from './ports/catalog-linker.js';
@@ -47,10 +47,10 @@ export class AddItem {
       command.details.customValues ?? {},
     );
     if (!resolved.ok) return resolved;
-    let origin: { catalogEntryId: string; source: Exclude<ItemSource, 'manual'> } | undefined;
+    let origin: { catalogEntryId: string; source: ItemSource } | undefined;
     if (command.metadata) {
       const { provider, externalId } = command.metadata;
-      if (!isItemSource(provider) || provider === 'manual') {
+      if (!this.catalog.knows(provider)) {
         return err(
           new ValidationError([{ path: 'metadata.provider', code: 'metadata.provider_unknown' }]),
         );

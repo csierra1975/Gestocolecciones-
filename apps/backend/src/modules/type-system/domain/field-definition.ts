@@ -48,6 +48,8 @@ export interface FieldDefinition {
   readonly promoted?: boolean;
   /** Dato sensible (números de serie): nunca sale en las vistas públicas. */
   readonly private?: boolean;
+  /** Cómo se muestra un número: año (sin separador de miles) o duración en minutos. */
+  readonly numberFormat?: 'year' | 'minutes';
 }
 
 export const OPTION_TYPES: readonly DataType[] = ['select', 'multiselect'];

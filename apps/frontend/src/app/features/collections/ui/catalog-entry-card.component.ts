@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import type { FieldDefinition, WorkDefinition } from '@gestocolecciones/contracts';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { injectActiveLang } from '../../../core/i18n/active-lang';
 import type { CatalogEntry } from '../../../data-access/catalog/catalog-api.service';
-import { providerName } from '../game-search.store';
+import { providerName } from '../metadata-providers';
 
 interface Fact {
   readonly labelKey: string;
@@ -19,12 +20,12 @@ interface Fact {
   imports: [TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @let work = entry();
+    @let shown = entry();
     <section class="work panel gc-rise" aria-labelledby="work-title">
-      @if (work.coverUrl) {
+      @if (shown.coverUrl) {
         <img
           class="work__cover"
-          [src]="work.coverUrl"
+          [src]="shown.coverUrl"
           alt=""
           loading="lazy"
           width="132"
@@ -43,11 +44,11 @@ interface Fact {
             }
           </dl>
         }
-        @if (work.summary) {
-          <p class="work__summary">{{ work.summary }}</p>
+        @if (shown.summary) {
+          <p class="work__summary">{{ shown.summary }}</p>
         }
         <p class="work__attribution">
-          @for (source of work.sources; track source.provider; let last = $last) {
+          @for (source of shown.sources; track source.provider; let last = $last) {
             @if (source.url) {
               <a [href]="source.url" target="_blank" rel="noopener noreferrer">{{
                 'items.catalog.attribution' | transloco: { provider: nameOf(source.provider) }
@@ -139,57 +140,51 @@ interface Fact {
 })
 export class CatalogEntryCardComponent {
   readonly entry = input.required<CatalogEntry>();
+  readonly typeId = input.required<string>();
+  /** Definición de la obra del tipo: qué datos se enseñan y con qué etiqueta. */
+  readonly work = input<WorkDefinition | null>(null);
 
   private readonly lang = injectActiveLang();
   protected readonly nameOf = providerName;
-  /** «Sobre el juego» o «Sobre la película», según la clase de la obra. */
-  protected readonly titleKey = computed(() =>
-    this.entry().kind === 'movie' ? 'items.catalog.movieTitle' : 'items.catalog.title',
-  );
+  /** «Sobre el juego», «Sobre la película»... */
+  protected readonly titleKey = computed(() => `collectionTypes.${this.typeId()}.about`);
 
+  /** La fecha, común a todos los tipos, y los datos propios en el orden de la definición. */
   protected readonly facts = computed<Fact[]>(() => {
-    const work = this.entry();
-    const list = (values: readonly string[]): string =>
-      new Intl.ListFormat(this.lang(), { type: 'conjunction' }).format(values);
-    const facts: Fact[] = [];
-    if (work.releaseDate) {
-      facts.push({
-        labelKey: 'items.catalog.releaseDate',
-        text: new Intl.DateTimeFormat(this.lang(), { dateStyle: 'long', timeZone: 'UTC' }).format(
-          new Date(`${work.releaseDate}T00:00:00Z`),
-        ),
-      });
-    }
-    if (work.originalTitle) {
-      facts.push({ labelKey: 'items.catalog.originalTitle', text: work.originalTitle });
-    }
-    if (work.runtimeMinutes) {
-      facts.push({
-        labelKey: 'items.catalog.runtime',
-        text: new Intl.NumberFormat(this.lang(), {
-          style: 'unit',
-          unit: 'minute',
-          unitDisplay: 'long',
-        }).format(work.runtimeMinutes),
-      });
-    }
-    if (work.directors.length > 0) {
-      facts.push({ labelKey: 'items.catalog.directors', text: list(work.directors) });
-    }
-    if (work.cast.length > 0) {
-      facts.push({ labelKey: 'items.catalog.cast', text: list(work.cast) });
-    }
-    if (work.developers.length > 0) {
-      facts.push({ labelKey: 'items.catalog.developers', text: list(work.developers) });
-    }
-    if (work.publishers.length > 0) {
-      facts.push({ labelKey: 'items.catalog.publishers', text: list(work.publishers) });
-    }
-    if (work.genres.length > 0) {
-      facts.push({ labelKey: 'items.catalog.genres', text: list(work.genres) });
-    }
-    return facts;
+    const { releaseDate, facts } = this.entry();
+    const common: Fact[] = releaseDate
+      ? [
+          {
+            labelKey: 'items.catalog.releaseDate',
+            text: new Intl.DateTimeFormat(this.lang(), {
+              dateStyle: 'long',
+              timeZone: 'UTC',
+            }).format(new Date(`${releaseDate}T00:00:00Z`)),
+          },
+        ]
+      : [];
+    const own = (this.work()?.facts ?? []).flatMap((field) => {
+      const text = this.textOf(field, facts[field.key]);
+      return text === '' ? [] : [{ labelKey: field.labelKey, text }];
+    });
+    return [...common, ...own];
   });
+
+  private textOf(field: FieldDefinition, value: unknown): string {
+    if (Array.isArray(value)) {
+      return new Intl.ListFormat(this.lang(), { type: 'conjunction' }).format(value.map(String));
+    }
+    if (typeof value === 'number') {
+      if (field.numberFormat === 'year') return String(value);
+      return new Intl.NumberFormat(
+        this.lang(),
+        field.numberFormat === 'minutes'
+          ? { style: 'unit', unit: 'minute', unitDisplay: 'long' }
+          : {},
+      ).format(value);
+    }
+    return typeof value === 'string' ? value : '';
+  }
 
   protected readonly updated = computed(() => {
     const fetchedAt = this.entry().fetchedAt;

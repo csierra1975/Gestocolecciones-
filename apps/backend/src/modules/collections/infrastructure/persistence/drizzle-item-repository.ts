@@ -11,13 +11,7 @@ import type {
 } from '../../application/ports/item-reader.js';
 import type { ItemRepository } from '../../application/ports/item-repository.js';
 import type { ItemSortField, ItemSpec } from '../../domain/item-specification.js';
-import {
-  Item,
-  ITEM_SOURCES,
-  ITEM_STATUSES,
-  type ItemSource,
-  type ItemStatus,
-} from '../../domain/item.js';
+import { Item, ITEM_STATUSES, type ItemStatus } from '../../domain/item.js';
 import { items, type ItemRow } from './collections.schema.js';
 
 /**
@@ -360,7 +354,7 @@ function toItem(row: ItemRow): Item {
     customValues: row.customValues,
     platformId: row.platformId,
     catalogEntryId: row.catalogEntryId,
-    source: oneOf(ITEM_SOURCES, row.source, 'manual') as ItemSource,
+    source: row.source,
     lockedBy: row.lockedBy,
     version: row.version,
     createdAt: row.createdAt,

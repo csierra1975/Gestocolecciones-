@@ -12,12 +12,8 @@ import type { ItemAdded } from './item-events.js';
 export const ITEM_STATUSES = ['owned', 'wishlist', 'sold', 'lent', 'ordered'] as const;
 export type ItemStatus = (typeof ITEM_STATUSES)[number];
 
-export const ITEM_SOURCES = ['manual', 'igdb', 'rawg', 'tmdb'] as const;
-export type ItemSource = (typeof ITEM_SOURCES)[number];
-
-export function isItemSource(value: string): value is ItemSource {
-  return (ITEM_SOURCES as readonly string[]).includes(value);
-}
+/** Origen de los datos: `manual` o el id de un proveedor de metadatos registrado (ADR 084). */
+export type ItemSource = string;
 
 export const TITLE_MAX = 300;
 export const ITEM_DESCRIPTION_MAX = 10_000;

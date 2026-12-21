@@ -2,9 +2,9 @@ import { Logger } from '@nestjs/common';
 import type { ZodType } from 'zod';
 import { ExternalServiceUnavailableError } from '../../../../shared-kernel/domain/domain-error.js';
 import { err, ok, type Result } from '../../../../shared-kernel/domain/result.js';
-import type { MovieMetadataProvider } from '../../application/ports/movie-metadata-provider.js';
-import type { MovieCandidate, MovieDetails } from '../../domain/movie-metadata.js';
-import type { MovieQuery } from '../../domain/movie-query.js';
+import type { WorkProvider } from '../../application/ports/work-provider.js';
+import type { ProviderWork, ProviderWorkDetails } from '../../domain/work-metadata.js';
+import type { WorkQuery } from '../../domain/work-query.js';
 import type { HttpFetch } from '../http/allowlisted-fetch.js';
 import {
   tmdbMovieDetailsSchema,
@@ -16,6 +16,7 @@ import {
 export const TMDB_PROVIDER_ID = 'tmdb';
 export const TMDB_API_URL = 'https://api.themoviedb.org/3';
 export const TMDB_HOSTS = ['api.themoviedb.org'] as const;
+export const TMDB_IMAGE_HOSTS = ['image.tmdb.org'] as const;
 const SITE_URL = 'https://www.themoviedb.org/movie';
 const IMAGE_URL = 'https://image.tmdb.org/t/p/w342';
 /** Actores del reparto principal que se guardan en la ficha. */
@@ -30,11 +31,11 @@ export interface TmdbOptions {
 }
 
 /**
- * Adaptador de TMDB para películas (ADR 070). Peticiones GET con el token en la cabecera,
+ * Adaptador de TMDB para películas (ADR 070), con el contrato común de obra (ADR 084). Peticiones GET con el token en la cabecera,
  * respuestas validadas con Zod y textos en el idioma configurado. Los pósteres se enlazan a
  * su CDN, sin copiarlos. Excluye el contenido para adultos.
  */
-export class TmdbMovieProvider implements MovieMetadataProvider {
+export class TmdbMovieProvider implements WorkProvider {
   readonly id = TMDB_PROVIDER_ID;
   private readonly logger = new Logger('TmdbMovieProvider');
 
@@ -44,14 +45,15 @@ export class TmdbMovieProvider implements MovieMetadataProvider {
   ) {}
 
   async search(
-    query: MovieQuery,
-  ): Promise<Result<readonly MovieCandidate[], ExternalServiceUnavailableError>> {
+    query: WorkQuery,
+  ): Promise<Result<readonly ProviderWork[], ExternalServiceUnavailableError>> {
     const params = new URLSearchParams({
       query: query.text,
       include_adult: 'false',
       page: '1',
     });
-    if (query.year !== null) params.set('year', String(query.year));
+    const year = query.filters['year'];
+    if (typeof year === 'number') params.set('year', String(year));
     const found = await this.get('search/movie', params, tmdbSearchResponseSchema);
     if (!found.ok) return found;
     const movies = found.value?.results ?? [];
@@ -60,7 +62,7 @@ export class TmdbMovieProvider implements MovieMetadataProvider {
 
   async getDetails(
     externalId: string,
-  ): Promise<Result<MovieDetails | null, ExternalServiceUnavailableError>> {
+  ): Promise<Result<ProviderWorkDetails | null, ExternalServiceUnavailableError>> {
     // Los ids de TMDB son enteros: cualquier otra cosa no existe (y no llega a la URL).
     if (!/^\d{1,12}$/.test(externalId)) return ok(null);
     const found = await this.get(
@@ -110,21 +112,21 @@ export class TmdbMovieProvider implements MovieMetadataProvider {
     }
   }
 
-  private toCandidate(movie: TmdbSearchMovie): MovieCandidate {
+  private toCandidate(movie: TmdbSearchMovie): ProviderWork {
     const releaseDate = isoDate(movie.release_date);
     const originalTitle = movie.original_title?.trim() || null;
     return {
       provider: this.id,
       externalId: String(movie.id),
       title: movie.title,
-      originalTitle: originalTitle === movie.title ? null : originalTitle,
       releaseYear: releaseDate ? Number(releaseDate.slice(0, 4)) : null,
-      posterUrl: posterUrl(movie.poster_path),
+      coverUrl: posterUrl(movie.poster_path),
       sourceUrl: `${SITE_URL}/${String(movie.id)}`,
+      facts: { originalTitle: originalTitle === movie.title ? null : originalTitle },
     };
   }
 
-  private toDetails(movie: TmdbMovieDetails): MovieDetails {
+  private toDetails(movie: TmdbMovieDetails): ProviderWorkDetails {
     const cast = [...(movie.credits?.cast ?? [])]
       .sort((a, b) => (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER))
       .slice(0, MAX_CAST)
@@ -132,14 +134,18 @@ export class TmdbMovieProvider implements MovieMetadataProvider {
     const directors = (movie.credits?.crew ?? [])
       .filter((person) => person.job === 'Director')
       .map((person) => person.name);
+    const candidate = this.toCandidate(movie);
     return {
-      ...this.toCandidate(movie),
+      ...candidate,
       summary: movie.overview?.trim() || null,
       releaseDate: isoDate(movie.release_date),
-      runtimeMinutes: movie.runtime && movie.runtime > 0 ? movie.runtime : null,
-      genres: unique((movie.genres ?? []).map((genre) => genre.name)),
-      directors: unique(directors),
-      cast: unique(cast),
+      facts: {
+        ...candidate.facts,
+        runtimeMinutes: movie.runtime && movie.runtime > 0 ? movie.runtime : null,
+        genres: unique((movie.genres ?? []).map((genre) => genre.name)),
+        directors: unique(directors),
+        cast: unique(cast),
+      },
     };
   }
 }

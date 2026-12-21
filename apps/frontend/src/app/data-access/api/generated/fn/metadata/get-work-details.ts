@@ -7,21 +7,23 @@ import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
-import { MovieDetails } from '../../models/movie-details';
+import { WorkDetails } from '../../models/work-details';
 
-export interface GetMovieDetails$Params {
+export interface GetWorkDetails$Params {
+  typeId: string;
   provider: string;
   externalId: string;
 }
 
-export function getMovieDetails(
+export function getWorkDetails(
   http: HttpClient,
   rootUrl: string,
-  params: GetMovieDetails$Params,
+  params: GetWorkDetails$Params,
   context?: HttpContext,
-): Observable<StrictHttpResponse<MovieDetails>> {
-  const rb = new RequestBuilder(rootUrl, getMovieDetails.PATH, 'get');
+): Observable<StrictHttpResponse<WorkDetails>> {
+  const rb = new RequestBuilder(rootUrl, getWorkDetails.PATH, 'get');
   if (params) {
+    rb.path('typeId', params.typeId, {});
     rb.path('provider', params.provider, {});
     rb.path('externalId', params.externalId, {});
   }
@@ -29,9 +31,9 @@ export function getMovieDetails(
   return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
-      return r as StrictHttpResponse<MovieDetails>;
+      return r as StrictHttpResponse<WorkDetails>;
     }),
   );
 }
 
-getMovieDetails.PATH = '/metadata/movies/{provider}/{externalId}';
+getWorkDetails.PATH = '/metadata/types/{typeId}/works/{provider}/{externalId}';
