@@ -36,6 +36,23 @@ describe('GameSearchStore', () => {
     expect(store.results().map((game) => game.title)).toEqual(['Shadow of the Colossus']);
   });
 
+  it('marca los resultados del catálogo y puede buscar fuera de él', async () => {
+    const { store, http } = setup();
+    const local = store.search('shadow', null);
+    const first = http.expectOne((req) => req.url === SEARCH_URL);
+    expect(first.request.params.has('skipCatalog')).toBe(false);
+    first.flush({ provider: 'igdb', source: 'catalog', items: [candidate('1001', 'Shadow')] });
+    await local;
+    expect(store.fromCatalog()).toBe(true);
+
+    const outside = store.search('shadow', null, true);
+    const second = http.expectOne((req) => req.url === SEARCH_URL);
+    expect(second.request.params.get('skipCatalog')).toBe('true');
+    second.flush({ provider: 'igdb', source: 'provider', items: [candidate('1002', 'Shadow 2')] });
+    await outside;
+    expect(store.fromCatalog()).toBe(false);
+  });
+
   it('con menos de dos letras vuelve al estado inicial sin llamar al servidor', async () => {
     const { store, http } = setup();
     await store.search(' s ', null);

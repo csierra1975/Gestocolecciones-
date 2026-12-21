@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm';
 import { check, date, numeric, pgTable, primaryKey, text } from 'drizzle-orm/pg-core';
 
 /**
- * Tipos de cambio de referencia de cada día (ADR 069): unidades de cada moneda por 1 €. Se
+ * Tipos de cambio de referencia de cada día (ADR 071): unidades de cada moneda por 1 €. Se
  * guardan todos los días, así cada conversión puede decir con qué tipos se hizo.
  */
 export const exchangeRates = pgTable(

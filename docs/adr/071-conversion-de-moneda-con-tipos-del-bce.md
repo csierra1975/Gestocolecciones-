@@ -1,4 +1,4 @@
-# 069. Conversión de moneda en las estadísticas con los tipos de referencia del BCE
+# 071. Conversión de moneda en las estadísticas con los tipos de referencia del BCE
 
 - Estado: Aceptada
 - Fecha: 2026-12-21

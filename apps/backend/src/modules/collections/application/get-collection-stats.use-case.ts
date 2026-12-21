@@ -29,7 +29,7 @@ export interface CollectionStats {
   /** Un total por cada campo propio de tipo importe, en el orden de la colección. */
   readonly customMoney: readonly { readonly key: string; readonly totals: readonly MoneyTotal[] }[];
   readonly addedByMonth: readonly MonthCount[];
-  /** Los importes pasados a la moneda de la colección, o null si no hay tipos (ADR 069). */
+  /** Los importes pasados a la moneda de la colección, o null si no hay tipos (ADR 071). */
   readonly converted: ConvertedStats | null;
 }
 

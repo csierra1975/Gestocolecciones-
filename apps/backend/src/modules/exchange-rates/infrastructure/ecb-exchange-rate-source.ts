@@ -6,7 +6,7 @@ import type {
   PublishedRates,
 } from '../application/ports/exchange-rate-ports.js';
 
-/** Tipos de referencia diarios del BCE: públicos, gratuitos y sin clave (ADR 069). */
+/** Tipos de referencia diarios del BCE: públicos, gratuitos y sin clave (ADR 071). */
 export const ECB_DAILY_URL = 'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml';
 
 /** Firma mínima de `fetch` (se sustituye en los tests: ninguno llama a la red). */

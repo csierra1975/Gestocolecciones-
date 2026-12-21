@@ -15,7 +15,7 @@ const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const SCALE = 10n ** BigInt(RATE_DECIMALS);
 
 /**
- * Tipos de cambio de referencia de un día, en unidades de cada moneda por 1 € (ADR 069).
+ * Tipos de cambio de referencia de un día, en unidades de cada moneda por 1 € (ADR 071).
  * Se guardan como texto decimal exacto y se opera con enteros (`bigint`), nunca con coma
  * flotante.
  */

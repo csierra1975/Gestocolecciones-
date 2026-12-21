@@ -130,7 +130,7 @@ export const moneyTotalSchema = z.object({
   items: z.number().int(),
 });
 
-/** Suma de importes de varias monedas pasada a una sola (ADR 069). */
+/** Suma de importes de varias monedas pasada a una sola (ADR 071). */
 export const convertedTotalSchema = z.object({
   amountMinor: z.number().int(),
   items: z.number().int(),

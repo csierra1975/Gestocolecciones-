@@ -1,4 +1,4 @@
-/** Importes convertidos a una moneda con los tipos de un día (ADR 069). */
+/** Importes convertidos a una moneda con los tipos de un día (ADR 071). */
 export interface ConvertedAmounts {
   readonly ratesDate: string;
   readonly source: string;

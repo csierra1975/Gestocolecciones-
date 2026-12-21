@@ -63,7 +63,7 @@ export function sortCounts(counts: Iterable<CountBy>): CountBy[] {
 export const sortTotals = (totals: Iterable<MoneyTotal>): MoneyTotal[] =>
   [...totals].sort((a, b) => a.currency.localeCompare(b.currency));
 
-/** Suma de varias monedas pasadas a una sola (ADR 069). */
+/** Suma de varias monedas pasadas a una sola (ADR 071). */
 export interface ConvertedTotal {
   readonly amountMinor: number;
   /** Ítems que aportan a la suma. */
