@@ -15,7 +15,7 @@ export interface TranscriptionRequest {
 }
 
 /**
- * Pasa a texto lo que una persona dice (ADR 071). Hoy, un servicio compatible con la API de
+ * Pasa a texto lo que una persona dice (ADR 072). Hoy, un servicio compatible con la API de
  * transcripción de OpenAI (Whisper en nuestro servidor o uno externo); se puede cambiar sin
  * tocar los casos de uso.
  */

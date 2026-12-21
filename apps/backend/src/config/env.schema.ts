@@ -132,7 +132,7 @@ export const envSchema = z
       .max(500)
       .default(COVER_SCANS_PER_DAY_DEFAULT),
     COVER_OCR_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(60_000).default(15_000),
-    // Alta por voz (ADR 071): un servicio compatible con la API de transcripción de OpenAI.
+    // Alta por voz (ADR 072): un servicio compatible con la API de transcripción de OpenAI.
     // SPEECH_API_URL es su base (`http://speaches:8000/v1` para un Whisper propio,
     // `https://api.openai.com/v1`, `https://api.groq.com/openai/v1`); sin ella, el alta por voz
     // queda desactivada. SPEECH_API_KEY solo hace falta en los servicios externos.

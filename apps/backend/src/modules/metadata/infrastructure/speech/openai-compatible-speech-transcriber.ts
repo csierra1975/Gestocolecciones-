@@ -32,7 +32,7 @@ const REJECTED_AUDIO = new Set([400, 415, 422]);
 
 /**
  * Transcripción con cualquier servicio compatible con la API de audio de OpenAI
- * (`POST /audio/transcriptions`, ADR 071): un Whisper propio (speaches, faster-whisper-server)
+ * (`POST /audio/transcriptions`, ADR 072): un Whisper propio (speaches, faster-whisper-server)
  * o uno externo (OpenAI, Groq). Manda la grabación tal cual, en multipart, con el idioma y
  * el vocabulario como pista (`prompt`). No sigue redirecciones.
  */

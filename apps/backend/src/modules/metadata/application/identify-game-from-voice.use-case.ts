@@ -60,7 +60,7 @@ export interface IdentifyGameFromVoiceDeps {
 const invalidAudio = (code: string) => new ValidationError([{ path: 'audio', code }]);
 
 /**
- * Identifica un juego a partir de lo que la persona dice (ADR 071): transcribe la grabación,
+ * Identifica un juego a partir de lo que la persona dice (ADR 072): transcribe la grabación,
  * saca el título y los detalles (plataforma, año, edición, formato, estado), busca el título
  * como la búsqueda escrita (primero en nuestro catálogo, ADR 069) y ordena los candidatos
  * para que salgan primero los que encajan con lo dicho. La grabación no se guarda.

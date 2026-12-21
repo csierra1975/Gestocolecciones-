@@ -90,7 +90,7 @@ export async function configureApp(app: NestFastifyApplication, config: AppConfi
       done(null, body);
     },
   );
-  // Alta por voz (ADR 071): la grabación tal cual, con su propio límite. El tipo real se
+  // Alta por voz (ADR 072): la grabación tal cual, con su propio límite. El tipo real se
   // comprueba por su firma; `application/octet-stream` llega por el parser de las fotos.
   fastify.addContentTypeParser(
     [...VOICE_NOTE_ACCEPTED_TYPES],

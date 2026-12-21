@@ -40,7 +40,7 @@ export class MetadataApi {
     return this.metadata.identifyGameFromCover({ body: photo });
   }
 
-  /** Identifica un juego por lo que se dice (transcripción en el servidor, ADR 071). */
+  /** Identifica un juego por lo que se dice (transcripción en el servidor, ADR 072). */
   identifyVoice(audio: Blob): Observable<VoiceIdentification> {
     return this.metadata.identifyGameFromVoice({ body: audio });
   }

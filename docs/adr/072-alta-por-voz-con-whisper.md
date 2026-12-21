@@ -1,4 +1,4 @@
-# 071. Alta de juegos por voz con Whisper detrás de un puerto
+# 072. Alta de juegos por voz con Whisper detrás de un puerto
 
 - Estado: Aceptada
 - Fecha: 2026-12-21

@@ -29,7 +29,7 @@ interface GameSearchState {
   coverTitles: string[];
   /** Los candidatos salieron de nuestro catálogo (juegos que ya tiene alguien), no del proveedor. */
   fromCatalog: boolean;
-  /** Identificación por voz (ADR 071). */
+  /** Identificación por voz (ADR 072). */
   voice: VoiceStatus;
   voiceErrorCode: string | null;
   /** Lo que se entendió al dictar el juego: transcripción, año y datos de la copia. */

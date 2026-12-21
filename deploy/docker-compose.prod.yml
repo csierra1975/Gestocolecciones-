@@ -37,7 +37,7 @@ x-api-environment: &api-environment
   # máximo de cada lectura OCR.
   COVER_SCANS_PER_DAY: ${COVER_SCANS_PER_DAY:-20}
   COVER_OCR_TIMEOUT_MS: ${COVER_OCR_TIMEOUT_MS:-15000}
-  # Alta por voz (opcional, ADR 071): servicio compatible con la API de transcripción de
+  # Alta por voz (opcional, ADR 072): servicio compatible con la API de transcripción de
   # OpenAI. Con el Whisper propio de este compose (perfil `voz`): SPEECH_API_URL=http://whisper:8000/v1.
   # Sin SPEECH_API_URL, el alta por voz avisa de que no está disponible.
   SPEECH_API_URL: ${SPEECH_API_URL:-}
@@ -155,7 +155,7 @@ services:
       redis:
         condition: service_healthy
 
-  # Whisper propio para el alta por voz (ADR 071): speaches, con la API de transcripción de
+  # Whisper propio para el alta por voz (ADR 072): speaches, con la API de transcripción de
   # OpenAI, en CPU. Opcional: solo arranca con el perfil `voz` (COMPOSE_PROFILES=voz). No
   # publica puertos; solo la API le habla por la red interna. Ocupa unos 1-2 GB de RAM con el
   # modelo `small`; los modelos se guardan en el volumen whisper-models.

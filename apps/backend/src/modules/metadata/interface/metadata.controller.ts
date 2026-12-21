@@ -155,7 +155,7 @@ export class MetadataController {
   }
 
   /**
-   * Identifica un juego por lo que la persona dice (ADR 071). El cuerpo es la grabación tal
+   * Identifica un juego por lo que la persona dice (ADR 072). El cuerpo es la grabación tal
    * cual (WebM, Ogg, MP4, MP3 o WAV; como mucho 30 s); no se guarda. Además del cupo diario
    * por persona, un límite por minuto frena las ráfagas.
    */

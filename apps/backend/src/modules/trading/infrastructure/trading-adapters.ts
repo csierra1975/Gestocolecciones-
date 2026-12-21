@@ -5,6 +5,7 @@ import type {
   FindTradableItem,
   GetCollection,
   ReleaseTradedItem,
+  RestoreTradedItem,
 } from '../../collections/index.js';
 import type { AreBlocked, CountConfirmedReports } from '../../moderation/index.js';
 import type { FindProfiles, GetPublicProfile } from '../../profiles/index.js';
@@ -26,6 +27,7 @@ export class CollectionsInventory implements Inventory {
     private readonly copyItem: CopyItemToCollection,
     private readonly releaseItem: ReleaseTradedItem,
     private readonly deleteItem: DeleteItem,
+    private readonly restoreItem: RestoreTradedItem,
   ) {}
 
   async find(itemId: string): Promise<InventoryItem | null> {
@@ -51,6 +53,10 @@ export class CollectionsInventory implements Inventory {
 
   async release(itemId: string, ownerId: string): ReturnType<Inventory['release']> {
     return this.releaseItem.execute({ itemId, ownerId });
+  }
+
+  async restore(itemId: string, ownerId: string): Promise<void> {
+    await this.restoreItem.execute({ itemId, ownerId });
   }
 
   async discard(copy: CopiedItem): Promise<void> {

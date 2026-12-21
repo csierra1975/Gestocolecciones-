@@ -1,5 +1,5 @@
 /*
- * Límites del alta por voz (ADR 071), sin dependencias: el frontend los usa para cortar la
+ * Límites del alta por voz (ADR 072), sin dependencias: el frontend los usa para cortar la
  * grabación antes de enviarla.
  */
 /** Duración máxima de una grabación: de sobra para decir un juego con sus detalles. */

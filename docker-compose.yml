@@ -59,7 +59,7 @@ services:
       timeout: 3s
       retries: 10
 
-  # Whisper propio para el alta por voz (ADR 071), en http://localhost:8000/v1. Opcional:
+  # Whisper propio para el alta por voz (ADR 072), en http://localhost:8000/v1. Opcional:
   #   docker compose --profile voz up -d
   #   curl -X POST http://localhost:8000/v1/models/Systran/faster-whisper-small   # una vez
   # y en apps/backend/.env: SPEECH_API_URL=http://localhost:8000/v1 y

@@ -1,4 +1,4 @@
-/** Formatos de audio que se aceptan al dictar un juego (ADR 071). */
+/** Formatos de audio que se aceptan al dictar un juego (ADR 072). */
 export type AudioType = 'audio/webm' | 'audio/ogg' | 'audio/mp4' | 'audio/mpeg' | 'audio/wav';
 
 const startsWith = (bytes: Uint8Array, signature: readonly number[], offset = 0): boolean =>

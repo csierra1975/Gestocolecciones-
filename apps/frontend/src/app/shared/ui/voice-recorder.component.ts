@@ -15,7 +15,7 @@ import { MessageModule } from 'primeng/message';
 
 /**
  * Formatos que se piden al navegador, por orden: WebM/Opus (Chrome, Firefox, Edge) y MP4/AAC
- * (Safari). El servidor admite los dos (ADR 071).
+ * (Safari). El servidor admite los dos (ADR 072).
  */
 const PREFERRED_TYPES = [
   'audio/webm;codecs=opus',
@@ -35,7 +35,7 @@ function supportedType(): string | undefined {
 }
 
 /**
- * Graba lo que la persona dice con el micrófono y emite la grabación al terminar (ADR 071).
+ * Graba lo que la persona dice con el micrófono y emite la grabación al terminar (ADR 072).
  * Corta sola a los 30 s. Si el navegador no puede grabar o no hay permiso, lo explica; el
  * buscador por título sigue al lado.
  */

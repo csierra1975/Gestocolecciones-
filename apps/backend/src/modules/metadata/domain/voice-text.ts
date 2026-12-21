@@ -1,7 +1,7 @@
 /**
  * De lo que una persona dice al dictar un juego («Tengo el Metal Gear Solid Master Collection
  * volumen 2 de la Play 5 y está precintado, en físico») a pistas para buscarlo y para
- * precargar su copia (ADR 071). Reglas en español, sin dependencias: lo que no se reconoce se
+ * precargar su copia (ADR 072). Reglas en español, sin dependencias: lo que no se reconoce se
  * queda en el título, y la persona siempre puede corregir la búsqueda a mano.
  */
 

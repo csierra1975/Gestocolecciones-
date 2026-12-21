@@ -66,6 +66,25 @@ export function userRepositoryContract(name: string, make: () => Promise<UserRep
       expect(found?.updatedAt).toEqual(changedAt);
     });
 
+    it('dos cambios simultáneos sobre la misma cuenta no se pisan', async () => {
+      await repository.save(aUser().withId(ID_A).build());
+      const resetting = await repository.findById(ID_A);
+      const promoting = await repository.findById(ID_A);
+      if (!resetting || !promoting) throw new Error('setup');
+      const at = new Date('2026-03-01T00:00:00.000Z');
+      promoting.changeRole('moderator', at);
+      await repository.save(promoting);
+      resetting.changePassword('hashed:nueva', new Date('2026-03-01T00:00:01.000Z'));
+      resetting.verifyEmail(new Date('2026-03-01T00:00:01.000Z'));
+      await repository.save(resetting);
+
+      const found = await repository.findById(ID_A);
+
+      expect(found?.role).toBe('moderator');
+      expect(found?.passwordHash).toBe('hashed:nueva');
+      expect(found?.emailVerifiedAt).toEqual(new Date('2026-03-01T00:00:01.000Z'));
+    });
+
     it('no permite dos cuentas con el mismo email', async () => {
       await repository.save(aUser().withId(ID_A).withEmail('ada@example.com').build());
 

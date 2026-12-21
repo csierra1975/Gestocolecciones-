@@ -533,7 +533,7 @@ export class GameSearchComponent {
 
   /**
    * Lo dictado: el servidor lo transcribe, entiende título y detalles y propone juegos,
-   * primero los que encajan con lo dicho (ADR 071). El título y la plataforma quedan en el
+   * primero los que encajan con lo dicho (ADR 072). El título y la plataforma quedan en el
    * buscador para afinar a mano; los datos de la copia, para precargar el alta.
    */
   protected async onVoice(audio: Blob): Promise<void> {

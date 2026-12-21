@@ -517,7 +517,7 @@ export class ItemFormPage implements OnInit {
     const platform = platformId ?? details.platformIds.find((id) => known.has(id)) ?? null;
     const attributes = this.kindSections()?.attributes.form;
     if (platform) attributes?.get('platform')?.setValue(platform);
-    // Lo que se dijo de la copia al dictar el juego (ADR 071); lo no dicho se queda como está.
+    // Lo que se dijo de la copia al dictar el juego (ADR 072); lo no dicho se queda como está.
     if (copy?.format) attributes?.get('format')?.setValue(copy.format);
     if (copy?.completeness) attributes?.get('completeness')?.setValue(copy.completeness);
     if (copy?.edition) attributes?.get('edition')?.setValue(copy.edition);

@@ -312,8 +312,9 @@ export class ConfirmTrade extends TradeUseCase {
       if (!swapped.ok) return swapped;
       const saved = await this.persist(trade, next.value, this.events, undefined);
       if (!saved.ok) {
-        // Alguien se adelantó (p. ej. canceló a la vez): los ítems vuelven a su sitio.
-        await this.undoCopies(swapped.value);
+        // Alguien se adelantó (p. ej. canceló a la vez): se borran las copias y los originales
+        // vuelven a estar en propiedad.
+        await this.undo(swapped.value);
         return saved;
       }
       return this.view(command.userId, saved.value);
@@ -325,7 +326,7 @@ export class ConfirmTrade extends TradeUseCase {
   /** Copia en los dos sentidos y entrega los originales; si algo falla, deshace lo hecho. */
   private async swap(
     trade: Trade,
-  ): Promise<Result<readonly CopiedItem[], ConflictError | NotFoundError | ValidationError>> {
+  ): Promise<Result<SwapDone, ConflictError | NotFoundError | ValidationError>> {
     const p = trade.toProps();
     const [offered, requested] = await Promise.all([
       this.inventory.find(p.offeredItemId),
@@ -336,42 +337,56 @@ export class ConfirmTrade extends TradeUseCase {
     }
     if (!p.receiverCollectionId) return err(new ConflictError('trade_item_unavailable'));
 
-    const copies: CopiedItem[] = [];
+    const done: { copies: CopiedItem[]; released: ReleasedItem[] } = { copies: [], released: [] };
     const toReceiver = await this.inventory.copy(
       p.offeredItemId,
       p.receiverId,
       p.receiverCollectionId,
     );
     if (!toReceiver.ok) return toReceiver;
-    copies.push(toReceiver.value);
+    done.copies.push(toReceiver.value);
     const toProposer = await this.inventory.copy(
       p.requestedItemId,
       p.proposerId,
       p.proposerCollectionId,
     );
     if (!toProposer.ok) {
-      await this.undoCopies(copies);
+      await this.undo(done);
       return toProposer;
     }
-    copies.push(toProposer.value);
+    done.copies.push(toProposer.value);
 
-    const first = await this.inventory.release(p.offeredItemId, p.proposerId);
-    if (!first.ok) {
-      await this.undoCopies(copies);
-      return err(new ConflictError('trade_item_unavailable'));
+    // Cada entrega usa el bloqueo optimista del ítem: un mismo ítem no se entrega dos veces.
+    for (const [itemId, ownerId] of [
+      [p.offeredItemId, p.proposerId],
+      [p.requestedItemId, p.receiverId],
+    ] as const) {
+      const released = await this.inventory.release(itemId, ownerId);
+      if (!released.ok) {
+        // Lo ya entregado vuelve a estar en propiedad: no queda nada a medias.
+        await this.undo(done);
+        return err(new ConflictError('trade_item_unavailable'));
+      }
+      done.released.push({ itemId, ownerId });
     }
-    const second = await this.inventory.release(p.requestedItemId, p.receiverId);
-    if (!second.ok) {
-      // La segunda entrega falló: el primer original ya figura como vendido (ADR 044, límites).
-      await this.undoCopies(copies);
-      return err(new ConflictError('trade_item_unavailable'));
-    }
-    return ok(copies);
+    return ok(done);
   }
 
-  private async undoCopies(copies: readonly CopiedItem[]): Promise<void> {
-    for (const copy of copies) await this.inventory.discard(copy);
+  private async undo(done: SwapDone): Promise<void> {
+    for (const item of done.released) await this.inventory.restore(item.itemId, item.ownerId);
+    for (const copy of done.copies) await this.inventory.discard(copy);
   }
+}
+
+interface ReleasedItem {
+  readonly itemId: string;
+  readonly ownerId: string;
+}
+
+/** Lo que hizo un intercambio al completarse, para deshacerlo si no llega a guardarse. */
+interface SwapDone {
+  readonly copies: readonly CopiedItem[];
+  readonly released: readonly ReleasedItem[];
 }
 
 /** Un intercambio propio. */
