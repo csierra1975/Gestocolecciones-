@@ -6,7 +6,7 @@ export const MOVIES_TYPE_ID = 'movies';
 /**
  * Candidato de una búsqueda de películas: lo justo para elegir la correcta (los remakes
  * comparten título, por eso va el año y el título original). `posterUrl` apunta a la CDN del
- * proveedor y `sourceUrl` a la página de la película, para la atribución (ADR 069).
+ * proveedor y `sourceUrl` a la página de la película, para la atribución (ADR 070).
  */
 export interface MovieCandidate {
   readonly provider: MetadataProviderId;

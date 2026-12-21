@@ -1,10 +1,14 @@
 import * as z from 'zod';
 
-/** GET /metadata/search: búsqueda de juegos en el proveedor de metadatos. */
+/**
+ * GET /metadata/search: búsqueda de juegos. Primero en nuestro catálogo compartido y, si ahí no
+ * hay nada, en el proveedor de metadatos. `skipCatalog=true` va directamente al proveedor.
+ */
 export const searchGamesQuerySchema = z.strictObject({
   text: z.string().trim().min(2).max(100),
   platform: z.uuid().optional(),
   limit: z.coerce.number().int().min(1).max(20).default(10),
+  skipCatalog: z.stringbool().default(false),
 });
 export type SearchGamesQuery = z.input<typeof searchGamesQuerySchema>;
 
@@ -23,8 +27,12 @@ export const gameCandidateSchema = z.object({
 });
 export type GameCandidate = z.infer<typeof gameCandidateSchema>;
 
+/** `catalog`: juegos que ya están en nuestro catálogo compartido; `provider`: IGDB o RAWG. */
+export const gameSearchSourceSchema = z.enum(['catalog', 'provider']);
+
 export const gameSearchResultSchema = z.object({
   provider: z.string(),
+  source: gameSearchSourceSchema,
   items: z.array(gameCandidateSchema),
 });
 export type GameSearchResult = z.infer<typeof gameSearchResultSchema>;
@@ -49,8 +57,7 @@ export const coverIdentificationSchema = z.object({
   query: z.string().nullable(),
   platformId: z.uuid().nullable(),
   provider: z.string().nullable(),
-  /** `catalog`: juegos que ya están en nuestro catálogo compartido; `provider`: IGDB o RAWG. */
-  source: z.enum(['catalog', 'provider']).nullable(),
+  source: gameSearchSourceSchema.nullable(),
   items: z.array(gameCandidateSchema),
 });
 export type CoverIdentification = z.infer<typeof coverIdentificationSchema>;
@@ -73,7 +80,7 @@ export type SearchMoviesQuery = z.input<typeof searchMoviesQuerySchema>;
 
 /**
  * Candidato de una búsqueda de películas. `sourceUrl` es la página de la película en el
- * proveedor: la interfaz la enlaza siempre como atribución (ADR 069). `posterUrl` apunta a la
+ * proveedor: la interfaz la enlaza siempre como atribución (ADR 070). `posterUrl` apunta a la
  * CDN del proveedor.
  */
 export const movieCandidateSchema = z.object({

@@ -7,7 +7,7 @@ import { MetadataService } from '../api/generated/services/metadata.service';
 export type MovieCandidate = MovieSearchResult['items'][number];
 export type { MovieDetails, MovieSearchResult };
 
-/** Metadatos de películas (TMDB), siempre a través del backend (ADR 069). */
+/** Metadatos de películas (TMDB), siempre a través del backend (ADR 070). */
 @Injectable({ providedIn: 'root' })
 export class MovieMetadataApi {
   private readonly metadata = inject(MetadataService);

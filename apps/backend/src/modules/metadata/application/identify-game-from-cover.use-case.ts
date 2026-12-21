@@ -99,6 +99,8 @@ export class IdentifyGameFromCover {
         text: title,
         ...(platformId ? { platformId } : {}),
         limit: RESULTS_LIMIT,
+        // El catálogo ya se miró arriba con todos los títulos.
+        skipCatalog: true,
       });
       if (!found.ok) {
         if (found.error.kind === 'validation') continue;

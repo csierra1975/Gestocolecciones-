@@ -49,7 +49,7 @@ import {
 
 /**
  * Tipos con alta asistida y la clase que se elige al escoger una obra del buscador: juegos
- * (IGDB/RAWG) y películas (TMDB, ADR 069).
+ * (IGDB/RAWG) y películas (TMDB, ADR 070).
  */
 const ASSISTED_KINDS: Readonly<Record<string, string>> = { videogames: 'game', movies: 'movie' };
 

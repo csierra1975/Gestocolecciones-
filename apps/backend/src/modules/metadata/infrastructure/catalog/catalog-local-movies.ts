@@ -27,7 +27,7 @@ const movieDataSchema = z.object({
 
 /**
  * Películas del catálogo compartido (módulo catalog) como fichas de metadatos: el mismo
- * formato que da el proveedor, citando al proveedor del que salieron los datos (ADR 069).
+ * formato que da el proveedor, citando al proveedor del que salieron los datos (ADR 070).
  */
 export class CatalogLocalMovies implements LocalMovieCatalog {
   constructor(

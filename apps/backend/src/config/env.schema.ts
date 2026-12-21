@@ -112,7 +112,7 @@ export const envSchema = z
     // El presupuesto mensual se queda por debajo para no pasarse nunca.
     RAWG_API_KEY: optionalSecret,
     RAWG_MONTHLY_BUDGET: z.coerce.number().int().min(1).max(20_000).default(15_000),
-    // «API Read Access Token» de TMDB para las películas (ADR 069). Sin él, las colecciones
+    // «API Read Access Token» de TMDB para las películas (ADR 070). Sin él, las colecciones
     // de películas solo tienen alta manual. TMDB_LANGUAGE es el idioma de títulos y sinopsis.
     TMDB_API_TOKEN: optionalSecret,
     TMDB_LANGUAGE: z

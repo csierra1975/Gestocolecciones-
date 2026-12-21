@@ -16,6 +16,7 @@ describe('SearchGames', () => {
     });
 
     expect(result.ok && result.value.provider).toBe('fake');
+    expect(result.ok && result.value.source).toBe('provider');
     expect(result.ok && result.value.items.map((game) => game.title)).toEqual([
       SHADOW_OF_THE_COLOSSUS.title,
     ]);
@@ -35,6 +36,85 @@ describe('SearchGames', () => {
     const result = await new SearchGames(chainOf(provider)).execute({ text: 'colossus' });
 
     expect(result.ok ? null : result.error).toBeInstanceOf(ExternalServiceUnavailableError);
+  });
+});
+
+describe('SearchGames con catálogo local', () => {
+  const known = { ...SHADOW_OF_THE_COLOSSUS, provider: 'igdb' };
+
+  it('si el juego ya está catalogado lo devuelve sin llamar al proveedor', async () => {
+    const provider = new FakeMetadataProvider();
+    const local = new FakeLocalGameCatalog([known]);
+
+    const result = await new SearchGames(chainOf(provider), local).execute({
+      text: '  Shadow   of the Colossus ',
+    });
+
+    expect(result.ok && result.value).toMatchObject({
+      provider: 'igdb',
+      source: 'catalog',
+      items: [{ externalId: known.externalId }],
+    });
+    expect(local.calls).toEqual(['search:Shadow of the Colossus']);
+    expect(provider.calls).toEqual([]);
+  });
+
+  it('cita un solo proveedor: el del juego más parecido', async () => {
+    const local = new FakeLocalGameCatalog([
+      known,
+      { ...SHADOW_OF_THE_COLOSSUS, provider: 'rawg', externalId: '4562' },
+    ]);
+
+    const result = await new SearchGames(chainOf(new FakeMetadataProvider()), local).execute({
+      text: 'Shadow of the Colossus',
+    });
+
+    expect(result.ok && result.value.items.map((game) => game.provider)).toEqual(['igdb']);
+  });
+
+  it('si no está catalogado pregunta al proveedor', async () => {
+    const provider = new FakeMetadataProvider();
+    const local = new FakeLocalGameCatalog();
+
+    const result = await new SearchGames(chainOf(provider), local).execute({ text: 'colossus' });
+
+    expect(result.ok && result.value.source).toBe('provider');
+    expect(result.ok && result.value.provider).toBe('fake');
+    expect(local.calls).toEqual(['search:colossus']);
+    expect(provider.calls).toHaveLength(1);
+  });
+
+  it('acota el catálogo por plataforma', async () => {
+    const provider = new FakeMetadataProvider();
+    const local = new FakeLocalGameCatalog([known]);
+
+    const result = await new SearchGames(chainOf(provider), local).execute({
+      text: 'Shadow of the Colossus',
+      platformId: '00000000-0000-7000-8000-0000000000ff',
+    });
+
+    expect(result.ok && result.value.source).toBe('provider');
+  });
+
+  it('con skipCatalog va directamente al proveedor', async () => {
+    const provider = new FakeMetadataProvider();
+    const local = new FakeLocalGameCatalog([known]);
+
+    const result = await new SearchGames(chainOf(provider), local).execute({
+      text: 'Shadow of the Colossus',
+      skipCatalog: true,
+    });
+
+    expect(result.ok && result.value.source).toBe('provider');
+    expect(local.calls).toEqual([]);
+  });
+
+  it('no consulta el catálogo si la consulta no es válida', async () => {
+    const local = new FakeLocalGameCatalog([known]);
+
+    await new SearchGames(chainOf(new FakeMetadataProvider()), local).execute({ text: 'a' });
+
+    expect(local.calls).toEqual([]);
   });
 });
 

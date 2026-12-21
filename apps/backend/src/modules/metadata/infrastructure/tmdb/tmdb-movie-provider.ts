@@ -30,7 +30,7 @@ export interface TmdbOptions {
 }
 
 /**
- * Adaptador de TMDB para películas (ADR 069). Peticiones GET con el token en la cabecera,
+ * Adaptador de TMDB para películas (ADR 070). Peticiones GET con el token en la cabecera,
  * respuestas validadas con Zod y textos en el idioma configurado. Los pósteres se enlazan a
  * su CDN, sin copiarlos. Excluye el contenido para adultos.
  */

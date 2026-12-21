@@ -398,6 +398,29 @@ describe('ItemFormPage', () => {
       expect(request.request.body).not.toHaveProperty('metadata');
     });
 
+    it('avisa de que los juegos salen de nuestro catálogo y deja buscar fuera', async () => {
+      const user = userEvent.setup();
+      const { http } = await setup();
+      await user.type(await screen.findByRole('searchbox', { name: 'Título del juego' }), 'shadow');
+      const local = await vi.waitFor(() => http.expectOne((req) => req.url === SEARCH_URL));
+      local.flush({ provider: 'igdb', source: 'catalog', items: [SHADOW] });
+
+      expect(await screen.findByText(/Resultados de nuestro catálogo/)).toBeTruthy();
+      await user.click(
+        screen.getByRole('button', {
+          name: '¿No es ninguno de estos? Buscar fuera de nuestro catálogo',
+        }),
+      );
+
+      const outside = http.expectOne((req) => req.url === SEARCH_URL);
+      expect(outside.request.params.get('text')).toBe('shadow');
+      expect(outside.request.params.get('skipCatalog')).toBe('true');
+      outside.flush({ provider: 'igdb', source: 'provider', items: [SHADOW] });
+      await vi.waitFor(() => {
+        expect(screen.queryByText(/Resultados de nuestro catálogo/)).toBeNull();
+      });
+    });
+
     it('si el buscador no está configurado lo avisa y deja el alta manual', async () => {
       const user = userEvent.setup();
       const { http } = await setup();

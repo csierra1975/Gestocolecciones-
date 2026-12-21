@@ -12,4 +12,5 @@ export interface GameSearchResult {
     sourceUrl: string;
   }>;
   provider: string;
+  source: 'catalog' | 'provider';
 }

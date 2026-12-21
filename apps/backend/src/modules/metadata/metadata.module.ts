@@ -145,7 +145,7 @@ function rawgProvider(
 }
 
 /**
- * TMDB con los mismos decoradores (ADR 069). TMDB admite unas 40 peticiones por segundo; nos
+ * TMDB con los mismos decoradores (ADR 070). TMDB admite unas 40 peticiones por segundo; nos
  * quedamos en la mitad, compartida entre réplicas.
  */
 function tmdbProvider(
@@ -224,8 +224,9 @@ function resilient<
     },
     {
       provide: SearchGames,
-      inject: [METADATA_PROVIDER_CHAIN],
-      useFactory: (chain: MetadataProviderChain) => new SearchGames(chain),
+      inject: [METADATA_PROVIDER_CHAIN, LOCAL_GAME_CATALOG],
+      useFactory: (chain: MetadataProviderChain, local: LocalGameCatalog) =>
+        new SearchGames(chain, local),
     },
     {
       provide: LOCAL_GAME_CATALOG,

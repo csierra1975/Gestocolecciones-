@@ -51,7 +51,7 @@ export class MetadataController {
     @Inject(GetMovieDetails) private readonly getMovieDetails: GetMovieDetails,
   ) {}
 
-  /** Películas para el alta asistida: primero el catálogo compartido y luego TMDB (ADR 069). */
+  /** Películas para el alta asistida: primero el catálogo compartido y luego TMDB (ADR 070). */
   @Get('movies/search')
   @RateLimit({ name: 'metadata-search', limit: 30, windowSeconds: 60 })
   @Header('Cache-Control', 'private, max-age=300')
@@ -94,10 +94,12 @@ export class MetadataController {
         text: query.text,
         platformId: query.platform,
         limit: query.limit,
+        skipCatalog: query.skipCatalog,
       }),
     );
     return {
       provider: result.provider,
+      source: result.source,
       items: result.items.map((item) => ({ ...item, platformIds: [...item.platformIds] })),
     };
   }

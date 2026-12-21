@@ -1,4 +1,4 @@
-# 069. Películas como segundo tipo de colección, con TMDB
+# 070. Películas como segundo tipo de colección, con TMDB
 
 - Estado: Aceptada
 - Fecha: 2026-12-21

@@ -8,7 +8,7 @@ const { field, choice, template, shortText, conditionOptions } = fieldBuilders(P
 const LANGUAGES = ['es', 'en', 'fr', 'de', 'it', 'pt', 'ja', 'zh', 'ko', 'other'];
 
 /**
- * Tipo Películas, versión 1 (ADR 069): una clase, Película. Son los campos de la copia del
+ * Tipo Películas, versión 1 (ADR 070): una clase, Película. Son los campos de la copia del
  * usuario (`Item.attributes`): formato, región, edición, idiomas... Los de la obra (dirección,
  * reparto, sinopsis, duración) viven en la ficha del catálogo, que se rellena desde TMDB.
  */

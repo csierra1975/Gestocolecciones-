@@ -18,7 +18,7 @@ export interface SearchMoviesInput extends MovieQueryInput {
 }
 
 export interface MovieSearchResult {
-  /** Proveedor que se cita (ADR 069): el de las fichas, salgan de donde salgan. */
+  /** Proveedor que se cita (ADR 070): el de las fichas, salgan de donde salgan. */
   readonly provider: MetadataProviderId;
   /** `catalog`: películas que ya tiene alguien; `provider`: respuesta del proveedor. */
   readonly source: 'catalog' | 'provider';

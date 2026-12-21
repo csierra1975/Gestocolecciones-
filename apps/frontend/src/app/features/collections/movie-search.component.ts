@@ -36,7 +36,7 @@ export function movieSearchErrorKey(code: string | null): string {
 /**
  * Alta asistida de películas: busca por título (y año, para los remakes), primero en nuestro
  * catálogo y luego en TMDB, y emite la ficha de la elegida. Siempre cita a TMDB con un enlace
- * y su aviso (ADR 069). Si falla, avisa y el formulario manual sigue ahí.
+ * y su aviso (ADR 070). Si falla, avisa y el formulario manual sigue ahí.
  */
 @Component({
   selector: 'app-movie-search',

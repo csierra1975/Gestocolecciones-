@@ -26,8 +26,8 @@ interface GameSearchState {
   coverErrorCode: string | null;
   /** Textos leídos en la portada, para probar otro si el primero no era el título. */
   coverTitles: string[];
-  /** Los candidatos de la foto salieron de nuestro catálogo (juegos que ya tiene alguien). */
-  coverFromCatalog: boolean;
+  /** Los candidatos salieron de nuestro catálogo (juegos que ya tiene alguien), no del proveedor. */
+  fromCatalog: boolean;
 }
 
 type CoverStatus = 'idle' | 'reading' | 'done' | 'error';
@@ -41,7 +41,7 @@ const initialState: GameSearchState = {
   cover: 'idle',
   coverErrorCode: null,
   coverTitles: [],
-  coverFromCatalog: false,
+  fromCatalog: false,
 };
 
 /**
@@ -53,7 +53,11 @@ export const GameSearchStore = signalStore(
   withMethods((store, api = inject(MetadataApi)) => {
     let request = 0;
     return {
-      async search(text: string, platformId: string | null): Promise<void> {
+      /**
+       * Busca primero en nuestro catálogo compartido; con `skipCatalog`, directamente en el
+       * proveedor (cuando lo que ya tenemos no es lo que la persona buscaba).
+       */
+      async search(text: string, platformId: string | null, skipCatalog = false): Promise<void> {
         const current = ++request;
         if (text.trim().length < GAME_SEARCH_MIN_LENGTH) {
           patchState(store, initialState);
@@ -61,12 +65,22 @@ export const GameSearchStore = signalStore(
         }
         patchState(store, { status: 'loading', errorCode: null });
         try {
-          const result = await firstValueFrom(api.search(text.trim(), platformId));
+          const result = await firstValueFrom(api.search(text.trim(), platformId, skipCatalog));
           if (current !== request) return;
-          patchState(store, { status: 'ready', provider: result.provider, results: result.items });
+          patchState(store, {
+            status: 'ready',
+            provider: result.provider,
+            results: result.items,
+            fromCatalog: result.source === 'catalog',
+          });
         } catch (error) {
           if (current !== request) return;
-          patchState(store, { status: 'error', results: [], errorCode: toApiError(error).code });
+          patchState(store, {
+            status: 'error',
+            results: [],
+            fromCatalog: false,
+            errorCode: toApiError(error).code,
+          });
         }
       },
       /** Trae la ficha completa del candidato elegido; null si no se pudo. */
@@ -93,7 +107,7 @@ export const GameSearchStore = signalStore(
           cover: 'reading',
           coverErrorCode: null,
           coverTitles: [],
-          coverFromCatalog: false,
+          fromCatalog: false,
         });
         try {
           const result = await firstValueFrom(api.identifyCover(photo));
@@ -104,7 +118,7 @@ export const GameSearchStore = signalStore(
             results: result.items,
             cover: 'done',
             coverTitles: result.titles,
-            coverFromCatalog: result.source === 'catalog',
+            fromCatalog: result.source === 'catalog',
           });
           return result;
         } catch (error) {
