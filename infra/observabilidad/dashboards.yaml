@@ -1,0 +1,10 @@
+# Carga en Grafana los paneles de esta carpeta (infra/observabilidad). El fichero manda:
+# para cambiar un panel, edítalo en Grafana, exporta su JSON y guárdalo aquí.
+apiVersion: 1
+
+providers:
+  - name: Gestocolecciones
+    type: file
+    options:
+      path: /otel-lgtm/gestocolecciones
+      foldersFromFilesStructure: false

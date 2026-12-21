@@ -1,6 +1,6 @@
 # 013. OpenTelemetry: trazas HTTP, PostgreSQL y Redis enlazadas con los logs
 
-- Estado: Aceptada
+- Estado: Aceptada; ampliada por el [ADR 078](078-observabilidad-con-otlp-y-grafana.md) (métricas y logs por OTLP)
 - Fecha: 2026-12-14
 
 ## Contexto

@@ -68,8 +68,15 @@ x-api-environment: &api-environment
   S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-false}
   S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
   S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+  # Observabilidad (opcional, ADR 078): a dónde manda la API métricas, trazas y logs. Con el
+  # Grafana de este compose (perfil `observabilidad`): http://observabilidad:4318.
   OTEL_SDK_DISABLED: ${OTEL_SDK_DISABLED:-true}
   OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+  OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
+  # Con `none` esa señal no se envía.
+  OTEL_TRACES_EXPORTER: ${OTEL_TRACES_EXPORTER:-otlp}
+  OTEL_METRICS_EXPORTER: ${OTEL_METRICS_EXPORTER:-otlp}
+  OTEL_LOGS_EXPORTER: ${OTEL_LOGS_EXPORTER:-otlp}
 
 # Endurecimiento común (ADR 068): sin escalada de privilegios dentro del contenedor.
 x-hardening: &hardening
@@ -202,6 +209,42 @@ services:
         condition: service_healthy
     restart: 'no'
 
+  # Observabilidad (ADR 078): Grafana con métricas (Prometheus), trazas (Tempo) y logs (Loki) en
+  # un solo contenedor. Opcional: solo arranca con el perfil `observabilidad`. Grafana escucha
+  # solo en el propio servidor (túnel SSH o un proxy con TLS) y siempre pide contraseña; el
+  # puerto por el que recibe los datos no se publica.
+  observabilidad:
+    image: ${OBSERVABILITY_IMAGE:-grafana/otel-lgtm:0.44.0}
+    profiles: [observabilidad]
+    restart: unless-stopped
+    <<: *hardening
+    cap_drop: [ALL]
+    mem_limit: ${OBSERVABILITY_MEMORY:-1536m}
+    # Sin contraseña, Grafana quedaría con admin/admin: mejor no arrancar.
+    command:
+      - bash
+      - -c
+      - >-
+        if [ -z "$$GF_SECURITY_ADMIN_PASSWORD" ]; then
+        echo "Define GRAFANA_ADMIN_PASSWORD en deploy/.env" >&2; exit 1; fi;
+        exec /otel-lgtm/run-all.sh
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /otel-lgtm/gestocolecciones/gestocolecciones.json
+      # Los datos se borran solos pasado este tiempo, en horas (360 = 15 días).
+      PROMETHEUS_EXTRA_ARGS: --storage.tsdb.retention.time=${OBSERVABILITY_RETENTION_HOURS:-360}h
+      LOKI_EXTRA_ARGS: -store.retention=${OBSERVABILITY_RETENTION_HOURS:-360}h -compactor.retention-enabled=true -compactor.delete-request-store=filesystem
+      TEMPO_EXTRA_ARGS: -backend-worker.compaction.block-retention=${OBSERVABILITY_RETENTION_HOURS:-360}h -backend-scheduler.provider.work.compaction.block-retention=${OBSERVABILITY_RETENTION_HOURS:-360}h
+    ports:
+      - '127.0.0.1:${GRAFANA_PORT:-3001}:3000'
+    volumes:
+      - observability-data:/data
+      - ../infra/observabilidad:/otel-lgtm/gestocolecciones:ro
+      - ../infra/observabilidad/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/gestocolecciones.yaml:ro
+
   web:
     image: ${WEB_IMAGE:-gestocolecciones-web:latest}
     build:
@@ -227,3 +270,4 @@ volumes:
   redis-data:
   media-data:
   whisper-models:
+  observability-data:

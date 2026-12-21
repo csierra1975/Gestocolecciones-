@@ -71,3 +71,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [073](073-etiquetas-de-igdb-para-desambiguar.md)                         | Etiquetas de IGDB para distinguir juegos con el mismo nombre                            | Aceptada  |
 | [074](074-acuerdos-de-compraventa-e-intercambio-con-reserva-de-items.md) | Acuerdos de compraventa e intercambio, con reserva de ítems                             | Aceptada  |
 | [075](075-conversion-de-moneda-con-tipos-del-bce.md)                     | Conversión de moneda en las estadísticas con los tipos del BCE                          | Aceptada  |
+| [078](078-observabilidad-con-otlp-y-grafana.md)                          | Métricas, trazas y logs por OTLP, con Grafana opcional en un contenedor                 | Aceptada  |

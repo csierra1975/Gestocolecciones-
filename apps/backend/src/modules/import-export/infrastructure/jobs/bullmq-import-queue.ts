@@ -1,5 +1,6 @@
 import { Logger, type OnApplicationBootstrap, type OnApplicationShutdown } from '@nestjs/common';
 import { Queue, Worker, type Job } from 'bullmq';
+import { runJob } from '../../../../shared-kernel/infrastructure/telemetry/telemetry.js';
 import type { ExportQueue } from '../../application/ports/export-queue.js';
 import type { ImportQueue } from '../../application/ports/import-queue.js';
 
@@ -87,6 +88,6 @@ export class BullMqImportQueue
 
   private process(job: Job<{ id: string }>): Promise<void> {
     const name = job.name as ImportJobName;
-    return this.handlers[name](job.data.id);
+    return runJob(`import-export-${name}`, () => this.handlers[name](job.data.id));
   }
 }

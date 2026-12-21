@@ -1,5 +1,6 @@
 import { Logger, type OnApplicationBootstrap, type OnApplicationShutdown } from '@nestjs/common';
 import { Queue, Worker } from 'bullmq';
+import { runJob } from '../../../../shared-kernel/infrastructure/telemetry/telemetry.js';
 import type { RefreshSummary } from '../../application/refresh-catalog-entries.use-case.js';
 
 export const CATALOG_REFRESH_QUEUE = 'metadata-catalog-refresh';
@@ -54,7 +55,7 @@ export class CatalogRefreshScheduler implements OnApplicationBootstrap, OnApplic
   }
 
   private async run(): Promise<RefreshSummary> {
-    const summary = await this.refresh.execute();
+    const summary = await runJob('catalog-refresh', () => this.refresh.execute());
     this.logger.log(
       `Refresco de fichas: ${summary.refreshed} actualizadas, ${summary.missing} sin datos, ` +
         `${summary.skipped} sin proveedor y ${summary.deferred} aplazadas (proveedor sin respuesta)`,

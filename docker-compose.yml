@@ -81,8 +81,31 @@ services:
       timeout: 5s
       retries: 30
 
+  # Observabilidad (ADR 078): Grafana con métricas, trazas y logs en un solo contenedor. Opcional:
+  #   npm run infra:observabilidad     # o: docker compose --profile observabilidad up -d
+  #   npm run dev:backend:otel         # con OTEL_EXPORTER_OTLP_ENDPOINT en apps/backend/.env
+  # Grafana, sin contraseña, en http://localhost:3001 (el 3000 es de la API).
+  observabilidad:
+    image: grafana/otel-lgtm:0.44.0
+    profiles: [observabilidad]
+    restart: unless-stopped
+    environment:
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /otel-lgtm/gestocolecciones/gestocolecciones.json
+      # Los datos se borran solos a los 7 días.
+      PROMETHEUS_EXTRA_ARGS: --storage.tsdb.retention.time=7d
+      LOKI_EXTRA_ARGS: -store.retention=7d -compactor.retention-enabled=true -compactor.delete-request-store=filesystem
+      TEMPO_EXTRA_ARGS: -backend-worker.compaction.block-retention=168h -backend-scheduler.provider.work.compaction.block-retention=168h
+    ports:
+      - '127.0.0.1:3001:3000'
+      - '127.0.0.1:4318:4318'
+    volumes:
+      - observability-data:/data
+      - ./infra/observabilidad:/otel-lgtm/gestocolecciones:ro
+      - ./infra/observabilidad/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/gestocolecciones.yaml:ro
+
 volumes:
   postgres-data:
   minio-data:
   redis-data:
   whisper-models:
+  observability-data:

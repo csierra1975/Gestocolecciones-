@@ -1,5 +1,6 @@
 import { Logger, type OnApplicationBootstrap, type OnApplicationShutdown } from '@nestjs/common';
 import { Queue, Worker } from 'bullmq';
+import { runJob } from '../../../../shared-kernel/infrastructure/telemetry/telemetry.js';
 import type { PurgeSummary } from '../../application/purge-orphan-photos.use-case.js';
 
 export const PHOTO_PURGE_QUEUE = 'media-photo-purge';
@@ -48,7 +49,7 @@ export class PhotoPurgeScheduler implements OnApplicationBootstrap, OnApplicatio
   }
 
   private async run(): Promise<PurgeSummary> {
-    const summary = await this.purge.execute();
+    const summary = await runJob('photo-purge', () => this.purge.execute());
     if (summary.purged > 0 || summary.failed > 0) {
       this.logger.log(
         `Purga de fotos: ${String(summary.purged)} borradas y ${String(summary.failed)} pendientes`,

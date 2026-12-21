@@ -2,6 +2,7 @@ import { Inject, Logger, Module, type OnModuleDestroy, type OnModuleInit } from 
 import { APP_CONFIG, type AppConfig } from '../../config/env.schema.js';
 import { DRIZZLE, type Database } from '../../infrastructure/database/database.module.js';
 import { CLOCK, type Clock } from '../../shared-kernel/application/ports/clock.js';
+import { runJob } from '../../shared-kernel/infrastructure/telemetry/telemetry.js';
 import { BoardModule, ListClosedSalePrices } from '../board/index.js';
 import {
   CollectionsModule,
@@ -121,7 +122,7 @@ export class ValuationModule implements OnModuleInit, OnModuleDestroy {
     if (this.running) return;
     this.running = true;
     try {
-      const saved = await this.snapshots.execute();
+      const saved = await runJob('market-snapshots', () => this.snapshots.execute());
       logger.log(`Instantánea del valor de mercado: ${String(saved)} estimaciones`);
     } catch (error) {
       logger.error({ err: error }, 'Fallo al tomar la instantánea del valor de mercado');

@@ -54,7 +54,7 @@ Todo se configura con variables de entorno; no hay ficheros de configuración po
 | `TRUST_PROXY`                                                                                     | Sí                                                                       | Proxies delante de la API: `1` si solo está el nginx de la web, `2` con un proxy TLS o balanceador más (ADR 067)                                                                                                                                                                          |
 | `PORT`, `HOST`                                                                                    | No                                                                       | 3000 y 0.0.0.0                                                                                                                                                                                                                                                                            |
 | `LOG_LEVEL`                                                                                       | No                                                                       | `info`; los logs salen en JSON por la salida estándar                                                                                                                                                                                                                                     |
-| `OTEL_SDK_DISABLED`, `OTEL_EXPORTER_OTLP_ENDPOINT`                                                | No                                                                       | Trazas OpenTelemetry hacia cualquier colector OTLP                                                                                                                                                                                                                                        |
+| `OTEL_SDK_DISABLED`, `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_HEADERS`                  | No                                                                       | Métricas, trazas y logs con OpenTelemetry hacia cualquier colector OTLP (ver «Observabilidad»)                                                                                                                                                                                            |
 | `API_UPSTREAM` (imagen web)                                                                       | Sí, en la imagen web                                                     | URL interna de la API, por ejemplo `http://api:3000`                                                                                                                                                                                                                                      |
 
 Los secretos (`DATABASE_URL`, `REDIS_URL`, `SMTP_URL`, `JWT_PRIVATE_KEY`, `MFA_ENCRYPTION_KEY`, `MEDIA_SIGNING_SECRET`, `S3_SECRET_ACCESS_KEY`) se guardan en el gestor de secretos de cada plataforma (AWS Secrets Manager, Azure Key Vault, secretos de Docker o un `.env` con permisos `600` en un servidor propio) y llegan a la API como variables de entorno.
@@ -89,6 +89,34 @@ Guarda `jwt.pem` solo en el gestor de secretos y bórralo del disco. Si cambias 
 
 Las dos imágenes traen su `HEALTHCHECK`. La API cierra de forma ordenada al recibir `SIGTERM`.
 
+## Observabilidad
+
+La API puede enviar **métricas, trazas y logs** con OpenTelemetry (OTLP por HTTP). Viene apagado y nada más depende de ello: si el colector se cae, la API sigue funcionando y solo se pierden esos datos. Qué se mide y cómo añadir métricas propias está en [observabilidad.md](observabilidad.md).
+
+### Con el Grafana incluido
+
+El compose de `deploy/` trae el perfil `observabilidad`: un solo contenedor ([grafana/otel-lgtm](https://github.com/grafana/docker-otel-lgtm)) con Grafana, Prometheus, Tempo y Loki, y un panel de la app ya montado. En `deploy/.env`:
+
+```sh
+COMPOSE_PROFILES=observabilidad            # con otro perfil: voz,observabilidad
+OTEL_SDK_DISABLED=false
+OTEL_EXPORTER_OTLP_ENDPOINT=http://observabilidad:4318
+GRAFANA_ADMIN_PASSWORD=                    # obligatoria: openssl rand -hex 24
+```
+
+Repite el `up -d`. Grafana escucha solo dentro del servidor, en el puerto 3001. Para abrirlo desde tu ordenador, `ssh -L 3001:127.0.0.1:3001 usuario@servidor` y entra en <http://localhost:3001> con el usuario `admin`. Si prefieres publicarlo, ponlo detrás del proxy con TLS.
+
+- **Memoria**: entre 0,5 y 1 GB en las pruebas; el contenedor tiene un tope de 1,5 GB (`OBSERVABILITY_MEMORY`). La imagen ocupa unos 4 GB en disco.
+- **Datos**: en el volumen `observability-data`, y se borran solos a los 15 días (`OBSERVABILITY_RETENTION_HOURS`, en horas). No hace falta copia de seguridad.
+- **Contraseña**: `GRAFANA_ADMIN_PASSWORD` solo se aplica la primera vez. Después se cambia desde Grafana.
+- **Límite**: Grafana Labs ofrece esta imagen para desarrollo, demostraciones y pruebas, no como producto de producción. Para un servidor pequeño basta, porque perderla no afecta a la app. Si crece, cambia solo el destino, como se explica abajo.
+- **Privacidad**: los logs llevan la IP y el navegador de cada petición, igual que los de la salida estándar. Las cabeceras de autenticación, las cookies y las contraseñas llegan censuradas.
+- **Qué no incluye**: los logs de nginx, PostgreSQL y Redis siguen en `docker compose logs`.
+
+### Con otro destino
+
+Cualquier servicio que admita OTLP vale (Grafana Cloud, Azure Monitor o AWS a través de un OpenTelemetry Collector, un colector propio...). No actives el perfil: pon la URL en `OTEL_EXPORTER_OTLP_ENDPOINT` y, si pide clave, `OTEL_EXPORTER_OTLP_HEADERS`. Para no enviar alguna señal: `OTEL_TRACES_EXPORTER`, `OTEL_METRICS_EXPORTER` u `OTEL_LOGS_EXPORTER` a `none`.
+
 ## Opción 1: un servidor con Docker Compose
 
 Válido para un servidor físico, un VPS o una máquina virtual de cualquier nube.
@@ -104,6 +132,8 @@ El compose levanta PostgreSQL, Redis, el paso de migraciones, la API y la web en
 Para actualizar: `git pull` (o cambia `API_IMAGE` y `WEB_IMAGE` a la versión nueva) y repite el `up -d --build`; el paso `migrate` corre antes de que arranque la API nueva.
 
 **Alta por voz (opcional, ADR 072).** Para que la app entienda los juegos dictados, activa el Whisper propio: en `deploy/.env` pon `COMPOSE_PROFILES=voz` y `SPEECH_API_URL=http://whisper:8000/v1` (y, si quieres otro modelo, `WHISPER_MODEL`), y repite el `up -d`. El perfil arranca el contenedor `whisper` (speaches en CPU, sin puertos publicados) y el paso `whisper-model`, que descarga el modelo al volumen `whisper-models` la primera vez (unos minutos y unos 500 MB con `Systran/faster-whisper-small`). Cuenta con 1-2 GB de RAM más para él. Sin el perfil, el resto funciona igual y el botón de dictar avisa de que no está disponible.
+
+**Observabilidad (opcional, ADR 078).** El perfil `observabilidad` arranca un Grafana con las métricas, las trazas y los logs de la API. Se explica en [Observabilidad](#observabilidad).
 
 `deploy/smoke-test.sh` hace todo esto con secretos de usar y tirar y comprueba que web, API, PostgreSQL, Redis y SMTP funcionan. Lo ejecuta la CI en cada PR.
 

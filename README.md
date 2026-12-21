@@ -60,6 +60,7 @@ npm install
 npm run infra:up                           # PostgreSQL 17, Redis y MinIO
 cp apps/backend/.env.example apps/backend/.env
 npm run dev:backend                        # http://localhost:3000/api/v1/health
+npm run infra:observabilidad                # opcional: Grafana con métricas, trazas y logs (docs/observabilidad.md)
 npm run dev:frontend                       # http://localhost:4200
 ```
 

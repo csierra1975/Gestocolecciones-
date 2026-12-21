@@ -10,6 +10,7 @@ import {
   ID_GENERATOR,
   type IdGenerator,
 } from '../../shared-kernel/application/ports/id-generator.js';
+import { runJob } from '../../shared-kernel/infrastructure/telemetry/telemetry.js';
 import { CollectionsModule, FindTradableItem } from '../collections/index.js';
 import { FindProfiles, ProfilesModule } from '../profiles/index.js';
 import {
@@ -109,7 +110,7 @@ export class LoansModule implements OnModuleInit, OnModuleDestroy {
     if (this.running) return;
     this.running = true;
     try {
-      const reminded = await this.remind.execute();
+      const reminded = await runJob('loan-reminders', () => this.remind.execute());
       if (reminded > 0) logger.log(`Préstamos vencidos avisados: ${String(reminded)}`);
     } catch (error) {
       logger.error({ err: error }, 'Fallo al avisar de los préstamos vencidos');

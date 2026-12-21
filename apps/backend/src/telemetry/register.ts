@@ -8,8 +8,14 @@
  * síncrono con `module.registerHooks` si este Node lo admite y, si no, el hook asíncrono.
  * `OTEL_SDK_DISABLED=true` lo desactiva por completo.
  */
+import { existsSync } from 'node:fs';
 import * as nodeModule from 'node:module';
 import { register, supportsSyncHooks } from 'import-in-the-middle/register-hooks.mjs';
+
+// Igual que main.ts: en local las variables OTEL_* pueden venir de .env, que se lee después.
+if (process.env['NODE_ENV'] !== 'production' && existsSync('.env')) {
+  process.loadEnvFile('.env');
+}
 
 if (process.env['OTEL_SDK_DISABLED']?.toLowerCase() !== 'true') {
   const { INSTRUMENTED_MODULES, buildTelemetryOptions } = await import('./telemetry-options.js');
@@ -27,7 +33,7 @@ if (process.env['OTEL_SDK_DISABLED']?.toLowerCase() !== 'true') {
   const { startNodeSdk } = await import('@opentelemetry/sdk-node');
   const sdk = startNodeSdk(buildTelemetryOptions(process.env));
 
-  // Vacía las trazas pendientes al parar; Nest cierra la app con sus propios shutdown hooks.
+  // Vacía la telemetría pendiente al parar; Nest cierra la app con sus propios shutdown hooks.
   const shutdown = (): void => {
     sdk.shutdown().catch(() => undefined);
   };
