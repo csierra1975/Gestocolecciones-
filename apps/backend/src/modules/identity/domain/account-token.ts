@@ -5,6 +5,7 @@ export const ACCOUNT_TOKEN_PURPOSES = [
   'email_verification',
   'password_reset',
   'mfa_challenge',
+  'oauth_login',
 ] as const;
 export type AccountTokenPurpose = (typeof ACCOUNT_TOKEN_PURPOSES)[number];
 
@@ -14,6 +15,8 @@ export const ACCOUNT_TOKEN_TTL_MS: Record<AccountTokenPurpose, number> = {
   password_reset: 30 * 60 * 1000,
   // Entre la contraseña y el segundo factor: lo justo para abrir la app de autenticación.
   mfa_challenge: 5 * 60 * 1000,
+  // De la vuelta del proveedor (login social) a que la web la canjee: solo una redirección.
+  oauth_login: 2 * 60 * 1000,
 };
 
 export interface AccountTokenProps {
@@ -32,8 +35,8 @@ export const invalidTokenError = (): ValidationError =>
   new ValidationError([{ path: 'token', code: 'invalid_token' }], 'invalid_token');
 
 /**
- * Token de un solo uso: verificar el email, restablecer la contraseña o completar el login
- * con el segundo factor.
+ * Token de un solo uso: verificar el email, restablecer la contraseña, completar el login
+ * con el segundo factor o canjear la vuelta del login social.
  */
 export class AccountToken {
   private constructor(private props: AccountTokenProps) {}

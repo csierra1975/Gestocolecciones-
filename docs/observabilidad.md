@@ -1,6 +1,6 @@
 # Observabilidad
 
-Cómo ver qué pasa en la API y cómo añadir métricas y trazas propias. La puesta en marcha en un servidor está en [despliegue.md](despliegue.md#observabilidad) y la decisión, en el [ADR 078](adr/078-observabilidad-con-otlp-y-grafana.md).
+Cómo ver qué pasa en la API y cómo añadir métricas y trazas propias. La puesta en marcha en un servidor está en [despliegue.md](despliegue.md#observabilidad) y la decisión, en el [ADR 079](adr/079-observabilidad-con-otlp-y-grafana.md).
 
 ## Verlo en local
 

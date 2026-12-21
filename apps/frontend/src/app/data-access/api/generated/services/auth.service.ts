@@ -10,8 +10,12 @@ import { BaseService } from '../base-service';
 import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
+import { completeOAuthLogin } from '../fn/auth/complete-o-auth-login';
+import { CompleteOAuthLogin$Params } from '../fn/auth/complete-o-auth-login';
 import { completeReset } from '../fn/auth/complete-reset';
 import { CompleteReset$Params } from '../fn/auth/complete-reset';
+import { listOAuthProviders } from '../fn/auth/list-o-auth-providers';
+import { ListOAuthProviders$Params } from '../fn/auth/list-o-auth-providers';
 import { login } from '../fn/auth/login';
 import { Login$Params } from '../fn/auth/login';
 import { loginMfa } from '../fn/auth/login-mfa';
@@ -19,6 +23,10 @@ import { LoginMfa$Params } from '../fn/auth/login-mfa';
 import { LoginResponse } from '../models/login-response';
 import { logout } from '../fn/auth/logout';
 import { Logout$Params } from '../fn/auth/logout';
+import { oauthCallback } from '../fn/auth/oauth-callback';
+import { OauthCallback$Params } from '../fn/auth/oauth-callback';
+import { OAuthProvidersResponse } from '../models/o-auth-providers-response';
+import { OAuthStartResponse } from '../models/o-auth-start-response';
 import { PasskeyCeremony } from '../models/passkey-ceremony';
 import { refreshSession } from '../fn/auth/refresh-session';
 import { RefreshSession$Params } from '../fn/auth/refresh-session';
@@ -29,6 +37,8 @@ import { RequestResetLink$Params } from '../fn/auth/request-reset-link';
 import { resendVerification } from '../fn/auth/resend-verification';
 import { ResendVerification$Params } from '../fn/auth/resend-verification';
 import { SessionResponse } from '../models/session-response';
+import { startOAuthLogin } from '../fn/auth/start-o-auth-login';
+import { StartOAuthLogin$Params } from '../fn/auth/start-o-auth-login';
 import { verifyEmail } from '../fn/auth/verify-email';
 import { VerifyEmail$Params } from '../fn/auth/verify-email';
 import { webAuthnLogin } from '../fn/auth/web-authn-login';
@@ -148,6 +158,163 @@ export class AuthService extends BaseService {
   logout(params?: Logout$Params, context?: HttpContext): Observable<void> {
     const resp = this.logout$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<void>): void => r.body));
+  }
+
+  /** Path part for operation `oauthCallback()` */
+  static readonly OauthCallbackPath = '/auth/oauth/{provider}/callback';
+
+  /**
+   * Vuelta del proveedor: redirige a la web con el resultado en el fragmento.
+   *
+   * Parámetros `state`, `code` y `error` que pone el proveedor.
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `oauthCallback()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  oauthCallback$Response(
+    params: OauthCallback$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<void>> {
+    const obs = oauthCallback(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Vuelta del proveedor: redirige a la web con el resultado en el fragmento.
+   *
+   * Parámetros `state`, `code` y `error` que pone el proveedor.
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `oauthCallback$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  oauthCallback(params: OauthCallback$Params, context?: HttpContext): Observable<void> {
+    const resp = this.oauthCallback$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<void>): void => r.body));
+  }
+
+  /** Path part for operation `startOAuthLogin()` */
+  static readonly StartOAuthLoginPath = '/auth/oauth/{provider}/start';
+
+  /**
+   * Empieza el login (o el alta) con un proveedor externo.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `startOAuthLogin()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  startOAuthLogin$Response(
+    params: StartOAuthLogin$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<OAuthStartResponse>> {
+    const obs = startOAuthLogin(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Empieza el login (o el alta) con un proveedor externo.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `startOAuthLogin$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  startOAuthLogin(
+    params: StartOAuthLogin$Params,
+    context?: HttpContext,
+  ): Observable<OAuthStartResponse> {
+    const resp = this.startOAuthLogin$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<OAuthStartResponse>): OAuthStartResponse => r.body),
+    );
+  }
+
+  /** Path part for operation `completeOAuthLogin()` */
+  static readonly CompleteOAuthLoginPath = '/auth/oauth/complete';
+
+  /**
+   * Canjea el ticket de la vuelta por la sesión o el reto del segundo factor.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `completeOAuthLogin()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  completeOAuthLogin$Response(
+    params: CompleteOAuthLogin$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<LoginResponse>> {
+    const obs = completeOAuthLogin(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Canjea el ticket de la vuelta por la sesión o el reto del segundo factor.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `completeOAuthLogin$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  completeOAuthLogin(
+    params: CompleteOAuthLogin$Params,
+    context?: HttpContext,
+  ): Observable<LoginResponse> {
+    const resp = this.completeOAuthLogin$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<LoginResponse>): LoginResponse => r.body));
+  }
+
+  /** Path part for operation `listOAuthProviders()` */
+  static readonly ListOAuthProvidersPath = '/auth/oauth/providers';
+
+  /**
+   * Proveedores de login social configurados.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listOAuthProviders()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listOAuthProviders$Response(
+    params?: ListOAuthProviders$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<OAuthProvidersResponse>> {
+    const obs = listOAuthProviders(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Proveedores de login social configurados.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listOAuthProviders$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listOAuthProviders(
+    params?: ListOAuthProviders$Params,
+    context?: HttpContext,
+  ): Observable<OAuthProvidersResponse> {
+    const resp = this.listOAuthProviders$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<OAuthProvidersResponse>): OAuthProvidersResponse => r.body),
+    );
   }
 
   /** Path part for operation `webAuthnLoginOptions()` */

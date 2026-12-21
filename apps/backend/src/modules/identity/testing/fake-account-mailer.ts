@@ -1,4 +1,5 @@
 import type { AccountEmailRecipient, AccountMailer } from '../application/ports/account-mailer.js';
+import type { OAuthProviderName } from '../domain/oauth-identity.js';
 
 export interface SentAccountEmail {
   readonly kind:
@@ -8,7 +9,8 @@ export interface SentAccountEmail {
     | 'password_changed'
     | 'two_factor_enabled'
     | 'two_factor_disabled'
-    | 'passkey_added';
+    | 'passkey_added'
+    | 'oauth_linked';
   readonly to: string;
   readonly locale: string;
   readonly token?: string;
@@ -50,6 +52,16 @@ export class FakeAccountMailer implements AccountMailer {
 
   sendPasskeyAdded(to: AccountEmailRecipient): Promise<void> {
     this.sent.push({ kind: 'passkey_added', to: to.email.value, locale: to.locale });
+    return Promise.resolve();
+  }
+
+  sendOAuthLinked(to: AccountEmailRecipient, provider: OAuthProviderName): Promise<void> {
+    this.sent.push({
+      kind: 'oauth_linked',
+      to: to.email.value,
+      locale: to.locale,
+      token: provider,
+    });
     return Promise.resolve();
   }
 

@@ -1,4 +1,4 @@
-# 078. Métricas, trazas y logs por OTLP, con Grafana opcional en un contenedor
+# 079. Métricas, trazas y logs por OTLP, con Grafana opcional en un contenedor
 
 - Estado: Aceptada
 - Fecha: 2026-12-21
@@ -16,7 +16,7 @@ El [ADR 013](013-opentelemetry-trazas.md) dejó las trazas listas para exportars
 5. **Instrumentaciones nuevas**: `fetch` (undici) y el proceso de Node.
    - De las llamadas salientes se guarda la URL sin la consulta, porque la clave de RAWG va en ella.
    - La ruta de Have I Been Pwned tampoco se guarda, porque es parte del hash de la contraseña.
-   - La firma de las URLs de fotos se censura en las trazas.
+   - La firma de las URLs de fotos y el código, el estado y el ticket del login social se censuran en las trazas y en los logs.
 6. **Telemetría propia en `shared-kernel/infrastructure/telemetry`** (`appMeter`, `inSpan`, `runJob`). El bus de eventos cuenta cada evento de dominio, así que toda acción de negocio con evento tiene métrica sin tocar el dominio.
 7. **Solo el backend.** Medir el navegador exige publicar un punto de recogida abierto a Internet, con su límite de peticiones, y decidir sobre el consentimiento. Se deja fuera hasta que haga falta.
 

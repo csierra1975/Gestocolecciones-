@@ -21,6 +21,7 @@ import {
   ATTR_URL_PATH,
   ATTR_URL_QUERY,
 } from '@opentelemetry/semantic-conventions';
+import { REDACTED, SENSITIVE_QUERY_PARAMS } from './sensitive-url.js';
 
 export const DEFAULT_SERVICE_NAME = 'gestocolecciones-api';
 
@@ -38,10 +39,6 @@ export const INSTRUMENTED_MODULES = [
 /** Rutas que no merecen traza: las sondas del orquestador se llaman cada pocos segundos. */
 const UNTRACED_PATHS = ['/api/v1/health'];
 
-/** Parámetros de firma de las URLs de fotos: propios (`signature`) y de S3. */
-const SIGNED_URL_PARAMS = ['signature', 'X-Amz-Signature', 'X-Amz-Credential'];
-
-const REDACTED = '[REDACTED]';
 const HIBP_HOST = 'api.pwnedpasswords.com';
 const DEFAULT_METRIC_INTERVAL_MS = 60_000;
 
@@ -87,7 +84,7 @@ function metricIntervalMs(env: TelemetryEnv): number {
 }
 
 /**
- * Configuración del SDK de OpenTelemetry (ADR 013 y 078): trazas, métricas y logs.
+ * Configuración del SDK de OpenTelemetry (ADR 013 y 079): trazas, métricas y logs.
  *
  * Sin `OTEL_EXPORTER_OTLP_ENDPOINT` no se exporta nada, pero las trazas se siguen creando
  * (con un procesador vacío) para que los logs lleven `trace_id` y se propague `traceparent`.
@@ -122,7 +119,7 @@ export function buildTelemetryOptions(env: TelemetryEnv): StartSdkFromEnvOptions
           UNTRACED_PATHS.some((path) => request.url?.startsWith(path) ?? false),
         // Los propios envíos al colector: no se miden.
         ignoreOutgoingRequestHook: (request) => isCollector(env, request),
-        redactedQueryParamsServer: SIGNED_URL_PARAMS,
+        redactedQueryParamsServer: [...SENSITIVE_QUERY_PARAMS],
       }),
       // `fetch`: las llamadas a IGDB, RAWG, TMDB, BCE...
       new UndiciInstrumentation({

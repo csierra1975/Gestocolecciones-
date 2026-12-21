@@ -13,7 +13,7 @@ export const TELEMETRY_SCOPE = 'gestocolecciones';
 const JOB_DURATION_BUCKETS_SECONDS = [0.01, 0.05, 0.1, 0.5, 1, 5, 10, 30, 60, 300];
 
 /**
- * Medidor para las métricas propias (ADR 078). Pídelo al construir el adaptador, no al cargar
+ * Medidor para las métricas propias (ADR 079). Pídelo al construir el adaptador, no al cargar
  * el módulo: así vale el proveedor registrado en ese momento. Sin OpenTelemetry es un no-op.
  */
 export function appMeter(): Meter {

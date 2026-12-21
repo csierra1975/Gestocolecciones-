@@ -1,13 +1,14 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { PasswordModule } from 'primeng/password';
 import { required, email } from '../../shared/forms/validators';
 import { FieldErrorComponent } from '../../shared/ui/field-error.component';
+import type { OAuthProvider } from '../../data-access/auth/oauth.service';
 import { AuthFlowStore } from './auth-flow.store';
 import { errorKey, fieldErrorKey, safeReturnUrl } from './form-feedback';
 import { AuthCardComponent } from './ui/auth-card.component';
@@ -37,6 +38,11 @@ import { AuthCardComponent } from './ui/auth-card.component';
       gap: 0.75rem;
       margin: 1.25rem 0 1rem;
       color: var(--p-text-muted-color);
+    }
+    .alternatives {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
     }
     .passkey-divider::before,
     .passkey-divider::after {
@@ -159,18 +165,32 @@ import { AuthCardComponent } from './ui/auth-card.component';
           />
         </form>
 
-        @if (passkeysSupported) {
+        @if (passkeysSupported || flow.oauthProviders().length > 0) {
           <div class="passkey-divider" aria-hidden="true">
             <span>{{ 'auth.login.or' | transloco }}</span>
           </div>
-          <p-button
-            icon="pi pi-key"
-            [label]="'auth.login.passkey' | transloco"
-            [outlined]="true"
-            [fluid]="true"
-            [disabled]="flow.pending()"
-            (onClick)="logInWithPasskey()"
-          />
+          <div class="alternatives">
+            @if (passkeysSupported) {
+              <p-button
+                icon="pi pi-key"
+                [label]="'auth.login.passkey' | transloco"
+                [outlined]="true"
+                [fluid]="true"
+                [disabled]="flow.pending()"
+                (onClick)="logInWithPasskey()"
+              />
+            }
+            @for (provider of flow.oauthProviders(); track provider) {
+              <p-button
+                [icon]="'pi pi-' + provider"
+                [label]="'auth.login.oauth.' + provider | transloco"
+                [outlined]="true"
+                [fluid]="true"
+                [disabled]="flow.pending()"
+                (onClick)="logInWithOAuth(provider)"
+              />
+            }
+          </div>
         }
 
         <nav class="form-links" [attr.aria-label]="'auth.links' | transloco">
@@ -199,6 +219,16 @@ export class LoginPage {
   protected readonly useRecoveryCode = signal(false);
   protected readonly passkeysSupported = this.flow.passkeysSupported();
   private readonly codeSubmitted = signal(false);
+  private readonly transloco = inject(TranslocoService);
+
+  constructor() {
+    void this.flow.loadOAuthProviders();
+    // La vuelta del login social trae el reto si la cuenta tiene verificación en dos pasos.
+    const mfaToken: unknown = this.router.currentNavigation()?.extras.state?.['mfaToken'];
+    if (typeof mfaToken === 'string') {
+      this.flow.resumeMfa(mfaToken);
+    }
+  }
 
   protected emailError(): string | null {
     return fieldErrorKey(this.form.controls.email, this.submitted(), undefined);
@@ -245,6 +275,10 @@ export class LoginPage {
     if (await this.flow.logInWithPasskey()) {
       await this.router.navigateByUrl(safeReturnUrl(this.returnUrl()));
     }
+  }
+
+  async logInWithOAuth(provider: OAuthProvider): Promise<void> {
+    await this.flow.logInWithOAuth(provider, this.transloco.getActiveLang() === 'en' ? 'en' : 'es');
   }
 
   protected toggleRecoveryCode(): void {

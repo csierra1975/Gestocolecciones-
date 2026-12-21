@@ -122,6 +122,26 @@ import { CryptoRecoveryCodeGenerator } from './infrastructure/crypto-recovery-co
 import { DrizzleRecoveryCodeRepository } from './infrastructure/persistence/drizzle-recovery-code-repository.js';
 import { DrizzleTotpFactorRepository } from './infrastructure/persistence/drizzle-totp-factor-repository.js';
 import { Rfc6238Totp } from './infrastructure/rfc6238-totp.js';
+import { CompleteOAuthLogin } from './application/complete-oauth-login.use-case.js';
+import { HandleOAuthCallback } from './application/handle-oauth-callback.use-case.js';
+import { ListOAuthIdentities } from './application/list-oauth-identities.use-case.js';
+import { ListOAuthProviders } from './application/list-oauth-providers.use-case.js';
+import { OAuthFlowStarter } from './application/oauth-flow-starter.js';
+import { OAuthProviders } from './application/oauth-providers.js';
+import {
+  OAUTH_IDENTITY_REPOSITORY,
+  type OAuthIdentityRepository,
+} from './application/ports/oauth-identity-repository.js';
+import { OAUTH_PROVIDERS, type OAuthProvider } from './application/ports/oauth-provider.js';
+import { OAUTH_STATE_STORE, type OAuthStateStore } from './application/ports/oauth-state-store.js';
+import { StartOAuthLink } from './application/start-oauth-link.use-case.js';
+import { StartOAuthLogin } from './application/start-oauth-login.use-case.js';
+import { UnlinkOAuthIdentity } from './application/unlink-oauth-identity.use-case.js';
+import { GoogleOAuthProvider } from './infrastructure/google-oauth-provider.js';
+import { DrizzleOAuthIdentityRepository } from './infrastructure/persistence/drizzle-oauth-identity-repository.js';
+import { RedisOAuthStateStore } from './infrastructure/redis-oauth-state-store.js';
+import { OAUTH_APP_URL, OAuthController } from './interface/oauth.controller.js';
+import { OAuthIdentitiesController } from './interface/oauth-identities.controller.js';
 import { AccessTokenGuard, RolesGuard } from './interface/auth.guards.js';
 import { MeController } from './interface/me.controller.js';
 
@@ -134,6 +154,20 @@ function createWebAuthn(config: AppConfig): SimpleWebAuthn {
   const url = new URL(config.APP_URL);
   return new SimpleWebAuthn({ rpName: RP_NAME, rpId: url.hostname, origins: [url.origin] });
 }
+/** Solo se registran los proveedores con credenciales: sin ellas no hay botón ni rutas útiles. */
+function createOAuthProviders(config: AppConfig): OAuthProvider[] {
+  const providers: OAuthProvider[] = [];
+  if (config.GOOGLE_CLIENT_ID && config.GOOGLE_CLIENT_SECRET) {
+    providers.push(
+      new GoogleOAuthProvider({
+        clientId: config.GOOGLE_CLIENT_ID,
+        clientSecret: config.GOOGLE_CLIENT_SECRET,
+      }),
+    );
+  }
+  return providers;
+}
+
 /** Contadores del segundo factor, separados de los de la contraseña. */
 const MFA_THROTTLE = Symbol('MfaThrottle');
 
@@ -166,7 +200,14 @@ async function createAccessTokens(config: AppConfig): Promise<JoseAccessTokens> 
 
 /** Composición del módulo identity: aquí (y solo aquí) se enchufan adaptadores a puertos. */
 @Module({
-  controllers: [AuthController, MeController, TwoFactorController, PasskeysController],
+  controllers: [
+    AuthController,
+    MeController,
+    TwoFactorController,
+    PasskeysController,
+    OAuthController,
+    OAuthIdentitiesController,
+  ],
   providers: [
     // Adaptadores
     {
@@ -211,6 +252,22 @@ async function createAccessTokens(config: AppConfig): Promise<JoseAccessTokens> 
       useFactory: (redis: Redis) => new RedisPasskeyChallengeStore(redis),
     },
     { provide: WEB_AUTHN, inject: [APP_CONFIG], useFactory: createWebAuthn },
+    {
+      provide: OAUTH_IDENTITY_REPOSITORY,
+      inject: [DRIZZLE],
+      useFactory: (db: Database) => new DrizzleOAuthIdentityRepository(db),
+    },
+    {
+      provide: OAUTH_STATE_STORE,
+      inject: [REDIS],
+      useFactory: (redis: Redis) => new RedisOAuthStateStore(redis),
+    },
+    { provide: OAUTH_PROVIDERS, inject: [APP_CONFIG], useFactory: createOAuthProviders },
+    {
+      provide: OAUTH_APP_URL,
+      inject: [APP_CONFIG],
+      useFactory: (config: AppConfig) => config.APP_URL,
+    },
     { provide: SECRET_CIPHER, inject: [APP_CONFIG], useFactory: createSecretCipher },
     { provide: RECOVERY_CODE_GENERATOR, useFactory: () => new CryptoRecoveryCodeGenerator() },
     { provide: PASSWORD_HASHER, useFactory: () => new Argon2PasswordHasher() },
@@ -665,6 +722,121 @@ async function createAccessTokens(config: AppConfig): Promise<JoseAccessTokens> 
         mailer: AccountMailer,
         clock: Clock,
       ) => new ResetPassword(tokens, users, sessions, passwords, hasher, generator, mailer, clock),
+    },
+    {
+      provide: OAuthProviders,
+      inject: [OAUTH_PROVIDERS],
+      useFactory: (providers: OAuthProvider[]) => new OAuthProviders(providers),
+    },
+    {
+      provide: OAuthFlowStarter,
+      inject: [OAuthProviders, OAUTH_STATE_STORE, OPAQUE_TOKEN_GENERATOR, OAUTH_APP_URL],
+      useFactory: (
+        providers: OAuthProviders,
+        states: OAuthStateStore,
+        generator: OpaqueTokenGenerator,
+        appUrl: string,
+      ) => new OAuthFlowStarter(providers, states, generator, appUrl),
+    },
+    {
+      provide: ListOAuthProviders,
+      inject: [OAuthProviders],
+      useFactory: (providers: OAuthProviders) => new ListOAuthProviders(providers),
+    },
+    {
+      provide: StartOAuthLogin,
+      inject: [OAuthFlowStarter],
+      useFactory: (starter: OAuthFlowStarter) => new StartOAuthLogin(starter),
+    },
+    {
+      provide: StartOAuthLink,
+      inject: [
+        USER_REPOSITORY,
+        PasswordConfirmation,
+        TOTP_FACTOR_REPOSITORY,
+        TwoFactorGuard,
+        OAUTH_IDENTITY_REPOSITORY,
+        OAuthFlowStarter,
+      ],
+      useFactory: (
+        users: UserRepository,
+        password: PasswordConfirmation,
+        factors: TotpFactorRepository,
+        twoFactor: TwoFactorGuard,
+        identities: OAuthIdentityRepository,
+        starter: OAuthFlowStarter,
+      ) => new StartOAuthLink(users, password, factors, twoFactor, identities, starter),
+    },
+    {
+      provide: HandleOAuthCallback,
+      inject: [
+        OAuthProviders,
+        OAUTH_STATE_STORE,
+        OAUTH_IDENTITY_REPOSITORY,
+        USER_REPOSITORY,
+        ACCOUNT_TOKEN_REPOSITORY,
+        PASSWORD_HASHER,
+        OPAQUE_TOKEN_GENERATOR,
+        ACCOUNT_MAILER,
+        ID_GENERATOR,
+        CLOCK,
+        OAUTH_APP_URL,
+      ],
+      useFactory: (
+        providers: OAuthProviders,
+        states: OAuthStateStore,
+        identities: OAuthIdentityRepository,
+        users: UserRepository,
+        tokens: AccountTokenRepository,
+        hasher: PasswordHasher,
+        generator: OpaqueTokenGenerator,
+        mailer: AccountMailer,
+        ids: IdGenerator,
+        clock: Clock,
+        appUrl: string,
+      ) =>
+        new HandleOAuthCallback(
+          providers,
+          states,
+          identities,
+          users,
+          tokens,
+          hasher,
+          generator,
+          mailer,
+          ids,
+          clock,
+          appUrl,
+        ),
+    },
+    {
+      provide: CompleteOAuthLogin,
+      inject: [
+        ACCOUNT_TOKEN_REPOSITORY,
+        USER_REPOSITORY,
+        OPAQUE_TOKEN_GENERATOR,
+        MfaChallengeIssuer,
+        SessionIssuer,
+        CLOCK,
+      ],
+      useFactory: (
+        tokens: AccountTokenRepository,
+        users: UserRepository,
+        generator: OpaqueTokenGenerator,
+        mfa: MfaChallengeIssuer,
+        sessions: SessionIssuer,
+        clock: Clock,
+      ) => new CompleteOAuthLogin(tokens, users, generator, mfa, sessions, clock),
+    },
+    {
+      provide: ListOAuthIdentities,
+      inject: [OAUTH_IDENTITY_REPOSITORY],
+      useFactory: (identities: OAuthIdentityRepository) => new ListOAuthIdentities(identities),
+    },
+    {
+      provide: UnlinkOAuthIdentity,
+      inject: [OAUTH_IDENTITY_REPOSITORY],
+      useFactory: (identities: OAuthIdentityRepository) => new UnlinkOAuthIdentity(identities),
     },
     {
       provide: FindAccountContact,

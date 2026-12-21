@@ -26,12 +26,19 @@ import { FakeOpaqueTokenGenerator } from './fake-opaque-token-generator.js';
 import { FakePasswordHasher } from './fake-password-hasher.js';
 import { InMemoryAccountTokenRepository } from './in-memory-account-token-repository.js';
 import { InMemoryUserRepository } from './in-memory-user-repository.js';
+import { OAuthFlowStarter } from '../application/oauth-flow-starter.js';
+import { OAuthProviders } from '../application/oauth-providers.js';
+import { FakeOAuthProvider } from './fake-oauth-provider.js';
+import { InMemoryOAuthIdentityRepository } from './in-memory-oauth-identity-repository.js';
+import { InMemoryOAuthStateStore } from './in-memory-oauth-state-store.js';
 
 export const WEB_AUTHN_TEST_SETTINGS = {
   rpName: 'Gestocolecciones',
   rpId: 'colecciones.example.com',
   origins: ['https://colecciones.example.com'],
 };
+
+export const OAUTH_TEST_APP_URL = 'https://colecciones.example.com';
 
 export const REFRESH_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -85,6 +92,16 @@ export function identityFixture() {
   const passkeyChallenges = new InMemoryPasskeyChallengeStore(clock);
   // WebAuthn real (librería sin red ni estado) con un autenticador por software en los tests.
   const webAuthn = new SimpleWebAuthn(WEB_AUTHN_TEST_SETTINGS);
+  const oauthIdentities = new InMemoryOAuthIdentityRepository();
+  const oauthStates = new InMemoryOAuthStateStore(clock);
+  const google = new FakeOAuthProvider();
+  const oauthProviders = new OAuthProviders([google]);
+  const oauthStarter = new OAuthFlowStarter(
+    oauthProviders,
+    oauthStates,
+    generator,
+    OAUTH_TEST_APP_URL,
+  );
   return {
     clock,
     ids,
@@ -114,6 +131,11 @@ export function identityFixture() {
     passkeys,
     passkeyChallenges,
     webAuthn,
+    oauthIdentities,
+    oauthStates,
+    google,
+    oauthProviders,
+    oauthStarter,
   };
 }
 

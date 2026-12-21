@@ -3,7 +3,11 @@ import type {
   AccountEmailRecipient,
   AccountMailer,
 } from '../../application/ports/account-mailer.js';
+import type { OAuthProviderName } from '../../domain/oauth-identity.js';
 import { ACCOUNT_EMAIL_TEMPLATES } from './account-email-templates.js';
+
+/** Nombre comercial de cada proveedor en los emails. */
+const OAUTH_PROVIDER_LABELS: Record<OAuthProviderName, string> = { google: 'Google' };
 
 /** Rutas del frontend a las que apuntan los enlaces de los emails. */
 export const ACCOUNT_LINKS = {
@@ -70,6 +74,14 @@ export class TemplatedAccountMailer implements AccountMailer {
 
   async sendPasskeyAdded(to: AccountEmailRecipient): Promise<void> {
     const content = ACCOUNT_EMAIL_TEMPLATES[to.locale].passkeyAdded(
+      this.link(ACCOUNT_LINKS.security),
+    );
+    await this.sender.send({ to: to.email.value, ...content });
+  }
+
+  async sendOAuthLinked(to: AccountEmailRecipient, provider: OAuthProviderName): Promise<void> {
+    const content = ACCOUNT_EMAIL_TEMPLATES[to.locale].oauthLinked(
+      OAUTH_PROVIDER_LABELS[provider],
       this.link(ACCOUNT_LINKS.security),
     );
     await this.sender.send({ to: to.email.value, ...content });

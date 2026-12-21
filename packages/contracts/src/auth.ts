@@ -197,3 +197,48 @@ export type Passkey = z.infer<typeof passkeySchema>;
 /** GET /me/passkeys. */
 export const passkeyListSchema = z.object({ items: z.array(passkeySchema) });
 export type PasskeyList = z.infer<typeof passkeyListSchema>;
+
+/** Proveedores de login social (ADR 078). */
+export const oauthProviderSchema = z.enum(['google']);
+export type OAuthProvider = z.infer<typeof oauthProviderSchema>;
+
+/** GET /auth/oauth/providers: los configurados en este despliegue. */
+export const oauthProvidersResponseSchema = z.object({ providers: z.array(oauthProviderSchema) });
+export type OAuthProvidersResponse = z.infer<typeof oauthProvidersResponseSchema>;
+
+/** POST /auth/oauth/{provider}/start: el idioma es el de la cuenta si se crea. */
+export const oauthStartRequestSchema = z.strictObject({ locale: localeSchema.default('es') });
+export type OAuthStartRequest = z.input<typeof oauthStartRequestSchema>;
+
+/** POST /me/oauth/{provider}/link: la contraseña y, con 2FA activa, también un código. */
+export const oauthLinkRequestSchema = z.strictObject({
+  password,
+  code: secondFactorCode.optional(),
+});
+export type OAuthLinkRequest = z.infer<typeof oauthLinkRequestSchema>;
+
+/** Respuesta de los inicios de login o vinculación: el navegador va a esa URL. */
+export const oauthStartResponseSchema = z.object({ authorizationUrl: z.url() });
+export type OAuthStartResponse = z.infer<typeof oauthStartResponseSchema>;
+
+/** POST /auth/oauth/complete: canjea el ticket de la vuelta por la sesión (o el reto 2FA). */
+export const oauthCompleteRequestSchema = z.strictObject({ ticket: token });
+export type OAuthCompleteRequest = z.infer<typeof oauthCompleteRequestSchema>;
+
+export const oauthIdentitySchema = z.object({
+  provider: oauthProviderSchema,
+  email: z.string().nullable(),
+  linkedAt: z.iso.datetime(),
+});
+export type OAuthIdentity = z.infer<typeof oauthIdentitySchema>;
+
+/** GET /me/oauth. */
+export const oauthIdentityListSchema = z.object({ items: z.array(oauthIdentitySchema) });
+export type OAuthIdentityList = z.infer<typeof oauthIdentityListSchema>;
+
+/**
+ * Página de la web a la que vuelve la API tras el proveedor. El resultado va en el fragmento
+ * (no llega a ningún servidor ni a los logs): `ticket=…`, `linked=google` o
+ * `error=<código>&intent=login|link`.
+ */
+export const OAUTH_RESULT_PATH = '/auth/oauth';
