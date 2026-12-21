@@ -13,6 +13,7 @@ interface Templates {
   twoFactorEnabled(securityLink: string): AccountEmailContent;
   twoFactorDisabled(securityLink: string): AccountEmailContent;
   passkeyAdded(securityLink: string): AccountEmailContent;
+  oauthLinked(provider: string, securityLink: string): AccountEmailContent;
 }
 
 /** Plantillas de los emails de cuenta por idioma (texto plano, sin HTML que sanear). */
@@ -91,6 +92,16 @@ export const ACCOUNT_EMAIL_TEMPLATES: Record<Locale, Templates> = {
         `Si no has sido tú, bórrala y cambia tu contraseña en ${securityLink}.`,
       ].join('\n'),
     }),
+    oauthLinked: (provider, securityLink) => ({
+      subject: `Has vinculado ${provider} a tu cuenta`,
+      text: [
+        'Hola:',
+        '',
+        `Se ha vinculado una cuenta de ${provider} a tu cuenta de Gestocolecciones: con ella se puede entrar sin contraseña.`,
+        '',
+        `Si no has sido tú, desvincúlala y cambia tu contraseña en ${securityLink}.`,
+      ].join('\n'),
+    }),
   },
   en: {
     emailVerification: (link) => ({
@@ -164,6 +175,16 @@ export const ACCOUNT_EMAIL_TEMPLATES: Record<Locale, Templates> = {
         'A passkey was added to your Gestocolecciones account: it can be used to sign in without a password.',
         '',
         `If it wasn't you, delete it and change your password at ${securityLink}.`,
+      ].join('\n'),
+    }),
+    oauthLinked: (provider, securityLink) => ({
+      subject: `${provider} was linked to your account`,
+      text: [
+        'Hi,',
+        '',
+        `A ${provider} account was linked to your Gestocolecciones account: it can be used to sign in without a password.`,
+        '',
+        `If it wasn't you, unlink it and change your password at ${securityLink}.`,
       ].join('\n'),
     }),
   },

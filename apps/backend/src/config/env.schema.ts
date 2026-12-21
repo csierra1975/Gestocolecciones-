@@ -107,6 +107,9 @@ export const envSchema = z
         })
         .optional(),
     ),
+    // Cliente OAuth de Google para entrar con Google (ADR 075). Sin ellas no hay login social.
+    GOOGLE_CLIENT_ID: optionalSecret,
+    GOOGLE_CLIENT_SECRET: optionalSecret,
     // Credenciales de una aplicación de Twitch para IGDB (ADR 028). Sin ellas, el alta
     // asistida queda desactivada y la app sigue con el alta manual.
     IGDB_CLIENT_ID: optionalSecret,
@@ -215,6 +218,10 @@ export const envSchema = z
     path: ['MFA_ENCRYPTION_KEY'],
     error: 'Obligatoria en producción',
   })
+  .refine(
+    (env) => (env.GOOGLE_CLIENT_ID === undefined) === (env.GOOGLE_CLIENT_SECRET === undefined),
+    { path: ['GOOGLE_CLIENT_ID'], error: 'GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET van juntas' },
+  )
   .refine((env) => (env.IGDB_CLIENT_ID === undefined) === (env.IGDB_CLIENT_SECRET === undefined), {
     path: ['IGDB_CLIENT_ID'],
     error: 'IGDB_CLIENT_ID e IGDB_CLIENT_SECRET van juntas',

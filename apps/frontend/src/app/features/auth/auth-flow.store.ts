@@ -4,12 +4,14 @@ import { defer, firstValueFrom, tap, type Observable } from 'rxjs';
 import { ApiError } from '../../core/http/api-error';
 import type { ForgotPasswordRequest } from '../../data-access/api/generated/models/forgot-password-request';
 import type { LoginRequest } from '../../data-access/api/generated/models/login-request';
+import type { LoginResponse } from '../../data-access/api/generated/models/login-response';
 import type { RegisterRequest } from '../../data-access/api/generated/models/register-request';
 import type { ResendVerificationRequest } from '../../data-access/api/generated/models/resend-verification-request';
 import type { ResetPasswordRequest } from '../../data-access/api/generated/models/reset-password-request';
 import type { VerifyEmailRequest } from '../../data-access/api/generated/models/verify-email-request';
 import { AuthService } from '../../data-access/api/generated/services/auth.service';
 import { AuthSessionService, isMfaChallenge } from '../../data-access/auth/auth-session.service';
+import { OAuthService, type OAuthProvider } from '../../data-access/auth/oauth.service';
 import { PasskeysService } from '../../data-access/auth/passkeys.service';
 
 export type FlowStatus = 'idle' | 'pending' | 'done' | 'error';
@@ -21,6 +23,8 @@ interface AuthFlowState {
   verificationResent: boolean;
   /** Reto del segundo paso del login, mientras se espera el código (ADR 063). */
   mfaToken: string | null;
+  /** Proveedores de login social configurados (ADR 075); vacío si no hay ninguno. */
+  oauthProviders: OAuthProvider[];
 }
 
 const initialState: AuthFlowState = {
@@ -28,6 +32,7 @@ const initialState: AuthFlowState = {
   error: null,
   verificationResent: false,
   mfaToken: null,
+  oauthProviders: [],
 };
 
 /** Cómo acaba el primer paso del login. */
@@ -54,6 +59,7 @@ export const AuthFlowStore = signalStore(
       api = inject(AuthService),
       session = inject(AuthSessionService),
       passkeys = inject(PasskeysService),
+      oauth = inject(OAuthService),
     ) => {
       async function run(request: () => Observable<unknown>): Promise<boolean> {
         patchState(store, { status: 'pending', error: null, verificationResent: false });
@@ -72,27 +78,48 @@ export const AuthFlowStore = signalStore(
         }
       }
 
+      /** Primer paso que acaba en sesión o en el reto del segundo factor. */
+      async function firstStep(request: () => Observable<LoginResponse>): Promise<LogInOutcome> {
+        patchState(store, { mfaToken: null });
+        const done = await run(() =>
+          request().pipe(
+            tap((response) => {
+              if (isMfaChallenge(response)) {
+                patchState(store, { mfaToken: response.mfaToken });
+              }
+            }),
+          ),
+        );
+        if (!done) {
+          return 'failed';
+        }
+        if (store.mfaToken() !== null) {
+          patchState(store, { status: 'idle' });
+          return 'mfa';
+        }
+        return 'session';
+      }
+
       return {
-        async logIn(body: LoginRequest): Promise<LogInOutcome> {
-          patchState(store, { mfaToken: null });
-          const done = await run(() =>
-            session.logIn(body).pipe(
-              tap((response) => {
-                if (isMfaChallenge(response)) {
-                  patchState(store, { mfaToken: response.mfaToken });
-                }
-              }),
-            ),
-          );
-          if (!done) {
-            return 'failed';
-          }
-          if (store.mfaToken() !== null) {
-            patchState(store, { status: 'idle' });
-            return 'mfa';
-          }
-          return 'session';
+        logIn: (body: LoginRequest): Promise<LogInOutcome> => firstStep(() => session.logIn(body)),
+        /** Canjea el ticket de la vuelta del login social (ADR 075). */
+        completeOAuth: (ticket: string): Promise<LogInOutcome> =>
+          firstStep(() => session.completeOAuth(ticket)),
+        /** Retoma el segundo paso con un reto que trae otra pantalla (la vuelta del social). */
+        resumeMfa(mfaToken: string): void {
+          patchState(store, { mfaToken, status: 'idle', error: null });
         },
+        async loadOAuthProviders(): Promise<void> {
+          try {
+            patchState(store, { oauthProviders: await oauth.providers() });
+          } catch {
+            // Sin la lista no se enseñan los botones; el login normal sigue.
+            patchState(store, { oauthProviders: [] });
+          }
+        },
+        /** Sale de la app hacia el proveedor; solo vuelve aquí si no se pudo empezar. */
+        logInWithOAuth: (provider: OAuthProvider, locale: 'es' | 'en') =>
+          run(() => defer(() => oauth.startLogin(provider, locale))),
         /** Entra con una passkey: el navegador pregunta cuál, sin escribir el email (ADR 064). */
         logInWithPasskey: () => run(() => defer(() => passkeys.logIn())),
         /** El navegador sabe usar passkeys (WebAuthn). */
@@ -123,7 +150,7 @@ export const AuthFlowStore = signalStore(
           }
         },
         reset(): void {
-          patchState(store, initialState);
+          patchState(store, { ...initialState, oauthProviders: store.oauthProviders() });
         },
       };
     },

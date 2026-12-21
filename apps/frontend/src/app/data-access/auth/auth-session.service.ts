@@ -34,6 +34,17 @@ export class AuthSessionService implements SessionRefresher {
     );
   }
 
+  /** Canjea el ticket de la vuelta del login social; con 2FA activa devuelve el reto. */
+  completeOAuth(ticket: string): Observable<LoginResponse> {
+    return this.api.completeOAuthLogin({ body: { ticket } }).pipe(
+      tap((response) => {
+        if (!isMfaChallenge(response)) {
+          this.session.start(response);
+        }
+      }),
+    );
+  }
+
   completeMfa(body: MfaLoginRequest): Observable<SessionResponse> {
     return this.api.loginMfa({ body }).pipe(tap((response) => this.session.start(response)));
   }

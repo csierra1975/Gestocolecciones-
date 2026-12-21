@@ -4,6 +4,11 @@ import {
   loginRequestSchema,
   loginResponseSchema,
   mfaLoginRequestSchema,
+  oauthCompleteRequestSchema,
+  oauthIdentityListSchema,
+  oauthProvidersResponseSchema,
+  oauthStartRequestSchema,
+  oauthStartResponseSchema,
   passkeyCeremonySchema,
   passkeyListSchema,
   passkeyLoginFinishSchema,
@@ -23,6 +28,7 @@ import {
   XSRF_COOKIE,
 } from '@gestocolecciones/contracts';
 import type { ApiOperation } from '../../../openapi/api-operation.js';
+import { OAUTH_BINDING_COOKIE } from './oauth-cookies.js';
 import { REFRESH_COOKIE } from './session-cookies.js';
 
 const session = { name: 'SessionResponse', schema: sessionResponseSchema };
@@ -30,6 +36,11 @@ const sessionCookies = [REFRESH_COOKIE, XSRF_COOKIE];
 const PASSKEY_CEREMONY = {
   description: 'Reto y opciones para el navegador',
   body: { name: 'PasskeyCeremony', schema: passkeyCeremonySchema },
+};
+const OAUTH_START = {
+  description: 'URL del proveedor a la que va el navegador',
+  body: { name: 'OAuthStartResponse', schema: oauthStartResponseSchema },
+  setsCookies: [OAUTH_BINDING_COOKIE],
 };
 const CODE_BODY = { name: 'TwoFactorCodeRequest', schema: twoFactorCodeRequestSchema };
 const RECOVERY_CODES = {
@@ -290,6 +301,94 @@ export const IDENTITY_OPERATIONS: readonly ApiOperation[] = [
     summary: 'Borra una passkey propia',
     auth: 'bearer',
     responses: { 204: { description: 'Passkey borrada' } },
+    errors: [401, 404, 429],
+  },
+  {
+    method: 'get',
+    path: '/auth/oauth/providers',
+    operationId: 'listOAuthProviders',
+    tag: 'Auth',
+    summary: 'Proveedores de login social configurados',
+    auth: 'none',
+    responses: {
+      200: {
+        description: 'Proveedores',
+        body: { name: 'OAuthProvidersResponse', schema: oauthProvidersResponseSchema },
+      },
+    },
+  },
+  {
+    method: 'post',
+    path: '/auth/oauth/{provider}/start',
+    operationId: 'startOAuthLogin',
+    tag: 'Auth',
+    summary: 'Empieza el login (o el alta) con un proveedor externo',
+    auth: 'none',
+    requestBody: { name: 'OAuthStartRequest', schema: oauthStartRequestSchema },
+    responses: { 200: OAUTH_START },
+    errors: [400, 404, 429],
+  },
+  {
+    method: 'get',
+    path: '/auth/oauth/{provider}/callback',
+    operationId: 'oauthCallback',
+    tag: 'Auth',
+    summary: 'Vuelta del proveedor: redirige a la web con el resultado en el fragmento',
+    auth: 'none',
+    queryNote: 'Parámetros `state`, `code` y `error` que pone el proveedor.',
+    responses: { 302: { description: 'Redirección a /auth/oauth de la web' } },
+    errors: [429],
+  },
+  {
+    method: 'post',
+    path: '/auth/oauth/complete',
+    operationId: 'completeOAuthLogin',
+    tag: 'Auth',
+    summary: 'Canjea el ticket de la vuelta por la sesión o el reto del segundo factor',
+    auth: 'none',
+    requestBody: { name: 'OAuthCompleteRequest', schema: oauthCompleteRequestSchema },
+    responses: {
+      200: {
+        description: 'Sesión iniciada o el reto para POST /auth/login/mfa',
+        body: { name: 'LoginResponse', schema: loginResponseSchema },
+        setsCookies: sessionCookies,
+      },
+    },
+    errors: [400, 401, 429],
+  },
+  {
+    method: 'get',
+    path: '/me/oauth',
+    operationId: 'listOAuthIdentities',
+    tag: 'Me',
+    summary: 'Proveedores de login social vinculados',
+    auth: 'bearer',
+    responses: {
+      200: {
+        description: 'Vinculaciones',
+        body: { name: 'OAuthIdentityList', schema: oauthIdentityListSchema },
+      },
+    },
+    errors: [401, 429],
+  },
+  {
+    method: 'post',
+    path: '/me/oauth/{provider}/link',
+    operationId: 'startOAuthLink',
+    tag: 'Me',
+    summary: 'Empieza a vincular un proveedor a la cuenta',
+    auth: 'bearer',
+    responses: { 200: OAUTH_START },
+    errors: [401, 404, 409, 429],
+  },
+  {
+    method: 'delete',
+    path: '/me/oauth/{provider}',
+    operationId: 'unlinkOAuthIdentity',
+    tag: 'Me',
+    summary: 'Desvincula un proveedor de la cuenta',
+    auth: 'bearer',
+    responses: { 204: { description: 'Desvinculado' } },
     errors: [401, 404, 429],
   },
 ];

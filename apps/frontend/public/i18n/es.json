@@ -75,7 +75,17 @@
     "passkey_login_failed": "No hemos podido entrar con esa passkey.",
     "passkey_limit_reached": "Ya tienes el máximo de 10 passkeys. Borra alguna para añadir otra.",
     "passkey_already_registered": "Esa passkey ya está añadida.",
-    "invalid_passkey": "La passkey no es válida o ha tardado demasiado. Vuelve a probar."
+    "invalid_passkey": "La passkey no es válida o ha tardado demasiado. Vuelve a probar.",
+    "oauth_failed": "No se ha podido completar el acceso. Vuelve a intentarlo.",
+    "oauth_cancelled": "Has cancelado el acceso: no se ha cambiado nada.",
+    "oauth_unavailable": "El servicio externo no responde ahora mismo. Inténtalo en unos minutos.",
+    "oauth_email_unverified": "Esa cuenta no tiene un email verificado, así que no podemos crear la tuya con ella.",
+    "oauth_account_exists": "Ya hay una cuenta con ese email. Entra con tu contraseña y vincula Google desde Seguridad.",
+    "oauth_identity_in_use": "Esa cuenta de Google ya está vinculada a otra cuenta de Gestocolecciones.",
+    "oauth_already_linked": "Ya tienes esa cuenta vinculada.",
+    "oauth_ticket_invalid": "El acceso ha caducado. Vuelve a intentarlo.",
+    "oauth_provider_not_found": "Ese servicio de acceso no está disponible.",
+    "oauth_identity_not_found": "Esa cuenta ya no estaba vinculada."
   },
   "auth": {
     "links": "Otras opciones",
@@ -105,7 +115,10 @@
         "back": "Volver"
       },
       "or": "o",
-      "passkey": "Entrar con passkey"
+      "passkey": "Entrar con passkey",
+      "oauth": {
+        "google": "Continuar con Google"
+      }
     },
     "register": {
       "title": "Crear cuenta",
@@ -135,6 +148,12 @@
       "done": "Contraseña cambiada. Hemos cerrado tus otras sesiones.",
       "login": "Iniciar sesión",
       "requestNew": "Pedir un enlace nuevo"
+    },
+    "oauth": {
+      "title": "Conectando tu cuenta",
+      "working": "Un momento, estamos terminando…",
+      "backToLogin": "Volver a entrar",
+      "backToSecurity": "Volver a Seguridad"
     }
   },
   "account": {
@@ -211,6 +230,20 @@
         "create": "Crear passkey",
         "add": "Añadir una passkey",
         "added": "Passkey añadida. Ya puedes usarla para entrar."
+      },
+      "linked": {
+        "title": "Cuentas vinculadas",
+        "intro": "Entra con tu cuenta de Google sin escribir la contraseña. Si desvinculas la cuenta con la que te registraste, puedes ponerte una contraseña con «¿Has olvidado la contraseña?».",
+        "providers": {
+          "google": "Google"
+        },
+        "linkedAt": "{{email}} · vinculada el {{date}}",
+        "notLinked": "Sin vincular",
+        "link": "Vincular",
+        "linkNamed": "Vincular {{name}}",
+        "unlink": "Desvincular",
+        "unlinkNamed": "Desvincular {{name}}",
+        "unlinked": "Cuenta desvinculada."
       }
     }
   },

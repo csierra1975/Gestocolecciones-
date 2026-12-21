@@ -23,20 +23,28 @@ import { getMe } from '../fn/me/get-me';
 import { GetMe$Params } from '../fn/me/get-me';
 import { getTwoFactorStatus } from '../fn/me/get-two-factor-status';
 import { GetTwoFactorStatus$Params } from '../fn/me/get-two-factor-status';
+import { listOAuthIdentities } from '../fn/me/list-o-auth-identities';
+import { ListOAuthIdentities$Params } from '../fn/me/list-o-auth-identities';
 import { listWebAuthnCredentials } from '../fn/me/list-web-authn-credentials';
 import { ListWebAuthnCredentials$Params } from '../fn/me/list-web-authn-credentials';
+import { OAuthIdentityList } from '../models/o-auth-identity-list';
+import { OAuthStartResponse } from '../models/o-auth-start-response';
 import { Passkey } from '../models/passkey';
 import { PasskeyCeremony } from '../models/passkey-ceremony';
 import { PasskeyList } from '../models/passkey-list';
 import { RecoveryCodesResponse } from '../models/recovery-codes-response';
 import { regenerateRecoveryCodes } from '../fn/me/regenerate-recovery-codes';
 import { RegenerateRecoveryCodes$Params } from '../fn/me/regenerate-recovery-codes';
+import { startOAuthLink } from '../fn/me/start-o-auth-link';
+import { StartOAuthLink$Params } from '../fn/me/start-o-auth-link';
 import { startTotpSetup } from '../fn/me/start-totp-setup';
 import { StartTotpSetup$Params } from '../fn/me/start-totp-setup';
 import { startWebAuthnRegistration } from '../fn/me/start-web-authn-registration';
 import { StartWebAuthnRegistration$Params } from '../fn/me/start-web-authn-registration';
 import { TotpSetupResponse } from '../models/totp-setup-response';
 import { TwoFactorStatus } from '../models/two-factor-status';
+import { unlinkOAuthIdentity } from '../fn/me/unlink-o-auth-identity';
+import { UnlinkOAuthIdentity$Params } from '../fn/me/unlink-o-auth-identity';
 
 @Injectable({ providedIn: 'root' })
 export class MeService extends BaseService {
@@ -78,6 +86,122 @@ export class MeService extends BaseService {
   getMe(params?: GetMe$Params, context?: HttpContext): Observable<CurrentUser> {
     const resp = this.getMe$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<CurrentUser>): CurrentUser => r.body));
+  }
+
+  /** Path part for operation `listOAuthIdentities()` */
+  static readonly ListOAuthIdentitiesPath = '/me/oauth';
+
+  /**
+   * Proveedores de login social vinculados.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listOAuthIdentities()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listOAuthIdentities$Response(
+    params?: ListOAuthIdentities$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<OAuthIdentityList>> {
+    const obs = listOAuthIdentities(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Proveedores de login social vinculados.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listOAuthIdentities$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listOAuthIdentities(
+    params?: ListOAuthIdentities$Params,
+    context?: HttpContext,
+  ): Observable<OAuthIdentityList> {
+    const resp = this.listOAuthIdentities$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<OAuthIdentityList>): OAuthIdentityList => r.body));
+  }
+
+  /** Path part for operation `unlinkOAuthIdentity()` */
+  static readonly UnlinkOAuthIdentityPath = '/me/oauth/{provider}';
+
+  /**
+   * Desvincula un proveedor de la cuenta.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `unlinkOAuthIdentity()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  unlinkOAuthIdentity$Response(
+    params: UnlinkOAuthIdentity$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<void>> {
+    const obs = unlinkOAuthIdentity(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Desvincula un proveedor de la cuenta.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `unlinkOAuthIdentity$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  unlinkOAuthIdentity(params: UnlinkOAuthIdentity$Params, context?: HttpContext): Observable<void> {
+    const resp = this.unlinkOAuthIdentity$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<void>): void => r.body));
+  }
+
+  /** Path part for operation `startOAuthLink()` */
+  static readonly StartOAuthLinkPath = '/me/oauth/{provider}/link';
+
+  /**
+   * Empieza a vincular un proveedor a la cuenta.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `startOAuthLink()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  startOAuthLink$Response(
+    params: StartOAuthLink$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<OAuthStartResponse>> {
+    const obs = startOAuthLink(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Empieza a vincular un proveedor a la cuenta.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `startOAuthLink$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  startOAuthLink(
+    params: StartOAuthLink$Params,
+    context?: HttpContext,
+  ): Observable<OAuthStartResponse> {
+    const resp = this.startOAuthLink$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<OAuthStartResponse>): OAuthStartResponse => r.body),
+    );
   }
 
   /** Path part for operation `listWebAuthnCredentials()` */

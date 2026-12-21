@@ -1,4 +1,5 @@
 import type { Email } from '../../domain/email.js';
+import type { OAuthProviderName } from '../../domain/oauth-identity.js';
 import type { Locale } from '../../domain/user.js';
 
 export interface AccountEmailRecipient {
@@ -19,6 +20,8 @@ export interface AccountMailer {
   sendTwoFactorDisabled(to: AccountEmailRecipient): Promise<void>;
   /** Aviso de seguridad al añadir una passkey a la cuenta. */
   sendPasskeyAdded(to: AccountEmailRecipient): Promise<void>;
+  /** Aviso de seguridad al vincular un proveedor de login social. */
+  sendOAuthLinked(to: AccountEmailRecipient, provider: OAuthProviderName): Promise<void>;
 }
 
 export const ACCOUNT_MAILER = Symbol('AccountMailer');

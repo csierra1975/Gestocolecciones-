@@ -25,6 +25,8 @@ x-api-environment: &api-environment
   COOKIE_SECURE: ${COOKIE_SECURE:-true}
   HIBP_ENABLED: ${HIBP_ENABLED:-true}
   # Alta asistida con IGDB (opcional, ADR 028): credenciales de una aplicación de Twitch.
+  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+  GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
   IGDB_CLIENT_ID: ${IGDB_CLIENT_ID:-}
   IGDB_CLIENT_SECRET: ${IGDB_CLIENT_SECRET:-}
   # Respaldo con RAWG (opcional, ADR 028) y su presupuesto mensual de peticiones.

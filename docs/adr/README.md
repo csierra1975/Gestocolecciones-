@@ -70,3 +70,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [072](072-alta-por-voz-con-whisper.md)                                   | Alta de juegos por voz con Whisper detrás de un puerto                                  | Aceptada  |
 | [073](073-etiquetas-de-igdb-para-desambiguar.md)                         | Etiquetas de IGDB para distinguir juegos con el mismo nombre                            | Aceptada  |
 | [074](074-acuerdos-de-compraventa-e-intercambio-con-reserva-de-items.md) | Acuerdos de compraventa e intercambio, con reserva de ítems                             | Aceptada  |
+| [075](075-login-con-google.md)                                           | Login con Google por OpenID Connect                                                     | Aceptada  |

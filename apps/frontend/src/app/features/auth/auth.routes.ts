@@ -29,5 +29,10 @@ export const AUTH_ROUTES: Routes = [
     path: 'reset-password',
     loadComponent: () => import('./reset-password.page').then((m) => m.ResetPasswordPage),
   },
+  {
+    // Vuelta del login social: con sesión (vincular) o sin ella (entrar).
+    path: 'oauth',
+    loadComponent: () => import('./oauth-callback.page').then((m) => m.OAuthCallbackPage),
+  },
   { path: '', pathMatch: 'full', redirectTo: 'login' },
 ];

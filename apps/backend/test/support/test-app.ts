@@ -8,6 +8,9 @@ import { PG_POOL } from '../../src/infrastructure/database/database.module.js';
 import { REDIS } from '../../src/infrastructure/redis/redis.module.js';
 import { RATE_LIMITER } from '../../src/shared-kernel/application/ports/rate-limiter.js';
 import { FixedClock } from '../../src/shared-kernel/testing/fixed-clock.js';
+import { FakeOAuthProvider } from '../../src/modules/identity/testing/fake-oauth-provider.js';
+import { InMemoryOAuthIdentityRepository } from '../../src/modules/identity/testing/in-memory-oauth-identity-repository.js';
+import { InMemoryOAuthStateStore } from '../../src/modules/identity/testing/in-memory-oauth-state-store.js';
 import { InMemoryRateLimiter } from '../../src/shared-kernel/testing/in-memory-rate-limiter.js';
 import { HEALTH_INDICATORS, type HealthIndicator } from '../../src/modules/health/index.js';
 import {
@@ -15,6 +18,9 @@ import {
   ACCOUNT_TOKEN_REPOSITORY,
   BREACHED_PASSWORD_CHECKER,
   LOGIN_ATTEMPT_STORE,
+  OAUTH_IDENTITY_REPOSITORY,
+  OAUTH_PROVIDERS,
+  OAUTH_STATE_STORE,
   PASSKEY_CHALLENGE_STORE,
   PASSKEY_REPOSITORY,
   PASSWORD_HASHER,
@@ -175,6 +181,9 @@ export interface TestApp {
   readonly users: InMemoryUserRepository;
   readonly accountTokens: InMemoryAccountTokenRepository;
   readonly mailer: FakeAccountMailer;
+  /** Proveedor de login social: cada código se aprueba con `google.approve(state, perfil)`. */
+  readonly google: FakeOAuthProvider;
+  readonly oauthIdentities: InMemoryOAuthIdentityRepository;
   readonly sessions: InMemoryRefreshSessionRepository;
   readonly rateLimiter: InMemoryRateLimiter;
   readonly collections: InMemoryCollectionRepository;
@@ -238,6 +247,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   const mailer = new FakeAccountMailer();
   const sessions = new InMemoryRefreshSessionRepository();
   const clock = new FixedClock();
+  const google = new FakeOAuthProvider();
+  const oauthIdentities = new InMemoryOAuthIdentityRepository();
   const challenges = new InMemoryChallengeRepository();
   const shareCards = new FakeShareCardRenderer();
   const rateLimiter = new InMemoryRateLimiter(clock);
@@ -290,6 +301,12 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(mailer)
     .overrideProvider(PASSWORD_HASHER)
     .useValue(new FakePasswordHasher())
+    .overrideProvider(OAUTH_PROVIDERS)
+    .useValue([google])
+    .overrideProvider(OAUTH_STATE_STORE)
+    .useValue(new InMemoryOAuthStateStore(clock))
+    .overrideProvider(OAUTH_IDENTITY_REPOSITORY)
+    .useValue(oauthIdentities)
     .overrideProvider(PASSKEY_REPOSITORY)
     .useValue(new InMemoryPasskeyRepository())
     .overrideProvider(PASSKEY_CHALLENGE_STORE)
@@ -418,6 +435,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     users,
     accountTokens,
     mailer,
+    google,
+    oauthIdentities,
     sessions,
     rateLimiter,
     collections,

@@ -75,7 +75,17 @@
     "passkey_login_failed": "We couldn't sign you in with that passkey.",
     "passkey_limit_reached": "You already have the maximum of 10 passkeys. Delete one to add another.",
     "passkey_already_registered": "That passkey is already added.",
-    "invalid_passkey": "The passkey isn't valid or took too long. Try again."
+    "invalid_passkey": "The passkey isn't valid or took too long. Try again.",
+    "oauth_failed": "We couldn't complete the sign-in. Please try again.",
+    "oauth_cancelled": "You cancelled the sign-in: nothing was changed.",
+    "oauth_unavailable": "The external service isn't responding right now. Try again in a few minutes.",
+    "oauth_email_unverified": "That account doesn't have a verified email, so we can't create yours with it.",
+    "oauth_account_exists": "There is already an account with that email. Sign in with your password and link Google from Security.",
+    "oauth_identity_in_use": "That Google account is already linked to another Gestocolecciones account.",
+    "oauth_already_linked": "That account is already linked.",
+    "oauth_ticket_invalid": "The sign-in expired. Please try again.",
+    "oauth_provider_not_found": "That sign-in service isn't available.",
+    "oauth_identity_not_found": "That account was no longer linked."
   },
   "auth": {
     "links": "More options",
@@ -105,7 +115,10 @@
         "back": "Back"
       },
       "or": "or",
-      "passkey": "Sign in with a passkey"
+      "passkey": "Sign in with a passkey",
+      "oauth": {
+        "google": "Continue with Google"
+      }
     },
     "register": {
       "title": "Create account",
@@ -135,6 +148,12 @@
       "done": "Password changed. We've signed you out everywhere else.",
       "login": "Log in",
       "requestNew": "Request a new link"
+    },
+    "oauth": {
+      "title": "Connecting your account",
+      "working": "One moment, finishing up…",
+      "backToLogin": "Back to sign in",
+      "backToSecurity": "Back to Security"
     }
   },
   "account": {
@@ -211,6 +230,20 @@
         "create": "Create passkey",
         "add": "Add a passkey",
         "added": "Passkey added. You can now use it to sign in."
+      },
+      "linked": {
+        "title": "Linked accounts",
+        "intro": "Sign in with your Google account without typing your password. If you unlink the account you signed up with, you can set a password with “Forgot your password?”.",
+        "providers": {
+          "google": "Google"
+        },
+        "linkedAt": "{{email}} · linked on {{date}}",
+        "notLinked": "Not linked",
+        "link": "Link",
+        "linkNamed": "Link {{name}}",
+        "unlink": "Unlink",
+        "unlinkNamed": "Unlink {{name}}",
+        "unlinked": "Account unlinked."
       }
     }
   },
