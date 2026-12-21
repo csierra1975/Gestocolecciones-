@@ -14,6 +14,7 @@ export interface SearchGames$Params {
   platform?: string;
   limit?: number;
   skipCatalog?: string;
+  tags?: string;
 }
 
 export function searchGames(
@@ -28,6 +29,7 @@ export function searchGames(
     rb.query('platform', params.platform, {});
     rb.query('limit', params.limit, {});
     rb.query('skipCatalog', params.skipCatalog, {});
+    rb.query('tags', params.tags, {});
   }
 
   return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(

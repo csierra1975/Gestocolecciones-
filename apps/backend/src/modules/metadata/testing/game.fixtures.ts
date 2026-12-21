@@ -14,6 +14,7 @@ export const SHADOW_OF_THE_COLOSSUS: GameDetails = {
   summary: 'Un joven recorre una tierra prohibida para derrotar a dieciséis colosos.',
   releaseDate: '2005-10-18',
   genres: ['Aventura'],
+  tags: ['Aventura', 'Fantasía', 'Un jugador', 'Tercera persona'],
   developers: ['Team Ico'],
   publishers: ['Sony Computer Entertainment'],
 };
@@ -29,6 +30,7 @@ export const ICO: GameDetails = {
   summary: null,
   releaseDate: '2001-09-24',
   genres: ['Aventura', 'Puzle'],
+  tags: ['Aventura', 'Puzle', 'Un jugador'],
   developers: ['Team Ico'],
   publishers: ['Sony Computer Entertainment'],
 };

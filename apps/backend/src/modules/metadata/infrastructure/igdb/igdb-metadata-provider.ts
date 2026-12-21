@@ -6,6 +6,7 @@ import type { MetadataProvider } from '../../application/ports/metadata-provider
 import type { PlatformMapping } from '../../application/ports/platform-mapping.js';
 import type { GameCandidate, GameDetails } from '../../domain/game-metadata.js';
 import type { GameQuery } from '../../domain/game-query.js';
+import { uniqueTags } from '../../domain/game-tags.js';
 import type { HttpFetch } from '../http/allowlisted-fetch.js';
 import {
   igdbDetailsResponseSchema,
@@ -21,11 +22,18 @@ export const IGDB_HOSTS = ['api.igdb.com', 'id.twitch.tv'] as const;
 const IMAGE_URL = 'https://images.igdb.com/igdb/image/upload/t_cover_big';
 const SITE_URL = 'https://www.igdb.com/games';
 
-const SEARCH_FIELDS = 'name,slug,url,first_release_date,platforms,cover.image_id';
+/** Grupos de etiquetas de IGDB, en el orden en que se muestran (de lo general a lo concreto). */
+const TAG_FIELDS = ['genres', 'themes', 'game_modes', 'player_perspectives', 'keywords'] as const;
+/** Las palabras clave pueden ser decenas: se guardan las primeras para no inflar la respuesta. */
+const MAX_KEYWORDS = 15;
+
+const SEARCH_FIELDS = [
+  'name,slug,url,first_release_date,platforms,cover.image_id',
+  ...TAG_FIELDS.map((field) => `${field}.name`),
+].join(',');
 const DETAILS_FIELDS = [
   SEARCH_FIELDS,
   'summary',
-  'genres.name',
   'involved_companies.developer',
   'involved_companies.publisher',
   'involved_companies.company.name',
@@ -67,11 +75,12 @@ export class IgdbMetadataProvider implements MetadataProvider {
       `search "${escapeApicalypse(query.text)}";`,
       `fields ${SEARCH_FIELDS};`,
       `where ${filters.join(' & ')};`,
-      `limit ${String(query.limit)};`,
+      `limit ${String(query.providerLimit)};`,
     ].join(' ');
     const games = await this.post('games', body, igdbSearchResponseSchema);
     if (!games.ok) return games;
-    return ok(await Promise.all(games.value.slice(0, query.limit).map((g) => this.toCandidate(g))));
+    const found = games.value.slice(0, query.providerLimit);
+    return ok(await Promise.all(found.map((g) => this.toCandidate(g))));
   }
 
   async getDetails(
@@ -138,6 +147,7 @@ export class IgdbMetadataProvider implements MetadataProvider {
       platformIds: await this.platforms.toInternal(this.id, (game.platforms ?? []).map(String)),
       coverUrl: game.cover ? `${IMAGE_URL}/${game.cover.image_id}.jpg` : null,
       sourceUrl: sourceUrlOf(game),
+      tags: tagsOf(game),
     };
   }
 
@@ -163,6 +173,16 @@ export class IgdbMetadataProvider implements MetadataProvider {
 /** Escapa el texto del usuario dentro de las comillas de `search "..."`. */
 export function escapeApicalypse(text: string): string {
   return text.replace(/["\\;]/g, (char) => (char === ';' ? ' ' : `\\${char}`));
+}
+
+/** Géneros, temas, modos, perspectivas y algunas palabras clave, sin repetir. */
+function tagsOf(game: IgdbSearchGame): string[] {
+  return uniqueTags(
+    TAG_FIELDS.flatMap((field) => {
+      const names = (game[field] ?? []).map((tag) => tag.name);
+      return field === 'keywords' ? names.slice(0, MAX_KEYWORDS) : names;
+    }),
+  );
 }
 
 function sourceUrlOf(game: IgdbSearchGame): string {

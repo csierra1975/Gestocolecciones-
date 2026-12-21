@@ -24,6 +24,7 @@ const GAME: GameDetails = {
   summary: 'Dieciséis colosos.',
   releaseDate: '2005-10-18',
   genres: ['Adventure'],
+  tags: ['Adventure'],
   developers: ['Team Ico'],
   publishers: ['Sony Computer Entertainment'],
 };
@@ -99,6 +100,7 @@ describe('MetadataCatalogLinker', () => {
           publishers: GAME.publishers,
           coverUrl: GAME.coverUrl,
           platformIds: GAME.platformIds,
+          tags: GAME.tags,
         },
       },
     ]);

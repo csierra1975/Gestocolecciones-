@@ -13,5 +13,6 @@ export interface GameDetails {
   releaseYear: number | null;
   sourceUrl: string;
   summary: string | null;
+  tags: Array<string>;
   title: string;
 }

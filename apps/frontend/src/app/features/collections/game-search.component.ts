@@ -25,6 +25,7 @@ import type {
 } from '../../data-access/metadata/metadata-api.service';
 import {
   coverErrorKey,
+  GAME_SEARCH_MAX_TAGS,
   GAME_SEARCH_MIN_LENGTH,
   GameSearchStore,
   providerName,
@@ -229,8 +230,53 @@ export interface PickedGame {
             <p-message severity="warn">{{ errorKey() | transloco }}</p-message>
           }
           @case ('ready') {
+            @if (store.suggestedTags().length > 0) {
+              <div
+                class="game-search__tags"
+                role="group"
+                aria-labelledby="game-search-tags-title"
+                aria-describedby="game-search-tags-hint"
+              >
+                <h3 id="game-search-tags-title" class="game-search__subtitle">
+                  {{ 'items.search.tags.title' | transloco }}
+                </h3>
+                <p id="game-search-tags-hint" class="game-search__hint">
+                  {{ 'items.search.tags.hint' | transloco }}
+                </p>
+                <div class="game-search__chips">
+                  @for (tag of store.suggestedTags(); track tag) {
+                    <p-button
+                      type="button"
+                      size="small"
+                      [rounded]="true"
+                      [outlined]="!isChosen(tag)"
+                      [icon]="isChosen(tag) ? 'pi pi-check' : undefined"
+                      [label]="tag"
+                      [attr.aria-pressed]="isChosen(tag)"
+                      [disabled]="!isChosen(tag) && store.tags().length >= maxTags"
+                      (onClick)="toggleTag(tag)"
+                    />
+                  }
+                  @if (store.tags().length > 0) {
+                    <p-button
+                      type="button"
+                      size="small"
+                      icon="pi pi-times"
+                      [text]="true"
+                      [label]="'items.search.tags.clear' | transloco"
+                      (onClick)="clearTags()"
+                    />
+                  }
+                </div>
+              </div>
+            }
             @if (store.results().length === 0) {
-              <p class="game-search__empty">{{ 'items.search.empty' | transloco }}</p>
+              <p class="game-search__empty">
+                {{
+                  (store.tags().length > 0 ? 'items.search.tags.empty' : 'items.search.empty')
+                    | transloco
+                }}
+              </p>
             } @else {
               @if (store.fromCatalog()) {
                 <p class="game-search__hint">{{ 'items.search.fromCatalog' | transloco }}</p>
@@ -263,6 +309,14 @@ export interface PickedGame {
                           <span>{{ names }}</span>
                         }
                       </span>
+                      @if (game.tags.length > 0) {
+                        <span class="candidate__tags">
+                          <span class="visually-hidden"
+                            >{{ 'items.search.tags.label' | transloco }}:</span
+                          >
+                          {{ game.tags.slice(0, candidateTags).join(' · ') }}
+                        </span>
+                      }
                       <a
                         class="candidate__source"
                         [href]="game.sourceUrl"
@@ -410,6 +464,21 @@ export interface PickedGame {
       gap: 0.75rem;
       color: var(--p-text-muted-color);
     }
+    .game-search__tags {
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+    }
+    .game-search__chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .candidate__tags {
+      font-size: 0.875rem;
+      color: var(--p-text-muted-color);
+      overflow-wrap: anywhere;
+    }
     .candidate__source {
       align-self: flex-start;
       font-size: 0.875rem;
@@ -439,6 +508,9 @@ export class GameSearchComponent {
   protected readonly errorKey = computed(() => searchErrorKey(this.store.errorCode()));
   protected readonly pickErrorKey = searchErrorKey;
   protected readonly coverErrorKey = coverErrorKey;
+  protected readonly maxTags = GAME_SEARCH_MAX_TAGS;
+  /** Etiquetas que se ven en cada candidato: las primeras (géneros y temas) bastan para distinguir. */
+  protected readonly candidateTags = 5;
   protected readonly voiceErrorKey = voiceErrorKey;
   private readonly transloco = inject(TranslocoService);
   /**
@@ -491,6 +563,8 @@ export class GameSearchComponent {
   }
 
   protected changeText(text: string): void {
+    // Otro texto es otra búsqueda: las etiquetas elegidas eran de la anterior.
+    if (text.trim() !== this.text().trim()) this.store.clearTags();
     this.text.set(text);
     if (text.trim().length < GAME_SEARCH_MIN_LENGTH) this.store.clear();
     this.typed.next(text);
@@ -550,8 +624,28 @@ export class GameSearchComponent {
     void this.store.search(this.text(), this.platformId(), true);
   }
 
+  protected isChosen(tag: string): boolean {
+    const key = tag.toLowerCase();
+    return this.store.tags().some((chosen) => chosen.toLowerCase() === key);
+  }
+
+  /** Elige o quita una etiqueta y repite la búsqueda con ella (ADR 073). */
+  protected toggleTag(tag: string): void {
+    if (this.store.toggleTag(tag)) this.repeatSearch();
+  }
+
+  protected clearTags(): void {
+    this.store.clearTags();
+    this.repeatSearch();
+  }
+
+  private repeatSearch(): void {
+    void this.store.search(this.text(), this.platformId(), this.store.skipCatalog());
+  }
+
   /** Prueba otro de los textos leídos en la portada. */
   protected searchCoverTitle(title: string): void {
+    this.store.clearTags();
     this.text.set(title);
     void this.store.search(title, this.platformId());
   }

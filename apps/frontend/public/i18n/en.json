@@ -673,6 +673,13 @@
       "viewAt": "View on {{provider}}",
       "attribution": "Data from {{provider}}",
       "fromCatalog": "Results from our catalog: games someone has already added.",
+      "tags": {
+        "title": "Narrow down by tags",
+        "hint": "Pick the ones your game has (genre, theme, game mode...) and only the games with all of them will remain.",
+        "clear": "Clear tags",
+        "empty": "No game has all those tags. Remove some to see more.",
+        "label": "Tags"
+      },
       "searchOutside": "Not one of these? Search beyond our catalog",
       "picked": "Picked game: {{title}}.",
       "unlink": "Remove",

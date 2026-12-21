@@ -15,6 +15,7 @@ export interface VoiceIdentification {
     platformIds: Array<string>;
     coverUrl: string | null;
     sourceUrl: string;
+    tags: Array<string>;
   }>;
   platformId: string | null;
   provider: string | null;

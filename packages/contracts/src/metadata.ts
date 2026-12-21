@@ -1,14 +1,32 @@
 import * as z from 'zod';
 
+/** Máximo de etiquetas por búsqueda de juegos y longitud de cada una. */
+export const GAME_SEARCH_MAX_TAGS = 5;
+export const GAME_TAG_MAX_LENGTH = 40;
+
 /**
  * GET /metadata/search: búsqueda de juegos. Primero en nuestro catálogo compartido y, si ahí no
  * hay nada, en el proveedor de metadatos. `skipCatalog=true` va directamente al proveedor.
+ * `tags` (separadas por comas, hasta 5) deja solo los juegos que tienen todas esas etiquetas
+ * (géneros, temas, modos, perspectivas o palabras clave del proveedor): sirve para
+ * desambiguar entre juegos con el mismo nombre.
  */
 export const searchGamesQuerySchema = z.strictObject({
   text: z.string().trim().min(2).max(100),
   platform: z.uuid().optional(),
   limit: z.coerce.number().int().min(1).max(20).default(10),
   skipCatalog: z.stringbool().default(false),
+  tags: z
+    .string()
+    .max(GAME_SEARCH_MAX_TAGS * (GAME_TAG_MAX_LENGTH + 1))
+    .transform((value) =>
+      value
+        .split(',')
+        .map((tag) => tag.trim())
+        .filter((tag) => tag.length > 0),
+    )
+    .pipe(z.array(z.string().max(GAME_TAG_MAX_LENGTH)).max(GAME_SEARCH_MAX_TAGS))
+    .optional(),
 });
 export type SearchGamesQuery = z.input<typeof searchGamesQuerySchema>;
 
@@ -24,6 +42,8 @@ export const gameCandidateSchema = z.object({
   platformIds: z.array(z.uuid()),
   coverUrl: z.url().nullable(),
   sourceUrl: z.url(),
+  /** Etiquetas descriptivas del proveedor (en su idioma) para distinguir juegos homónimos. */
+  tags: z.array(z.string()),
 });
 export type GameCandidate = z.infer<typeof gameCandidateSchema>;
 

@@ -15,6 +15,7 @@ import {
   type MovieDetails as MovieDetailsDto,
   type MovieSearchResult as MovieSearchResultDto,
   type CoverIdentification as CoverIdentificationDto,
+  type GameCandidate as GameCandidateDto,
   type VoiceIdentification as VoiceIdentificationDto,
   type GameDetails as GameDetailsDto,
   type GameSearchResult as GameSearchResultDto,
@@ -33,6 +34,7 @@ import { IdentifyGameFromVoice } from '../application/identify-game-from-voice.u
 import { GetMovieDetails } from '../application/get-movie-details.use-case.js';
 import { SearchGames } from '../application/search-games.use-case.js';
 import { SearchMovies } from '../application/search-movies.use-case.js';
+import type { GameCandidate } from '../domain/game-metadata.js';
 
 const searchQueryPipe = new ZodValidationPipe(searchGamesQuerySchema);
 const movieQueryPipe = new ZodValidationPipe(searchMoviesQuerySchema);
@@ -98,12 +100,13 @@ export class MetadataController {
         platformId: query.platform,
         limit: query.limit,
         skipCatalog: query.skipCatalog,
+        tags: query.tags,
       }),
     );
     return {
       provider: result.provider,
       source: result.source,
-      items: result.items.map((item) => ({ ...item, platformIds: [...item.platformIds] })),
+      items: result.items.map(candidateDto),
     };
   }
 
@@ -117,7 +120,7 @@ export class MetadataController {
     const game = unwrapOrThrow(await this.getGameDetails.execute({ provider, externalId }));
     return {
       ...game,
-      platformIds: [...game.platformIds],
+      ...candidateDto(game),
       genres: [...game.genres],
       developers: [...game.developers],
       publishers: [...game.publishers],
@@ -150,7 +153,7 @@ export class MetadataController {
       platformId: result.platformId,
       provider: result.provider,
       source: result.source,
-      items: result.items.map((item) => ({ ...item, platformIds: [...item.platformIds] })),
+      items: result.items.map(candidateDto),
     };
   }
 
@@ -177,7 +180,11 @@ export class MetadataController {
     return {
       ...result,
       copy: { ...result.copy },
-      items: result.items.map((item) => ({ ...item, platformIds: [...item.platformIds] })),
+      items: result.items.map(candidateDto),
     };
   }
+}
+
+function candidateDto(game: GameCandidate): GameCandidateDto {
+  return { ...game, platformIds: [...game.platformIds], tags: [...game.tags] };
 }

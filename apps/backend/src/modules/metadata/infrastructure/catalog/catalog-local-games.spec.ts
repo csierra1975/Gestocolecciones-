@@ -57,6 +57,8 @@ describe('CatalogLocalGames', () => {
         platformIds: [PS2],
         coverUrl: 'https://images.igdb.com/c.jpg',
         sourceUrl: 'https://www.igdb.com/games/sotc',
+        // Ficha guardada antes de las etiquetas: sus géneros hacen de etiquetas.
+        tags: ['Aventura'],
       },
     ]);
   });
@@ -94,6 +96,15 @@ describe('CatalogLocalGames', () => {
       platformIds: [],
     });
     expect(await games.details('igdb', 'nada')).toBeNull();
+  });
+
+  it('usa las etiquetas guardadas en la ficha si las tiene', async () => {
+    const tagged = entry({
+      data: { genres: ['Adventure'], tags: ['Adventure', 'Open world'], platformIds: [PS2] },
+    });
+    const { games } = local([tagged]);
+
+    expect((await games.search('x', null, 5))[0]?.tags).toEqual(['Adventure', 'Open world']);
   });
 
   it('ignora fichas de otros tipos de colección', async () => {

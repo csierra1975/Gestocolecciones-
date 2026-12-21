@@ -16,15 +16,27 @@ export class FakeLocalGameCatalog implements LocalGameCatalog {
       .filter((game) => game.title.toLowerCase() === title.toLowerCase())
       .filter((game) => platformId === null || game.platformIds.includes(platformId))
       .slice(0, limit)
-      .map(({ provider, externalId, title: t, releaseYear, platformIds, coverUrl, sourceUrl }) => ({
-        provider,
-        externalId,
-        title: t,
-        releaseYear,
-        platformIds,
-        coverUrl,
-        sourceUrl,
-      }));
+      .map(
+        ({
+          provider,
+          externalId,
+          title: t,
+          releaseYear,
+          platformIds,
+          coverUrl,
+          sourceUrl,
+          tags,
+        }) => ({
+          provider,
+          externalId,
+          title: t,
+          releaseYear,
+          platformIds,
+          coverUrl,
+          sourceUrl,
+          tags,
+        }),
+      );
     return Promise.resolve(found);
   }
 

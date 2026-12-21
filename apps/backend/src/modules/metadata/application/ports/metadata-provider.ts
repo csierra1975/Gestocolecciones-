@@ -29,7 +29,10 @@ export interface MetadataProvider<
   D extends ProviderCandidate = GameDetails,
 > {
   readonly id: MetadataProviderId;
-  /** Como máximo `query.limit` candidatos, del más al menos relevante. */
+  /**
+   * Como máximo `query.providerLimit` candidatos (o `query.limit` si la consulta no lo tiene),
+   * del más al menos relevante.
+   */
   search(query: Q): Promise<Result<readonly C[], ExternalServiceUnavailableError>>;
   /** Ficha por id del proveedor; `null` si no existe. */
   getDetails(externalId: string): Promise<Result<D | null, ExternalServiceUnavailableError>>;
