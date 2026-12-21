@@ -75,4 +75,5 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [077](077-whisper-incluido-en-el-compose.md)                             | Whisper incluido en el compose, con el modelo en la imagen                              | Aceptada  |
 | [078](078-login-con-google.md)                                           | Login con Google por OpenID Connect                                                     | Aceptada  |
 | [079](079-observabilidad-con-otlp-y-grafana.md)                          | Métricas, trazas y logs por OTLP, con Grafana opcional en un contenedor                 | Aceptada  |
+| [080](080-respaldo-y-fichas-antiguas-al-filtrar-por-etiquetas.md)        | Respaldo y fichas antiguas al filtrar por etiquetas                                     | Aceptada  |
 | [081](081-enlace-secreto-renovable.md)                                   | Enlace secreto renovable para las colecciones no listadas                               | Aceptada  |

@@ -59,6 +59,7 @@ describe('CatalogLocalGames', () => {
         sourceUrl: 'https://www.igdb.com/games/sotc',
         // Ficha guardada antes de las etiquetas: sus géneros hacen de etiquetas.
         tags: ['Aventura'],
+        tagsComplete: false,
       },
     ]);
   });
@@ -104,7 +105,10 @@ describe('CatalogLocalGames', () => {
     });
     const { games } = local([tagged]);
 
-    expect((await games.search('x', null, 5))[0]?.tags).toEqual(['Adventure', 'Open world']);
+    expect((await games.search('x', null, 5))[0]).toMatchObject({
+      tags: ['Adventure', 'Open world'],
+      tagsComplete: true,
+    });
   });
 
   it('ignora fichas de otros tipos de colección', async () => {

@@ -4,8 +4,11 @@ import type {
   FindCatalogEntryByExternalRef,
   SearchCatalogEntries,
 } from '../../../catalog/index.js';
-import type { LocalGameCatalog } from '../../application/ports/local-game-catalog.js';
-import type { GameCandidate, GameDetails } from '../../domain/game-metadata.js';
+import type {
+  LocalGameCandidate,
+  LocalGameCatalog,
+} from '../../application/ports/local-game-catalog.js';
+import type { GameDetails } from '../../domain/game-metadata.js';
 
 /** Tipo de colección de las fichas de juegos. */
 const GAMES_TYPE_ID = 'videogames';
@@ -39,16 +42,15 @@ export class CatalogLocalGames implements LocalGameCatalog {
     title: string,
     platformId: string | null,
     limit: number,
-  ): Promise<readonly GameCandidate[]> {
+  ): Promise<readonly LocalGameCandidate[]> {
     const entries = await this.searchEntries.execute({ typeId: GAMES_TYPE_ID, title, limit });
     return entries
       .flatMap((entry) => {
         const provider = preferredProvider(entry);
         const game = provider ? toDetails(entry, provider) : null;
-        return game ? [game] : [];
+        return game ? [toCandidate(game, Array.isArray(entry.data['tags']))] : [];
       })
-      .filter((game) => platformId === null || game.platformIds.includes(platformId))
-      .map(toCandidate);
+      .filter((game) => platformId === null || game.platformIds.includes(platformId));
   }
 
   async details(provider: string, externalId: string): Promise<GameDetails | null> {
@@ -86,7 +88,17 @@ function toDetails(entry: CatalogEntry, provider: string): GameDetails | null {
   };
 }
 
-function toCandidate(game: GameDetails): GameCandidate {
+function toCandidate(game: GameDetails, tagsComplete: boolean): LocalGameCandidate {
   const { provider, externalId, title, releaseYear, platformIds, coverUrl, sourceUrl, tags } = game;
-  return { provider, externalId, title, releaseYear, platformIds, coverUrl, sourceUrl, tags };
+  return {
+    provider,
+    externalId,
+    title,
+    releaseYear,
+    platformIds,
+    coverUrl,
+    sourceUrl,
+    tags,
+    tagsComplete,
+  };
 }
