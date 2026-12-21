@@ -43,7 +43,7 @@
     "@testing-library/angular": "^19.7.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/user-event": "^14.6.15",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "jsdom": "^31.0.0",
     "ng-openapi-gen": "^1.1.0",
     "prettier": "^3.10.3",
