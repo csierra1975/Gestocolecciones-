@@ -495,6 +495,8 @@ export class GameSearchComponent {
   }
 
   protected changeText(text: string): void {
+    // Otro texto es otra búsqueda: las etiquetas elegidas eran de la anterior.
+    if (text.trim() !== this.text().trim()) this.store.clearTags();
     this.text.set(text);
     if (text.trim().length < GAME_SEARCH_MIN_LENGTH) this.store.clear();
     this.typed.next(text);
@@ -555,6 +557,7 @@ export class GameSearchComponent {
 
   /** Prueba otro de los textos leídos en la portada. */
   protected searchCoverTitle(title: string): void {
+    this.store.clearTags();
     this.text.set(title);
     void this.store.search(title, this.platformId());
   }

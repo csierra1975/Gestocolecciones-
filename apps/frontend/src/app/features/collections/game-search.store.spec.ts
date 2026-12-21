@@ -123,6 +123,24 @@ describe('GameSearchStore con etiquetas', () => {
     expect(store.tags()).toHaveLength(5);
   });
 
+  it('no propone etiquetas con comas ni demasiado largas, y las olvida al limpiar', async () => {
+    const { store, http } = setup();
+    const search = store.search('hack', null);
+    http
+      .expectOne((req) => req.url === SEARCH_URL)
+      .flush({
+        provider: 'igdb',
+        source: 'provider',
+        items: [candidate('1', 'Hack', ['Hack, slash', 'x'.repeat(41), 'Action'])],
+      });
+    await search;
+    expect(store.suggestedTags()).toEqual(['Action']);
+
+    store.toggleTag('Action');
+    store.clear();
+    expect(store.tags()).toEqual([]);
+  });
+
   it('sin etiquetas no envía el parámetro', async () => {
     const { store, http } = setup();
     const search = store.search('ico', null);

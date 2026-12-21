@@ -23,14 +23,14 @@ export function normalizeTag(tag: string): string {
 
 /**
  * ¿Tiene el juego todas las etiquetas pedidas? Cada etiqueta pedida encaja con una del juego
- * si está contenida en ella («stealth» encaja con «stealth action»). Sin etiquetas pedidas,
- * todo encaja.
+ * si está contenida en ella como palabras completas («stealth» encaja con «stealth action»,
+ * pero «action» no encaja con «interaction»). Sin etiquetas pedidas, todo encaja.
  */
 export function hasAllTags(gameTags: readonly string[], wanted: readonly string[]): boolean {
   if (wanted.length === 0) return true;
-  const own = gameTags.map(normalizeTag);
+  const own = gameTags.map((tag) => ` ${normalizeTag(tag)} `);
   return wanted.every((tag) => {
-    const needle = normalizeTag(tag);
+    const needle = ` ${normalizeTag(tag)} `;
     return own.some((candidate) => candidate.includes(needle));
   });
 }

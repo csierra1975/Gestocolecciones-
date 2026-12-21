@@ -10,6 +10,7 @@ describe('etiquetas de juegos', () => {
     const tags = ['Stealth action', 'Single player', 'Third person'];
     expect(hasAllTags(tags, ['stealth', 'single-player'])).toBe(true);
     expect(hasAllTags(tags, ['stealth', 'multiplayer'])).toBe(false);
+    expect(hasAllTags(['Interaction'], ['action'])).toBe(false);
     expect(hasAllTags([], [])).toBe(true);
     expect(hasAllTags([], ['stealth'])).toBe(false);
   });

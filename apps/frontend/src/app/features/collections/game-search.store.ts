@@ -14,6 +14,13 @@ export const GAME_SEARCH_MIN_LENGTH = 2;
 export const GAME_SEARCH_MAX_TAGS = 5;
 /** Etiquetas que se proponen para afinar: las más repetidas entre los resultados. */
 const SUGGESTED_TAGS = 12;
+/** Longitud máxima de una etiqueta que acepta el backend. */
+const TAG_MAX_LENGTH = 40;
+
+/** Solo se proponen las etiquetas que la API acepta: sin comas (separador) ni demasiado largas. */
+function isSuggestable(tag: string): boolean {
+  return tag.length <= TAG_MAX_LENGTH && !tag.includes(',');
+}
 
 type SearchStatus = 'idle' | 'loading' | 'ready' | 'error';
 
@@ -69,7 +76,7 @@ export const GameSearchStore = signalStore(
       const chosen = store.tags();
       const counts = new Map<string, { tag: string; count: number }>();
       for (const game of store.results()) {
-        for (const tag of game.tags) {
+        for (const tag of game.tags.filter(isSuggestable)) {
           const key = tag.toLowerCase();
           const seen = counts.get(key);
           counts.set(key, { tag: seen?.tag ?? tag, count: (seen?.count ?? 0) + 1 });
@@ -95,7 +102,7 @@ export const GameSearchStore = signalStore(
       async search(text: string, platformId: string | null, skipCatalog = false): Promise<void> {
         const current = ++request;
         if (text.trim().length < GAME_SEARCH_MIN_LENGTH) {
-          patchState(store, { ...initialState, tags: store.tags() });
+          patchState(store, initialState);
           return;
         }
         patchState(store, { status: 'loading', errorCode: null, skipCatalog });
@@ -189,11 +196,7 @@ export const GameSearchStore = signalStore(
       },
       clear(): void {
         request++;
-        patchState(store, {
-          ...initialState,
-          coverTitles: store.coverTitles(),
-          tags: store.tags(),
-        });
+        patchState(store, { ...initialState, coverTitles: store.coverTitles() });
       },
     };
   }),
