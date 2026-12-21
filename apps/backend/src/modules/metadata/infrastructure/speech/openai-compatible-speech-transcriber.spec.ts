@@ -116,6 +116,47 @@ describe('OpenAiCompatibleSpeechTranscriber', () => {
     expect(await down.transcribe(request)).toEqual({ ok: false, error: 'unavailable' });
   });
 
+  it.each([
+    ['modelo que falta', () => Promise.resolve(new Response('', { status: 404 })), 'SPEECH_MODEL'],
+    ['clave rechazada', () => Promise.resolve(new Response('', { status: 401 })), 'SPEECH_API_KEY'],
+    [
+      'servicio apagado',
+      () =>
+        Promise.reject(
+          new TypeError('fetch failed', {
+            cause: Object.assign(new Error('connect'), { code: 'ECONNREFUSED' }),
+          }),
+        ),
+      'ECONNREFUSED',
+    ],
+    [
+      'tiempo agotado',
+      () => Promise.reject(new DOMException('timeout', 'TimeoutError')),
+      'SPEECH_TIMEOUT_MS',
+    ],
+  ] satisfies [string, HttpFetch, string][])(
+    'el log explica el fallo sin enseñar credenciales: %s',
+    async (_case, http, expected) => {
+      const transcriber = new OpenAiCompatibleSpeechTranscriber(http, {
+        ...OPTIONS,
+        baseUrl: 'https://user:secret@whisper.example.com/v1',
+      });
+
+      const result = await transcriber.transcribe({
+        audio: TEST_RECORDING,
+        type: 'audio/webm',
+        vocabulary: [],
+      });
+
+      expect(result).toEqual({ ok: false, error: 'unavailable' });
+      const logged = String(vi.mocked(Logger.prototype.warn).mock.lastCall?.[0]);
+      expect(logged).toContain(expected);
+      expect(logged).toContain('https://whisper.example.com');
+      expect(logged).not.toContain('secret');
+      expect(logged).not.toContain(OPTIONS.apiKey);
+    },
+  );
+
   it('sin servicio configurado responde not_configured', async () => {
     const result = await new UnconfiguredSpeechTranscriber().transcribe();
 
