@@ -7129,6 +7129,14 @@
               "minimum": 1,
               "maximum": 20
             }
+          },
+          {
+            "name": "skipCatalog",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -11843,6 +11851,10 @@
           "provider": {
             "type": "string"
           },
+          "source": {
+            "type": "string",
+            "enum": ["catalog", "provider"]
+          },
           "items": {
             "type": "array",
             "items": {
@@ -11906,7 +11918,7 @@
             }
           }
         },
-        "required": ["provider", "items"],
+        "required": ["provider", "source", "items"],
         "additionalProperties": false
       },
       "HealthReport": {

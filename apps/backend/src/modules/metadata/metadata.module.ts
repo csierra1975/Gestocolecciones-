@@ -170,8 +170,9 @@ function resilient(
     },
     {
       provide: SearchGames,
-      inject: [METADATA_PROVIDER_CHAIN],
-      useFactory: (chain: MetadataProviderChain) => new SearchGames(chain),
+      inject: [METADATA_PROVIDER_CHAIN, LOCAL_GAME_CATALOG],
+      useFactory: (chain: MetadataProviderChain, local: LocalGameCatalog) =>
+        new SearchGames(chain, local),
     },
     {
       provide: LOCAL_GAME_CATALOG,
