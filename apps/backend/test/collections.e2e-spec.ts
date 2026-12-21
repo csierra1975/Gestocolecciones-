@@ -51,7 +51,7 @@ describe('Colecciones (e2e)', () => {
   });
 
   it('valida la entrada: tipo, moneda y propiedades desconocidas', async () => {
-    const unknownType = await create(ada, { typeId: 'movies', name: 'Pelis' });
+    const unknownType = await create(ada, { typeId: 'books', name: 'Libros' });
     expect(unknownType.statusCode).toBe(400);
     expect(problemDetailsSchema.parse(unknownType.json()).errors).toEqual([
       { path: 'typeId', code: 'unknown_collection_type' },

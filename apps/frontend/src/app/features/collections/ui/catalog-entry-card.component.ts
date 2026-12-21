@@ -32,7 +32,7 @@ interface Fact {
         />
       }
       <div class="work__body">
-        <h2 id="work-title" class="work__title">{{ 'items.catalog.title' | transloco }}</h2>
+        <h2 id="work-title" class="work__title">{{ titleKey() | transloco }}</h2>
         @if (facts().length > 0) {
           <dl class="work__facts">
             @for (fact of facts(); track fact.labelKey) {
@@ -142,6 +142,10 @@ export class CatalogEntryCardComponent {
 
   private readonly lang = injectActiveLang();
   protected readonly nameOf = providerName;
+  /** «Sobre el juego» o «Sobre la película», según la clase de la obra. */
+  protected readonly titleKey = computed(() =>
+    this.entry().kind === 'movie' ? 'items.catalog.movieTitle' : 'items.catalog.title',
+  );
 
   protected readonly facts = computed<Fact[]>(() => {
     const work = this.entry();
@@ -155,6 +159,25 @@ export class CatalogEntryCardComponent {
           new Date(`${work.releaseDate}T00:00:00Z`),
         ),
       });
+    }
+    if (work.originalTitle) {
+      facts.push({ labelKey: 'items.catalog.originalTitle', text: work.originalTitle });
+    }
+    if (work.runtimeMinutes) {
+      facts.push({
+        labelKey: 'items.catalog.runtime',
+        text: new Intl.NumberFormat(this.lang(), {
+          style: 'unit',
+          unit: 'minute',
+          unitDisplay: 'long',
+        }).format(work.runtimeMinutes),
+      });
+    }
+    if (work.directors.length > 0) {
+      facts.push({ labelKey: 'items.catalog.directors', text: list(work.directors) });
+    }
+    if (work.cast.length > 0) {
+      facts.push({ labelKey: 'items.catalog.cast', text: list(work.cast) });
     }
     if (work.developers.length > 0) {
       facts.push({ labelKey: 'items.catalog.developers', text: list(work.developers) });

@@ -1,6 +1,10 @@
 import type { ExternalServiceUnavailableError } from '../../../../shared-kernel/domain/domain-error.js';
 import { ok, type Result } from '../../../../shared-kernel/domain/result.js';
-import type { MetadataProvider } from '../../application/ports/metadata-provider.js';
+import type {
+  MetadataProvider,
+  ProviderCandidate,
+  ProviderQuery,
+} from '../../application/ports/metadata-provider.js';
 import type { GameCandidate, GameDetails } from '../../domain/game-metadata.js';
 import type { GameQuery } from '../../domain/game-query.js';
 import type { KeyValueCache } from './key-value-cache.js';
@@ -14,9 +18,13 @@ export interface CacheTtl {
  * Decorador de caché (ADR 028: caché acotada). Guarda solo respuestas correctas, también las
  * vacías, para no repetir llamadas con cuota; los errores nunca se cachean.
  */
-export class CachedMetadataProvider implements MetadataProvider {
+export class CachedMetadataProvider<
+  Q extends ProviderQuery = GameQuery,
+  C extends ProviderCandidate = GameCandidate,
+  D extends ProviderCandidate = GameDetails,
+> implements MetadataProvider<Q, C, D> {
   constructor(
-    private readonly inner: MetadataProvider,
+    private readonly inner: MetadataProvider<Q, C, D>,
     private readonly cache: KeyValueCache,
     private readonly ttl: CacheTtl,
   ) {}
@@ -25,17 +33,13 @@ export class CachedMetadataProvider implements MetadataProvider {
     return this.inner.id;
   }
 
-  search(
-    query: GameQuery,
-  ): Promise<Result<readonly GameCandidate[], ExternalServiceUnavailableError>> {
+  search(query: Q): Promise<Result<readonly C[], ExternalServiceUnavailableError>> {
     return this.cached(`${this.id}:search:${query.cacheKey}`, this.ttl.searchSeconds, () =>
       this.inner.search(query),
     );
   }
 
-  getDetails(
-    externalId: string,
-  ): Promise<Result<GameDetails | null, ExternalServiceUnavailableError>> {
+  getDetails(externalId: string): Promise<Result<D | null, ExternalServiceUnavailableError>> {
     return this.cached(`${this.id}:details:${externalId}`, this.ttl.detailsSeconds, () =>
       this.inner.getDetails(externalId),
     );

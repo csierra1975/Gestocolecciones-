@@ -61,7 +61,7 @@ describe('casos de uso de colecciones', () => {
 
   it('rechaza un tipo desconocido y datos inválidos', async () => {
     const f = fixture();
-    const unknown = await f.create.execute({ userId: ADA, typeId: 'movies', name: 'Pelis' });
+    const unknown = await f.create.execute({ userId: ADA, typeId: 'books', name: 'Libros' });
     expect(!unknown.ok && unknown.error.issues).toEqual([
       { path: 'typeId', code: 'unknown_collection_type' },
     ]);

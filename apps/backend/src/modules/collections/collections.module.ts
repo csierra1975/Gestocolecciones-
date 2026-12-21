@@ -10,7 +10,7 @@ import {
   type DomainEventPublisher,
 } from '../../shared-kernel/application/ports/domain-event-publisher.js';
 import { CatalogModule, FindPlatform, ImportCatalogEntry } from '../catalog/index.js';
-import { GetGameDetails, MetadataModule } from '../metadata/index.js';
+import { GetWorkSnapshot, MetadataModule } from '../metadata/index.js';
 import { CATALOG_LINKER, type CatalogLinker } from './application/ports/catalog-linker.js';
 import { MetadataCatalogLinker } from './infrastructure/metadata-catalog-linker.js';
 import {
@@ -147,9 +147,9 @@ import { CollectionsController } from './interface/collections.controller.js';
     },
     {
       provide: CATALOG_LINKER,
-      inject: [GetGameDetails, ImportCatalogEntry],
-      useFactory: (details: GetGameDetails, importEntry: ImportCatalogEntry) =>
-        new MetadataCatalogLinker(details, importEntry),
+      inject: [GetWorkSnapshot, ImportCatalogEntry],
+      useFactory: (snapshots: GetWorkSnapshot, importEntry: ImportCatalogEntry) =>
+        new MetadataCatalogLinker(snapshots, importEntry),
     },
     {
       provide: AddItem,

@@ -40,7 +40,7 @@ const SHADOW_DETAILS = {
   publishers: [],
 };
 
-async function setup(itemId?: string) {
+async function setup(itemId?: string, collection = aCollection()) {
   await render(ItemFormPage, {
     imports: [provideTestingI18n()],
     providers: collectionsTestingProviders(),
@@ -49,7 +49,7 @@ async function setup(itemId?: string) {
   const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   const http = backend();
   if (itemId) http.expectOne(ITEM_URL).flush(anItem({ version: 4, tags: ['favorito'] }));
-  await flushCollectionContext(http);
+  await flushCollectionContext(http, collection);
   return { http, navigate };
 }
 
@@ -526,6 +526,84 @@ describe('ItemFormPage', () => {
         );
 
       expect(await screen.findByText('El valor está fuera del rango permitido.')).toBeTruthy();
+    });
+  });
+
+  describe('alta asistida de películas', () => {
+    const MOVIE_SEARCH_URL = `${API}/metadata/movies/search`;
+    const BLADE_RUNNER = {
+      provider: 'tmdb',
+      externalId: '78',
+      title: 'Blade Runner',
+      originalTitle: null,
+      releaseYear: 1982,
+      posterUrl: null,
+      sourceUrl: 'https://www.themoviedb.org/movie/78',
+    };
+    const movies = () => setup(undefined, aCollection({ typeId: 'movies', name: 'Videoteca' }));
+
+    it('elige una película, precarga título y clase y la enlaza con TMDB al guardar', async () => {
+      const user = userEvent.setup();
+      const { http } = await movies();
+
+      expect(screen.queryByRole('textbox', { name: 'Título del juego' })).toBeNull();
+      await user.type(
+        await screen.findByRole('searchbox', { name: 'Título de la película' }),
+        'blade runner',
+      );
+      const search = await vi.waitFor(() => http.expectOne((req) => req.url === MOVIE_SEARCH_URL));
+      search.flush({ provider: 'tmdb', source: 'catalog', items: [BLADE_RUNNER] });
+      expect(await screen.findByText('Estas películas ya están en nuestro catálogo.')).toBeTruthy();
+      expect(
+        screen.getByText(/Este producto usa la API de TMDB, pero TMDB no lo respalda/),
+      ).toBeTruthy();
+
+      await user.click(screen.getByRole('button', { name: 'Usar esta película: Blade Runner' }));
+      http.expectOne(`${API}/metadata/movies/tmdb/78`).flush({
+        ...BLADE_RUNNER,
+        summary: null,
+        releaseDate: '1982-06-25',
+        runtimeMinutes: 117,
+        genres: [],
+        directors: ['Ridley Scott'],
+        cast: [],
+      });
+
+      expect(await screen.findByText('Película elegida: Blade Runner.')).toBeTruthy();
+      const title = screen.getByRole('textbox', { name: /^Título/ });
+      expect((title as HTMLInputElement).value).toBe('Blade Runner');
+      await choose(/Formato/, 'Blu-ray');
+      await choose(/Estado general/, 'Muy bueno');
+      await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+      const request = http.expectOne(`${API}/collections/${COLLECTION_ID}/items`);
+      expect(request.request.body).toMatchObject({
+        kind: 'movie',
+        title: 'Blade Runner',
+        attributes: { format: 'bluray' },
+        metadata: { provider: 'tmdb', externalId: '78' },
+      });
+    });
+
+    it('si el catálogo no tiene la suya, busca directamente en TMDB', async () => {
+      const user = userEvent.setup();
+      const { http } = await movies();
+
+      await user.type(
+        await screen.findByRole('searchbox', { name: 'Título de la película' }),
+        'dune',
+      );
+      (await vi.waitFor(() => http.expectOne((req) => req.url === MOVIE_SEARCH_URL))).flush({
+        provider: 'tmdb',
+        source: 'catalog',
+        items: [{ ...BLADE_RUNNER, externalId: '438631', title: 'Dune', releaseYear: 2021 }],
+      });
+      await user.click(
+        await screen.findByRole('button', { name: '¿No está la tuya? Buscar en TMDB' }),
+      );
+
+      const direct = http.expectOne((req) => req.url === MOVIE_SEARCH_URL);
+      expect(direct.request.params.get('skipCatalog')).toBe('true');
     });
   });
 });

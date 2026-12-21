@@ -11,6 +11,9 @@ import {
 } from '@nestjs/common';
 import {
   searchGamesQuerySchema,
+  searchMoviesQuerySchema,
+  type MovieDetails as MovieDetailsDto,
+  type MovieSearchResult as MovieSearchResultDto,
   type CoverIdentification as CoverIdentificationDto,
   type GameDetails as GameDetailsDto,
   type GameSearchResult as GameSearchResultDto,
@@ -25,9 +28,12 @@ import { RateLimit } from '../../../shared-kernel/interface/http/rate-limit.js';
 import { ZodValidationPipe } from '../../../shared-kernel/interface/http/zod-validation.pipe.js';
 import { GetGameDetails } from '../application/get-game-details.use-case.js';
 import { IdentifyGameFromCover } from '../application/identify-game-from-cover.use-case.js';
+import { GetMovieDetails } from '../application/get-movie-details.use-case.js';
 import { SearchGames } from '../application/search-games.use-case.js';
+import { SearchMovies } from '../application/search-movies.use-case.js';
 
 const searchQueryPipe = new ZodValidationPipe(searchGamesQuerySchema);
+const movieQueryPipe = new ZodValidationPipe(searchMoviesQuerySchema);
 /** Segmento de ruta (proveedor o id externo): corto y sin caracteres especiales. */
 export const pathSegmentPipe = new ZodValidationPipe(z.string().regex(/^[\w-]{1,40}$/));
 
@@ -41,7 +47,42 @@ export class MetadataController {
     @Inject(SearchGames) private readonly searchGames: SearchGames,
     @Inject(GetGameDetails) private readonly getGameDetails: GetGameDetails,
     @Inject(IdentifyGameFromCover) private readonly identifyCover: IdentifyGameFromCover,
+    @Inject(SearchMovies) private readonly searchMovies: SearchMovies,
+    @Inject(GetMovieDetails) private readonly getMovieDetails: GetMovieDetails,
   ) {}
+
+  /** Películas para el alta asistida: primero el catálogo compartido y luego TMDB (ADR 070). */
+  @Get('movies/search')
+  @RateLimit({ name: 'metadata-search', limit: 30, windowSeconds: 60 })
+  @Header('Cache-Control', 'private, max-age=300')
+  async searchMovie(@Query() rawQuery: Record<string, unknown>): Promise<MovieSearchResultDto> {
+    const query = movieQueryPipe.transform(rawQuery);
+    const result = unwrapOrThrow(
+      await this.searchMovies.execute({
+        text: query.text,
+        year: query.year,
+        limit: query.limit,
+        skipCatalog: query.skipCatalog,
+      }),
+    );
+    return { provider: result.provider, source: result.source, items: [...result.items] };
+  }
+
+  @Get('movies/:provider/:externalId')
+  @RateLimit({ name: 'metadata-details', limit: 60, windowSeconds: 60 })
+  @Header('Cache-Control', 'private, max-age=3600')
+  async movieDetails(
+    @Param('provider', pathSegmentPipe) provider: string,
+    @Param('externalId', pathSegmentPipe) externalId: string,
+  ): Promise<MovieDetailsDto> {
+    const movie = unwrapOrThrow(await this.getMovieDetails.execute({ provider, externalId }));
+    return {
+      ...movie,
+      genres: [...movie.genres],
+      directors: [...movie.directors],
+      cast: [...movie.cast],
+    };
+  }
 
   @Get('search')
   @RateLimit({ name: 'metadata-search', limit: 30, windowSeconds: 60 })

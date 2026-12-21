@@ -65,3 +65,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [067](067-configuracion-segura-por-defecto.md)                   | Configuración segura por defecto y bloqueo de login cerrado sin Redis                   | Aceptada  |
 | [068](068-contenedores-y-base-de-datos-con-minimo-privilegio.md) | Contenedores y base de datos con el mínimo privilegio                                   | Aceptada  |
 | [069](069-busqueda-escrita-primero-en-el-catalogo.md)            | La búsqueda de juegos escrita a mano mira primero en nuestro catálogo                   | Aceptada  |
+| [070](070-peliculas-con-tmdb.md)                                 | Películas como segundo tipo de colección, con TMDB                                      | Aceptada  |

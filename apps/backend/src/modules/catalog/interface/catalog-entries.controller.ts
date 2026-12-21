@@ -35,6 +35,10 @@ export function toCatalogEntryDto(entry: CatalogEntry): CatalogEntryDto {
     genres: strings(data['genres']),
     developers: strings(data['developers']),
     publishers: strings(data['publishers']),
+    originalTitle: typeof data['originalTitle'] === 'string' ? data['originalTitle'] : null,
+    runtimeMinutes: positiveInt(data['runtimeMinutes']),
+    directors: strings(data['directors']),
+    cast: strings(data['cast']),
     sources: entry.externalRefs.map((ref) => ({ provider: ref.provider, url: httpsUrl(ref.url) })),
     fetchedAt: entry.fetchedAt?.toISOString() ?? null,
   };
@@ -48,6 +52,10 @@ function httpsUrl(value: unknown): string | null {
 
 function isoDate(value: unknown): string | null {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
+}
+
+function positiveInt(value: unknown): number | null {
+  return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : null;
 }
 
 function strings(value: unknown): string[] {

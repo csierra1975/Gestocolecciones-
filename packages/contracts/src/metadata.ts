@@ -61,3 +61,54 @@ export const coverIdentificationSchema = z.object({
   items: z.array(gameCandidateSchema),
 });
 export type CoverIdentification = z.infer<typeof coverIdentificationSchema>;
+
+/**
+ * GET /metadata/movies/search: búsqueda de películas para el alta asistida. Primero en el
+ * catálogo compartido; `skipCatalog=true` va directo al proveedor (TMDB). `year` acota los
+ * remakes y homónimas.
+ */
+export const searchMoviesQuerySchema = z.strictObject({
+  text: z.string().trim().min(2).max(100),
+  year: z.coerce.number().int().min(1870).max(2200).optional(),
+  limit: z.coerce.number().int().min(1).max(20).default(10),
+  skipCatalog: z
+    .enum(['true', 'false'])
+    .transform((value) => value === 'true')
+    .optional(),
+});
+export type SearchMoviesQuery = z.input<typeof searchMoviesQuerySchema>;
+
+/**
+ * Candidato de una búsqueda de películas. `sourceUrl` es la página de la película en el
+ * proveedor: la interfaz la enlaza siempre como atribución (ADR 070). `posterUrl` apunta a la
+ * CDN del proveedor.
+ */
+export const movieCandidateSchema = z.object({
+  provider: z.string(),
+  externalId: z.string(),
+  title: z.string(),
+  originalTitle: z.string().nullable(),
+  releaseYear: z.number().int().nullable(),
+  posterUrl: z.url().nullable(),
+  sourceUrl: z.url(),
+});
+export type MovieCandidate = z.infer<typeof movieCandidateSchema>;
+
+export const movieSearchResultSchema = z.object({
+  provider: z.string(),
+  /** `catalog`: películas que ya tiene alguien (sin gastar cuota); `provider`: TMDB. */
+  source: z.enum(['catalog', 'provider']),
+  items: z.array(movieCandidateSchema),
+});
+export type MovieSearchResult = z.infer<typeof movieSearchResultSchema>;
+
+/** GET /metadata/movies/{provider}/{externalId}: ficha completa para precargar el alta. */
+export const movieDetailsSchema = movieCandidateSchema.extend({
+  summary: z.string().nullable(),
+  releaseDate: z.iso.date().nullable(),
+  runtimeMinutes: z.number().int().positive().nullable(),
+  genres: z.array(z.string()),
+  directors: z.array(z.string()),
+  cast: z.array(z.string()),
+});
+export type MovieDetails = z.infer<typeof movieDetailsSchema>;

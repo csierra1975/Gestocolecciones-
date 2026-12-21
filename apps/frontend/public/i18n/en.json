@@ -379,6 +379,129 @@
           "label": "Lent to"
         }
       }
+    },
+    "movies": {
+      "label": "Movies",
+      "kinds": {
+        "movie": "Movie"
+      },
+      "fields": {
+        "format": "Format",
+        "region": "Region",
+        "videoStandard": "Video standard",
+        "edition": "Edition",
+        "packaging": "Packaging",
+        "discCount": "Number of discs",
+        "audioLanguages": "Audio languages",
+        "subtitleLanguages": "Subtitles",
+        "barcode": "Barcode",
+        "digitalStore": "Digital store",
+        "watchStatus": "Have you watched it?"
+      },
+      "options": {
+        "format": {
+          "dvd": "DVD",
+          "bluray": "Blu-ray",
+          "uhd_bluray": "4K Ultra HD Blu-ray",
+          "bluray_3d": "Blu-ray 3D",
+          "vhs": "VHS",
+          "laserdisc": "LaserDisc",
+          "umd": "UMD",
+          "vcd": "Video CD",
+          "digital": "Digital"
+        },
+        "region": {
+          "region_free": "Region free",
+          "dvd_1": "DVD region 1",
+          "dvd_2": "DVD region 2",
+          "dvd_3": "DVD region 3",
+          "dvd_4": "DVD region 4",
+          "dvd_5": "DVD region 5",
+          "dvd_6": "DVD region 6",
+          "bluray_a": "Blu-ray region A",
+          "bluray_b": "Blu-ray region B",
+          "bluray_c": "Blu-ray region C"
+        },
+        "videoStandard": {
+          "pal": "PAL",
+          "ntsc": "NTSC"
+        },
+        "packaging": {
+          "keep_case": "Standard case",
+          "steelbook": "Steelbook",
+          "digipak": "Digipak",
+          "slipcase": "Slipcase",
+          "mediabook": "Mediabook",
+          "box_set": "Box set",
+          "other": "Other"
+        },
+        "language": {
+          "es": "Spanish",
+          "en": "English",
+          "fr": "French",
+          "de": "German",
+          "it": "Italian",
+          "pt": "Portuguese",
+          "ja": "Japanese",
+          "zh": "Chinese",
+          "ko": "Korean",
+          "other": "Other"
+        },
+        "digitalStore": {
+          "apple_tv": "Apple TV",
+          "google_play": "Google Play",
+          "prime_video": "Prime Video",
+          "movies_anywhere": "Movies Anywhere",
+          "rakuten": "Rakuten TV",
+          "other": "Other"
+        },
+        "watchStatus": {
+          "not_watched": "Not watched",
+          "watched": "Watched",
+          "rewatch_pending": "To rewatch"
+        }
+      },
+      "condition": {
+        "components": {
+          "case": "Case",
+          "discs": "Discs or tape",
+          "slipcover": "Slipcover",
+          "booklet": "Booklet",
+          "inserts": "Inserts"
+        },
+        "defects": {
+          "disc_scratched": "Scratched disc",
+          "case_cracked": "Cracked case",
+          "slipcover_damaged": "Damaged slipcover",
+          "sun_fade": "Sun fading",
+          "price_sticker": "Price sticker",
+          "handwriting": "Handwriting",
+          "water_damage": "Water damage",
+          "smoke_odor": "Smoke odor",
+          "missing_parts": "Missing parts",
+          "rental_copy": "Rental copy"
+        }
+      },
+      "templates": {
+        "timesWatched": {
+          "label": "Times watched"
+        },
+        "favorite": {
+          "label": "Favorite"
+        },
+        "personalRating": {
+          "label": "My rating"
+        },
+        "estimatedValue": {
+          "label": "Estimated value"
+        },
+        "shelfLocation": {
+          "label": "Shelf location"
+        },
+        "lentTo": {
+          "label": "Lent to"
+        }
+      }
     }
   },
   "dynamicForm": {
@@ -585,9 +708,28 @@
       "publishers": "Publisher",
       "genres": "Genres",
       "attribution": "Data from {{provider}}",
-      "updated": "updated on {{date}}"
+      "updated": "updated on {{date}}",
+      "movieTitle": "About the movie",
+      "originalTitle": "Original title",
+      "runtime": "Running time",
+      "directors": "Directed by",
+      "cast": "Cast"
     },
-    "hiddenBadge": "Hidden when shared"
+    "hiddenBadge": "Hidden when shared",
+    "movieSearch": {
+      "title": "Find the movie",
+      "hint": "Search for the movie and pick yours to fill in the title. Format, region and edition are about your copy.",
+      "text": "Movie title",
+      "year": "Release year",
+      "use": "Use this movie",
+      "picked": "Movie selected: {{title}}.",
+      "empty": "No movie matches. Try another title or fill in the form by hand.",
+      "fromCatalog": "These movies are already in our catalog.",
+      "searchProvider": "Not yours? Search {{provider}}",
+      "tmdbNotice": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
+      "unavailable": "The movie search isn't responding right now. You can fill in the form by hand.",
+      "notConfigured": "Movie search isn't available on this server. Fill in the form by hand."
+    }
   },
   "customFields": {
     "title": "Your own fields",

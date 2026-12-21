@@ -39,6 +39,7 @@ import { GAME_BOY, PS2, SWITCH } from '../../src/modules/catalog/testing/platfor
 import {
   METADATA_PROVIDER_CHAIN,
   MetadataProviderChain,
+  MOVIE_METADATA_PROVIDER,
   TEXT_RECOGNIZER,
 } from '../../src/modules/metadata/index.js';
 import { PHOTO_REPOSITORY, PHOTO_STORAGE } from '../../src/modules/media/index.js';
@@ -122,6 +123,7 @@ import type { PhotoStorage } from '../../src/modules/media/application/ports/pho
 import { InMemoryPhotoRepository } from '../../src/modules/media/testing/in-memory-photo-repository.js';
 import { InMemoryPhotoStorage } from '../../src/modules/media/testing/in-memory-photo-storage.js';
 import { FakeMetadataProvider } from '../../src/modules/metadata/testing/fake-metadata-provider.js';
+import { FakeMovieProvider } from '../../src/modules/metadata/testing/fake-movie-provider.js';
 import { FakeTextRecognizer } from '../../src/modules/metadata/testing/fake-text-recognizer.js';
 import { FakeHealthIndicator } from '../../src/modules/health/testing/fake-health-indicator.js';
 import { FakeAccountMailer } from '../../src/modules/identity/testing/fake-account-mailer.js';
@@ -177,6 +179,8 @@ export interface TestApp {
   /** Proveedor principal (IGDB) y respaldo (RAWG) de la cadena de metadatos. */
   readonly metadata: FakeMetadataProvider;
   readonly rawg: FakeMetadataProvider;
+  /** Proveedor de películas (TMDB). */
+  readonly movies: FakeMovieProvider;
   /** OCR de la identificación por portada: «lee» las líneas que se le configuren. */
   readonly ocr: FakeTextRecognizer;
   readonly catalogEntries: InMemoryCatalogEntryRepository;
@@ -238,6 +242,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   // Se presenta como IGDB para que el alta asistida guarde un origen válido.
   const metadata = new FakeMetadataProvider(undefined, 'igdb');
   const rawg = new FakeMetadataProvider(undefined, 'rawg');
+  const movies = new FakeMovieProvider(undefined, 'tmdb');
   const ocr = new FakeTextRecognizer();
   const catalogEntries = new InMemoryCatalogEntryRepository();
   const photos = new InMemoryPhotoRepository();
@@ -301,6 +306,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(catalogEntries)
     .overrideProvider(METADATA_PROVIDER_CHAIN)
     .useValue(new MetadataProviderChain([metadata, rawg]))
+    .overrideProvider(MOVIE_METADATA_PROVIDER)
+    .useValue(movies)
     .overrideProvider(TEXT_RECOGNIZER)
     .useValue(ocr)
     .overrideProvider(PHOTO_REPOSITORY)
@@ -408,6 +415,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     platforms,
     metadata,
     rawg,
+    movies,
     ocr,
     catalogEntries,
     photos,

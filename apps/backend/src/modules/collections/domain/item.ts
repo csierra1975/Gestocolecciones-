@@ -12,7 +12,7 @@ import type { ItemAdded } from './item-events.js';
 export const ITEM_STATUSES = ['owned', 'wishlist', 'sold', 'lent', 'ordered'] as const;
 export type ItemStatus = (typeof ITEM_STATUSES)[number];
 
-export const ITEM_SOURCES = ['manual', 'igdb', 'rawg'] as const;
+export const ITEM_SOURCES = ['manual', 'igdb', 'rawg', 'tmdb'] as const;
 export type ItemSource = (typeof ITEM_SOURCES)[number];
 
 export function isItemSource(value: string): value is ItemSource {
