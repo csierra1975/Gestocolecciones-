@@ -41,7 +41,7 @@ export interface Item {
     currency: string;
   } | null;
   quantity: number;
-  source: 'manual' | 'igdb' | 'rawg';
+  source: 'manual' | 'igdb' | 'rawg' | 'tmdb';
   status: 'owned' | 'wishlist' | 'sold' | 'lent' | 'ordered';
   tags: Array<string>;
   title: string;

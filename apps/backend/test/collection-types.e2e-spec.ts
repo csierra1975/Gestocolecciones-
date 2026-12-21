@@ -32,7 +32,7 @@ describe('Tipos de colección (e2e)', () => {
     const res = await t.app.inject({ method: 'GET', url: '/api/v1/collection-types', headers });
     expect(res.statusCode).toBe(200);
     const body = collectionTypeListSchema.parse(res.json());
-    expect(body.items.map((type) => type.id)).toEqual(['videogames']);
+    expect(body.items.map((type) => type.id)).toEqual(['videogames', 'movies']);
   });
 
   it('expone el esquema del tipo Videojuegos', async () => {
@@ -76,7 +76,7 @@ describe('Tipos de colección (e2e)', () => {
   it('responde 404 con un código estable para un tipo desconocido', async () => {
     const res = await t.app.inject({
       method: 'GET',
-      url: '/api/v1/collection-types/movies',
+      url: '/api/v1/collection-types/books',
       headers,
     });
     expect(res.statusCode).toBe(404);

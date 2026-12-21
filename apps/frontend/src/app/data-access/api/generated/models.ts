@@ -59,6 +59,8 @@ export type { LoginResponse } from './models/login-response';
 export type { Message } from './models/message';
 export type { MessagePage } from './models/message-page';
 export type { MfaLoginRequest } from './models/mfa-login-request';
+export type { MovieDetails } from './models/movie-details';
+export type { MovieSearchResult } from './models/movie-search-result';
 export type { MyAchievement } from './models/my-achievement';
 export type { MyAchievementList } from './models/my-achievement-list';
 export type { MyAdPage } from './models/my-ad-page';

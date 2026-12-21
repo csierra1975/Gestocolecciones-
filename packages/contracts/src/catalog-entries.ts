@@ -21,6 +21,11 @@ export const catalogEntrySchema = z.object({
   genres: z.array(z.string()),
   developers: z.array(z.string()),
   publishers: z.array(z.string()),
+  /** Películas: título original (si es otro), duración, dirección y reparto principal. */
+  originalTitle: z.string().nullable(),
+  runtimeMinutes: z.number().int().positive().nullable(),
+  directors: z.array(z.string()),
+  cast: z.array(z.string()),
   sources: z.array(catalogEntrySourceSchema),
   fetchedAt: z.iso.datetime().nullable(),
 });

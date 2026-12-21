@@ -5,8 +5,13 @@ import type {
   RefreshableCatalog,
   StaleCatalogEntry,
 } from './ports/refreshable-catalog.js';
-import { MetadataProviderChain } from './metadata-provider-chain.js';
-import { RefreshCatalogEntries } from './refresh-catalog-entries.use-case.js';
+import {
+  gameRefreshSource,
+  movieRefreshSource,
+  RefreshCatalogEntries,
+} from './refresh-catalog-entries.use-case.js';
+import { FakeMovieProvider } from '../testing/fake-movie-provider.js';
+import { BLADE_RUNNER } from '../testing/movie.fixtures.js';
 
 class FakeCatalog implements RefreshableCatalog {
   readonly refreshed = new Map<string, CatalogSnapshot | null>();
@@ -40,8 +45,8 @@ describe('RefreshCatalogEntries', () => {
       { id: 'e3', refs: [{ provider: 'rawg', externalId: 'ico' }] },
     ]);
 
-    const chain = new MetadataProviderChain([provider]);
-    const summary = await new RefreshCatalogEntries(catalog, chain, options).execute();
+    const sources = [gameRefreshSource(provider)];
+    const summary = await new RefreshCatalogEntries(catalog, sources, options).execute();
 
     expect(summary).toEqual({ refreshed: 1, missing: 1, skipped: 1, deferred: 0 });
     expect(catalog.asked).toEqual([{ maxAgeDays: 30, limit: 10 }]);
@@ -62,8 +67,8 @@ describe('RefreshCatalogEntries', () => {
       igdbEntry('e2', ICO.externalId),
     ]);
 
-    const chain = new MetadataProviderChain([provider]);
-    const summary = await new RefreshCatalogEntries(catalog, chain, options).execute();
+    const sources = [gameRefreshSource(provider)];
+    const summary = await new RefreshCatalogEntries(catalog, sources, options).execute();
 
     expect(summary.deferred).toBe(2);
     expect(provider.calls).toHaveLength(1);
@@ -88,7 +93,7 @@ describe('RefreshCatalogEntries', () => {
 
     const summary = await new RefreshCatalogEntries(
       catalog,
-      new MetadataProviderChain([igdb, rawg]),
+      [igdb, rawg].map(gameRefreshSource),
       options,
     ).execute();
 
@@ -97,5 +102,28 @@ describe('RefreshCatalogEntries', () => {
     expect(summary).toEqual({ refreshed: 1, missing: 0, skipped: 0, deferred: 2 });
     expect(igdb.calls).toEqual([`details:${SHADOW_OF_THE_COLOSSUS.externalId}`]);
     expect(catalog.refreshed.get('e3')).toMatchObject({ provider: 'rawg' });
+  });
+
+  it('refresca las películas con su proveedor y los juegos con el suyo', async () => {
+    const igdb = new FakeMetadataProvider(undefined, 'igdb');
+    const tmdb = new FakeMovieProvider(undefined, 'tmdb');
+    const catalog = new FakeCatalog([
+      igdbEntry('e1', SHADOW_OF_THE_COLOSSUS.externalId),
+      { id: 'e2', refs: [{ provider: 'tmdb', externalId: BLADE_RUNNER.externalId }] },
+    ]);
+
+    const summary = await new RefreshCatalogEntries(
+      catalog,
+      [gameRefreshSource(igdb), movieRefreshSource(tmdb)],
+      options,
+    ).execute();
+
+    expect(summary).toEqual({ refreshed: 2, missing: 0, skipped: 0, deferred: 0 });
+    expect(catalog.refreshed.get('e2')).toMatchObject({
+      provider: 'tmdb',
+      title: BLADE_RUNNER.title,
+      url: BLADE_RUNNER.sourceUrl,
+      data: { directors: BLADE_RUNNER.directors, coverUrl: BLADE_RUNNER.posterUrl },
+    });
   });
 });

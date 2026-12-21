@@ -112,6 +112,13 @@ export const envSchema = z
     // El presupuesto mensual se queda por debajo para no pasarse nunca.
     RAWG_API_KEY: optionalSecret,
     RAWG_MONTHLY_BUDGET: z.coerce.number().int().min(1).max(20_000).default(15_000),
+    // «API Read Access Token» de TMDB para las películas (ADR 069). Sin él, las colecciones
+    // de películas solo tienen alta manual. TMDB_LANGUAGE es el idioma de títulos y sinopsis.
+    TMDB_API_TOKEN: optionalSecret,
+    TMDB_LANGUAGE: z
+      .string()
+      .regex(/^[a-z]{2}-[A-Z]{2}$/)
+      .default('es-ES'),
     // Identificación por foto de la portada (ADR 065): OCR con Tesseract en el servidor.
     // Cada persona puede identificar COVER_SCANS_PER_DAY fotos al día; cada lectura tiene
     // como mucho COVER_OCR_TIMEOUT_MS.

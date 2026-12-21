@@ -2,7 +2,10 @@ import {
   coverIdentificationSchema,
   gameDetailsSchema,
   gameSearchResultSchema,
+  movieDetailsSchema,
+  movieSearchResultSchema,
   searchGamesQuerySchema,
+  searchMoviesQuerySchema,
 } from '@gestocolecciones/contracts';
 import type { ApiOperation } from '../../../openapi/api-operation.js';
 
@@ -59,5 +62,37 @@ export const METADATA_OPERATIONS: readonly ApiOperation[] = [
       },
     },
     errors: [400, 401, 413, 429, 503],
+  },
+  {
+    method: 'get',
+    path: '/metadata/movies/search',
+    operationId: 'searchMovies',
+    tag,
+    summary:
+      'Busca películas para el alta asistida: primero en el catálogo compartido y luego en TMDB',
+    auth: 'bearer',
+    query: searchMoviesQuerySchema,
+    responses: {
+      200: {
+        description: 'Candidatos, de dónde salen y proveedor que se cita',
+        body: { name: 'MovieSearchResult', schema: movieSearchResultSchema },
+      },
+    },
+    errors: [400, 401, 429, 503],
+  },
+  {
+    method: 'get',
+    path: '/metadata/movies/{provider}/{externalId}',
+    operationId: 'getMovieDetails',
+    tag,
+    summary: 'Ficha de una película en un proveedor para precargar el alta',
+    auth: 'bearer',
+    responses: {
+      200: {
+        description: 'Ficha de la película',
+        body: { name: 'MovieDetails', schema: movieDetailsSchema },
+      },
+    },
+    errors: [400, 401, 404, 429, 503],
   },
 ];

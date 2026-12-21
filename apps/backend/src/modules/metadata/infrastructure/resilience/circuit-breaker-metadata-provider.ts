@@ -2,7 +2,11 @@ import { Logger } from '@nestjs/common';
 import type { Clock } from '../../../../shared-kernel/application/ports/clock.js';
 import { ExternalServiceUnavailableError } from '../../../../shared-kernel/domain/domain-error.js';
 import { err, type Result } from '../../../../shared-kernel/domain/result.js';
-import type { MetadataProvider } from '../../application/ports/metadata-provider.js';
+import type {
+  MetadataProvider,
+  ProviderCandidate,
+  ProviderQuery,
+} from '../../application/ports/metadata-provider.js';
 import type { GameCandidate, GameDetails } from '../../domain/game-metadata.js';
 import type { GameQuery } from '../../domain/game-query.js';
 
@@ -20,14 +24,18 @@ type CircuitState = 'closed' | 'open' | 'half-open';
  * tiempo y responde al momento con `metadata.circuit_open`, para no castigar a un servicio
  * caído ni hacer esperar a los usuarios. Luego deja pasar una petición de prueba.
  */
-export class CircuitBreakerMetadataProvider implements MetadataProvider {
+export class CircuitBreakerMetadataProvider<
+  Q extends ProviderQuery = GameQuery,
+  C extends ProviderCandidate = GameCandidate,
+  D extends ProviderCandidate = GameDetails,
+> implements MetadataProvider<Q, C, D> {
   private state: CircuitState = 'closed';
   private failures = 0;
   private openedAt = 0;
   private readonly logger = new Logger('MetadataCircuitBreaker');
 
   constructor(
-    private readonly inner: MetadataProvider,
+    private readonly inner: MetadataProvider<Q, C, D>,
     private readonly clock: Clock,
     private readonly options: CircuitBreakerOptions,
   ) {}
@@ -40,15 +48,11 @@ export class CircuitBreakerMetadataProvider implements MetadataProvider {
     return this.state;
   }
 
-  search(
-    query: GameQuery,
-  ): Promise<Result<readonly GameCandidate[], ExternalServiceUnavailableError>> {
+  search(query: Q): Promise<Result<readonly C[], ExternalServiceUnavailableError>> {
     return this.guarded(() => this.inner.search(query));
   }
 
-  getDetails(
-    externalId: string,
-  ): Promise<Result<GameDetails | null, ExternalServiceUnavailableError>> {
+  getDetails(externalId: string): Promise<Result<D | null, ExternalServiceUnavailableError>> {
     return this.guarded(() => this.inner.getDetails(externalId));
   }
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CollectionTypeDefinition } from './collection-type-definition.js';
 import { findKind } from './collection-type-definition.js';
+import { MOVIES_TYPE } from './definitions/movies.js';
 import { VIDEOGAMES_TYPE } from './definitions/videogames.js';
 import { TypeRegistry } from './type-registry.js';
 
@@ -124,5 +125,25 @@ describe('tipo Videojuegos', () => {
       'collectionTypes.videogames.kinds.game',
     );
     expect(findKind(VIDEOGAMES_TYPE, 'book')).toBeUndefined();
+  });
+});
+
+describe('tipo Películas', () => {
+  it('se registra junto a Videojuegos sin tocar el núcleo', () => {
+    const registry = new TypeRegistry().register(VIDEOGAMES_TYPE).register(MOVIES_TYPE);
+
+    expect(registry.list().map((t) => t.id)).toEqual(['videogames', 'movies']);
+  });
+
+  it('define la clase Película sin plataforma y con el formato obligatorio', () => {
+    const movie = findKind(MOVIES_TYPE, 'movie');
+
+    expect(MOVIES_TYPE.kinds.map((k) => k.kind)).toEqual(['movie']);
+    expect(movie?.fields.some((f) => f.dataType === 'platform')).toBe(false);
+    expect(movie?.fields.find((f) => f.key === 'format')).toMatchObject({
+      dataType: 'select',
+      required: true,
+      labelKey: 'collectionTypes.movies.fields.format',
+    });
   });
 });

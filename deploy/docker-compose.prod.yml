@@ -30,6 +30,9 @@ x-api-environment: &api-environment
   # Respaldo con RAWG (opcional, ADR 028) y su presupuesto mensual de peticiones.
   RAWG_API_KEY: ${RAWG_API_KEY:-}
   RAWG_MONTHLY_BUDGET: ${RAWG_MONTHLY_BUDGET:-15000}
+  # Películas con TMDB (opcional, ADR 069): «API Read Access Token» e idioma de los datos.
+  TMDB_API_TOKEN: ${TMDB_API_TOKEN:-}
+  TMDB_LANGUAGE: ${TMDB_LANGUAGE:-es-ES}
   # Identificación por foto de la portada (ADR 065): fotos por persona y día, y tiempo
   # máximo de cada lectura OCR.
   COVER_SCANS_PER_DAY: ${COVER_SCANS_PER_DAY:-20}

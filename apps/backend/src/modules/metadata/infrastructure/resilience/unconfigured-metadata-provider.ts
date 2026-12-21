@@ -1,20 +1,29 @@
 import { ExternalServiceUnavailableError } from '../../../../shared-kernel/domain/domain-error.js';
 import { err, type Result } from '../../../../shared-kernel/domain/result.js';
-import type { MetadataProvider } from '../../application/ports/metadata-provider.js';
+import type {
+  MetadataProvider,
+  ProviderCandidate,
+  ProviderQuery,
+} from '../../application/ports/metadata-provider.js';
 import type { GameCandidate, GameDetails } from '../../domain/game-metadata.js';
+import type { GameQuery } from '../../domain/game-query.js';
 
 /**
  * Proveedor cuando no hay credenciales (ADR 028): responde siempre `metadata.not_configured`
  * para que la interfaz ofrezca solo el alta manual.
  */
-export class UnconfiguredMetadataProvider implements MetadataProvider {
+export class UnconfiguredMetadataProvider<
+  Q extends ProviderQuery = GameQuery,
+  C extends ProviderCandidate = GameCandidate,
+  D extends ProviderCandidate = GameDetails,
+> implements MetadataProvider<Q, C, D> {
   readonly id = 'none';
 
-  search(): Promise<Result<readonly GameCandidate[], ExternalServiceUnavailableError>> {
+  search(): Promise<Result<readonly C[], ExternalServiceUnavailableError>> {
     return Promise.resolve(err(this.error()));
   }
 
-  getDetails(): Promise<Result<GameDetails | null, ExternalServiceUnavailableError>> {
+  getDetails(): Promise<Result<D | null, ExternalServiceUnavailableError>> {
     return Promise.resolve(err(this.error()));
   }
 
