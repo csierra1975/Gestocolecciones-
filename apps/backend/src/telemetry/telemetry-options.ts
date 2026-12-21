@@ -42,7 +42,7 @@ const UNTRACED_PATHS = ['/api/v1/health'];
 const SIGNED_URL_PARAMS = ['signature', 'X-Amz-Signature', 'X-Amz-Credential'];
 
 const REDACTED = '[REDACTED]';
-const PWNED_PASSWORDS_HOST = 'api.pwnedpasswords.com';
+const HIBP_HOST = 'api.pwnedpasswords.com';
 const DEFAULT_METRIC_INTERVAL_MS = 60_000;
 
 type TelemetryEnv = Readonly<Record<string, string | undefined>>;
@@ -54,7 +54,7 @@ type Signal = 'TRACES' | 'METRICS' | 'LOGS';
  */
 export function safeOutgoingUrl(origin: string, path: string): Attributes {
   const url = new URL(path, origin);
-  const pathname = url.hostname === PWNED_PASSWORDS_HOST ? `/range/${REDACTED}` : url.pathname;
+  const pathname = url.hostname === HIBP_HOST ? `/range/${REDACTED}` : url.pathname;
   return {
     [ATTR_URL_FULL]: `${url.origin}${pathname}`,
     [ATTR_URL_PATH]: pathname,
