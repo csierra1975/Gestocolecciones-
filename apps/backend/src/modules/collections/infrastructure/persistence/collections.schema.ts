@@ -91,7 +91,7 @@ export const items = pgTable(
     purchasePlace: text('purchase_place'),
     hidden: boolean('hidden').notNull().default(false),
     /**
-     * Acuerdo abierto que reserva el ítem (ADR 072). Sin clave foránea: `agreements` es otro
+     * Acuerdo abierto que reserva el ítem (ADR 074). Sin clave foránea: `agreements` es otro
      * módulo; solo lo escriben las operaciones condicionadas de reserva.
      */
     lockedBy: uuid('locked_by'),

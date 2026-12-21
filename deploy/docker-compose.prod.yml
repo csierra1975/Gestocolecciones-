@@ -37,6 +37,15 @@ x-api-environment: &api-environment
   # máximo de cada lectura OCR.
   COVER_SCANS_PER_DAY: ${COVER_SCANS_PER_DAY:-20}
   COVER_OCR_TIMEOUT_MS: ${COVER_OCR_TIMEOUT_MS:-15000}
+  # Alta por voz (opcional, ADR 072): servicio compatible con la API de transcripción de
+  # OpenAI. Con el Whisper propio de este compose (perfil `voz`): SPEECH_API_URL=http://whisper:8000/v1.
+  # Sin SPEECH_API_URL, el alta por voz avisa de que no está disponible.
+  SPEECH_API_URL: ${SPEECH_API_URL:-}
+  SPEECH_API_KEY: ${SPEECH_API_KEY:-}
+  SPEECH_MODEL: ${SPEECH_MODEL:-${WHISPER_MODEL:-Systran/faster-whisper-small}}
+  SPEECH_LANGUAGE: ${SPEECH_LANGUAGE:-es}
+  SPEECH_TIMEOUT_MS: ${SPEECH_TIMEOUT_MS:-20000}
+  VOICE_NOTES_PER_DAY: ${VOICE_NOTES_PER_DAY:-30}
   # Refresco de las fichas del catálogo en segundo plano (ADR 029).
   METADATA_REFRESH_ENABLED: ${METADATA_REFRESH_ENABLED:-true}
   # Agregador de noticias (ADR 047): pasada periódica sobre las fuentes que registra un admin.
@@ -146,6 +155,51 @@ services:
       redis:
         condition: service_healthy
 
+  # Whisper propio para el alta por voz (ADR 072): speaches, con la API de transcripción de
+  # OpenAI, en CPU. Opcional: solo arranca con el perfil `voz` (COMPOSE_PROFILES=voz). No
+  # publica puertos; solo la API le habla por la red interna. Ocupa unos 1-2 GB de RAM con el
+  # modelo `small`; los modelos se guardan en el volumen whisper-models.
+  whisper:
+    image: ${WHISPER_IMAGE:-ghcr.io/speaches-ai/speaches:0.8.3-cpu}
+    profiles: [voz]
+    restart: unless-stopped
+    <<: *hardening
+    cap_drop: [ALL]
+    environment:
+      ENABLE_UI: 'false'
+      LOG_LEVEL: info
+      # Cuantización int8: en CPU va el doble de rápido con la misma calidad práctica.
+      WHISPER__COMPUTE_TYPE: int8
+      # El modelo se queda cargado: así la primera grabación del día no espera a cargarlo.
+      STT_MODEL_TTL: '-1'
+    volumes:
+      - whisper-models:/home/ubuntu/.cache/huggingface/hub
+    healthcheck:
+      test: ['CMD', 'curl', '--fail', '--silent', 'http://localhost:8000/health']
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  # Paso de despliegue del perfil `voz`: descarga el modelo de Whisper (WHISPER_MODEL) si aún
+  # no está en el volumen, y termina. La primera vez tarda unos minutos.
+  whisper-model:
+    image: ${WHISPER_IMAGE:-ghcr.io/speaches-ai/speaches:0.8.3-cpu}
+    profiles: [voz]
+    <<: *hardening
+    cap_drop: [ALL]
+    command:
+      - curl
+      - --fail
+      - --silent
+      - --show-error
+      - --request
+      - POST
+      - http://whisper:8000/v1/models/${WHISPER_MODEL:-Systran/faster-whisper-small}
+    depends_on:
+      whisper:
+        condition: service_healthy
+    restart: 'no'
+
   web:
     image: ${WEB_IMAGE:-gestocolecciones-web:latest}
     build:
@@ -170,3 +224,4 @@ volumes:
   postgres-data:
   redis-data:
   media-data:
+  whisper-models:

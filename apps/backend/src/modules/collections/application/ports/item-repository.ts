@@ -11,7 +11,7 @@ export interface ItemRepository {
   /** Borra un ítem propio que no esté reservado por un acuerdo. */
   deleteOwned(collectionId: string, itemId: string, ownerId: string): Promise<boolean>;
   /**
-   * Reserva el ítem para un acuerdo (ADR 072) en una sola escritura condicionada: solo si es de
+   * Reserva el ítem para un acuerdo (ADR 074) en una sola escritura condicionada: solo si es de
    * esa persona, está en propiedad y nadie lo ha reservado. Suma uno a la versión.
    */
   reserve(itemId: string, ownerId: string, agreementId: string, now: Date): Promise<boolean>;

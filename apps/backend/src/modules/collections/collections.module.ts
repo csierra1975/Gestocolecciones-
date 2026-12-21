@@ -49,6 +49,7 @@ import {
   CopyItemToCollection,
   FindTradableItem,
   ReleaseTradedItem,
+  RestoreTradedItem,
 } from './application/trade-items.use-cases.js';
 import { UpdateItem } from './application/update-item.use-case.js';
 import { randomKeyGenerator } from './infrastructure/random-key-generator.js';
@@ -224,6 +225,11 @@ import { CollectionsController } from './interface/collections.controller.js';
       useFactory: (items: ItemRepository, clock: Clock) => new HandOverReservedItems(items, clock),
     },
     {
+      provide: RestoreTradedItem,
+      inject: [ITEM_REPOSITORY, CLOCK],
+      useFactory: (items: ItemRepository, clock: Clock) => new RestoreTradedItem(items, clock),
+    },
+    {
       provide: GetItem,
       inject: [ITEM_REPOSITORY],
       useFactory: (items: ItemRepository) => new GetItem(items),
@@ -297,6 +303,7 @@ import { CollectionsController } from './interface/collections.controller.js';
     HandOverReservedItems,
     CopyItemToCollection,
     ReleaseTradedItem,
+    RestoreTradedItem,
     GetItem,
     GetCollection,
     AddItem,

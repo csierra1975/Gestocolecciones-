@@ -29,8 +29,8 @@ function make(options: RecordedIgdbOptions = {}) {
   return { provider, recorded };
 }
 
-function query(text: string, platformId?: string) {
-  const result = GameQuery.create({ text, platformId });
+function query(text: string, platformId?: string, tags?: string[]) {
+  const result = GameQuery.create({ text, platformId, tags });
   if (!result.ok) throw new Error('consulta no válida');
   return result.value;
 }
@@ -62,17 +62,58 @@ describe('IgdbMetadataProvider', () => {
       platformIds: [PS2],
       coverUrl: 'https://images.igdb.com/igdb/image/upload/t_cover_big/co1xyq.jpg',
       sourceUrl: 'https://www.igdb.com/games/shadow-of-the-colossus',
+      tags: [
+        'Adventure',
+        'Puzzle',
+        'Action',
+        'Fantasy',
+        'Open world',
+        'Single player',
+        'Third person',
+        'boss fight',
+        'horse',
+      ],
     });
   });
 
-  it('pide solo juegos principales y filtra por la plataforma de IGDB', async () => {
+  it('pide solo juegos principales, con sus etiquetas, y filtra por la plataforma de IGDB', async () => {
     const { provider, recorded } = make();
 
     await provider.search(query('colossus', PS2));
 
     expect(recorded.queries).toEqual([
-      'search "colossus"; fields name,slug,url,first_release_date,platforms,cover.image_id; where version_parent = null & platforms = (8); limit 10;',
+      'search "colossus"; fields name,slug,url,first_release_date,platforms,cover.image_id,genres.name,themes.name,game_modes.name,player_perspectives.name,keywords.name; where version_parent = null & platforms = (8); limit 10;',
     ]);
+  });
+
+  it('con etiquetas pide más candidatos para poder filtrar después', async () => {
+    const { provider, recorded } = make();
+
+    await provider.search(query('colossus', undefined, ['remake']));
+
+    expect(recorded.queries[0]).toContain('limit 40;');
+  });
+
+  it('se queda con las primeras palabras clave y descarta etiquetas repetidas o vacías', async () => {
+    const keywords = Array.from({ length: 30 }, (_, i) => ({ id: i + 1, name: `kw ${String(i)}` }));
+    const { provider } = make({
+      igdbStatus: 200,
+      igdbBody: [
+        {
+          id: 1,
+          name: 'Juego',
+          genres: [{ name: 'Shooter' }, { name: '  ' }],
+          themes: [{ name: 'shooter' }],
+          keywords,
+        },
+      ],
+    });
+
+    const result = await provider.search(query('juego'));
+
+    const tags = result.ok ? (result.value[0]?.tags ?? []) : [];
+    expect(tags[0]).toBe('Shooter');
+    expect(tags).toHaveLength(1 + 15);
   });
 
   it('no llama a IGDB si la plataforma no tiene equivalencia', async () => {

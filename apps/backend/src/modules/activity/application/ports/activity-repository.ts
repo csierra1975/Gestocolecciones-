@@ -23,7 +23,11 @@ export interface ActivityRepository {
   /** La entrada más reciente de una persona (para agrupar altas seguidas). */
   latestOfActor(actorId: string): Promise<ActivityEntry | null>;
   insert(entry: ActivityEntry): Promise<void>;
-  update(entry: ActivityEntry): Promise<void>;
+  /**
+   * Guarda una entrada que absorbió un ítem, solo si nadie la cambió entretanto (su recuento
+   * sigue siendo el anterior). Devuelve `false` si otra alta simultánea se adelantó.
+   */
+  update(entry: ActivityEntry): Promise<boolean>;
   /** De la más reciente a la más antigua. */
   page(request: ActivityPageRequest): Promise<ActivityPage>;
 }

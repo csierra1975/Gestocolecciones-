@@ -148,7 +148,7 @@ describe('casos de uso de colecciones', () => {
     expect(await f.list.execute({ userId: ADA })).toEqual([]);
   });
 
-  it('no borra una colección con ítems reservados por un acuerdo (ADR 072)', async () => {
+  it('no borra una colección con ítems reservados por un acuerdo (ADR 074)', async () => {
     const f = fixture();
     const collection = aCollection().ownedBy(ADA).build();
     await f.repo.insert(collection);

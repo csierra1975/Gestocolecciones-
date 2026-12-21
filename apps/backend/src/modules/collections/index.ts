@@ -18,6 +18,7 @@ export {
   CopyItemToCollection,
   FindTradableItem,
   ReleaseTradedItem,
+  RestoreTradedItem,
   type TradableItem,
 } from './application/trade-items.use-cases.js';
 // Casos de uso que agreements usa para reservar, liberar y entregar los ítems de un acuerdo.

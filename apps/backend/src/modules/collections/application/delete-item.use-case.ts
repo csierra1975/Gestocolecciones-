@@ -4,7 +4,7 @@ import { itemLocked, itemNotFound } from './collection-errors.js';
 import type { ItemQuery } from './get-item.use-case.js';
 import type { ItemRepository } from './ports/item-repository.js';
 
-/** Borrado físico de un ítem propio. Un ítem reservado por un acuerdo no se borra (ADR 072). */
+/** Borrado físico de un ítem propio. Un ítem reservado por un acuerdo no se borra (ADR 074). */
 export class DeleteItem {
   constructor(private readonly items: ItemRepository) {}
 

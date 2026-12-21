@@ -13,7 +13,7 @@ interface StoredItem extends AvailableItem {
   lockedBy: string | null;
 }
 
-/** Inventario en memoria con las mismas reglas de reserva que collections (ADR 072). */
+/** Inventario en memoria con las mismas reglas de reserva que collections (ADR 074). */
 export class FakeInventory implements Inventory {
   readonly items = new Map<string, StoredItem>();
 

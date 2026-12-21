@@ -60,7 +60,7 @@ export class UpdateItem {
     if (command.expectedVersion !== undefined && command.expectedVersion !== current.version) {
       return err(itemVersionConflict());
     }
-    // Reservado por un acuerdo: se puede retocar, pero no cambiar de estado (ADR 072).
+    // Reservado por un acuerdo: se puede retocar, pero no cambiar de estado (ADR 074).
     if (
       current.locked &&
       command.patch.status !== undefined &&

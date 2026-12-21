@@ -6,7 +6,7 @@ import type { ItemRepository } from './ports/item-repository.js';
 
 /**
  * Borra una colección del usuario y, en cascada, sus ítems. No se borra mientras alguno de sus
- * ítems esté reservado por un acuerdo abierto (ADR 072).
+ * ítems esté reservado por un acuerdo abierto (ADR 074).
  */
 export class DeleteCollection {
   constructor(

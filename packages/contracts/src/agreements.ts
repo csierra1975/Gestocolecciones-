@@ -31,7 +31,7 @@ export const AGREEMENT_SHIPPING_DETAILS_MAX_LENGTH = 500;
 export const AGREEMENT_TERMS_MAX_LENGTH = 1000;
 
 /**
- * POST /me/agreements: deja constancia de un acuerdo con otra persona (ADR 072). Quien propone
+ * POST /me/agreements: deja constancia de un acuerdo con otra persona (ADR 074). Quien propone
  * pone sus ítems (`givenItemIds`) y, si es el caso, los ítems públicos que recibe de la otra
  * parte (`receivedItemIds`). El precio y los gastos de envío dicen quién los paga. No tiene valor
  * legal ni mueve dinero: es un registro que las dos partes aceptan.

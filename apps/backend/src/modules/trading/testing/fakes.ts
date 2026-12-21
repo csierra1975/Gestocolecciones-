@@ -71,6 +71,12 @@ export class FakeInventory implements Inventory {
     return Promise.resolve(ok(undefined));
   }
 
+  restore(itemId: string, ownerId: string): Promise<void> {
+    const item = this.items.get(itemId);
+    if (item?.ownerId === ownerId && item.status === 'sold') item.status = 'owned';
+    return Promise.resolve();
+  }
+
   discard(copy: CopiedItem): Promise<void> {
     this.discarded.push(copy);
     return Promise.resolve();

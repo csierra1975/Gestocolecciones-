@@ -71,7 +71,7 @@ export function itemRepositoryContract(name: string, setup: () => Promise<ItemRe
       expect(await repo.findOwned(bobCollection, item.id, CONTRACT_ADA)).toBeNull();
     });
 
-    describe('reservas de acuerdos (ADR 072)', () => {
+    describe('reservas de acuerdos (ADR 074)', () => {
       const AGREEMENT = '00000000-0000-7000-8000-00000000a001';
       const OTHER = '00000000-0000-7000-8000-00000000a002';
 

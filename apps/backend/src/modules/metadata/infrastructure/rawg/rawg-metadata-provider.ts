@@ -6,6 +6,7 @@ import type { MetadataProvider } from '../../application/ports/metadata-provider
 import type { PlatformMapping } from '../../application/ports/platform-mapping.js';
 import type { GameCandidate, GameDetails } from '../../domain/game-metadata.js';
 import type { GameQuery } from '../../domain/game-query.js';
+import { uniqueTags } from '../../domain/game-tags.js';
 import type { HttpFetch } from '../http/allowlisted-fetch.js';
 import {
   rawgGameDetailsSchema,
@@ -18,6 +19,8 @@ export const RAWG_PROVIDER_ID = 'rawg';
 export const RAWG_API_URL = 'https://api.rawg.io/api';
 export const RAWG_HOSTS = ['api.rawg.io'] as const;
 const SITE_URL = 'https://rawg.io/games';
+/** RAWG devuelve muchas etiquetas (algunas técnicas): se guardan las primeras. */
+const MAX_TAGS = 15;
 
 export interface RawgOptions {
   readonly apiKey: string;
@@ -45,7 +48,7 @@ export class RawgMetadataProvider implements MetadataProvider {
     const params = new URLSearchParams({
       search: query.text,
       search_precise: 'true',
-      page_size: String(query.limit),
+      page_size: String(query.providerLimit),
     });
     if (query.platformId) {
       const platform = await this.platforms.toExternal(this.id, query.platformId);
@@ -56,7 +59,8 @@ export class RawgMetadataProvider implements MetadataProvider {
     const found = await this.get('games', params, rawgSearchResponseSchema);
     if (!found.ok) return found;
     const games = found.value?.results ?? [];
-    return ok(await Promise.all(games.slice(0, query.limit).map((g) => this.toCandidate(g))));
+    const firsts = games.slice(0, query.providerLimit);
+    return ok(await Promise.all(firsts.map((g) => this.toCandidate(g))));
   }
 
   async getDetails(
@@ -117,6 +121,13 @@ export class RawgMetadataProvider implements MetadataProvider {
       ),
       coverUrl: httpsUrl(game.background_image),
       sourceUrl: `${SITE_URL}/${game.slug}`,
+      tags: uniqueTags([
+        ...(game.genres ?? []).map((genre) => genre.name),
+        ...(game.tags ?? [])
+          .filter((tag) => (tag.language ?? 'eng') === 'eng')
+          .slice(0, MAX_TAGS)
+          .map((tag) => tag.name),
+      ]),
     };
   }
 

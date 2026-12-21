@@ -122,6 +122,7 @@ const OWNERSHIP: Readonly<Record<Key, 'own-scope' | `${string}.e2e-spec.ts`>> = 
   'get /metadata/search': 'own-scope',
   'get /metadata/games/{provider}/{externalId}': 'own-scope',
   'post /metadata/cover-identifications': 'own-scope',
+  'post /metadata/voice-identifications': 'own-scope',
   'get /metadata/movies/search': 'own-scope',
   'get /metadata/movies/{provider}/{externalId}': 'own-scope',
 };

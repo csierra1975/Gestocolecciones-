@@ -19,7 +19,7 @@ export interface AgreementItemRow {
 }
 
 /**
- * Acuerdos de compraventa o intercambio entre dos personas (ADR 072). Las claves foráneas de
+ * Acuerdos de compraventa o intercambio entre dos personas (ADR 074). Las claves foráneas de
  * `proposer_id` y `counterparty_id` a `users` (ON DELETE CASCADE) se declaran solo en la
  * migración. Los ítems se guardan por id y título, sin clave foránea: el historial sobrevive a
  * que se borren. Mientras el acuerdo está abierto, sus ítems llevan su id en `items.locked_by`.

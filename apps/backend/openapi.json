@@ -7932,6 +7932,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "tags",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 205
+            }
           }
         ],
         "responses": {
@@ -7957,6 +7966,91 @@
           },
           "401": {
             "description": "Sin autenticación válida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones (ver Retry-After)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio externo no disponible",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/metadata/voice-identifications": {
+      "post": {
+        "operationId": "identifyGameFromVoice",
+        "tags": ["Metadata"],
+        "summary": "Identifica un juego por lo que dice la persona (transcripción en el servidor); la grabación no se guarda",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transcripción, título y detalles entendidos (plataforma, año, edición, formato, estado) y juegos que encajan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceIdentification"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada no válida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin autenticación válida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Cuerpo demasiado grande",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -12298,6 +12392,12 @@
                 "sourceUrl": {
                   "type": "string",
                   "format": "uri"
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
                 }
               },
               "required": [
@@ -12307,7 +12407,8 @@
                 "releaseYear",
                 "platformIds",
                 "coverUrl",
-                "sourceUrl"
+                "sourceUrl",
+                "tags"
               ],
               "additionalProperties": false
             }
@@ -12890,6 +12991,12 @@
             "type": "string",
             "format": "uri"
           },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "summary": {
             "type": ["string", "null"]
           },
@@ -12932,6 +13039,7 @@
           "platformIds",
           "coverUrl",
           "sourceUrl",
+          "tags",
           "summary",
           "releaseDate",
           "genres",
@@ -12998,6 +13106,12 @@
                 "sourceUrl": {
                   "type": "string",
                   "format": "uri"
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
                 }
               },
               "required": [
@@ -13007,7 +13121,8 @@
                 "releaseYear",
                 "platformIds",
                 "coverUrl",
-                "sourceUrl"
+                "sourceUrl",
+                "tags"
               ],
               "additionalProperties": false
             }
@@ -16947,6 +17062,167 @@
           }
         },
         "required": ["token"],
+        "additionalProperties": false
+      },
+      "VoiceIdentification": {
+        "type": "object",
+        "properties": {
+          "transcript": {
+            "type": "string"
+          },
+          "query": {
+            "type": ["string", "null"]
+          },
+          "platformId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "releaseYear": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "copy": {
+            "type": "object",
+            "properties": {
+              "format": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": ["physical", "digital"]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "completeness": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": ["loose", "boxed", "complete", "sealed"]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "edition": {
+                "type": ["string", "null"]
+              }
+            },
+            "required": ["format", "completeness", "edition"],
+            "additionalProperties": false
+          },
+          "provider": {
+            "type": ["string", "null"]
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["catalog", "provider"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "provider": {
+                  "type": "string"
+                },
+                "externalId": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "releaseYear": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "platformIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "coverUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "sourceUrl": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "provider",
+                "externalId",
+                "title",
+                "releaseYear",
+                "platformIds",
+                "coverUrl",
+                "sourceUrl",
+                "tags"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "transcript",
+          "query",
+          "platformId",
+          "releaseYear",
+          "copy",
+          "provider",
+          "source",
+          "items"
+        ],
         "additionalProperties": false
       },
       "VoteChallengeRequest": {

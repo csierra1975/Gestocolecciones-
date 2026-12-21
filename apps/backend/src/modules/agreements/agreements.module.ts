@@ -64,7 +64,7 @@ const closing = (useCase: Closing) => ({
   ) => new useCase(agreements, directory, inventory, clock, events),
 });
 
-/** Constancia de acuerdos de compraventa o intercambio, con reserva de ítems (ADR 072). */
+/** Constancia de acuerdos de compraventa o intercambio, con reserva de ítems (ADR 074). */
 @Module({
   imports: [CollectionsModule, ProfilesModule, ModerationModule],
   controllers: [AgreementsController],

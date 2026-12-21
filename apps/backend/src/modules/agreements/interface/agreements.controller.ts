@@ -81,7 +81,7 @@ const toDto = (
   };
 };
 
-/** Acuerdos de compraventa o intercambio (ADR 072). Todo es de la persona autenticada. */
+/** Acuerdos de compraventa o intercambio (ADR 074). Todo es de la persona autenticada. */
 @Controller('me/agreements')
 export class AgreementsController {
   constructor(

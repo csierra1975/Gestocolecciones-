@@ -136,6 +136,7 @@ export type { UpdateItemRequest } from './models/update-item-request';
 export type { UpdateNotificationPreferencesRequest } from './models/update-notification-preferences-request';
 export type { UpdateProfileRequest } from './models/update-profile-request';
 export type { VerifyEmailRequest } from './models/verify-email-request';
+export type { VoiceIdentification } from './models/voice-identification';
 export type { VoteChallengeRequest } from './models/vote-challenge-request';
 export type { Wish } from './models/wish';
 export type { WishList } from './models/wish-list';
@@ -450,6 +451,8 @@ export type { SearchMovies$Params as SearchMovies$Params } from './fn/metadata/s
 export { searchMovies as searchMovies } from './fn/metadata/search-movies';
 export type { SearchGames$Params as SearchGames$Params } from './fn/metadata/search-games';
 export { searchGames as searchGames } from './fn/metadata/search-games';
+export type { IdentifyGameFromVoice$Params as IdentifyGameFromVoice$Params } from './fn/metadata/identify-game-from-voice';
+export { identifyGameFromVoice as identifyGameFromVoice } from './fn/metadata/identify-game-from-voice';
 export type { ListPlatforms$Params as ListPlatforms$Params } from './fn/platforms/list-platforms';
 export { listPlatforms as listPlatforms } from './fn/platforms/list-platforms';
 export type { ListProfileCollections$Params as ListProfileCollections$Params } from './fn/showcase/list-profile-collections';

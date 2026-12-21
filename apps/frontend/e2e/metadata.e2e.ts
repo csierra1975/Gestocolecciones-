@@ -15,6 +15,7 @@ const SHADOW = {
   platformIds: [],
   coverUrl: null,
   sourceUrl: 'https://www.igdb.com/games/shadow-of-the-colossus',
+  tags: ['Adventure', 'Fantasy'],
 };
 
 async function choose(page: Page, label: string | RegExp, option: string): Promise<void> {

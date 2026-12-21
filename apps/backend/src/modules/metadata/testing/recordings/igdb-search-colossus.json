@@ -1,20 +1,110 @@
 [
   {
     "id": 1972,
-    "cover": { "id": 89386, "image_id": "co1xyq" },
+    "cover": {
+      "id": 89386,
+      "image_id": "co1xyq"
+    },
     "first_release_date": 1129593600,
     "name": "Shadow of the Colossus",
     "platforms": [8],
     "slug": "shadow-of-the-colossus",
-    "url": "https://www.igdb.com/games/shadow-of-the-colossus"
+    "url": "https://www.igdb.com/games/shadow-of-the-colossus",
+    "genres": [
+      {
+        "id": 31,
+        "name": "Adventure"
+      },
+      {
+        "id": 9,
+        "name": "Puzzle"
+      }
+    ],
+    "themes": [
+      {
+        "id": 1,
+        "name": "Action"
+      },
+      {
+        "id": 17,
+        "name": "Fantasy"
+      },
+      {
+        "id": 38,
+        "name": "Open world"
+      }
+    ],
+    "game_modes": [
+      {
+        "id": 1,
+        "name": "Single player"
+      }
+    ],
+    "player_perspectives": [
+      {
+        "id": 2,
+        "name": "Third person"
+      }
+    ],
+    "keywords": [
+      {
+        "id": 270,
+        "name": "boss fight"
+      },
+      {
+        "id": 1384,
+        "name": "horse"
+      },
+      {
+        "id": 31,
+        "name": "Adventure"
+      }
+    ]
   },
   {
     "id": 36926,
-    "cover": { "id": 77280, "image_id": "co1nmw" },
+    "cover": {
+      "id": 77280,
+      "image_id": "co1nmw"
+    },
     "first_release_date": 1517875200,
     "name": "Shadow of the Colossus",
     "platforms": [48],
     "slug": "shadow-of-the-colossus--1",
-    "url": "https://www.igdb.com/games/shadow-of-the-colossus--1"
+    "url": "https://www.igdb.com/games/shadow-of-the-colossus--1",
+    "genres": [
+      {
+        "id": 31,
+        "name": "Adventure"
+      }
+    ],
+    "themes": [
+      {
+        "id": 1,
+        "name": "Action"
+      },
+      {
+        "id": 17,
+        "name": "Fantasy"
+      }
+    ],
+    "game_modes": [
+      {
+        "id": 1,
+        "name": "Single player"
+      }
+    ],
+    "player_perspectives": [
+      {
+        "id": 2,
+        "name": "Third person"
+      }
+    ],
+    "keywords": [
+      {
+        "id": 4410,
+        "name": "remake"
+      }
+    ]
   }
 ]

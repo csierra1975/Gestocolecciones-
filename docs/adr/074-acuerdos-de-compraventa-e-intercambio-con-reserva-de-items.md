@@ -1,4 +1,4 @@
-# 072. Acuerdos de compraventa e intercambio, con reserva de ítems
+# 074. Acuerdos de compraventa e intercambio, con reserva de ítems
 
 - Estado: Aceptada
 - Fecha: 2026-12-21

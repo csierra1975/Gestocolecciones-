@@ -97,7 +97,7 @@ type ProposeError =
 
 /**
  * Registra un acuerdo con otra persona y reserva en el acto los ítems que entrega quien lo
- * propone (ADR 072). Los de la otra parte se reservan cuando acepta.
+ * propone (ADR 074). Los de la otra parte se reservan cuando acepta.
  */
 export class ProposeAgreement extends AgreementUseCase {
   constructor(

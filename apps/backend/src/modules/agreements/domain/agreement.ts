@@ -255,7 +255,7 @@ function run(
 
 /**
  * Constancia de un acuerdo de compraventa o intercambio entre dos personas (agregado raíz,
- * ADR 072). Solo registra lo pactado; no mueve dinero ni tiene valor legal. Inmutable: cada
+ * ADR 074). Solo registra lo pactado; no mueve dinero ni tiene valor legal. Inmutable: cada
  * transición devuelve un acuerdo nuevo con la versión siguiente y sus eventos pendientes.
  */
 export class Agreement {

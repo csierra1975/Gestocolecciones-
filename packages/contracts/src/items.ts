@@ -125,7 +125,7 @@ export const itemSchema = z.object({
   /** Oculto cuando la colección se comparte. */
   hidden: z.boolean(),
   /**
-   * Acuerdo abierto que reserva el ítem (ADR 072), o null. Mientras lo está no se puede borrar,
+   * Acuerdo abierto que reserva el ítem (ADR 074), o null. Mientras lo está no se puede borrar,
    * cambiar de estado, intercambiar, prestar ni poner en otro acuerdo.
    */
   lockedByAgreementId: z.uuid().nullable(),

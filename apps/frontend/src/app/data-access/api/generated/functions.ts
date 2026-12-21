@@ -279,6 +279,8 @@ export type { SearchMovies$Params as SearchMovies$Params } from './fn/metadata/s
 export { searchMovies as searchMovies } from './fn/metadata/search-movies';
 export type { SearchGames$Params as SearchGames$Params } from './fn/metadata/search-games';
 export { searchGames as searchGames } from './fn/metadata/search-games';
+export type { IdentifyGameFromVoice$Params as IdentifyGameFromVoice$Params } from './fn/metadata/identify-game-from-voice';
+export { identifyGameFromVoice as identifyGameFromVoice } from './fn/metadata/identify-game-from-voice';
 export type { ListPlatforms$Params as ListPlatforms$Params } from './fn/platforms/list-platforms';
 export { listPlatforms as listPlatforms } from './fn/platforms/list-platforms';
 export type { ListProfileCollections$Params as ListProfileCollections$Params } from './fn/showcase/list-profile-collections';

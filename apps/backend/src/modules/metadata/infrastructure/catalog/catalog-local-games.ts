@@ -22,6 +22,7 @@ const gameDataSchema = z.object({
   publishers: strings,
   coverUrl: z.url().nullable().catch(null),
   platformIds: strings,
+  tags: strings,
 });
 
 /**
@@ -80,10 +81,12 @@ function toDetails(entry: CatalogEntry, provider: string): GameDetails | null {
     genres: data.genres,
     developers: data.developers,
     publishers: data.publishers,
+    // Las fichas guardadas antes de las etiquetas (ADR 073) solo tienen géneros.
+    tags: data.tags.length > 0 ? data.tags : data.genres,
   };
 }
 
 function toCandidate(game: GameDetails): GameCandidate {
-  const { provider, externalId, title, releaseYear, platformIds, coverUrl, sourceUrl } = game;
-  return { provider, externalId, title, releaseYear, platformIds, coverUrl, sourceUrl };
+  const { provider, externalId, title, releaseYear, platformIds, coverUrl, sourceUrl, tags } = game;
+  return { provider, externalId, title, releaseYear, platformIds, coverUrl, sourceUrl, tags };
 }

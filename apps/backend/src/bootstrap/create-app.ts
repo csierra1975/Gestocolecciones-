@@ -7,6 +7,8 @@ import {
   PHOTO_ACCEPTED_TYPES,
   IMPORT_MAX_BYTES,
   PHOTO_MAX_BYTES,
+  VOICE_NOTE_ACCEPTED_TYPES,
+  VOICE_NOTE_MAX_BYTES,
   XSRF_HEADER,
 } from '@gestocolecciones/contracts';
 import { NestFactory } from '@nestjs/core';
@@ -84,6 +86,15 @@ export async function configureApp(app: NestFastifyApplication, config: AppConfi
   fastify.addContentTypeParser(
     ['application/octet-stream', ...PHOTO_ACCEPTED_TYPES],
     { parseAs: 'buffer', bodyLimit: PHOTO_MAX_BYTES },
+    (_request, body, done) => {
+      done(null, body);
+    },
+  );
+  // Alta por voz (ADR 072): la grabación tal cual, con su propio límite. El tipo real se
+  // comprueba por su firma; `application/octet-stream` llega por el parser de las fotos.
+  fastify.addContentTypeParser(
+    [...VOICE_NOTE_ACCEPTED_TYPES],
+    { parseAs: 'buffer', bodyLimit: VOICE_NOTE_MAX_BYTES },
     (_request, body, done) => {
       done(null, body);
     },

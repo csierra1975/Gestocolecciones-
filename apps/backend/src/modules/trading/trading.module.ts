@@ -20,6 +20,7 @@ import {
   FindTradableItem,
   GetCollection,
   ReleaseTradedItem,
+  RestoreTradedItem,
 } from '../collections/index.js';
 import { AreBlocked, CountConfirmedReports, ModerationModule } from '../moderation/index.js';
 import { FindProfiles, GetPublicProfile, ProfilesModule } from '../profiles/index.js';
@@ -74,6 +75,7 @@ import { ReputationController, TradingController } from './interface/trading.con
         CopyItemToCollection,
         ReleaseTradedItem,
         DeleteItem,
+        RestoreTradedItem,
       ],
       useFactory: (
         find: FindTradableItem,
@@ -81,7 +83,8 @@ import { ReputationController, TradingController } from './interface/trading.con
         copy: CopyItemToCollection,
         release: ReleaseTradedItem,
         remove: DeleteItem,
-      ) => new CollectionsInventory(find, collection, copy, release, remove),
+        restore: RestoreTradedItem,
+      ) => new CollectionsInventory(find, collection, copy, release, remove, restore),
     },
     {
       provide: DIRECTORY,

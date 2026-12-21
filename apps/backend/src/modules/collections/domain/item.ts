@@ -77,7 +77,7 @@ export interface ItemProps extends ItemDetails {
   readonly catalogEntryId: string | null;
   readonly source: ItemSource;
   /**
-   * Acuerdo abierto que reserva el ítem (ADR 072), o null. Solo lo cambian las operaciones de
+   * Acuerdo abierto que reserva el ítem (ADR 074), o null. Solo lo cambian las operaciones de
    * reserva del repositorio, nunca una edición.
    */
   readonly lockedBy: string | null;
@@ -164,6 +164,19 @@ export class Item {
     return new Item({
       ...this.props,
       status: 'sold',
+      version: this.props.version + 1,
+      updatedAt: now,
+    });
+  }
+
+  /**
+   * Deshace `markTraded`: el intercambio no llegó a completarse (p. ej. se canceló a la vez) y
+   * el ítem vuelve a estar en propiedad.
+   */
+  returnFromTrade(now: Date): Item {
+    return new Item({
+      ...this.props,
+      status: 'owned',
       version: this.props.version + 1,
       updatedAt: now,
     });

@@ -1,5 +1,6 @@
 import {
   coverIdentificationSchema,
+  voiceIdentificationSchema,
   gameDetailsSchema,
   gameSearchResultSchema,
   movieDetailsSchema,
@@ -59,6 +60,26 @@ export const METADATA_OPERATIONS: readonly ApiOperation[] = [
       200: {
         description: 'Títulos leídos, plataforma reconocida y juegos que encajan',
         body: { name: 'CoverIdentification', schema: coverIdentificationSchema },
+      },
+    },
+    errors: [400, 401, 413, 429, 503],
+  },
+  {
+    method: 'post',
+    path: '/metadata/voice-identifications',
+    operationId: 'identifyGameFromVoice',
+    tag,
+    summary:
+      'Identifica un juego por lo que dice la persona (transcripción en el servidor); la grabación no se guarda',
+    auth: 'bearer',
+    // El servidor también acepta audio/webm, audio/ogg, audio/mp4, audio/mpeg y audio/wav; el
+    // tipo real lo decide la firma del fichero.
+    binaryRequestBody: ['application/octet-stream'],
+    responses: {
+      200: {
+        description:
+          'Transcripción, título y detalles entendidos (plataforma, año, edición, formato, estado) y juegos que encajan',
+        body: { name: 'VoiceIdentification', schema: voiceIdentificationSchema },
       },
     },
     errors: [400, 401, 413, 429, 503],

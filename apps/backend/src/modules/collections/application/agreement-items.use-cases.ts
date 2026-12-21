@@ -9,7 +9,7 @@ interface ReservationCommand {
 }
 
 /**
- * Reserva para un acuerdo los ítems de una persona (ADR 072): todos o ninguno. Cada reserva es
+ * Reserva para un acuerdo los ítems de una persona (ADR 074): todos o ninguno. Cada reserva es
  * una escritura condicionada (en propiedad, de esa persona y libre), así que de dos acuerdos que
  * piden el mismo ítem a la vez solo gana uno. Si alguno falla, se liberan los ya reservados.
  */
