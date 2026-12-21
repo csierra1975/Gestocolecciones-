@@ -1,5 +1,31 @@
 import { definePreset } from '@primeuix/themes';
-import Aura from '@primeuix/themes/aura';
+import base from '@primeuix/themes/aura/base';
+import badge from '@primeuix/themes/aura/badge';
+import button from '@primeuix/themes/aura/button';
+import card from '@primeuix/themes/aura/card';
+import checkbox from '@primeuix/themes/aura/checkbox';
+import chip from '@primeuix/themes/aura/chip';
+import confirmdialog from '@primeuix/themes/aura/confirmdialog';
+import dialog from '@primeuix/themes/aura/dialog';
+import iconfield from '@primeuix/themes/aura/iconfield';
+import image from '@primeuix/themes/aura/image';
+import inputnumber from '@primeuix/themes/aura/inputnumber';
+import inputtext from '@primeuix/themes/aura/inputtext';
+import message from '@primeuix/themes/aura/message';
+import multiselect from '@primeuix/themes/aura/multiselect';
+import password from '@primeuix/themes/aura/password';
+import progressbar from '@primeuix/themes/aura/progressbar';
+import progressspinner from '@primeuix/themes/aura/progressspinner';
+import rating from '@primeuix/themes/aura/rating';
+import ripple from '@primeuix/themes/aura/ripple';
+import select from '@primeuix/themes/aura/select';
+import selectbutton from '@primeuix/themes/aura/selectbutton';
+import skeleton from '@primeuix/themes/aura/skeleton';
+import tag from '@primeuix/themes/aura/tag';
+import textarea from '@primeuix/themes/aura/textarea';
+import togglebutton from '@primeuix/themes/aura/togglebutton';
+import tooltip from '@primeuix/themes/aura/tooltip';
+import virtualscroller from '@primeuix/themes/aura/virtualscroller';
 
 /*
  * Tema de Gestocolecciones (DESIGN.md): estilo «pegatina de coleccionista».
@@ -40,7 +66,44 @@ const paper = {
   950: '#140d24',
 };
 
-export const GestoPreset = definePreset(Aura, {
+/**
+ * Aura solo con los componentes de PrimeNG que usa la web, directamente o por dentro de otro: el
+ * preset va en el bundle inicial y completo pesa más del doble. Al estrenar un componente hay que
+ * añadirlo aquí o saldría sin sus tokens; lo comprueba `gesto-preset.spec.ts`.
+ */
+const aura = {
+  ...base,
+  components: {
+    badge,
+    button,
+    card,
+    checkbox,
+    chip,
+    confirmdialog,
+    dialog,
+    iconfield,
+    image,
+    inputnumber,
+    inputtext,
+    message,
+    multiselect,
+    password,
+    progressbar,
+    progressspinner,
+    rating,
+    ripple,
+    select,
+    selectbutton,
+    skeleton,
+    tag,
+    textarea,
+    togglebutton,
+    tooltip,
+    virtualscroller,
+  },
+};
+
+export const GestoPreset = definePreset(aura, {
   primitive: {
     borderRadius: { none: '0', xs: '6px', sm: '10px', md: '12px', lg: '16px', xl: '22px' },
   },
