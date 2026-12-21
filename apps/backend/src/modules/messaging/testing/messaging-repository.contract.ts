@@ -63,6 +63,28 @@ export function messagingRepositoryContract(
       expect(page.items.map((m) => m.body)).toEqual(['qué tal', 'hola']);
     });
 
+    it('lo que se guarda a la vez desde dos peticiones no se pisa', async () => {
+      const first = await open(1, MSG_ADA, MSG_BOB, 'hola');
+      // Bob lee y Ada escribe a la vez, las dos partiendo de la misma conversación.
+      const read = first.markRead(MSG_BOB, at(4));
+      const byAda = first.withMessage(MSG_ADA, 'sigues ahí', at(3));
+      const byBob = first.withMessage(MSG_BOB, 'sí', at(5));
+      await repo.saveWithMessage(byBob, aMessage(3, 1, MSG_BOB, 'sí', 5));
+      await repo.saveRead(read);
+      // El mensaje de Ada es anterior pero se guarda el último: no cambia el último mensaje.
+      await repo.saveWithMessage(byAda, aMessage(2, 1, MSG_ADA, 'sigues ahí', 3));
+
+      const stored = (await repo.findConversation(conversationId(1)))?.toProps();
+      expect(stored).toMatchObject({
+        lastMessageAt: at(5),
+        lastSenderId: MSG_BOB,
+        lastPreview: 'sí',
+      });
+      // Ada es `user_a` (el id menor) y Bob `user_b`: cada marca conserva la más reciente.
+      expect(stored?.readAtA).toEqual(at(3));
+      expect(stored?.readAtB).toEqual(at(5));
+    });
+
     it('pagina los mensajes del más reciente al más antiguo', async () => {
       let conversation = await open(1, MSG_ADA, MSG_BOB, 'uno');
       for (const n of [2, 3]) {

@@ -51,17 +51,17 @@ export function loanRepositoryContract(name: string, setup: () => Promise<LoanRe
       expect(await repo.hasActiveLoan(CONTRACT_ITEMS[0])).toBe(true);
       expect(await repo.hasActiveLoan(CONTRACT_ITEMS[1])).toBe(false);
       loan.markReturned(new Date('2026-06-05T10:00:00.000Z'));
-      await repo.save(loan);
+      expect(await repo.saveReturn(loan)).toBe(true);
       expect(await repo.hasActiveLoan(CONTRACT_ITEMS[0])).toBe(false);
     });
 
     it('permite prestar de nuevo un ítem ya devuelto, pero no dos préstamos activos a la vez', async () => {
       const first = aLoan();
       await repo.insert(first);
-      await expect(repo.insert(aLoan())).rejects.toThrow();
+      expect(await repo.insert(aLoan())).toBe(false);
       first.markReturned(new Date('2026-06-05T10:00:00.000Z'));
-      await repo.save(first);
-      await expect(repo.insert(aLoan())).resolves.toBeUndefined();
+      await repo.saveReturn(first);
+      expect(await repo.insert(aLoan())).toBe(true);
     });
 
     it('lista activos o devueltos de una persona, del más reciente al más antiguo', async () => {
@@ -74,7 +74,7 @@ export function loanRepositoryContract(name: string, setup: () => Promise<LoanRe
       const others = aLoan({ ownerId: CONTRACT_BOB, itemId: CONTRACT_ITEMS[2] });
       for (const l of [old, recent, done]) await repo.insert(l);
       done.markReturned(new Date('2026-06-03T10:00:00.000Z'));
-      await repo.save(done);
+      await repo.saveReturn(done);
       await repo.insert(others);
       expect((await repo.listByOwner(CONTRACT_ADA, 'active')).map((l) => l.id)).toEqual([
         recent.id,
@@ -92,8 +92,36 @@ export function loanRepositoryContract(name: string, setup: () => Promise<LoanRe
       for (const l of [late, onTime, noDate]) await repo.insert(l);
       expect((await repo.findToRemind('2026-06-15', 10)).map((l) => l.id)).toEqual([late.id]);
       late.markReminded(new Date('2026-06-15T08:00:00.000Z'));
-      await repo.save(late);
+      expect(await repo.saveReminder(late)).toBe(true);
       expect(await repo.findToRemind('2026-06-15', 10)).toEqual([]);
+      expect(await repo.saveReminder(late)).toBe(false);
+    });
+
+    it('solo devuelve una vez aunque lleguen dos devoluciones a la vez', async () => {
+      const loan = aLoan();
+      await repo.insert(loan);
+      const [first, second] = [Loan.restore(loan.toProps()), Loan.restore(loan.toProps())];
+      first.markReturned(new Date('2026-06-05T10:00:00.000Z'));
+      second.markReturned(new Date('2026-06-05T10:00:01.000Z'));
+      expect(await repo.saveReturn(first)).toBe(true);
+      expect(await repo.saveReturn(second)).toBe(false);
+      expect((await repo.findOwned(loan.id, CONTRACT_ADA))?.toProps().returnedAt).toEqual(
+        new Date('2026-06-05T10:00:00.000Z'),
+      );
+    });
+
+    it('un aviso leído antes de una devolución no reactiva el préstamo', async () => {
+      const loan = aLoan({ dueDate: '2026-06-10' });
+      await repo.insert(loan);
+      const [toRemind] = await repo.findToRemind('2026-06-15', 10);
+      if (!toRemind) throw new Error('setup');
+      loan.markReturned(new Date('2026-06-15T09:00:00.000Z'));
+      await repo.saveReturn(loan);
+      toRemind.markReminded(new Date('2026-06-15T09:00:01.000Z'));
+      expect(await repo.saveReminder(toRemind)).toBe(false);
+      const stored = await repo.findOwned(loan.id, CONTRACT_ADA);
+      expect(stored?.active).toBe(false);
+      expect(stored?.toProps().remindedAt).toBeNull();
     });
 
     it('respeta el límite de la pasada', async () => {

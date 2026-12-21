@@ -32,9 +32,24 @@ export function activityRepositoryContract(name: string, setup: () => Promise<Ac
       });
       await repo.insert(first);
       const bundled = first.absorbItem(itemId(2), at(5));
-      await repo.update(bundled);
+      expect(await repo.update(bundled)).toBe(true);
       expect((await repo.latestOfActor(ACTIVITY_ADA))?.toProps()).toEqual(bundled.toProps());
       expect(await repo.latestOfActor(ACTIVITY_BOB)).toBeNull();
+    });
+
+    it('no pierde ítems si dos altas suman a la vez a la misma entrada', async () => {
+      const first = ActivityEntry.itemAdded({
+        id: entryId(1),
+        actorId: ACTIVITY_ADA,
+        collectionId: adaCollection,
+        itemId: itemId(1),
+        at: at(0),
+      });
+      await repo.insert(first);
+      expect(await repo.update(first.absorbItem(itemId(2), at(1)))).toBe(true);
+      // La segunda partía de la misma lectura: ya no vale.
+      expect(await repo.update(first.absorbItem(itemId(3), at(2)))).toBe(false);
+      expect((await repo.latestOfActor(ACTIVITY_ADA))?.toProps().itemCount).toBe(2);
     });
 
     it('pagina de la más reciente a la más antigua y filtra por personas', async () => {

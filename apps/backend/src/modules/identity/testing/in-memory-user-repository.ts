@@ -21,8 +21,34 @@ export class InMemoryUserRepository implements UserRepository {
     if (owner && owner.id !== user.id) {
       return Promise.resolve(false);
     }
-    this.users.set(user.id, copy(user));
+    // Como en PostgreSQL: una cuenta existente solo recibe los cambios pendientes.
+    const changes = user.pullChanges();
+    const stored = this.users.get(user.id);
+    if (!stored) {
+      this.users.set(user.id, copy(user));
+      return Promise.resolve(true);
+    }
+    if (changes.size === 0) return Promise.resolve(true);
+    const before = stored.toSnapshot();
+    const after = user.toSnapshot();
+    this.users.set(
+      user.id,
+      User.restore({
+        ...before,
+        ...(changes.has('role') ? { role: after.role } : {}),
+        ...(changes.has('password') ? { passwordHash: after.passwordHash } : {}),
+        ...(changes.has('emailVerified')
+          ? { emailVerifiedAt: before.emailVerifiedAt ?? after.emailVerifiedAt }
+          : {}),
+        updatedAt: before.updatedAt > after.updatedAt ? before.updatedAt : after.updatedAt,
+      }),
+    );
     return Promise.resolve(true);
+  }
+
+  /** Solo para tests: sustituye la cuenta entera (p. ej. para desactivarla, que no tiene caso de uso). */
+  replace(user: User): void {
+    this.users.set(user.id, copy(user));
   }
 
   all(): User[] {
