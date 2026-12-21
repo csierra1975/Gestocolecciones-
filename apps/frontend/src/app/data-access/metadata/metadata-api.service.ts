@@ -15,17 +15,20 @@ export class MetadataApi {
 
   /**
    * Busca primero en nuestro catálogo compartido y, si ahí no hay nada, en IGDB/RAWG (ADR 069).
-   * `skipCatalog` va directamente al proveedor.
+   * `skipCatalog` va directamente al proveedor. `tags` deja solo los juegos que tienen todas
+   * esas etiquetas (géneros, temas, modos... del proveedor).
    */
   search(
     text: string,
     platformId: string | null,
     skipCatalog = false,
+    tags: readonly string[] = [],
   ): Observable<GameSearchResult> {
     return this.metadata.searchGames({
       text,
       ...(platformId ? { platform: platformId } : {}),
       ...(skipCatalog ? { skipCatalog: 'true' } : {}),
+      ...(tags.length > 0 ? { tags: tags.join(',') } : {}),
     });
   }
 

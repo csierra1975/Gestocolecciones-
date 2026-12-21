@@ -6,6 +6,12 @@ import { z } from 'zod';
  */
 const named = z.object({ name: z.string() });
 
+/** Etiqueta de RAWG: las hay en varios idiomas; solo se usan las inglesas, como los géneros. */
+const rawgTag = z.object({
+  name: z.string().transform((name) => name.trim().slice(0, 80)),
+  language: z.string().nullish(),
+});
+
 const rawgPlatformEntry = z.object({ platform: z.object({ id: z.number().int() }) });
 
 export const rawgSearchGameSchema = z.object({
@@ -15,6 +21,8 @@ export const rawgSearchGameSchema = z.object({
   released: z.string().nullish(),
   background_image: z.string().nullish(),
   platforms: z.array(rawgPlatformEntry).nullish(),
+  genres: z.array(named).nullish(),
+  tags: z.array(rawgTag).nullish(),
 });
 export type RawgSearchGame = z.infer<typeof rawgSearchGameSchema>;
 
@@ -22,7 +30,6 @@ export const rawgSearchResponseSchema = z.object({ results: z.array(rawgSearchGa
 
 export const rawgGameDetailsSchema = rawgSearchGameSchema.extend({
   description_raw: z.string().nullish(),
-  genres: z.array(named).nullish(),
   developers: z.array(named).nullish(),
   publishers: z.array(named).nullish(),
 });

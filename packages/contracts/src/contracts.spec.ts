@@ -3,6 +3,7 @@ import {
   healthReportSchema,
   livenessSchema,
   problemDetailsSchema,
+  searchGamesQuerySchema,
   searchMoviesQuerySchema,
 } from './index.js';
 
@@ -34,6 +35,19 @@ describe('contracts', () => {
       false,
     );
     expect(searchMoviesQuerySchema.safeParse({ text: 'dune', skipCatalog: 'si' }).success).toBe(
+      false,
+    );
+  });
+
+  it('lee las etiquetas de la búsqueda de juegos separadas por comas', () => {
+    expect(
+      searchGamesQuerySchema.parse({ text: 'metal gear', tags: ' Stealth, ,Shooter ' }).tags,
+    ).toEqual(['Stealth', 'Shooter']);
+    expect(searchGamesQuerySchema.parse({ text: 'metal gear' }).tags).toBeUndefined();
+    expect(searchGamesQuerySchema.safeParse({ text: 'ico', tags: 'a,b,c,d,e,f' }).success).toBe(
+      false,
+    );
+    expect(searchGamesQuerySchema.safeParse({ text: 'ico', tags: 'x'.repeat(41) }).success).toBe(
       false,
     );
   });

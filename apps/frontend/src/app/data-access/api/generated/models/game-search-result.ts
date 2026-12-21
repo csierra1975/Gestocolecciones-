@@ -10,6 +10,7 @@ export interface GameSearchResult {
     platformIds: Array<string>;
     coverUrl: string | null;
     sourceUrl: string;
+    tags: Array<string>;
   }>;
   provider: string;
   source: 'catalog' | 'provider';

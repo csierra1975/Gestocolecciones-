@@ -15,6 +15,12 @@ export interface GameCandidate {
   readonly platformIds: readonly string[];
   readonly coverUrl: string | null;
   readonly sourceUrl: string;
+  /**
+   * Etiquetas descriptivas para distinguir juegos con el mismo nombre: géneros, temas, modos
+   * de juego, perspectivas y palabras clave (IGDB), o géneros y etiquetas (RAWG). En el idioma
+   * del proveedor; vacío si no se conocen.
+   */
+  readonly tags: readonly string[];
 }
 
 /** Ficha completa de un juego en un proveedor: base para la `CatalogEntry` (ADR 005). */
@@ -32,6 +38,7 @@ export interface GameDetails extends GameCandidate {
  * página de la obra van aparte (título de la ficha y referencia externa).
  */
 export function catalogDataOf(game: GameDetails): Record<string, unknown> {
-  const { summary, releaseDate, genres, developers, publishers, coverUrl, platformIds } = game;
-  return { summary, releaseDate, genres, developers, publishers, coverUrl, platformIds };
+  const { summary, releaseDate, genres, developers, publishers, coverUrl, platformIds, tags } =
+    game;
+  return { summary, releaseDate, genres, developers, publishers, coverUrl, platformIds, tags };
 }

@@ -3,7 +3,7 @@ import { API, backend, collectionsTestingProviders, problem } from './collection
 import { coverErrorKey, GameSearchStore, providerName, searchErrorKey } from './game-search.store';
 
 const SEARCH_URL = `${API}/metadata/search`;
-const candidate = (externalId: string, title: string) => ({
+const candidate = (externalId: string, title: string, tags: string[] = []) => ({
   provider: 'igdb',
   externalId,
   title,
@@ -11,6 +11,7 @@ const candidate = (externalId: string, title: string) => ({
   platformIds: [],
   coverUrl: null,
   sourceUrl: `https://www.igdb.com/games/${externalId}`,
+  tags,
 });
 
 function setup() {
@@ -72,6 +73,63 @@ describe('GameSearchStore', () => {
     await search;
     expect(store.status()).toBe('error');
     expect(store.errorCode()).toBe('metadata.unavailable');
+  });
+});
+
+describe('GameSearchStore con etiquetas', () => {
+  it('propone las etiquetas más repetidas entre los resultados', async () => {
+    const { store, http } = setup();
+    const search = store.search('metal gear', null);
+    http
+      .expectOne((req) => req.url === SEARCH_URL)
+      .flush({
+        provider: 'igdb',
+        source: 'provider',
+        items: [
+          candidate('1', 'Metal Gear Solid', ['Stealth', 'Action']),
+          candidate('2', 'Metal Gear Survive', ['Survival', 'Action']),
+        ],
+      });
+    await search;
+
+    expect(store.suggestedTags()).toEqual(['Action', 'Stealth', 'Survival']);
+  });
+
+  it('envía las etiquetas elegidas, las mantiene aunque no haya resultados y repite fuera del catálogo', async () => {
+    const { store, http } = setup();
+    expect(store.toggleTag('Stealth')).toBe(true);
+    expect(store.toggleTag('Bundle')).toBe(true);
+
+    const search = store.search('metal gear', null, true);
+    const request = http.expectOne((req) => req.url === SEARCH_URL);
+    expect(request.request.params.get('tags')).toBe('Stealth,Bundle');
+    request.flush({ provider: 'igdb', source: 'provider', items: [] });
+    await search;
+
+    expect(store.skipCatalog()).toBe(true);
+    expect(store.suggestedTags()).toEqual(['Stealth', 'Bundle']);
+
+    expect(store.toggleTag('stealth')).toBe(true);
+    expect(store.tags()).toEqual(['Bundle']);
+    store.clearTags();
+    expect(store.tags()).toEqual([]);
+  });
+
+  it('no deja elegir más de cinco etiquetas', () => {
+    const { store } = setup();
+    for (const tag of ['a', 'b', 'c', 'd', 'e']) store.toggleTag(tag);
+
+    expect(store.toggleTag('f')).toBe(false);
+    expect(store.tags()).toHaveLength(5);
+  });
+
+  it('sin etiquetas no envía el parámetro', async () => {
+    const { store, http } = setup();
+    const search = store.search('ico', null);
+    const request = http.expectOne((req) => req.url === SEARCH_URL);
+    expect(request.request.params.has('tags')).toBe(false);
+    request.flush({ provider: 'igdb', source: 'provider', items: [] });
+    await search;
   });
 });
 

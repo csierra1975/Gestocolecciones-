@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { provideTestingI18n } from '../../shared/testing/i18n.testing';
 import {
@@ -30,6 +30,7 @@ const SHADOW = {
   platformIds: [PS2],
   coverUrl: 'https://images.igdb.com/igdb/image/upload/t_cover_big/co1.jpg',
   sourceUrl: 'https://www.igdb.com/games/shadow-of-the-colossus',
+  tags: ['Adventure', 'Fantasy', 'Single player'],
 };
 const SHADOW_DETAILS = {
   ...SHADOW,
@@ -419,6 +420,32 @@ describe('ItemFormPage', () => {
       await vi.waitFor(() => {
         expect(screen.queryByText(/Resultados de nuestro catálogo/)).toBeNull();
       });
+    });
+
+    it('afina la búsqueda con las etiquetas de los resultados', async () => {
+      const user = userEvent.setup();
+      const { http } = await setup();
+      await user.type(await screen.findByRole('searchbox', { name: 'Título del juego' }), 'shadow');
+      const first = await vi.waitFor(() => http.expectOne((req) => req.url === SEARCH_URL));
+      first.flush({ provider: 'igdb', source: 'provider', items: [SHADOW] });
+
+      const tags = await screen.findByRole('group', { name: 'Afinar por etiquetas' });
+      expect(screen.getByText(/Adventure · Fantasy · Single player/)).toBeTruthy();
+      await user.click(within(tags).getByRole('button', { name: 'Fantasy' }));
+
+      const filtered = http.expectOne((req) => req.url === SEARCH_URL);
+      expect(filtered.request.params.get('tags')).toBe('Fantasy');
+      filtered.flush({ provider: 'igdb', source: 'provider', items: [] });
+      expect(
+        await screen.findByText(
+          'Ningún juego tiene todas esas etiquetas. Quita alguna para ver más.',
+        ),
+      ).toBeTruthy();
+
+      await user.click(screen.getByRole('button', { name: 'Quitar etiquetas' }));
+      const cleared = http.expectOne((req) => req.url === SEARCH_URL);
+      expect(cleared.request.params.has('tags')).toBe(false);
+      cleared.flush({ provider: 'igdb', source: 'provider', items: [SHADOW] });
     });
 
     it('si el buscador no está configurado lo avisa y deja el alta manual', async () => {

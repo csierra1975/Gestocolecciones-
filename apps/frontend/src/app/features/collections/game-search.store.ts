@@ -1,5 +1,5 @@
-import { inject } from '@angular/core';
-import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
+import { computed, inject } from '@angular/core';
+import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { firstValueFrom } from 'rxjs';
 import {
   MetadataApi,
@@ -10,6 +10,10 @@ import {
 import { toApiError } from './feedback';
 
 export const GAME_SEARCH_MIN_LENGTH = 2;
+/** Máximo de etiquetas por búsqueda (lo acota el backend). */
+export const GAME_SEARCH_MAX_TAGS = 5;
+/** Etiquetas que se proponen para afinar: las más repetidas entre los resultados. */
+const SUGGESTED_TAGS = 12;
 
 type SearchStatus = 'idle' | 'loading' | 'ready' | 'error';
 
@@ -28,6 +32,10 @@ interface GameSearchState {
   coverTitles: string[];
   /** Los candidatos salieron de nuestro catálogo (juegos que ya tiene alguien), no del proveedor. */
   fromCatalog: boolean;
+  /** Etiquetas elegidas para afinar: solo quedan los juegos que las tienen todas. */
+  tags: string[];
+  /** Si la última búsqueda fue fuera del catálogo, para repetirla igual al cambiar etiquetas. */
+  skipCatalog: boolean;
 }
 
 type CoverStatus = 'idle' | 'reading' | 'done' | 'error';
@@ -42,6 +50,8 @@ const initialState: GameSearchState = {
   coverErrorCode: null,
   coverTitles: [],
   fromCatalog: false,
+  tags: [],
+  skipCatalog: false,
 };
 
 /**
@@ -50,22 +60,49 @@ const initialState: GameSearchState = {
  */
 export const GameSearchStore = signalStore(
   withState(initialState),
+  withComputed((store) => ({
+    /**
+     * Etiquetas que se proponen para afinar: las elegidas y las más repetidas entre los
+     * resultados (las que no tiene ninguno no ayudan a distinguir).
+     */
+    suggestedTags: computed(() => {
+      const chosen = store.tags();
+      const counts = new Map<string, { tag: string; count: number }>();
+      for (const game of store.results()) {
+        for (const tag of game.tags) {
+          const key = tag.toLowerCase();
+          const seen = counts.get(key);
+          counts.set(key, { tag: seen?.tag ?? tag, count: (seen?.count ?? 0) + 1 });
+        }
+      }
+      const chosenKeys = new Set(chosen.map((tag) => tag.toLowerCase()));
+      const others = [...counts.entries()]
+        .filter(([key]) => !chosenKeys.has(key))
+        .sort((a, b) => b[1].count - a[1].count)
+        .slice(0, SUGGESTED_TAGS)
+        .map(([, { tag }]) => tag);
+      return [...chosen, ...others];
+    }),
+  })),
   withMethods((store, api = inject(MetadataApi)) => {
     let request = 0;
     return {
       /**
        * Busca primero en nuestro catálogo compartido; con `skipCatalog`, directamente en el
-       * proveedor (cuando lo que ya tenemos no es lo que la persona buscaba).
+       * proveedor (cuando lo que ya tenemos no es lo que la persona buscaba). Aplica las
+       * etiquetas elegidas.
        */
       async search(text: string, platformId: string | null, skipCatalog = false): Promise<void> {
         const current = ++request;
         if (text.trim().length < GAME_SEARCH_MIN_LENGTH) {
-          patchState(store, initialState);
+          patchState(store, { ...initialState, tags: store.tags() });
           return;
         }
-        patchState(store, { status: 'loading', errorCode: null });
+        patchState(store, { status: 'loading', errorCode: null, skipCatalog });
         try {
-          const result = await firstValueFrom(api.search(text.trim(), platformId, skipCatalog));
+          const result = await firstValueFrom(
+            api.search(text.trim(), platformId, skipCatalog, store.tags()),
+          );
           if (current !== request) return;
           patchState(store, {
             status: 'ready',
@@ -108,6 +145,9 @@ export const GameSearchStore = signalStore(
           coverErrorCode: null,
           coverTitles: [],
           fromCatalog: false,
+          // La portada busca sin etiquetas: se empieza a afinar desde cero.
+          tags: [],
+          skipCatalog: false,
         });
         try {
           const result = await firstValueFrom(api.identifyCover(photo));
@@ -132,9 +172,28 @@ export const GameSearchStore = signalStore(
           return null;
         }
       },
+      /** Elige o quita una etiqueta (hasta 5). Devuelve si cambió algo, para repetir la búsqueda. */
+      toggleTag(tag: string): boolean {
+        const tags = store.tags();
+        const key = tag.toLowerCase();
+        if (tags.some((chosen) => chosen.toLowerCase() === key)) {
+          patchState(store, { tags: tags.filter((chosen) => chosen.toLowerCase() !== key) });
+          return true;
+        }
+        if (tags.length >= GAME_SEARCH_MAX_TAGS) return false;
+        patchState(store, { tags: [...tags, tag] });
+        return true;
+      },
+      clearTags(): void {
+        patchState(store, { tags: [] });
+      },
       clear(): void {
         request++;
-        patchState(store, { ...initialState, coverTitles: store.coverTitles() });
+        patchState(store, {
+          ...initialState,
+          coverTitles: store.coverTitles(),
+          tags: store.tags(),
+        });
       },
     };
   }),

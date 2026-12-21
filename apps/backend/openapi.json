@@ -7335,6 +7335,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "tags",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 205
+            }
           }
         ],
         "responses": {
@@ -11432,6 +11441,12 @@
                 "sourceUrl": {
                   "type": "string",
                   "format": "uri"
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
                 }
               },
               "required": [
@@ -11441,7 +11456,8 @@
                 "releaseYear",
                 "platformIds",
                 "coverUrl",
-                "sourceUrl"
+                "sourceUrl",
+                "tags"
               ],
               "additionalProperties": false
             }
@@ -12024,6 +12040,12 @@
             "type": "string",
             "format": "uri"
           },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "summary": {
             "type": ["string", "null"]
           },
@@ -12066,6 +12088,7 @@
           "platformIds",
           "coverUrl",
           "sourceUrl",
+          "tags",
           "summary",
           "releaseDate",
           "genres",
@@ -12132,6 +12155,12 @@
                 "sourceUrl": {
                   "type": "string",
                   "format": "uri"
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
                 }
               },
               "required": [
@@ -12141,7 +12170,8 @@
                 "releaseYear",
                 "platformIds",
                 "coverUrl",
-                "sourceUrl"
+                "sourceUrl",
+                "tags"
               ],
               "additionalProperties": false
             }

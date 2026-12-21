@@ -673,6 +673,13 @@
       "viewAt": "Ver en {{provider}}",
       "attribution": "Datos de {{provider}}",
       "fromCatalog": "Resultados de nuestro catálogo: juegos que alguien ya ha dado de alta.",
+      "tags": {
+        "title": "Afinar por etiquetas",
+        "hint": "Elige las que tenga tu juego (género, temática, modo de juego...) y quedarán solo los que las tienen todas.",
+        "clear": "Quitar etiquetas",
+        "empty": "Ningún juego tiene todas esas etiquetas. Quita alguna para ver más.",
+        "label": "Etiquetas"
+      },
       "searchOutside": "¿No es ninguno de estos? Buscar fuera de nuestro catálogo",
       "picked": "Juego elegido: {{title}}.",
       "unlink": "Quitar",
