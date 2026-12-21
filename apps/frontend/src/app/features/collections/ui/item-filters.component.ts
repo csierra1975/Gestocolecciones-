@@ -20,19 +20,6 @@ import { ITEM_STATUSES } from '../item-form-model';
 
 export const SEARCH_DEBOUNCE_MS = 300;
 
-interface SortOption {
-  readonly value: string;
-  readonly sort: NonNullable<ItemQuery['sort']>;
-  readonly order: NonNullable<ItemQuery['order']>;
-}
-
-const SORT_OPTIONS: readonly SortOption[] = [
-  { value: 'newest', sort: 'createdAt', order: 'desc' },
-  { value: 'oldest', sort: 'createdAt', order: 'asc' },
-  { value: 'title', sort: 'title', order: 'asc' },
-  { value: 'updated', sort: 'updatedAt', order: 'desc' },
-];
-
 /** Campos específicos por los que se puede filtrar desde la lista: cerrados y sí/no. */
 const isFilterable = (field: FieldDefinition): boolean =>
   field.dataType === 'select' || field.dataType === 'boolean';
@@ -49,7 +36,7 @@ const RATINGS = ['1', '2', '3', '4', '5'];
 
 /**
  * Filtros del listado de ítems: búsqueda (con espera de 300 ms), clase, plataforma, estado,
- * orden, con una clase elegida sus campos de lista cerrada y los campos propios de la colección
+ * con una clase elegida sus campos de lista cerrada y los campos propios de la colección
  * (cuyas etiquetas son texto literal). Solo emite la consulta nueva.
  */
 @Component({
@@ -130,26 +117,6 @@ const RATINGS = ['1', '2', '3', '4', '5'];
             'items.status.' + status | transloco
           }}</ng-template>
           <ng-template #item let-status>{{ 'items.status.' + status | transloco }}</ng-template>
-        </p-select>
-      </div>
-      <div class="filter">
-        <label id="filter-sort-label" for="filter-sort">{{
-          'items.filters.sort' | transloco
-        }}</label>
-        <p-select
-          inputId="filter-sort"
-          name="sort"
-          [options]="sortOptions"
-          optionValue="value"
-          [ngModel]="sortValue()"
-          (ngModelChange)="changeSort($event)"
-          ariaLabelledBy="filter-sort-label"
-          [fluid]="true"
-        >
-          <ng-template #selectedItem let-option>{{
-            'items.sort.' + option.value | transloco
-          }}</ng-template>
-          <ng-template #item let-option>{{ 'items.sort.' + option.value | transloco }}</ng-template>
         </p-select>
       </div>
       @for (field of attributeFields(); track field.key) {
@@ -247,14 +214,8 @@ export class ItemFiltersComponent {
   readonly queryChange = output<ItemQuery>();
 
   protected readonly statuses: ItemStatus[] = [...ITEM_STATUSES];
-  protected readonly sortOptions = [...SORT_OPTIONS];
   protected readonly searchText = new Subject<string>();
   protected readonly isTextFilter = isTextFilter;
-
-  protected readonly sortValue = computed(() => {
-    const { sort = 'createdAt', order = 'desc' } = this.query();
-    return SORT_OPTIONS.find((o) => o.sort === sort && o.order === order)?.value ?? 'newest';
-  });
 
   protected readonly attributeFields = computed(() => {
     const kind = this.kinds().find((k) => k.kind === this.query().kind);
@@ -311,11 +272,6 @@ export class ItemFiltersComponent {
   /** Los filtros por campos dependen de la clase: al cambiarla se descartan. */
   protected changeKind(kind: string | null): void {
     this.patch({ kind: kind ?? undefined, attributes: {} });
-  }
-
-  protected changeSort(value: string): void {
-    const option = SORT_OPTIONS.find((o) => o.value === value) ?? SORT_OPTIONS[0];
-    this.patch({ sort: option.sort, order: option.order });
   }
 
   protected changeCustom(key: string, value: string | null): void {

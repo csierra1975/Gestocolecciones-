@@ -1,0 +1,99 @@
+import {
+  arrangementFor,
+  cardFacts,
+  CARD_FIELDS,
+  creditsOf,
+  groupLabel,
+  sectionsOf,
+} from './collection-view-model';
+import { aListedItem, MOVIES, PLATFORMS, PS2, VIDEOGAMES } from './collections.testing';
+
+const context = {
+  locale: 'es',
+  currency: 'EUR',
+  platformNames: new Map(PLATFORMS.map((p) => [p.id, p.name])),
+};
+const work = { coverUrl: null, releaseYear: 2005, provider: 'igdb' };
+
+describe('modelo de las vistas de colección', () => {
+  it('reparte los ítems en grupos, sin los que aún no tienen ninguno cargado', () => {
+    const items = ['1', '1', '2'].map((group, i) => aListedItem({ id: String(i), group }));
+    const groups = ['1', '2', '3'].map((key) => ({ key, count: 5 }));
+    expect(sectionsOf(items, groups).map((s) => [s.group?.key, s.items.length])).toEqual([
+      ['1', 2],
+      ['2', 1],
+    ]);
+    expect(sectionsOf(items, [])).toEqual([{ group: null, items }]);
+    expect(sectionsOf([], [])).toEqual([]);
+  });
+
+  it('nombra cada grupo', () => {
+    expect(groupLabel('platform', PS2, context)).toEqual({ text: 'PlayStation 2' });
+    expect(groupLabel('platform', 'none', context)).toEqual({ key: 'items.groups.none.platform' });
+    expect(groupLabel('releaseYear', '2005', context)).toEqual({ text: '2005' });
+    expect(groupLabel('status', 'sold', context)).toEqual({ key: 'items.status.sold' });
+    const value = (key: string, currency = 'EUR') =>
+      JSON.stringify(groupLabel('value', key, { ...context, currency })).replaceAll('\u00a0', ' ');
+    expect(value('0-1000')).toContain('"to":"10 €"');
+    expect(value('1000-2500')).toContain('"from":"10 €","to":"25 €"');
+    expect(value('25000-')).toContain('"from":"250 €"');
+    // Sin céntimos, el tramo va en yenes enteros.
+    expect(value('1000-2500', 'JPY')).toMatch(/1\.?000 JPY|1\.?000 ¥/);
+  });
+
+  it('una colección sin plataformas no se ordena ni agrupa por ellas', () => {
+    const remembered = { sort: 'platform', order: 'asc', group: 'platform' } as const;
+    expect(arrangementFor(remembered, VIDEOGAMES)).toEqual(remembered);
+    expect(arrangementFor(remembered, MOVIES)).toEqual({});
+    expect(arrangementFor({ sort: 'title', order: 'asc', group: 'status' }, MOVIES)).toEqual({
+      sort: 'title',
+      order: 'asc',
+      group: 'status',
+    });
+  });
+
+  it('enseña solo los datos elegidos y que el ítem tiene', () => {
+    const item = aListedItem({
+      attributes: { edition: 'Platinum' },
+      purchasePrice: { amountMinor: 2550, currency: 'EUR' },
+      condition: { grade: 'good' },
+      quantity: 2,
+      work,
+    });
+    expect(cardFacts(item, ['edition'], context)).toMatchObject({
+      edition: 'Platinum',
+      platform: null,
+      value: null,
+      status: null,
+    });
+    const all = cardFacts(item, CARD_FIELDS, context);
+    expect(all).toMatchObject({
+      platform: 'PlayStation 2',
+      releaseYear: 2005,
+      status: 'owned',
+      condition: 'good',
+      quantity: 2,
+    });
+    expect(all.value).toMatch(/25,50\s€/);
+    expect(cardFacts(aListedItem(), CARD_FIELDS, context)).toMatchObject({
+      releaseYear: null,
+      edition: null,
+      value: null,
+      quantity: null,
+    });
+  });
+
+  it('cita una vez a cada proveedor', () => {
+    expect(
+      creditsOf([
+        aListedItem({ work }),
+        aListedItem({ work }),
+        aListedItem({ work: { ...work, provider: 'otro' } }),
+        aListedItem(),
+      ]),
+    ).toEqual([
+      { provider: 'igdb', url: 'https://www.igdb.com' },
+      { provider: 'otro', url: null },
+    ]);
+  });
+});
