@@ -14,12 +14,27 @@ import { MessageModule } from 'primeng/message';
 import { SkeletonModule } from 'primeng/skeleton';
 import { firstValueFrom } from 'rxjs';
 import { AppraisalApi } from '../../data-access/appraisal/appraisal-api.service';
+import { injectActiveLang } from '../../core/i18n/active-lang';
 import type { ItemQuery } from '../../data-access/collections/collections-api.service';
 import { toneClass, toneFor } from '../../shared/ui/tone';
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
 import { CollectionItemsStore } from './collection-items.store';
+import {
+  arrangementOf,
+  creditsOf,
+  DEFAULT_CARD_FIELDS,
+  groupLabel,
+  type CardField,
+  type CollectionView,
+  type ItemArrangement,
+} from './collection-view-model';
+import { CollectionViewPreferencesService } from './collection-view.preferences';
 import { errorKey, isNotFound } from './feedback';
+import { providerName } from './game-search.store';
 import { customFieldDefinitions } from './item-form-model';
+import { CollectionViewBarComponent } from './ui/collection-view-bar.component';
+import { ItemCardsComponent } from './ui/item-cards.component';
+import { ItemCoversComponent } from './ui/item-covers.component';
 import { ItemFiltersComponent } from './ui/item-filters.component';
 import { ItemListComponent } from '../../shared/ui/item-list.component';
 
@@ -34,6 +49,9 @@ import { ItemListComponent } from '../../shared/ui/item-list.component';
     SkeletonModule,
     LoadErrorComponent,
     ItemFiltersComponent,
+    CollectionViewBarComponent,
+    ItemCardsComponent,
+    ItemCoversComponent,
     ItemListComponent,
   ],
   providers: [CollectionItemsStore],
@@ -143,6 +161,16 @@ import { ItemListComponent } from '../../shared/ui/item-list.component';
               (queryChange)="search($event)"
             />
 
+            <app-collection-view-bar
+              [view]="view()"
+              [fields]="fields()"
+              [arrangement]="store.query()"
+              [platforms]="store.hasPlatforms()"
+              (viewChange)="changeView($event)"
+              (fieldsChange)="changeFields($event)"
+              (arrangementChange)="arrange($event)"
+            />
+
             <div class="visually-hidden" aria-live="polite">
               @if (store.itemsStatus() === 'ready') {
                 {{ 'collections.items.count' | transloco: { count: store.items().length } }}
@@ -152,13 +180,16 @@ import { ItemListComponent } from '../../shared/ui/item-list.component';
             @switch (store.itemsStatus()) {
               @case ('loading') {
                 <div
-                  class="list-skeleton"
+                  [class]="view() === 'list' ? 'list-skeleton' : 'cover-skeleton'"
                   role="status"
                   [attr.aria-label]="'common.loading' | transloco"
                 >
-                  <p-skeleton height="3rem" />
-                  <p-skeleton height="3rem" />
-                  <p-skeleton height="3rem" />
+                  @for (
+                    placeholder of view() === 'list' ? [1, 2, 3] : [1, 2, 3, 4, 5, 6];
+                    track $index
+                  ) {
+                    <p-skeleton [height]="view() === 'list' ? '3rem' : '14rem'" />
+                  }
                 </div>
               }
               @case ('error') {
@@ -175,7 +206,7 @@ import { ItemListComponent } from '../../shared/ui/item-list.component';
                       <p-button
                         [label]="'items.filters.clear' | transloco"
                         [outlined]="true"
-                        (onClick)="search({})"
+                        (onClick)="clearFilters()"
                       />
                     } @else {
                       <p>{{ 'collections.items.empty' | transloco }}</p>
@@ -185,11 +216,47 @@ import { ItemListComponent } from '../../shared/ui/item-list.component';
                     }
                   </div>
                 } @else {
-                  <app-item-list
-                    [items]="store.items()"
-                    [kinds]="store.type()?.kinds ?? []"
-                    [platformNames]="store.platformNames()"
-                  />
+                  @for (section of sections(); track section.key) {
+                    <section class="group" [attr.aria-labelledby]="section.headingId">
+                      @if (section.label; as label) {
+                        <h2 class="group__title" [id]="section.headingId">
+                          {{
+                            'key' in label
+                              ? (label.key | transloco: label.params ?? {})
+                              : label.text
+                          }}
+                          <span class="group__count">{{
+                            'items.groups.count' | transloco: { count: section.count }
+                          }}</span>
+                        </h2>
+                      }
+                      @switch (view()) {
+                        @case ('list') {
+                          <app-item-list
+                            [items]="section.items"
+                            [kinds]="store.type()?.kinds ?? []"
+                            [platformNames]="store.platformNames()"
+                          />
+                        }
+                        @case ('cards') {
+                          <app-item-cards
+                            [items]="section.items"
+                            [fields]="fields()"
+                            [platformNames]="store.platformNames()"
+                            [locale]="lang()"
+                          />
+                        }
+                        @case ('covers') {
+                          <app-item-covers
+                            [items]="section.items"
+                            [fields]="fields()"
+                            [platformNames]="store.platformNames()"
+                            [locale]="lang()"
+                          />
+                        }
+                      }
+                    </section>
+                  }
                   @if (store.errorCode(); as code) {
                     <p-message severity="error">{{ errorKey(code) | transloco }}</p-message>
                   }
@@ -201,6 +268,23 @@ import { ItemListComponent } from '../../shared/ui/item-list.component';
                       [loading]="store.loadingMore()"
                       (onClick)="store.loadMore()"
                     />
+                  }
+                  @if (credits().length > 0) {
+                    <p class="credits">
+                      @for (credit of credits(); track credit.provider) {
+                        @if (credit.url) {
+                          <a [href]="credit.url" target="_blank" rel="noopener noreferrer">{{
+                            'items.catalog.attribution'
+                              | transloco: { provider: providerName(credit.provider) }
+                          }}</a>
+                        } @else {
+                          <span>{{
+                            'items.catalog.attribution'
+                              | transloco: { provider: providerName(credit.provider) }
+                          }}</span>
+                        }
+                      }
+                    </p>
                   }
                 }
               }
@@ -259,6 +343,39 @@ import { ItemListComponent } from '../../shared/ui/item-list.component';
       flex-direction: column;
       gap: 1rem;
     }
+    .cover-skeleton {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
+      gap: 1rem;
+    }
+    .group__title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.25rem 0.75rem;
+      margin: 0 0 1rem;
+      font-size: 1.5rem;
+      overflow-wrap: anywhere;
+    }
+    .group__count {
+      color: var(--p-text-muted-color);
+      font-family: var(--gc-font-body);
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+    .credits {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 1.5rem;
+      margin: 0;
+      font-size: 0.875rem;
+    }
+    .credits > * {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
     .empty-state {
       display: flex;
       flex-direction: column;
@@ -289,12 +406,46 @@ export class CollectionItemsPage implements OnInit {
   protected readonly reporting = signal(false);
   protected readonly reportFailed = signal(false);
 
+  private readonly preferences = inject(CollectionViewPreferencesService);
+  private readonly remembered = this.preferences.read();
+  protected readonly lang = injectActiveLang();
+  protected readonly providerName = providerName;
+  protected readonly view = signal<CollectionView>(
+    this.remembered.view ?? (this.preferences.isCompact() ? 'cards' : 'list'),
+  );
+  protected readonly fields = signal<readonly CardField[]>(
+    this.remembered.fields ?? DEFAULT_CARD_FIELDS,
+  );
+
+  protected readonly sections = computed(() => {
+    const groupBy = this.store.query().group;
+    const context = {
+      locale: this.lang(),
+      currency: this.store.collection()?.currency ?? 'EUR',
+      platformNames: this.store.platformNames(),
+    };
+    return this.store.sections().map(({ group, items }) => ({
+      key: group?.key ?? '',
+      headingId: group ? `group-${group.key}` : null,
+      label: group && groupBy ? groupLabel(groupBy, group.key, context) : null,
+      count: group?.count ?? items.length,
+      items,
+    }));
+  });
+
+  /** La lista solo enseña datos del proveedor si agrupa por el año de la obra. */
+  protected readonly credits = computed(() =>
+    this.view() === 'list' && this.store.query().group !== 'releaseYear'
+      ? []
+      : creditsOf(this.store.items()),
+  );
+
   ngOnInit(): void {
     this.load();
   }
 
   protected load(): void {
-    void this.store.load(this.collectionId());
+    void this.store.load(this.collectionId(), arrangementOf(this.preferences.read()));
   }
 
   /** Descarga el informe en PDF en el idioma de la interfaz. */
@@ -315,6 +466,26 @@ export class CollectionItemsPage implements OnInit {
     } finally {
       this.reporting.set(false);
     }
+  }
+
+  protected changeView(view: CollectionView): void {
+    this.view.set(view);
+    this.preferences.save({ view });
+  }
+
+  protected changeFields(fields: CardField[]): void {
+    this.fields.set(fields);
+    this.preferences.save({ fields });
+  }
+
+  protected arrange({ sort, order, group }: ItemArrangement): void {
+    this.preferences.save({ sort, order, group });
+    this.search({ ...this.store.query(), sort, order, group });
+  }
+
+  /** Quita los filtros, pero no el orden ni el grupo. */
+  protected clearFilters(): void {
+    this.search(arrangementOf(this.store.query()));
   }
 
   protected search(query: ItemQuery): void {

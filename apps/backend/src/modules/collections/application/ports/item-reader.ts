@@ -1,4 +1,4 @@
-import type { Item } from '../../domain/item.js';
+import type { Item, ItemStatus } from '../../domain/item.js';
 import type { ItemCursor, ItemSort, ItemSpec } from '../../domain/item-specification.js';
 
 export interface ItemPageRequest {
@@ -13,9 +13,25 @@ export interface ItemPage {
   readonly next: ItemCursor | null;
 }
 
+/** Lo mínimo de un ítem para ordenar y agrupar una colección sin traerla entera. */
+export interface ItemOutline {
+  readonly id: string;
+  readonly title: string;
+  readonly status: ItemStatus;
+  readonly platformId: string | null;
+  readonly catalogEntryId: string | null;
+  readonly purchasePrice: { readonly amountMinor: number; readonly currency: string } | null;
+  readonly createdAt: Date;
+  readonly updatedAt: Date;
+}
+
 /** Consultas de listado de ítems (lado de lectura). */
 export interface ItemReader {
   list(spec: ItemSpec, page: ItemPageRequest): Promise<ItemPage>;
+  /** Esquema de todos los ítems que cumplen la especificación, sin orden. */
+  outline(spec: ItemSpec): Promise<readonly ItemOutline[]>;
+  /** De entre `ids`, los ítems que cumplen la especificación, sin orden. */
+  findMany(spec: ItemSpec, ids: readonly string[]): Promise<readonly Item[]>;
   /** Ítem no oculto de una colección, sin filtrar por propietario (vistas públicas). */
   findVisible(collectionId: string, itemId: string): Promise<Item | null>;
   /** De entre `ids`, los ítems no ocultos (sin filtrar por propietario). */

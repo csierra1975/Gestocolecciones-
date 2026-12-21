@@ -11,7 +11,7 @@ export type OAuthProvider = string;
 export type OAuthIdentity = OAuthIdentityList['items'][number];
 
 /**
- * Login social (ADR 076). La ida al proveedor es una navegación completa: la API devuelve la
+ * Login social (ADR 078). La ida al proveedor es una navegación completa: la API devuelve la
  * URL y el navegador va allí. La vuelta llega a la página /auth/oauth.
  */
 @Injectable({ providedIn: 'root' })

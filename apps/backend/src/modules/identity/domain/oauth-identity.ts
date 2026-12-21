@@ -1,4 +1,4 @@
-/** Proveedores de login social admitidos (ADR 076). Añadir uno es registrar su adaptador. */
+/** Proveedores de login social admitidos (ADR 078). Añadir uno es registrar su adaptador. */
 export const OAUTH_PROVIDER_NAMES = ['google'] as const;
 export type OAuthProviderName = (typeof OAUTH_PROVIDER_NAMES)[number];
 

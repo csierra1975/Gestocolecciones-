@@ -8,7 +8,7 @@ import { AuthFlowStore } from './auth-flow.store';
 import { errorKey } from './form-feedback';
 import { AuthCardComponent } from './ui/auth-card.component';
 
-/** Página de vuelta del login social (ADR 076): el resultado llega en el fragmento. */
+/** Página de vuelta del login social (ADR 078): el resultado llega en el fragmento. */
 @Component({
   selector: 'app-oauth-callback-page',
   imports: [RouterLink, TranslocoPipe, MessageModule, ProgressSpinnerModule, AuthCardComponent],

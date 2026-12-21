@@ -3,6 +3,7 @@ import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import type { Database } from '../../../../infrastructure/database/database.types.js';
 import { Money } from '../../../../shared-kernel/domain/money.js';
 import type {
+  ItemOutline,
   ItemPage,
   ItemPageRequest,
   ItemReader,
@@ -87,6 +88,37 @@ export class DrizzleItemRepository implements ItemRepository, ItemReader {
       items: found,
       next: last ? { value: cursorValue(last, field), id: last.id } : null,
     };
+  }
+
+  async outline(spec: ItemSpec): Promise<readonly ItemOutline[]> {
+    const rows = await this.db
+      .select({
+        id: items.id,
+        title: items.title,
+        status: items.status,
+        platformId: items.platformId,
+        catalogEntryId: items.catalogEntryId,
+        amountMinor: items.purchasePriceMinor,
+        currency: items.purchaseCurrency,
+        createdAt: items.createdAt,
+        updatedAt: items.updatedAt,
+      })
+      .from(items)
+      .where(toSql(spec));
+    return rows.map(({ amountMinor, currency, status, ...row }) => ({
+      ...row,
+      status: oneOf(ITEM_STATUSES, status, 'owned') as ItemStatus,
+      purchasePrice: amountMinor !== null && currency !== null ? { amountMinor, currency } : null,
+    }));
+  }
+
+  async findMany(spec: ItemSpec, ids: readonly string[]): Promise<readonly Item[]> {
+    if (ids.length === 0) return [];
+    const rows = await this.db
+      .select()
+      .from(items)
+      .where(and(inArray(items.id, [...ids]), toSql(spec)));
+    return rows.map(toItem);
   }
 
   async findVisible(collectionId: string, itemId: string): Promise<Item | null> {

@@ -23,7 +23,7 @@ interface AuthFlowState {
   verificationResent: boolean;
   /** Reto del segundo paso del login, mientras se espera el código (ADR 063). */
   mfaToken: string | null;
-  /** Proveedores de login social configurados (ADR 076); vacío si no hay ninguno. */
+  /** Proveedores de login social configurados (ADR 078); vacío si no hay ninguno. */
   oauthProviders: OAuthProvider[];
 }
 
@@ -102,7 +102,7 @@ export const AuthFlowStore = signalStore(
 
       return {
         logIn: (body: LoginRequest): Promise<LogInOutcome> => firstStep(() => session.logIn(body)),
-        /** Canjea el ticket de la vuelta del login social (ADR 076). */
+        /** Canjea el ticket de la vuelta del login social (ADR 078). */
         completeOAuth: (ticket: string): Promise<LogInOutcome> =>
           firstStep(() => session.completeOAuth(ticket)),
         /** Retoma el segundo paso con un reto que trae otra pantalla (la vuelta del social). */

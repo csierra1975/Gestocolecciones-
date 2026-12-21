@@ -344,6 +344,41 @@ export function itemReaderContract(
       ]);
     });
 
+    it('da el esquema de los ítems que cumplen los filtros, con su precio', async () => {
+      const price = Money.of(1999, 'USD');
+      if (!price.ok) throw new Error('setup');
+      const priced = anItem()
+        .withId(itemId(5))
+        .inCollection(adaCollection)
+        .ownedBy(CONTRACT_ADA)
+        .titled('Ico')
+        .with({ status: 'ordered', purchasePrice: price.value })
+        .build();
+      await ctx.repo.insert(priced);
+
+      expect(await reader.outline(and(base, withStatus('ordered')))).toEqual([
+        {
+          id: itemId(5),
+          title: 'Ico',
+          status: 'ordered',
+          platformId: PS2_ID,
+          catalogEntryId: null,
+          purchasePrice: { amountMinor: 1999, currency: 'USD' },
+          createdAt: priced.toProps().createdAt,
+          updatedAt: priced.toProps().updatedAt,
+        },
+      ]);
+      const all = await reader.outline(base);
+      expect(all.map((o) => o.id).sort()).toEqual([1, 2, 3, 4, 5].map(itemId));
+      expect(all.find((o) => o.id === itemId(1))?.purchasePrice).toBeNull();
+    });
+
+    it('trae varios ítems por id, solo los que cumplen los filtros', async () => {
+      const found = await reader.findMany(base, [itemId(1), itemId(3), itemId(9)]);
+      expect(found.map((i) => i.id).sort()).toEqual([itemId(1), itemId(3)]);
+      expect(await reader.findMany(base, [])).toEqual([]);
+    });
+
     it('pagina por cursor sin saltos ni repeticiones, en cualquier orden', async () => {
       for (const sort of [
         { field: 'title', direction: 'asc' },

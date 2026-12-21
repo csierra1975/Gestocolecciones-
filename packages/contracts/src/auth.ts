@@ -198,7 +198,7 @@ export type Passkey = z.infer<typeof passkeySchema>;
 export const passkeyListSchema = z.object({ items: z.array(passkeySchema) });
 export type PasskeyList = z.infer<typeof passkeyListSchema>;
 
-/** Proveedores de login social (ADR 076). */
+/** Proveedores de login social (ADR 078). */
 export const oauthProviderSchema = z.enum(['google']);
 export type OAuthProvider = z.infer<typeof oauthProviderSchema>;
 

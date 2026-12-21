@@ -144,6 +144,28 @@ describe('Listado de ítems (e2e)', () => {
     ]);
   });
 
+  it('agrupa por plataforma con todos los grupos en cada página', async () => {
+    const first = await list('group=platform&sort=title&order=asc&limit=3&kind=game');
+    expect(first.page?.groups.map((g) => g.key)).toEqual([SWITCH.id, PS2.id]);
+    expect(first.page?.items.map((i) => [i.title, i.group])).toEqual([
+      ['Pokémon Escudo', SWITCH.id],
+      ['Zelda', SWITCH.id],
+      ['Final Fantasy X', PS2.id],
+    ]);
+    const cursor = first.page?.nextCursor ?? '';
+    expect(
+      (await titles(`group=platform&sort=title&order=asc&limit=3&kind=game&cursor=${cursor}`))?.[0],
+    ).toBe('Ico');
+    expect((await list('group=barcode')).res.statusCode).toBe(400);
+    // Un cursor de otro orden no vale para este.
+    const plain = await list('limit=1');
+    const reused = await list(`group=status&cursor=${plain.page?.nextCursor ?? ''}`);
+    expect(reused.res.statusCode).toBe(400);
+    expect(problemDetailsSchema.parse(reused.res.json()).errors).toEqual([
+      { path: 'cursor', code: 'invalid_cursor' },
+    ]);
+  });
+
   it('aislamiento: otro usuario no puede listar mi colección', async () => {
     const bob = await signInAs(t, {
       id: '00000000-0000-7000-8000-000000000002',

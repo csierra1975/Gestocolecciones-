@@ -1,4 +1,4 @@
-# 076. Login con Google por OpenID Connect
+# 078. Login con Google por OpenID Connect
 
 - Estado: Aceptada
 - Fecha: 2026-12-21

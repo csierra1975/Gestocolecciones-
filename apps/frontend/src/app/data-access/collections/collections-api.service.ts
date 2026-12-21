@@ -4,7 +4,8 @@ import {
   ATTRIBUTE_FILTER_PREFIX,
   CUSTOM_FIELD_FILTER_PREFIX,
   type CollectionType,
-  type ItemSortField,
+  type ItemGrouping,
+  type ItemListSort,
   type ItemStatus,
 } from '@gestocolecciones/contracts';
 import { catchError, map, shareReplay, throwError, type Observable } from 'rxjs';
@@ -33,8 +34,9 @@ export interface ItemQuery {
   readonly kind?: string;
   readonly platform?: string;
   readonly status?: ItemStatus;
-  readonly sort?: ItemSortField;
+  readonly sort?: ItemListSort;
   readonly order?: 'asc' | 'desc';
+  readonly group?: ItemGrouping;
   readonly attributes?: Readonly<Record<string, string>>;
   /** Filtros por campos propios de la colección, por su clave. */
   readonly customValues?: Readonly<Record<string, string>>;
@@ -149,6 +151,7 @@ export class CollectionsApi {
       status: query.status,
       sort: query.sort,
       order: query.order,
+      group: query.group,
       cursor,
     };
     for (const [key, value] of Object.entries(plain)) {

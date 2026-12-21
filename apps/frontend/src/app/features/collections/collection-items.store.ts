@@ -3,13 +3,20 @@ import type { CollectionType } from '@gestocolecciones/contracts';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { firstValueFrom } from 'rxjs';
 import type { Collection } from '../../data-access/api/generated/models/collection';
-import type { Item } from '../../data-access/api/generated/models/item';
 import {
   CollectionsApi,
   type ItemQuery,
   type Platform,
 } from '../../data-access/collections/collections-api.service';
 import { loadCollectionContext } from './collection-context';
+import {
+  arrangementFor,
+  hasPlatforms,
+  sectionsOf,
+  type ItemArrangement,
+  type ItemGroup,
+  type ListedItem,
+} from './collection-view-model';
 import { toApiError } from './feedback';
 
 type Status = 'loading' | 'ready' | 'error';
@@ -23,7 +30,9 @@ interface CollectionItemsState {
   query: ItemQuery;
   /** Estado de la página de ítems, aparte del de la colección. */
   itemsStatus: Status;
-  items: Item[];
+  items: ListedItem[];
+  /** Todos los grupos del listado, también los que aún no se han cargado. */
+  groups: ItemGroup[];
   nextCursor: string | null;
   loadingMore: boolean;
 }
@@ -37,11 +46,10 @@ const initialState: CollectionItemsState = {
   query: {},
   itemsStatus: 'loading',
   items: [],
+  groups: [],
   nextCursor: null,
   loadingMore: false,
 };
-
-export const DEFAULT_SORT = { sort: 'createdAt', order: 'desc' } as const;
 
 const isFiltered = (query: ItemQuery): boolean =>
   Boolean(
@@ -59,9 +67,11 @@ const isFiltered = (query: ItemQuery): boolean =>
  */
 export const CollectionItemsStore = signalStore(
   withState(initialState),
-  withComputed(({ query, items, itemsStatus, nextCursor, platforms }) => ({
+  withComputed(({ query, items, groups, itemsStatus, nextCursor, platforms, type }) => ({
     filtered: computed(() => isFiltered(query())),
     isEmpty: computed(() => itemsStatus() === 'ready' && items().length === 0),
+    sections: computed(() => sectionsOf(items(), groups())),
+    hasPlatforms: computed(() => hasPlatforms(type())),
     hasMore: computed(() => nextCursor() !== null),
     platformNames: computed(() => new Map(platforms().map((p) => [p.id, p.name]))),
   })),
@@ -78,6 +88,7 @@ export const CollectionItemsStore = signalStore(
         patchState(store, {
           itemsStatus: 'ready',
           items: cursor ? [...store.items(), ...page.items] : page.items,
+          groups: page.groups,
           nextCursor: page.nextCursor,
           loadingMore: false,
         });
@@ -92,11 +103,16 @@ export const CollectionItemsStore = signalStore(
     }
 
     return {
-      async load(collectionId: string): Promise<void> {
+      /** `arrangement` es el orden y el grupo que se recuerdan de la última vez. */
+      async load(collectionId: string, arrangement: ItemArrangement = {}): Promise<void> {
         patchState(store, { status: 'loading', errorCode: null, itemsStatus: 'loading' });
         try {
           const context = await loadCollectionContext(api, collectionId);
-          patchState(store, { status: 'ready', ...context });
+          patchState(store, {
+            status: 'ready',
+            ...context,
+            query: arrangementFor(arrangement, context.type),
+          });
         } catch (error) {
           patchState(store, { status: 'error', errorCode: toApiError(error).code });
           return;

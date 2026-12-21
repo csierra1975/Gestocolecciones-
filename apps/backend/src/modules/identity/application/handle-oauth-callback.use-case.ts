@@ -49,7 +49,7 @@ const failed = (intent: OAuthIntent, code: OAuthFailureCode): OAuthCallbackOutco
 });
 
 /**
- * Vuelta del proveedor (ADR 076). Comprueba el `state` (un solo uso) y que el navegador es el
+ * Vuelta del proveedor (ADR 078). Comprueba el `state` (un solo uso) y que el navegador es el
  * que empezó, canjea el código con PKCE y verifica el ID token. Después:
  * - Vincular: añade el proveedor a la cuenta que lo pidió.
  * - Entrar: si el proveedor ya está vinculado, a esa cuenta. Si no, crea una cuenta nueva con

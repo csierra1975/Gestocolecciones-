@@ -688,7 +688,13 @@
       "newest": "Newest",
       "oldest": "Oldest",
       "title": "Title (A-Z)",
-      "updated": "Recently updated"
+      "updated": "Recently updated",
+      "platform": "Platform (A-Z)",
+      "yearNewest": "Newest release",
+      "yearOldest": "Oldest release",
+      "status": "Status",
+      "valueHighest": "Highest price",
+      "valueLowest": "Lowest price"
     },
     "list": {
       "quantity": "{{count}} units"
@@ -787,6 +793,42 @@
       "tmdbNotice": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
       "unavailable": "The movie search isn't responding right now. You can fill in the form by hand.",
       "notConfigured": "Movie search isn't available on this server. Fill in the form by hand."
+    },
+    "view": {
+      "label": "View",
+      "list": "List",
+      "cards": "Cards",
+      "covers": "Covers",
+      "fields": "Details on each item",
+      "onlyTitle": "Title only",
+      "field": {
+        "platform": "Platform",
+        "releaseYear": "Year",
+        "edition": "Edition",
+        "status": "Status",
+        "condition": "Condition",
+        "value": "Purchase price",
+        "quantity": "Quantity"
+      }
+    },
+    "groups": {
+      "label": "Group by",
+      "ungrouped": "No grouping",
+      "count": "{{count}} in total",
+      "by": {
+        "platform": "Platform",
+        "releaseYear": "Release year",
+        "status": "Status",
+        "value": "Purchase price"
+      },
+      "none": {
+        "platform": "No platform",
+        "releaseYear": "No year",
+        "value": "No price or no exchange rate"
+      },
+      "valueTo": "Under {{to}}",
+      "valueRange": "{{from}} to {{to}}",
+      "valueFrom": "{{from}} or more"
     }
   },
   "customFields": {

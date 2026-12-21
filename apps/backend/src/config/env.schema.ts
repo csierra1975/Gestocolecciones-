@@ -107,7 +107,7 @@ export const envSchema = z
         })
         .optional(),
     ),
-    // Cliente OAuth de Google para entrar con Google (ADR 076). Sin ellas no hay login social.
+    // Cliente OAuth de Google para entrar con Google (ADR 078). Sin ellas no hay login social.
     GOOGLE_CLIENT_ID: optionalSecret,
     GOOGLE_CLIENT_SECRET: optionalSecret,
     // Credenciales de una aplicación de Twitch para IGDB (ADR 028). Sin ellas, el alta
