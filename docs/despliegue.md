@@ -95,7 +95,7 @@ Las dos imágenes traen su `HEALTHCHECK`. La API cierra de forma ordenada al rec
 
 ## Copias de seguridad
 
-El compose de `deploy/` trae el perfil `copias` ([ADR 082](adr/082-copias-de-seguridad-cifradas-con-restauracion-probada.md)): una copia cifrada al día de la base de datos y de las fotos guardadas en disco. Con PostgreSQL gestionado (RDS, Azure...) usa mejor las copias automáticas del proveedor; con las fotos en S3, activa el versionado del bucket.
+El compose de `deploy/` trae el perfil `copias` ([ADR 083](adr/083-copias-de-seguridad-cifradas-con-restauracion-probada.md)): una copia cifrada al día de la base de datos y de las fotos guardadas en disco. Con PostgreSQL gestionado (RDS, Azure...) usa mejor las copias automáticas del proveedor; con las fotos en S3, activa el versionado del bucket.
 
 ### Activarlas
 
@@ -239,7 +239,7 @@ Cualquier plataforma que ejecute contenedores sirve (Google Cloud Run, DigitalOc
 Las fotos de los ítems se guardan detrás de un puerto de almacenamiento ([ADR 031](adr/031-fotos-almacenamiento-privado.md)), con dos adaptadores que se eligen con `MEDIA_STORAGE`. Nunca en el sistema de ficheros efímero del contenedor.
 
 - **Disco (`local`, por defecto)**: para un servidor propio o Docker Compose. La imagen guarda las fotos en `/app/var/media`; el compose de `deploy/` monta ahí el volumen `media-data`. Hace falta `MEDIA_SIGNING_SECRET`: la API sirve cada foto en `/api/v1/media/...` solo con una URL firmada que caduca a los 5 minutos. Las [copias de seguridad](#copias-de-seguridad) incluyen ese volumen. Con varias réplicas de la API, el directorio tiene que ser compartido (NFS, Azure Files, EFS); si no, usa `s3`.
-- **S3 y compatibles (`s3`)**: AWS S3, MinIO, Cloudflare R2, Backblaze B2, o Azure Blob a través de una pasarela compatible con S3. El bucket es privado (sin acceso público); el navegador recibe URLs prefirmadas de corta duración. En AWS, mejor un rol de IAM con permisos `s3:PutObject`, `s3:GetObject` y `s3:DeleteObject` sobre el bucket que claves fijas.
+- **S3 y compatibles (`s3`)**: AWS S3, Cloudflare R2, Backblaze B2, Silo (el fork mantenido de MinIO, cuyas imágenes oficiales ya no se publican; [ADR 082](adr/082-silo-en-lugar-de-minio.md)), o Azure Blob a través de una pasarela compatible con S3. El bucket es privado (sin acceso público); el navegador recibe URLs prefirmadas de corta duración. En AWS, mejor un rol de IAM con permisos `s3:PutObject`, `s3:GetObject` y `s3:DeleteObject` sobre el bucket que claves fijas.
 
 Las fotos de ítems borrados se purgan en segundo plano (BullMQ sobre `REDIS_URL`, cada hora). La CSP de la web ya admite imágenes `https:`, así que las URLs del bucket se ven sin tocar nada.
 

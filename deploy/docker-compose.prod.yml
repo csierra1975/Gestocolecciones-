@@ -86,7 +86,7 @@ x-hardening: &hardening
   security_opt:
     - no-new-privileges:true
 
-# Copias de seguridad cifradas (ADR 082). El servicio que las hace y el que las restaura usan la
+# Copias de seguridad cifradas (ADR 083). El servicio que las hace y el que las restaura usan la
 # misma imagen; cambia lo que puede escribir cada uno.
 x-backup: &backup
   image: ${BACKUP_IMAGE:-gestocolecciones-copias:latest}
@@ -245,7 +245,7 @@ services:
       - ../infra/observabilidad:/otel-lgtm/gestocolecciones:ro
       - ../infra/observabilidad/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/gestocolecciones.yaml:ro
 
-  # Copia diaria cifrada de la base de datos y las fotos (ADR 082). Opcional: perfil `copias`.
+  # Copia diaria cifrada de la base de datos y las fotos (ADR 083). Opcional: perfil `copias`.
   # Solo conoce la clave pública: quien entre en el servidor no puede leer las copias antiguas.
   copias:
     <<: *backup

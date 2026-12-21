@@ -76,4 +76,5 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [078](078-login-con-google.md)                                           | Login con Google por OpenID Connect                                                     | Aceptada  |
 | [079](079-observabilidad-con-otlp-y-grafana.md)                          | Métricas, trazas y logs por OTLP, con Grafana opcional en un contenedor                 | Aceptada  |
 | [080](080-respaldo-y-fichas-antiguas-al-filtrar-por-etiquetas.md)        | Respaldo y fichas antiguas al filtrar por etiquetas                                     | Aceptada  |
-| [082](082-copias-de-seguridad-cifradas-con-restauracion-probada.md)      | Copias de seguridad cifradas, con restauración probada en la CI                         | Aceptada  |
+| [082](082-silo-en-lugar-de-minio.md)                                     | Silo en lugar de MinIO en el compose de desarrollo                                      | Aceptada  |
+| [083](083-copias-de-seguridad-cifradas-con-restauracion-probada.md)      | Copias de seguridad cifradas, con restauración probada en la CI                         | Aceptada  |
