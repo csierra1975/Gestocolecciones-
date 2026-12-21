@@ -9,6 +9,7 @@ import { PasswordModule } from 'primeng/password';
 import { SkeletonModule } from 'primeng/skeleton';
 import { required } from '../../shared/forms/validators';
 import { FieldErrorComponent } from '../../shared/ui/field-error.component';
+import { LinkedAccountsPanelComponent } from './linked-accounts-panel.component';
 import { PasskeysPanelComponent } from './passkeys-panel.component';
 import { TwoFactorStore } from './two-factor.store';
 import { QrCodeComponent } from './ui/qr-code.component';
@@ -45,6 +46,7 @@ const errorKey = (code: string): string =>
     QrCodeComponent,
     RecoveryCodesComponent,
     PasskeysPanelComponent,
+    LinkedAccountsPanelComponent,
   ],
   providers: [TwoFactorStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -257,6 +259,11 @@ const errorKey = (code: string): string =>
       </div>
 
       <app-passkeys-panel
+        class="panel"
+        [twoFactorEnabled]="store.twoFactor()?.totpEnabled ?? false"
+      />
+
+      <app-linked-accounts-panel
         class="panel"
         [twoFactorEnabled]="store.twoFactor()?.totpEnabled ?? false"
       />

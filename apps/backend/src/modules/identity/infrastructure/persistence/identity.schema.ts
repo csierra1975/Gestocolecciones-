@@ -10,6 +10,7 @@ import {
   text,
   primaryKey,
   timestamp,
+  unique,
   uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -56,7 +57,7 @@ export const accountTokens = pgTable(
     index('account_tokens_user_purpose_idx').on(table.userId, table.purpose),
     check(
       'account_tokens_purpose_check',
-      sql`${table.purpose} in ('email_verification', 'password_reset', 'mfa_challenge')`,
+      sql`${table.purpose} in ('email_verification', 'password_reset', 'mfa_challenge', 'oauth_login')`,
     ),
   ],
 );
@@ -143,3 +144,24 @@ export const userPasskeys = pgTable(
 );
 
 export type UserPasskeyRow = typeof userPasskeys.$inferSelect;
+
+/** Cuentas de proveedores de login social vinculadas (ADR 078). */
+export const userOAuthIdentities = pgTable(
+  'user_oauth_identities',
+  {
+    provider: text('provider').notNull(),
+    subject: text('subject').notNull(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    email: text('email'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.provider, table.subject] }),
+    unique('user_oauth_identities_user_provider_unique').on(table.userId, table.provider),
+    check('user_oauth_identities_provider_check', sql`${table.provider} in ('google')`),
+  ],
+);
+
+export type UserOAuthIdentityRow = typeof userOAuthIdentities.$inferSelect;

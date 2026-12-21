@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { aSession } from '../../core/auth/session.testing';
 import { ApiError } from '../../core/http/api-error';
+import { OAuthService } from '../../data-access/auth/oauth.service';
 import { PasskeysService } from '../../data-access/auth/passkeys.service';
 import { AUTH_PAGE_TESTING, apiBackend, problem, spyNavigation } from './auth-page.testing';
 import { LoginPage } from './login.page';
@@ -191,6 +192,52 @@ describe('LoginPage', () => {
     it('sin soporte en el navegador no se ofrece', async () => {
       await setup();
       expect(screen.queryByRole('button', { name: 'Entrar con passkey' })).toBeNull();
+    });
+  });
+
+  describe('login con Google', () => {
+    async function setupWithGoogle(startLogin = vi.fn(() => Promise.resolve())) {
+      const user = userEvent.setup();
+      await render(LoginPage, {
+        ...AUTH_PAGE_TESTING,
+        providers: [
+          ...AUTH_PAGE_TESTING.providers,
+          {
+            provide: OAuthService,
+            useValue: { providers: () => Promise.resolve(['google']), startLogin },
+          },
+        ],
+      });
+      return { user, startLogin };
+    }
+
+    it('con Google configurado ofrece entrar con él y sale hacia Google', async () => {
+      const { user, startLogin } = await setupWithGoogle();
+
+      await user.click(await screen.findByRole('button', { name: 'Continuar con Google' }));
+
+      expect(startLogin).toHaveBeenCalledWith('google', 'es');
+    });
+
+    it('si no se puede empezar, lo dice', async () => {
+      const { user } = await setupWithGoogle(
+        vi.fn(() => Promise.reject(new ApiError(429, 'too_many_requests'))),
+      );
+
+      await user.click(await screen.findByRole('button', { name: 'Continuar con Google' }));
+
+      expect(
+        await screen.findByText('Demasiadas peticiones. Espera un poco y vuelve a probar.'),
+      ).toBeTruthy();
+    });
+
+    it('sin proveedores configurados no hay botón', async () => {
+      const { backend } = await setup();
+      backend.expectOne('/api/v1/auth/oauth/providers').flush({ providers: [] });
+
+      await vi.waitFor(() =>
+        expect(screen.queryByRole('button', { name: 'Continuar con Google' })).toBeNull(),
+      );
     });
   });
 });

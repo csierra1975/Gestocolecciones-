@@ -36,7 +36,7 @@ import { RequestPasswordReset } from '../application/request-password-reset.use-
 import { ResetPassword } from '../application/reset-password.use-case.js';
 import { ResendEmailVerification } from '../application/resend-email-verification.use-case.js';
 import { VerifyEmail } from '../application/verify-email.use-case.js';
-import type { SessionClient } from '../domain/refresh-session.js';
+import { sessionClientOf as client } from './session-client.js';
 import { toMfaChallengeResponse, toSessionResponse } from './session.mapper.js';
 import {
   assertCsrf,
@@ -211,14 +211,4 @@ export class AuthController {
     await this.logOut.execute({ refreshToken: readRefreshCookie(request) });
     clearSessionCookies(reply, this.cookies);
   }
-}
-
-const MAX_USER_AGENT = 512;
-
-function client(request: FastifyRequest): SessionClient {
-  const userAgent = request.headers['user-agent'];
-  return {
-    userAgent: typeof userAgent === 'string' ? userAgent.slice(0, MAX_USER_AGENT) : null,
-    ip: request.ip || null,
-  };
 }

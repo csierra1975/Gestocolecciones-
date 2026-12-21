@@ -73,3 +73,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [075](075-conversion-de-moneda-con-tipos-del-bce.md)                     | Conversión de moneda en las estadísticas con los tipos del BCE                          | Aceptada  |
 | [076](076-vistas-de-coleccion-con-orden-y-grupos.md)                     | Vistas de colección con orden y grupos calculados en el dominio                         | Aceptada  |
 | [077](077-whisper-incluido-en-el-compose.md)                             | Whisper incluido en el compose, con el modelo en la imagen                              | Aceptada  |
+| [078](078-login-con-google.md)                                           | Login con Google por OpenID Connect                                                     | Aceptada  |

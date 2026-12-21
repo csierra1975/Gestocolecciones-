@@ -122,6 +122,17 @@ describe('loadConfig', () => {
     ).toBeUndefined();
   });
 
+  it('exige las dos credenciales de Google o ninguna', () => {
+    expect(loadConfig(validEnv).GOOGLE_CLIENT_ID).toBeUndefined();
+    expect(
+      loadConfig({ ...validEnv, GOOGLE_CLIENT_ID: 'id', GOOGLE_CLIENT_SECRET: 'otro' })
+        .GOOGLE_CLIENT_ID,
+    ).toBe('id');
+    expect(() => loadConfig({ ...validEnv, GOOGLE_CLIENT_SECRET: 'otro' })).toThrow(
+      /GOOGLE_CLIENT_ID/,
+    );
+  });
+
   it('fotos: disco local por defecto; en producción pide la clave de firma; S3 pide el bucket', () => {
     expect(loadConfig(validEnv)).toMatchObject({
       MEDIA_STORAGE: 'local',

@@ -2,7 +2,7 @@ import { sessionResponseSchema } from '@gestocolecciones/contracts';
 import { aUser } from '../../src/modules/identity/testing/user.builder.js';
 import type { TestApp } from './test-app.js';
 
-const TEST_PASSPHRASE = 'caballo correcto pila grapa';
+export const TEST_PASSPHRASE = 'caballo correcto pila grapa';
 
 /**
  * Crea un usuario verificado, inicia sesión por la API y devuelve la cabecera de
