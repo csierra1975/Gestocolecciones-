@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Prueba de humo del despliegue con Docker: construye las imágenes, levanta el compose de
 # producción (más Mailpit), aplica las migraciones y comprueba web, API, base de datos,
-# Redis, Whisper y envío de email a través del nginx de la web. Lo usa la CI y se puede lanzar en local:
+# Redis, Whisper y envío de email a través del nginx de la web. Después hace una copia de seguridad,
+# borra los datos y los restaura (ADR 083). Lo usa la CI y se puede lanzar en local:
 #   deploy/smoke-test.sh
 # Genera secretos de usar y tirar; no toca deploy/.env. Con SKIP_BUILD=true usa las imágenes
 # ya construidas (gestocolecciones-api y gestocolecciones-web) en vez de construirlas.
@@ -17,7 +18,7 @@ cleanup() {
   if [[ "${KEEP_RUNNING:-false}" != "true" ]]; then
     "${COMPOSE[@]}" down --volumes --remove-orphans >/dev/null 2>&1 || true
   fi
-  rm -f "$ENV_FILE" "$KEY_DIR/jwt.pem" "$KEY_DIR/jwt.pub"
+  rm -f "$ENV_FILE" "$KEY_DIR/jwt.pem" "$KEY_DIR/jwt.pub" "$KEY_DIR/copias.txt"
   rmdir "$KEY_DIR"
 }
 trap cleanup EXIT
@@ -105,11 +106,39 @@ STATUS=$(curl --silent --output /dev/null --write-out '%{http_code}' \
   --data "{\"email\":\"$EMAIL\",\"password\":\"caballo correcto pila grapa\",\"locale\":\"es\"}" \
   "$WEB/api/v1/auth/register")
 [[ "$STATUS" == "202" ]] || fail "registro devolvió $STATUS"
+RECEIVED=false
 for _ in $(seq 1 30); do
   if curl --silent "http://localhost:8025/api/v1/search?query=to:$EMAIL" | grep -q '"messages_count":1'; then
-    echo "Despliegue correcto"
-    exit 0
+    RECEIVED=true
+    break
   fi
   sleep 1
 done
-fail "no llegó el email de verificación"
+[[ "$RECEIVED" == true ]] || fail "no llegó el email de verificación"
+
+echo "Copia de seguridad cifrada, prueba y restauración"
+[[ "${SKIP_BUILD:-false}" == "true" ]] || "${COMPOSE[@]}" build copias || fail "imagen de copias"
+"${COMPOSE[@]}" run --rm --no-deps -T --entrypoint age-keygen copias >"$KEY_DIR/copias.txt" 2>/dev/null ||
+  fail "clave de las copias"
+echo "BACKUP_AGE_RECIPIENT=$(sed -n 's/^# public key: //p' "$KEY_DIR/copias.txt")" >>"$ENV_FILE"
+# Cuenta con el rol de la API: así se comprueba también que recupera sus permisos.
+count_user() {
+  "${COMPOSE[@]}" exec -T postgres psql -U gesto -d gestocolecciones -qtA \
+    -c 'SET ROLE gesto_app' -c "SELECT count(*) FROM users WHERE email = '$EMAIL'"
+}
+PHOTO=/app/var/media/humo.webp
+"${COMPOSE[@]}" exec -T api sh -c "umask 077; echo foto > $PHOTO" || fail "foto de prueba"
+BACKUP=$("${COMPOSE[@]}" run --rm -T copias crear) || fail "crear la copia"
+"${COMPOSE[@]}" run --rm -T restauracion probar "$BACKUP" <"$KEY_DIR/copias.txt" || fail "probar la copia"
+
+"${COMPOSE[@]}" exec -T api rm "$PHOTO"
+"${COMPOSE[@]}" exec -T postgres psql -U gesto -d gestocolecciones -qc 'TRUNCATE users CASCADE'
+[[ "$(count_user)" == 0 ]] || fail "los datos no se borraron antes de restaurar"
+"${COMPOSE[@]}" stop api web
+"${COMPOSE[@]}" run --rm -T restauracion restaurar "$BACKUP" <"$KEY_DIR/copias.txt" || fail "restaurar"
+"${COMPOSE[@]}" up --detach --no-build --wait --wait-timeout 120 || fail "arranque tras restaurar"
+[[ "$(count_user)" == 1 ]] || fail "la persona registrada no está tras restaurar"
+"${COMPOSE[@]}" exec -T api cat "$PHOTO" | grep -qx foto || fail "la foto no está tras restaurar"
+curl --fail --silent "$WEB/api/v1/health/ready" | grep -q '"status":"up"' || fail "readiness tras restaurar"
+
+echo "Despliegue correcto"

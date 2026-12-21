@@ -81,7 +81,7 @@ Guarda `jwt.pem` solo en el gestor de secretos y bórralo del disco. Si cambias 
   1. `node dist/migrate.js` con la imagen nueva (o `npm run migrate -w @gestocolecciones/backend` sin Docker). Es idempotente y termina con código 0 si todo fue bien.
   2. Después, se arranca o se actualiza la API.
 - Las migraciones se escriben compatibles hacia atrás (primero se añade y después se retira), para que la versión anterior de la API siga funcionando mientras se actualiza.
-- Copias de seguridad: `pg_dump` programado en un servidor propio, o las copias automáticas del servicio gestionado. Prueba la restauración de vez en cuando.
+- Copias de seguridad: en [Copias de seguridad](#copias-de-seguridad).
 
 ## Comprobaciones de salud
 
@@ -92,6 +92,54 @@ Guarda `jwt.pem` solo en el gestor de secretos y bórralo del disco. Si cambias 
 | `GET /healthz` (web)       | nginx responde                           | Liveness de la web                         |
 
 Las dos imágenes traen su `HEALTHCHECK`. La API cierra de forma ordenada al recibir `SIGTERM`.
+
+## Copias de seguridad
+
+El compose de `deploy/` trae el perfil `copias` ([ADR 083](adr/083-copias-de-seguridad-cifradas-con-restauracion-probada.md)): una copia cifrada al día de la base de datos y de las fotos guardadas en disco. Con PostgreSQL gestionado (RDS, Azure...) usa mejor las copias automáticas del proveedor; con las fotos en S3, activa el versionado del bucket.
+
+### Activarlas
+
+1. En tu ordenador, no en el servidor, instala [age](https://github.com/FiloSottile/age) y crea las claves: `age-keygen -o clave-copias.txt`.
+2. Guarda `clave-copias.txt` en un gestor de contraseñas, junto con una copia de `deploy/.env`. **Sin esa clave las copias no se pueden leer**, y sin `MFA_ENCRYPTION_KEY` nadie con verificación en dos pasos puede entrar.
+3. En `deploy/.env`, pon la clave pública y repite el `up -d --build`:
+
+```sh
+COMPOSE_PROFILES=copias                    # o observabilidad,copias
+BACKUP_AGE_RECIPIENT=age1...
+```
+
+La primera copia se hace al arrancar y las siguientes a partir de las 3:00 UTC (`BACKUP_HOUR_UTC`). En el servidor se guardan 14 días (`BACKUP_RETENTION_DAYS`), en el volumen `backup-data`.
+
+**Súbelas también fuera del servidor**: si se pierde el disco, se pierden las que haya en él. Define `BACKUP_S3_BUCKET`, `BACKUP_S3_REGION`, `BACKUP_S3_ACCESS_KEY_ID` y `BACKUP_S3_SECRET_ACCESS_KEY` (y `BACKUP_S3_ENDPOINT` si no es AWS). Usa un bucket privado distinto del de las fotos, con una regla que borre lo antiguo, y unas credenciales que puedan listar, leer y escribir, pero no borrar.
+
+### Comprobarlas
+
+En los ejemplos, `dc` es `docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env`.
+
+```sh
+dc ps copias                                                  # healthy: la última copia es reciente y está subida
+dc run --rm copias crear                                      # una copia ahora
+dc run --rm restauracion listar
+dc run --rm -T restauracion probar < clave-copias.txt         # restaura la última en una base de datos temporal
+```
+
+`probar` no toca los datos reales. Hazlo de vez en cuando. Para no dejar la clave en el servidor, lánzalo desde tu ordenador con `ssh usuario@servidor '...' < clave-copias.txt`.
+
+### Restaurar
+
+```sh
+dc stop api web
+dc run --rm -T restauracion restaurar 20261221T030000Z < clave-copias.txt
+dc up -d                                                      # migra si hace falta y devuelve los permisos a la API
+```
+
+La base de datos de antes no se borra: queda como `gestocolecciones_anterior_<fecha>`. Cuando veas que todo está bien, bórrala con `dc exec postgres dropdb -U gesto <nombre>`. Las fotos que falten se añaden y las que ya están no se tocan.
+
+**En un servidor nuevo**: recupera `deploy/.env`, arranca todo una vez con `dc up -d --build`, copia el directorio de la copia al volumen y sigue los pasos de arriba:
+
+```sh
+tar -c 20261221T030000Z | dc run --rm -T --entrypoint tar copias -x -C /copias
+```
 
 ## Observabilidad
 
@@ -141,7 +189,7 @@ Para actualizar: `git pull` (o cambia `API_IMAGE` y `WEB_IMAGE` a la versión nu
 - **Comprobarlo:** `docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env ps whisper` tiene que decir `healthy`. Si sale `unhealthy`, lo normal es que se cambiara `WHISPER_MODEL` sin reconstruir la imagen. Si Whisper falla, el resto de la app sigue funcionando.
 - **Si venías del perfil `voz`:** quita `COMPOSE_PROFILES=voz` de `deploy/.env`, añade `--remove-orphans` al `up` y borra el volumen antiguo con `docker volume rm gestocolecciones_whisper-models`.
 
-`deploy/smoke-test.sh` hace todo esto con secretos de usar y tirar y comprueba que web, API, PostgreSQL, Redis, SMTP y Whisper funcionan. Lo ejecuta la CI en cada PR.
+`deploy/smoke-test.sh` hace todo esto con secretos de usar y tirar y comprueba que web, API, PostgreSQL, Redis, SMTP y Whisper funcionan, y que una copia de seguridad se restaura. Lo ejecuta la CI en cada PR.
 
 **Observabilidad (opcional, ADR 079).** El perfil `observabilidad` arranca un Grafana con las métricas, las trazas y los logs de la API. Se explica en [Observabilidad](#observabilidad).
 
@@ -190,8 +238,8 @@ Cualquier plataforma que ejecute contenedores sirve (Google Cloud Run, DigitalOc
 
 Las fotos de los ítems se guardan detrás de un puerto de almacenamiento ([ADR 031](adr/031-fotos-almacenamiento-privado.md)), con dos adaptadores que se eligen con `MEDIA_STORAGE`. Nunca en el sistema de ficheros efímero del contenedor.
 
-- **Disco (`local`, por defecto)**: para un servidor propio o Docker Compose. La imagen guarda las fotos en `/app/var/media`; el compose de `deploy/` monta ahí el volumen `media-data`. Hace falta `MEDIA_SIGNING_SECRET`: la API sirve cada foto en `/api/v1/media/...` solo con una URL firmada que caduca a los 5 minutos. Haz copia de seguridad del volumen junto con la base de datos. Con varias réplicas de la API, el directorio tiene que ser compartido (NFS, Azure Files, EFS); si no, usa `s3`.
-- **S3 y compatibles (`s3`)**: AWS S3, MinIO, Cloudflare R2, Backblaze B2, o Azure Blob a través de una pasarela compatible con S3. El bucket es privado (sin acceso público); el navegador recibe URLs prefirmadas de corta duración. En AWS, mejor un rol de IAM con permisos `s3:PutObject`, `s3:GetObject` y `s3:DeleteObject` sobre el bucket que claves fijas.
+- **Disco (`local`, por defecto)**: para un servidor propio o Docker Compose. La imagen guarda las fotos en `/app/var/media`; el compose de `deploy/` monta ahí el volumen `media-data`. Hace falta `MEDIA_SIGNING_SECRET`: la API sirve cada foto en `/api/v1/media/...` solo con una URL firmada que caduca a los 5 minutos. Las [copias de seguridad](#copias-de-seguridad) incluyen ese volumen. Con varias réplicas de la API, el directorio tiene que ser compartido (NFS, Azure Files, EFS); si no, usa `s3`.
+- **S3 y compatibles (`s3`)**: AWS S3, Cloudflare R2, Backblaze B2, Silo (el fork mantenido de MinIO, cuyas imágenes oficiales ya no se publican; [ADR 082](adr/082-silo-en-lugar-de-minio.md)), o Azure Blob a través de una pasarela compatible con S3. El bucket es privado (sin acceso público); el navegador recibe URLs prefirmadas de corta duración. En AWS, mejor un rol de IAM con permisos `s3:PutObject`, `s3:GetObject` y `s3:DeleteObject` sobre el bucket que claves fijas.
 
 Las fotos de ítems borrados se purgan en segundo plano (BullMQ sobre `REDIS_URL`, cada hora). La CSP de la web ya admite imágenes `https:`, así que las URLs del bucket se ven sin tocar nada.
 

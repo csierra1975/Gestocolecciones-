@@ -40,9 +40,11 @@ services:
       - '127.0.0.1:1025:1025'
       - '127.0.0.1:8025:8025'
 
-  # Almacenamiento compatible con S3 para las fotos de los ítems (fase 2 en adelante).
+  # Almacenamiento compatible con S3 para las fotos de los ítems, solo si MEDIA_STORAGE=s3. Es Silo,
+  # el fork mantenido de MinIO: las imágenes minio/minio ya no existen (ADR 082). Usa las mismas
+  # variables, los mismos datos y la misma consola (http://localhost:9001).
   minio:
-    image: minio/minio:latest
+    image: pgsty/silo:RELEASE.2026-12-07T07-00-00Z
     restart: unless-stopped
     command: ['server', '/data', '--console-address', ':9001']
     environment:
@@ -64,6 +66,8 @@ services:
   # WHISPER_REPLICAS=0 en .env.
   whisper:
     image: gestocolecciones-whisper:dev
+    # Esta imagen solo existe en local: si falta, se construye, sin intentar descargarla antes.
+    pull_policy: never
     build:
       context: ./infra/whisper
       args:

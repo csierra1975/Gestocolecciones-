@@ -57,7 +57,7 @@ Una feature solo puede importar de `core`, `shared` y `data-access`, nunca de ot
 
 ```bash
 npm install
-npm run infra:up                           # PostgreSQL 17, Redis, Mailpit, MinIO y Whisper, y Grafana (docs/observabilidad.md)
+npm run infra:up                           # PostgreSQL 17, Redis, Mailpit, Silo (S3) y Whisper, y Grafana (docs/observabilidad.md)
 cp apps/backend/.env.example apps/backend/.env
 npm run dev:backend                        # http://localhost:3000/api/v1/health
 npm run dev:frontend                       # http://localhost:4200
@@ -117,7 +117,7 @@ cp deploy/.env.example deploy/.env   # rellénalo
 docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d --build
 ```
 
-`deploy/smoke-test.sh` levanta todo con secretos de usar y tirar y comprueba que funciona; la CI lo ejecuta en cada PR.
+`deploy/smoke-test.sh` levanta todo con secretos de usar y tirar y comprueba que funciona; la CI lo ejecuta en cada PR. Las copias de seguridad cifradas son el perfil `copias` ([guía](docs/despliegue.md#copias-de-seguridad)).
 
 ## Integración continua
 
