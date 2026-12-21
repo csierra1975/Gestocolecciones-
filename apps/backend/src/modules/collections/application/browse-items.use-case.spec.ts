@@ -162,10 +162,17 @@ describe('BrowseItems', () => {
   it('rechaza un cursor ajeno, filtros inválidos y colecciones de otra persona', async () => {
     const { run } = await fixture();
     const after = { value: 'x', id: '00000000-0000-7000-8000-0000000a0001' };
-    const cursor = await run({ groupBy: 'status', after });
-    expect(!cursor.ok && cursor.error).toMatchObject({
-      issues: [{ path: 'cursor', code: 'invalid_cursor' }],
-    });
+    const byDate = { sort: { field: 'createdAt', direction: 'desc' } } as const;
+    const grouped = { ...after, value: '["owned","2026-01-01T00:00:00.000Z"]' };
+    for (const cursor of [
+      await run({ groupBy: 'status', after }),
+      await run({ ...byDate, after }),
+      await run({ ...byDate, after: grouped }),
+    ]) {
+      expect(!cursor.ok && cursor.error).toMatchObject({
+        issues: [{ path: 'cursor', code: 'invalid_cursor' }],
+      });
+    }
     const filter = await run({ filters: { kind: 'book' } });
     expect(!filter.ok && filter.error.code).toBe('validation_failed');
     const foreign = await run({ userId: BOB });

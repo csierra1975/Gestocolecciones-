@@ -5,6 +5,7 @@ import type { GetCollectionType } from '../../type-system/index.js';
 import type { Item } from '../domain/item.js';
 import {
   arrangeItems,
+  isStoredCursor,
   isStoredSort,
   type ArrangeableItem,
   type ItemArrangement,
@@ -37,6 +38,8 @@ export interface BrowsedPage {
   readonly next: ItemCursor | null;
 }
 
+const invalidCursor = () => new ValidationError([{ path: 'cursor', code: 'invalid_cursor' }]);
+
 /**
  * La pantalla de una colección propia (ADR 076): los ítems con la portada y el año de su obra,
  * ordenados y, si se pide, agrupados. Por fecha o título pagina la base de datos. Por plataforma,
@@ -66,6 +69,7 @@ export class BrowseItems {
     const { sort, groupBy, limit, after } = query;
     const request = { limit, ...(after ? { after } : {}) };
     if (groupBy === null && isStoredSort(sort)) {
+      if (after && !isStoredCursor(after, sort.field)) return err(invalidCursor());
       const page = await this.reader.list(spec.value, { sort, ...request });
       return ok({
         items: await this.withWorks(page.items.map((item) => ({ item, group: null }))),
@@ -80,7 +84,7 @@ export class BrowseItems {
       { sort, groupBy },
       request,
     );
-    if (!arranged) return err(new ValidationError([{ path: 'cursor', code: 'invalid_cursor' }]));
+    if (!arranged) return err(invalidCursor());
     return ok({
       items: await this.withWorks(await this.load(spec.value, arranged.entries)),
       groups: arranged.groups,

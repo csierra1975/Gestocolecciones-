@@ -10,7 +10,7 @@ La colección solo se veía como lista, ordenada por fecha o título. Se piden t
 ## Decisión
 
 1. **Orden y grupos en el dominio de `collections`** (`arrangeItems`). Para esos criterios, el caso de uso `BrowseItems` lee un esquema ligero de todos los ítems que cumplen los filtros (`ItemReader.outline`: id, título, estado, plataforma, ficha, precio y fechas), lo completa con los casos de uso públicos de los otros módulos y lo coloca en memoria. Solo se traen completos los ítems de la página. Por fecha o título y sin grupo sigue paginando la base de datos.
-2. **Cursor** con el valor de grupo y de orden del último ítem, además de su id: si se borra ese ítem entre páginas, la siguiente sigue en su sitio. Uno de otro orden da 400 `invalid_cursor`.
+2. **Cursor** con el valor de grupo y de orden del último ítem, además de su id: si se borra ese ítem entre páginas, la siguiente sigue en su sitio. Uno que no se puede leer en el orden pedido da 400 `invalid_cursor`.
 3. **Contrato**: `GET /collections/{id}/items` admite `group` y más valores de `sort`. Cada ítem lleva `work` (portada, año y proveedor) y `group`; la página lleva `groups`, con todos los grupos y su total. Lo que no tiene el dato va al final en los dos sentidos.
 4. **El valor es el precio de compra por unidad** en la moneda de la colección, agrupado por tramos. El valor de mercado (ADR 062) no se usa: es una estimación que falta en la mayoría de los ítems.
 5. **Preferencias en el navegador** (`localStorage`, clave `gc.collection-view`): vista, datos de la tarjeta, orden y grupo, comunes a todas las colecciones. No son datos sensibles y suelen querer ser distintas en el móvil y en el ordenador. Sin elección previa, tarjetas por debajo de 600 px y lista en el resto.
