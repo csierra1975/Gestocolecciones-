@@ -1,8 +1,10 @@
+import { Money } from '../../../shared-kernel/domain/money.js';
 import { FixedClock } from '../../../shared-kernel/testing/fixed-clock.js';
 import { fillMonths } from '../domain/collection-stats.js';
 import { aCollection } from '../testing/collection.builder.js';
 import { InMemoryCollectionRepository } from '../testing/in-memory-collection-repository.js';
 import { InMemoryCollectionStatsReader } from '../testing/in-memory-collection-stats-reader.js';
+import { FakeCurrencyConverter } from '../testing/fake-currency-converter.js';
 import { InMemoryItemRepository } from '../testing/in-memory-item-repository.js';
 import { anItem } from '../testing/item.builder.js';
 import { GetCollectionStats } from './get-collection-stats.use-case.js';
@@ -39,6 +41,7 @@ describe('GetCollectionStats', () => {
     const stats = new GetCollectionStats(
       collections,
       new InMemoryCollectionStatsReader(() => items.allProps()),
+      new FakeCurrencyConverter(null),
       clock,
     );
 
@@ -54,8 +57,64 @@ describe('GetCollectionStats', () => {
     expect(result.value.addedByMonth.at(-2)).toEqual({ month: '2026-05', count: 1 });
     expect(result.value.addedByMonth.at(-1)).toEqual({ month: '2026-06', count: 0 });
 
+    expect(result.value.converted).toBeNull();
+
     const foreign = await stats.execute({ userId: BOB, collectionId: COLLECTION });
     expect(!foreign.ok && foreign.error.code).toBe('collection_not_found');
+  });
+
+  it('pasa lo pagado y los campos de importe a la moneda de la colección', async () => {
+    const collections = new InMemoryCollectionRepository();
+    await collections.insert(
+      aCollection()
+        .withId(COLLECTION)
+        .ownedBy(ADA)
+        .withCustomFields([
+          { key: 'cf_value001', label: 'Valor', dataType: 'money', required: false, public: false },
+        ])
+        .build(),
+    );
+    const items = new InMemoryItemRepository();
+    let next = 0;
+    const paid = (amountMinor: number, currency: string, value?: number) => {
+      const price = Money.of(amountMinor, currency);
+      if (!price.ok) throw new Error('importe de prueba inválido');
+      next += 1;
+      return anItem()
+        .withId(`00000000-0000-7000-8000-0000000a000${String(next)}`)
+        .inCollection(COLLECTION)
+        .ownedBy(ADA)
+        .with({
+          purchasePrice: price.value,
+          ...(value === undefined
+            ? {}
+            : { customValues: { cf_value001: { amountMinor: value, currency } } }),
+        })
+        .build();
+    };
+    await items.insert(paid(2000, 'EUR', 5000));
+    await items.insert(paid(1000, 'USD', 3000));
+    await items.insert(paid(1000, 'USD'));
+    await items.insert(paid(700, 'ARS'));
+    const stats = new GetCollectionStats(
+      collections,
+      new InMemoryCollectionStatsReader(() => items.allProps()),
+      new FakeCurrencyConverter({ USD: 0.9 }),
+      new FixedClock(new Date('2026-12-17T00:00:00Z')),
+    );
+
+    const result = await stats.execute({ userId: ADA, collectionId: COLLECTION });
+
+    expect(result.ok && result.value.converted).toEqual({
+      currency: 'EUR',
+      ratesDate: '2026-12-16',
+      source: 'ecb',
+      rates: [{ currency: 'USD', rate: '0.9' }],
+      spent: { amountMinor: 3800, items: 3, missingCurrencies: ['ARS'] },
+      customMoney: [
+        { key: 'cf_value001', total: { amountMinor: 7700, items: 2, missingCurrencies: [] } },
+      ],
+    });
   });
 
   it('la serie de meses cruza bien el cambio de año', () => {

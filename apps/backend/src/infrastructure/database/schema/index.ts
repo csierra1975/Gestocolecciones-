@@ -21,3 +21,4 @@ export * from '../../../modules/achievements/infrastructure/persistence/achievem
 export * from '../../../modules/challenges/infrastructure/persistence/challenges.schema.js';
 export * from '../../../modules/valuation/infrastructure/persistence/valuation.schema.js';
 export * from '../../../modules/agreements/infrastructure/persistence/agreements.schema.js';
+export * from '../../../modules/exchange-rates/infrastructure/persistence/exchange-rates.schema.js';

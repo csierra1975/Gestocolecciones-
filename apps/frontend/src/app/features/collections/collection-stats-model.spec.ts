@@ -1,5 +1,5 @@
 import type { CollectionStats } from '../../data-access/api/generated/models/collection-stats';
-import { monthLabel, statsView } from './collection-stats-model';
+import { dayLabel, monthLabel, rateLabel, statsView } from './collection-stats-model';
 import { aCollection, PLATFORMS, PS2, VIDEOGAMES } from './collections.testing';
 
 const STATS: CollectionStats = {
@@ -27,6 +27,7 @@ const STATS: CollectionStats = {
     { month: '2026-11', count: 0 },
     { month: '2026-12', count: 4 },
   ],
+  converted: null,
 };
 
 const collection = aCollection({
@@ -52,6 +53,49 @@ describe('statsView', () => {
     ]);
     expect(view.money[0]?.amounts.map(nbsp)).toEqual(['35,50 €', '1200 JPY']);
     expect(view.money[1]?.amounts.map(nbsp)).toEqual(['90,00 €']);
+    expect(view.money.map((tile) => tile.total)).toEqual([null, null]);
+    expect(view.conversion).toBeNull();
+  });
+
+  it('suma en la moneda de la colección lo que mezcla monedas y dice con qué tipos', () => {
+    const nbsp = (text: string) => text.replace(/\s/gu, ' ');
+    const converted = statsView({
+      stats: {
+        ...STATS,
+        spent: [...STATS.spent, { currency: 'ARS', amountMinor: 900, items: 1 }],
+        converted: {
+          currency: 'EUR',
+          ratesDate: '2026-12-16',
+          source: 'ecb',
+          rates: [{ currency: 'JPY', rate: '0.00615574' }],
+          spent: { amountMinor: 3624, items: 3, missingCurrencies: ['ARS'] },
+          customMoney: [
+            { key: 'cf_value001', total: { amountMinor: 9000, items: 1, missingCurrencies: [] } },
+          ],
+        },
+      },
+      collection,
+      type: VIDEOGAMES,
+      platforms: PLATFORMS,
+      locale: 'es',
+    });
+
+    // La tasación ya está toda en euros: no hace falta repetir el total.
+    expect(converted.money.map((tile) => tile.total && nbsp(tile.total))).toEqual([
+      '36,24 €',
+      null,
+    ]);
+    expect(converted.conversion).toEqual({
+      noteKey: 'stats.conversion.ecb',
+      date: '16 de diciembre de 2026',
+      rates: [rateLabel('JPY', '0.00615574', 'EUR', 'es')],
+      missing: ['ARS'],
+    });
+  });
+
+  it('escribe el tipo usado y la fecha en el idioma activo', () => {
+    expect(rateLabel('USD', '0.95029934', 'EUR', 'en')).toBe('$1 = €0.950299');
+    expect(dayLabel('2026-12-16', 'en')).toBe('December 16, 2026');
   });
 
   it('etiqueta cada barra y la escala respecto a la más larga', () => {

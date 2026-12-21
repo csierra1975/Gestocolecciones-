@@ -171,6 +171,9 @@ export const envSchema = z
     // Valor de mercado (ADR 062): pasada que toma la instantánea semanal de las estimaciones.
     MARKET_SNAPSHOTS_ENABLED: z.stringbool().default(true),
     MARKET_SNAPSHOTS_INTERVAL_HOURS: z.coerce.number().int().min(1).max(168).default(24),
+    // Tipos de cambio (ADR 075): descarga periódica de los tipos de referencia del BCE.
+    EXCHANGE_RATES_ENABLED: z.stringbool().default(true),
+    EXCHANGE_RATES_INTERVAL_HOURS: z.coerce.number().int().min(1).max(48).default(6),
     // Fotos de los ítems (ADR 031). `local`: disco (un volumen montado, nunca el sistema de
     // ficheros efímero del contenedor). `s3`: AWS S3 o cualquier almacenamiento compatible
     // (MinIO, Cloudflare R2, Backblaze B2...).

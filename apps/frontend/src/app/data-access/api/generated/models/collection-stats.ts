@@ -22,6 +22,28 @@ export interface CollectionStats {
     key: string | null;
     count: number;
   }>;
+  converted: {
+    currency: string;
+    ratesDate: string;
+    source: string;
+    rates: Array<{
+      currency: string;
+      rate: string;
+    }>;
+    spent: {
+      amountMinor: number;
+      items: number;
+      missingCurrencies: Array<string>;
+    };
+    customMoney: Array<{
+      key: string;
+      total: {
+        amountMinor: number;
+        items: number;
+        missingCurrencies: Array<string>;
+      };
+    }>;
+  } | null;
   customMoney: Array<{
     key: string;
     totals: Array<{

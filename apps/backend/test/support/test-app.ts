@@ -95,6 +95,13 @@ import {
   TakeMarketSnapshots,
 } from '../../src/modules/valuation/index.js';
 import { InMemoryMarketSnapshotRepository } from '../../src/modules/valuation/testing/in-memory-market-snapshot-repository.js';
+import {
+  EXCHANGE_RATE_REPOSITORY,
+  EXCHANGE_RATE_SOURCE,
+  RefreshExchangeRates,
+} from '../../src/modules/exchange-rates/index.js';
+import { FakeExchangeRateSource } from '../../src/modules/exchange-rates/testing/fake-exchange-rate-source.js';
+import { InMemoryExchangeRateRepository } from '../../src/modules/exchange-rates/testing/in-memory-exchange-rate-repository.js';
 import { SHARE_CARD_RENDERER } from '../../src/modules/showcase/index.js';
 import { FakeShareCardRenderer } from '../../src/modules/showcase/testing/fake-share-card-renderer.js';
 import { InMemoryChallengeRepository } from '../../src/modules/challenges/testing/in-memory-challenge-repository.js';
@@ -153,6 +160,7 @@ export const testConfig = loadConfig({
   REDIS_URL: 'redis://localhost:6379',
   HIBP_ENABLED: 'false',
   METADATA_REFRESH_ENABLED: 'false',
+  EXCHANGE_RATES_ENABLED: 'false',
   NEWS_REFRESH_ENABLED: 'false',
   LOANS_REMINDER_ENABLED: 'false',
   CHALLENGES_RESULTS_ENABLED: 'false',
@@ -216,6 +224,10 @@ export interface TestApp {
   remindLoans(): Promise<number>;
   /** Toma a mano la instantánea semanal del valor de mercado; devuelve cuántas estimaciones. */
   takeMarketSnapshots(): Promise<number>;
+  /** Fuente de tipos de cambio programable (ninguna llamada al BCE). */
+  readonly exchangeRateSource: FakeExchangeRateSource;
+  /** Descarga a mano los tipos de cambio de `exchangeRateSource`. */
+  refreshExchangeRates(): Promise<void>;
   /** Tarjetas para redes que se han dibujado, sin dibujarlas de verdad. */
   readonly shareCards: FakeShareCardRenderer;
   /** Retos en memoria, para mover sus fechas sin esperar. */
@@ -259,6 +271,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   const profiles = new InMemoryProfileRepository();
   const feeds = new FakeFeedFetcher();
   const loans = new InMemoryLoanRepository();
+  const exchangeRateSource = new FakeExchangeRateSource();
   const notificationMails = new FakeNotificationMailer();
   const follows = new InMemoryFollowRepository(profiles);
   const activity = new InMemoryActivityRepository();
@@ -360,6 +373,10 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(loans)
     .overrideProvider(MARKET_SNAPSHOT_REPOSITORY)
     .useValue(new InMemoryMarketSnapshotRepository())
+    .overrideProvider(EXCHANGE_RATE_REPOSITORY)
+    .useValue(new InMemoryExchangeRateRepository())
+    .overrideProvider(EXCHANGE_RATE_SOURCE)
+    .useValue(exchangeRateSource)
     .overrideProvider(SHARE_CARD_RENDERER)
     .useValue(shareCards)
     .overrideProvider(CHALLENGE_REPOSITORY)
@@ -452,6 +469,12 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     remindLoans: () => moduleRef.get(RemindOverdueLoans).execute(),
     shareCards,
     takeMarketSnapshots: () => moduleRef.get(TakeMarketSnapshots).execute(),
+    exchangeRateSource,
+    refreshExchangeRates: async () => {
+      const result = await moduleRef.get(RefreshExchangeRates).execute();
+      if (!result.ok)
+        throw new Error(`Tipos de cambio inválidos: ${JSON.stringify(result.error.issues)}`);
+    },
     challenges,
     publishChallengeResults: () => moduleRef.get(PublishChallengeResults).execute(),
     clock,

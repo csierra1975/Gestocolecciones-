@@ -34,6 +34,7 @@ export async function createIntegrationApp(): Promise<IntegrationApp> {
     REDIS_URL: inject('redisUrl'),
     HIBP_ENABLED: 'false',
     METADATA_REFRESH_ENABLED: 'false',
+    EXCHANGE_RATES_ENABLED: 'false',
     COOKIE_SECURE: 'false',
   });
   const mailer = new FakeAccountMailer();

@@ -11,6 +11,12 @@ import {
 } from '../../shared-kernel/application/ports/domain-event-publisher.js';
 import { CatalogModule, FindPlatform, ImportCatalogEntry } from '../catalog/index.js';
 import { GetWorkSnapshot, MetadataModule } from '../metadata/index.js';
+import { ConvertAmounts, ExchangeRatesModule } from '../exchange-rates/index.js';
+import {
+  CURRENCY_CONVERTER,
+  type CurrencyConverter,
+} from './application/ports/currency-converter.js';
+import { ExchangeRatesCurrencyConverter } from './infrastructure/exchange-rates-currency-converter.js';
 import { CATALOG_LINKER, type CatalogLinker } from './application/ports/catalog-linker.js';
 import { MetadataCatalogLinker } from './infrastructure/metadata-catalog-linker.js';
 import {
@@ -70,7 +76,7 @@ import { DrizzleCollectionRepository } from './infrastructure/persistence/drizzl
 import { CollectionsController } from './interface/collections.controller.js';
 
 @Module({
-  imports: [TypeSystemModule, CatalogModule, MetadataModule],
+  imports: [TypeSystemModule, CatalogModule, MetadataModule, ExchangeRatesModule],
   controllers: [CollectionsController, ItemsController],
   providers: [
     {
@@ -116,10 +122,19 @@ import { CollectionsController } from './interface/collections.controller.js';
       useFactory: (db: Database) => new DrizzleCollectionStatsReader(db),
     },
     {
+      provide: CURRENCY_CONVERTER,
+      inject: [ConvertAmounts],
+      useFactory: (convert: ConvertAmounts) => new ExchangeRatesCurrencyConverter(convert),
+    },
+    {
       provide: GetCollectionStats,
-      inject: [COLLECTION_REPOSITORY, COLLECTION_STATS_READER, CLOCK],
-      useFactory: (repo: CollectionRepository, reader: CollectionStatsReader, clock: Clock) =>
-        new GetCollectionStats(repo, reader, clock),
+      inject: [COLLECTION_REPOSITORY, COLLECTION_STATS_READER, CURRENCY_CONVERTER, CLOCK],
+      useFactory: (
+        repo: CollectionRepository,
+        reader: CollectionStatsReader,
+        converter: CurrencyConverter,
+        clock: Clock,
+      ) => new GetCollectionStats(repo, reader, converter, clock),
     },
     {
       provide: DeleteCollection,
