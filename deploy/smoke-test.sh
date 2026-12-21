@@ -66,7 +66,7 @@ curl --fail --silent "$WEB/collections" | grep -q '<app-root>' || fail "ruta de 
 echo "Cabeceras de seguridad"
 HEADERS=$(curl --silent --head "$WEB/")
 grep -qi '^content-security-policy:' <<<"$HEADERS" || fail "CSP"
-grep -qi "^content-security-policy:.*img-src 'self' data: blob: https://images.igdb.com" <<<"$HEADERS" ||
+grep -qi "^content-security-policy:.*img-src 'self' data: blob: https://images.igdb.com https://media.rawg.io https://image.tmdb.org" <<<"$HEADERS" ||
   fail "img-src de la CSP"
 if grep -qi '^strict-transport-security:' <<<"$HEADERS"; then fail "HSTS por HTTP"; fi
 HTTPS_HEADERS=$(curl --silent --head --header 'x-forwarded-proto: https' "$WEB/")
