@@ -6,6 +6,7 @@ import type {
   TitleSearch,
 } from '../../application/ports/catalog-entry-repository.js';
 import { CatalogEntry } from '../../domain/catalog-entry.js';
+import { workSummary, type WorkSummary } from '../../domain/work-summary.js';
 import { catalogEntries, externalReferences } from './catalog.schema.js';
 
 const REF_UNIQUE = 'external_references_provider_external_unique';
@@ -18,6 +19,19 @@ export class DrizzleCatalogEntryRepository implements CatalogEntryRepository {
     const rows = await this.db.select().from(catalogEntries).where(eq(catalogEntries.id, id));
     const [entry] = await this.withReferences(rows);
     return entry ?? null;
+  }
+
+  async findSummaries(ids: readonly string[]): Promise<WorkSummary[]> {
+    const rows = await this.db
+      .select({
+        id: catalogEntries.id,
+        coverUrl: sql<unknown>`${catalogEntries.data} -> 'coverUrl'`,
+        releaseDate: sql<unknown>`${catalogEntries.data} -> 'releaseDate'`,
+        provider: catalogEntries.providerPrimary,
+      })
+      .from(catalogEntries)
+      .where(sql`${catalogEntries.id} = any(${sql.param([...ids])}::uuid[])`);
+    return rows.map(workSummary);
   }
 
   async findStale(before: Date, limit: number): Promise<CatalogEntry[]> {

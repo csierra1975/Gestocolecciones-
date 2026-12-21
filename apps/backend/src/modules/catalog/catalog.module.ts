@@ -5,6 +5,7 @@ import {
   ID_GENERATOR,
   type IdGenerator,
 } from '../../shared-kernel/application/ports/id-generator.js';
+import { FindWorkSummaries } from './application/find-work-summaries.use-case.js';
 import { GetCatalogEntry } from './application/get-catalog-entry.use-case.js';
 import { ImportCatalogEntry } from './application/import-catalog-entry.use-case.js';
 import { ListStaleCatalogEntries } from './application/list-stale-catalog-entries.use-case.js';
@@ -57,6 +58,11 @@ import { PlatformsController } from './interface/platforms.controller.js';
         new ImportCatalogEntry(entries, ids, clock),
     },
     {
+      provide: FindWorkSummaries,
+      inject: [CATALOG_ENTRY_REPOSITORY],
+      useFactory: (entries: CatalogEntryRepository) => new FindWorkSummaries(entries),
+    },
+    {
       provide: GetCatalogEntry,
       inject: [CATALOG_ENTRY_REPOSITORY],
       useFactory: (entries: CatalogEntryRepository) => new GetCatalogEntry(entries),
@@ -95,6 +101,7 @@ import { PlatformsController } from './interface/platforms.controller.js';
     },
   ],
   exports: [
+    FindWorkSummaries,
     GetCatalogEntry,
     ListPlatforms,
     FindPlatform,

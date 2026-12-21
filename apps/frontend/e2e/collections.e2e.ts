@@ -51,6 +51,22 @@ test('crear una colección, dar de alta un juego a mano, encontrarlo y editarlo'
   await choose(page, 'Región', 'PAL');
   await expect(page.getByRole('link', { name: 'Shadow of the Colossus' })).toBeVisible();
 
+  // En tarjetas, agrupado por plataforma, y al recargar sigue igual.
+  await page.getByRole('button', { name: 'Tarjetas' }).click();
+  await choose(page, 'Agrupar por', 'Plataforma');
+  await expect(page.getByRole('heading', { name: /PlayStation 2/ })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Tarjetas' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.getByRole('heading', { name: /PlayStation 2/ })).toBeVisible();
+  await expect(page.getByText(/25,50\s€/)).toBeVisible();
+
+  // En portadas, un toque enseña los datos y el enlace a la ficha.
+  await page.getByRole('button', { name: 'Portadas' }).click();
+  await page.getByRole('button', { name: 'Shadow of the Colossus' }).press('Enter');
+
   // Edición con bloqueo optimista: cambia el estado y se refleja en la ficha.
   await page.getByRole('link', { name: 'Shadow of the Colossus' }).click();
   await page.getByRole('link', { name: 'Editar' }).click();

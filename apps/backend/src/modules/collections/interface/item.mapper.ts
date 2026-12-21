@@ -1,7 +1,9 @@
 import type {
   ConditionReport as ConditionReportDto,
   Item as ItemDto,
+  ListedItem as ListedItemDto,
 } from '@gestocolecciones/contracts';
+import type { BrowsedItem } from '../application/browse-items.use-case.js';
 import type { ConditionReport } from '../domain/condition-report.js';
 import type { Item } from '../domain/item.js';
 
@@ -33,6 +35,17 @@ export function toItemDto(item: Item): ItemDto {
     version: p.version,
     createdAt: p.createdAt.toISOString(),
     updatedAt: p.updatedAt.toISOString(),
+  };
+}
+
+/** Ítem del listado: con la portada y el año de su obra y la clave de su grupo. */
+export function toListedItemDto({ item, work, group }: BrowsedItem): ListedItemDto {
+  return {
+    ...toItemDto(item),
+    work: work
+      ? { coverUrl: work.coverUrl, releaseYear: work.releaseYear, provider: work.provider }
+      : null,
+    group,
   };
 }
 

@@ -40,11 +40,11 @@ import { ZodValidationPipe } from '../../../shared-kernel/interface/http/zod-val
 import { AddItem } from '../application/add-item.use-case.js';
 import { DeleteItem } from '../application/delete-item.use-case.js';
 import { GetItem } from '../application/get-item.use-case.js';
-import { ListItems } from '../application/list-items.use-case.js';
+import { BrowseItems } from '../application/browse-items.use-case.js';
 import { UpdateItem } from '../application/update-item.use-case.js';
 import type { Item } from '../domain/item.js';
 import { decodeCursor, encodeCursor } from './item-cursor.js';
-import { toItemDto } from './item.mapper.js';
+import { toItemDto, toListedItemDto } from './item.mapper.js';
 import { RateLimit } from '../../../shared-kernel/interface/http/rate-limit.js';
 
 const collectionIdPipe = new UuidParamPipe('collection_not_found');
@@ -59,7 +59,7 @@ export const MAX_FIELD_FILTERS = 10;
 export class ItemsController {
   constructor(
     @Inject(AddItem) private readonly addItem: AddItem,
-    @Inject(ListItems) private readonly listItems: ListItems,
+    @Inject(BrowseItems) private readonly browseItems: BrowseItems,
     @Inject(GetItem) private readonly getItem: GetItem,
     @Inject(UpdateItem) private readonly updateItem: UpdateItem,
     @Inject(DeleteItem) private readonly deleteItem: DeleteItem,
@@ -89,7 +89,7 @@ export class ItemsController {
     }
     const query = listQueryPipe.transform(rest);
     const page = unwrapOrThrow(
-      await this.listItems.execute({
+      await this.browseItems.execute({
         userId: user.userId,
         collectionId,
         filters: {
@@ -101,12 +101,14 @@ export class ItemsController {
           customValues,
         },
         sort: { field: query.sort, direction: query.order },
+        groupBy: query.group ?? null,
         limit: query.limit,
         ...(query.cursor ? { after: decodeCursor(query.cursor) } : {}),
       }),
     );
     return {
-      items: page.items.map(toItemDto),
+      items: page.items.map(toListedItemDto),
+      groups: page.groups.map((group) => ({ ...group })),
       nextCursor: page.next ? encodeCursor(page.next) : null,
     };
   }
