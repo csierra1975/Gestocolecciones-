@@ -26,6 +26,7 @@ export type PublicCustomField = z.infer<typeof publicCustomFieldSchema>;
 
 /** Resumen de una colección pública en el perfil de su dueña. */
 export const publicCollectionSummarySchema = z.object({
+  /** Con enlace, el identificador del enlace; el id de la colección solo si es pública. */
   id: z.uuid(),
   typeId: z.string(),
   name: z.string(),

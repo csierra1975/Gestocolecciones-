@@ -62,6 +62,19 @@ export const COLLECTIONS_OPERATIONS: readonly ApiOperation[] = [
     errors: [400, 401, 404, 409],
   },
   {
+    method: 'post',
+    path: '/collections/{collectionId}/share-link',
+    operationId: 'renewShareLink',
+    tag,
+    summary: 'Cambia el enlace secreto; el anterior deja de funcionar (409 si es pública)',
+    auth: 'bearer',
+    requestHeaders: [{ name: 'If-Match', description: 'ETag de la versión vista (W/"n")' }],
+    responses: {
+      200: { description: 'Enlace cambiado; ETag con la nueva versión', body: collection },
+    },
+    errors: [401, 404, 409],
+  },
+  {
     method: 'get',
     path: '/collections/{collectionId}/stats',
     operationId: 'getCollectionStats',

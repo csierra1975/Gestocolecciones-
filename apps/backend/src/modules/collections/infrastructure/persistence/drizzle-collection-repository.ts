@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray } from 'drizzle-orm';
+import { and, desc, eq, inArray, or } from 'drizzle-orm';
 import type { Database } from '../../../../infrastructure/database/database.types.js';
 import type { CurrencyCode } from '../../../../shared-kernel/domain/currency.js';
 import type { CollectionRepository } from '../../application/ports/collection-repository.js';
@@ -35,11 +35,19 @@ export class DrizzleCollectionRepository implements CollectionRepository {
     return rows.map(toCollection);
   }
 
-  async findShared(id: string): Promise<Collection | null> {
+  async findShared(ref: string): Promise<Collection | null> {
     const [row] = await this.db
       .select()
       .from(collections)
-      .where(and(eq(collections.id, id), inArray(collections.visibility, ['unlisted', 'public'])))
+      .where(
+        or(
+          and(
+            eq(collections.shareId, ref),
+            inArray(collections.visibility, ['unlisted', 'public']),
+          ),
+          and(eq(collections.id, ref), eq(collections.visibility, 'public')),
+        ),
+      )
       .limit(1);
     return row ? toCollection(row) : null;
   }
@@ -73,6 +81,7 @@ export class DrizzleCollectionRepository implements CollectionRepository {
       currency,
       customFields,
       visibility,
+      shareId,
       publishedAt,
       version,
       updatedAt,
@@ -85,6 +94,7 @@ export class DrizzleCollectionRepository implements CollectionRepository {
         currency,
         customFields,
         visibility,
+        shareId,
         publishedAt,
         version,
         updatedAt,
@@ -129,6 +139,7 @@ function toCollection(row: CollectionRow): Collection {
       public: field.public ?? defaultFieldPublic(field.dataType),
     })),
     visibility: oneOfVisibility(row.visibility),
+    shareId: row.shareId,
     publishedAt: row.publishedAt,
     version: row.version,
     createdAt: row.createdAt,

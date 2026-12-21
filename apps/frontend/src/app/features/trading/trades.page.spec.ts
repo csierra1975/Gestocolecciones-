@@ -77,6 +77,7 @@ describe('TradesPage', () => {
           currency: 'EUR',
           customFields: [],
           visibility: 'public',
+          shareId: '01940000-0000-7000-8000-0000000000f1',
           publishedAt: null,
           version: 1,
           createdAt: stamp,

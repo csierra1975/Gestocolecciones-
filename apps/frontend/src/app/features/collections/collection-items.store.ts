@@ -35,6 +35,10 @@ interface CollectionItemsState {
   groups: ItemGroup[];
   nextCursor: string | null;
   loadingMore: boolean;
+  renewingLink: boolean;
+  /** Resultado del último cambio de enlace secreto. */
+  linkRenewed: boolean;
+  linkErrorCode: string | null;
 }
 
 const initialState: CollectionItemsState = {
@@ -49,6 +53,9 @@ const initialState: CollectionItemsState = {
   groups: [],
   nextCursor: null,
   loadingMore: false,
+  renewingLink: false,
+  linkRenewed: false,
+  linkErrorCode: null,
 };
 
 const isFiltered = (query: ItemQuery): boolean =>
@@ -118,6 +125,17 @@ export const CollectionItemsStore = signalStore(
           return;
         }
         await fetchPage();
+      },
+      async renewShareLink(): Promise<void> {
+        const collection = store.collection();
+        if (!collection || store.renewingLink()) return;
+        patchState(store, { renewingLink: true, linkRenewed: false, linkErrorCode: null });
+        try {
+          const renewed = await firstValueFrom(api.renewShareLink(collection));
+          patchState(store, { collection: renewed, renewingLink: false, linkRenewed: true });
+        } catch (error) {
+          patchState(store, { renewingLink: false, linkErrorCode: toApiError(error).code });
+        }
       },
       async search(query: ItemQuery): Promise<void> {
         patchState(store, { query, itemsStatus: 'loading', errorCode: null, nextCursor: null });

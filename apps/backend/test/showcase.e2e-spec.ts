@@ -230,6 +230,55 @@ describe('Vistas públicas y privacidad (e2e)', () => {
     expect(publicCollectionSchema.parse(res.json())).toMatchObject({ owner: null, itemCount: 0 });
   });
 
+  it('al cambiar el enlace secreto, el anterior y el id dejan de dar acceso', async () => {
+    const as = (who: { authorization: string }, method: 'POST' | 'PATCH', url: string, body = {}) =>
+      t.app.inject({ method, url: `/api/v1/collections${url}`, headers: who, payload: body });
+    const created = await as(bob, 'POST', '', { typeId: 'videogames', name: 'Con enlace' });
+    const id = collectionSchema.parse(created.json()).id;
+    const added = await as(bob, 'POST', `/${id}/items`, {
+      kind: 'game',
+      title: 'Ico',
+      attributes: { platform: PS2.id, format: 'physical' },
+    });
+    const itemId = itemSchema.parse(added.json()).id;
+    await as(bob, 'PATCH', `/${id}`, { visibility: 'unlisted' });
+    const statuses = (ref: string) =>
+      Promise.all(
+        [
+          `/public/collections/${ref}`,
+          `/public/collections/${ref}/items`,
+          `/public/collections/${ref}/items/${itemId}`,
+          `/share/c/${ref}`,
+          `/share/c/${ref}/card.png`,
+          `/share/c/${ref}/i/${itemId}`,
+        ].map(
+          async (url) => (await t.app.inject({ method: 'GET', url: `/api/v1${url}` })).statusCode,
+        ),
+      );
+    expect(new Set(await statuses(id))).toEqual(new Set([200]));
+
+    // Otra persona no puede cambiarlo.
+    expect((await as(ada, 'POST', `/${id}/share-link`)).statusCode).toBe(404);
+    const renewed = await as(bob, 'POST', `/${id}/share-link`);
+    expect(renewed.statusCode).toBe(200);
+    const { shareId } = collectionSchema.parse(renewed.json());
+    expect(new Set(await statuses(id))).toEqual(new Set([404]));
+    expect(new Set(await statuses(shareId))).toEqual(new Set([200]));
+
+    // Las respuestas llevan el identificador del enlace, nunca el id de la colección.
+    for (const url of ['', '/items', `/items/${itemId}`]) {
+      const res = await t.app.inject({
+        method: 'GET',
+        url: `/api/v1/public/collections/${shareId}${url}`,
+      });
+      expect(res.body).toContain(shareId);
+      expect(res.body).not.toContain(id);
+    }
+
+    await as(bob, 'PATCH', `/${id}`, { visibility: 'public' });
+    expect((await as(bob, 'POST', `/${id}/share-link`)).statusCode).toBe(409);
+  });
+
   it('valida la consulta y los ids; un perfil inexistente da 404', async () => {
     const badCursor = await t.app.inject({
       method: 'GET',

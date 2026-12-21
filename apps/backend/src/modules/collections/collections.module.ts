@@ -78,6 +78,7 @@ import {
   COLLECTION_REPOSITORY,
   type CollectionRepository,
 } from './application/ports/collection-repository.js';
+import { RenewShareLink } from './application/renew-share-link.use-case.js';
 import { UpdateCollection } from './application/update-collection.use-case.js';
 import { DrizzleCollectionRepository } from './infrastructure/persistence/drizzle-collection-repository.js';
 import { CollectionsController } from './interface/collections.controller.js';
@@ -116,6 +117,12 @@ import { CollectionsController } from './interface/collections.controller.js';
       inject: [COLLECTION_REPOSITORY, CLOCK, DOMAIN_EVENT_PUBLISHER],
       useFactory: (repo: CollectionRepository, clock: Clock, events: DomainEventPublisher) =>
         new UpdateCollection(repo, clock, events),
+    },
+    {
+      provide: RenewShareLink,
+      inject: [COLLECTION_REPOSITORY, ID_GENERATOR, CLOCK],
+      useFactory: (repo: CollectionRepository, ids: IdGenerator, clock: Clock) =>
+        new RenewShareLink(repo, ids, clock),
     },
     {
       provide: UpdateCustomFields,

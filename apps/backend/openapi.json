@@ -3702,6 +3702,79 @@
         }
       }
     },
+    "/collections/{collectionId}/share-link": {
+      "post": {
+        "operationId": "renewShareLink",
+        "tags": ["Collections"],
+        "summary": "Cambia el enlace secreto; el anterior deja de funcionar (409 si es pública)",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "collectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": false,
+            "description": "ETag de la versión vista (W/\"n\")",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Enlace cambiado; ETag con la nueva versión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Collection"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin autenticación válida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/collections/{collectionId}/stats": {
       "get": {
         "operationId": "getCollectionStats",
@@ -12034,6 +12107,11 @@
             "type": "string",
             "enum": ["private", "unlisted", "public"]
           },
+          "shareId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "publishedAt": {
             "anyOf": [
               {
@@ -12071,6 +12149,7 @@
           "currency",
           "customFields",
           "visibility",
+          "shareId",
           "publishedAt",
           "version",
           "createdAt",

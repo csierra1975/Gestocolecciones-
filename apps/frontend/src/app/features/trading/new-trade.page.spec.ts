@@ -25,6 +25,7 @@ const collection = {
   currency: 'EUR',
   customFields: [],
   visibility: 'private',
+  shareId: '01940000-0000-7000-8000-0000000000f1',
   publishedAt: null,
   version: 1,
   createdAt: stamp,

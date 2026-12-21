@@ -122,6 +122,31 @@ export function collectionRepositoryContract(
       expect(await repo.findShared(collection.id)).not.toBeNull();
     });
 
+    it('encuentra lo compartido por el enlace vigente, y por el id solo si es pública', async () => {
+      const link = (n: number) => `00000000-0000-7000-8000-00000000d00${String(n)}`;
+      const collection = aCollection()
+        .ownedBy(ADA)
+        .withVisibility('unlisted')
+        .withShareId(link(1))
+        .build();
+      await repo.insert(collection);
+      const idOf = async (ref: string) => (await repo.findShared(ref))?.id ?? null;
+      expect(await idOf(link(1))).toBe(collection.id);
+      expect(await idOf(collection.id)).toBeNull();
+
+      const renewed = collection.renewShareLink(link(2), LATER);
+      if (!renewed.ok) throw new Error('setup');
+      expect(await repo.update(renewed.value)).toBe(true);
+      expect(await idOf(link(1))).toBeNull();
+      expect(await idOf(link(2))).toBe(collection.id);
+
+      const published = renewed.value.edit({ visibility: 'public' }, LATER);
+      if (!published.ok) throw new Error('setup');
+      expect(await repo.update(published.value)).toBe(true);
+      expect(await idOf(link(2))).toBe(collection.id);
+      expect(await idOf(collection.id)).toBe(collection.id);
+    });
+
     it('borra solo las colecciones propias', async () => {
       const collection = aCollection().ownedBy(ADA).build();
       await repo.insert(collection);

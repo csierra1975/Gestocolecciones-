@@ -9,7 +9,9 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { ConfirmationService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MessageModule } from 'primeng/message';
 import { SkeletonModule } from 'primeng/skeleton';
 import { firstValueFrom } from 'rxjs';
@@ -37,6 +39,7 @@ import { ItemCardsComponent } from './ui/item-cards.component';
 import { ItemCoversComponent } from './ui/item-covers.component';
 import { ItemFiltersComponent } from './ui/item-filters.component';
 import { ItemListComponent } from '../../shared/ui/item-list.component';
+import { ShareButtonComponent } from '../../shared/ui/share-button.component';
 
 /** Una colección y sus ítems, con filtros y paginación por cursor («Cargar más»). */
 @Component({
@@ -45,6 +48,7 @@ import { ItemListComponent } from '../../shared/ui/item-list.component';
     RouterLink,
     TranslocoPipe,
     ButtonModule,
+    ConfirmDialogModule,
     MessageModule,
     SkeletonModule,
     LoadErrorComponent,
@@ -53,8 +57,9 @@ import { ItemListComponent } from '../../shared/ui/item-list.component';
     ItemCardsComponent,
     ItemCoversComponent,
     ItemListComponent,
+    ShareButtonComponent,
   ],
-  providers: [CollectionItemsStore],
+  providers: [CollectionItemsStore, ConfirmationService],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
@@ -92,10 +97,35 @@ import { ItemListComponent } from '../../shared/ui/item-list.component';
                     <span class="share__badge">{{
                       'collections.visibility.' + collection.visibility | transloco
                     }}</span>
-                    <a [routerLink]="['/c', collection.id]">{{
+                    <a [routerLink]="['/c', collection.shareId]">{{
                       'collections.visibility.viewPublic' | transloco
                     }}</a>
                   </p>
+                  @if (collection.visibility === 'unlisted') {
+                    <div class="share">
+                      <app-share-button
+                        [path]="'/c/' + collection.shareId"
+                        [title]="collection.name"
+                      />
+                      <p-button
+                        icon="pi pi-refresh"
+                        [text]="true"
+                        severity="contrast"
+                        [label]="'collections.shareLink.renew' | transloco"
+                        [loading]="store.renewingLink()"
+                        (onClick)="confirmRenewLink()"
+                      />
+                    </div>
+                  }
+                  <div class="share-status" aria-live="polite">
+                    @if (store.linkRenewed()) {
+                      <p-message severity="success">{{
+                        'collections.shareLink.renewed' | transloco
+                      }}</p-message>
+                    } @else if (store.linkErrorCode(); as code) {
+                      <p-message severity="error">{{ errorKey(code) | transloco }}</p-message>
+                    }
+                  </div>
                 }
               </div>
               <div class="page-actions">
@@ -293,6 +323,7 @@ import { ItemListComponent } from '../../shared/ui/item-list.component';
         }
       }
     </section>
+    <p-confirmdialog />
   `,
   styles: `
     .page {
@@ -327,6 +358,9 @@ import { ItemListComponent } from '../../shared/ui/item-list.component';
       display: inline-flex;
       align-items: center;
       min-height: 44px;
+    }
+    .share-status:not(:empty) {
+      margin-top: 0.75rem;
     }
     .page-actions {
       display: flex;
@@ -403,6 +437,7 @@ export class CollectionItemsPage implements OnInit {
   protected readonly isNotFound = isNotFound;
   private readonly appraisal = inject(AppraisalApi);
   private readonly transloco = inject(TranslocoService);
+  private readonly confirmation = inject(ConfirmationService);
   protected readonly reporting = signal(false);
   protected readonly reportFailed = signal(false);
 
@@ -446,6 +481,17 @@ export class CollectionItemsPage implements OnInit {
 
   protected load(): void {
     void this.store.load(this.collectionId(), arrangementOf(this.preferences.read()));
+  }
+
+  protected confirmRenewLink(): void {
+    this.confirmation.confirm({
+      header: this.transloco.translate('collections.shareLink.title'),
+      message: this.transloco.translate('collections.shareLink.message'),
+      acceptLabel: this.transloco.translate('collections.shareLink.renew'),
+      rejectLabel: this.transloco.translate('common.cancel'),
+      rejectButtonProps: { text: true },
+      accept: () => void this.store.renewShareLink(),
+    });
   }
 
   /** Descarga el informe en PDF en el idioma de la interfaz. */

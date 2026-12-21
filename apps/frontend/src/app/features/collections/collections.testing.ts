@@ -73,6 +73,7 @@ export function aCollection(overrides: Partial<Collection> = {}): Collection {
     currency: 'EUR',
     customFields: [],
     visibility: 'private',
+    shareId: COLLECTION_ID,
     publishedAt: null,
     version: 1,
     createdAt: '2026-12-01T10:00:00.000Z',

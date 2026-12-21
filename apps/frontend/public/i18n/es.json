@@ -621,6 +621,12 @@
       "public": "Pública",
       "hint": "Privada: solo tú. Con enlace: quien tenga el enlace, sin aparecer en tu perfil. Pública: cualquiera, y sale en tu perfil. Nunca se comparten precios, lugares ni fechas de compra, ni números de serie.",
       "viewPublic": "Ver la página pública"
+    },
+    "shareLink": {
+      "renew": "Cambiar enlace",
+      "title": "Cambiar el enlace secreto",
+      "message": "El enlace actual dejará de funcionar para todo el mundo. Tendrás que enviar el nuevo a quien quieras que siga viéndola.",
+      "renewed": "Enlace cambiado. El anterior ya no funciona."
     }
   },
   "items": {

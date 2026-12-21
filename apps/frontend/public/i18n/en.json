@@ -621,6 +621,12 @@
       "public": "Public",
       "hint": "Private: only you. Link only: anyone with the link, without showing on your profile. Public: anyone, and it shows on your profile. Purchase prices, places and dates, and serial numbers, are never shared.",
       "viewPublic": "View public page"
+    },
+    "shareLink": {
+      "renew": "Change link",
+      "title": "Change the secret link",
+      "message": "The current link will stop working for everyone. You will need to send the new one to anyone who should still see it.",
+      "renewed": "Link changed. The old one no longer works."
     }
   },
   "items": {

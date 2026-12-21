@@ -43,7 +43,7 @@ export function sharedItemView(
   const customKeys = new Set(publicCustomFields(collection).map((field) => field.key));
   return {
     id: p.id,
-    collectionId: p.collectionId,
+    collectionId: collection.publicRef,
     kind: p.kind,
     title: p.title,
     description: p.description,

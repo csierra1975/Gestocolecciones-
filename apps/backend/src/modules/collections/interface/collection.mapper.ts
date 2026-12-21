@@ -22,6 +22,7 @@ export function toCollectionDto(collection: Collection): CollectionDto {
       ...(field.constraints ? { constraints: { ...field.constraints } } : {}),
     })),
     visibility: collection.visibility,
+    shareId: collection.shareId,
     publishedAt: collection.publishedAt?.toISOString() ?? null,
     version: collection.version,
     createdAt: collection.createdAt.toISOString(),

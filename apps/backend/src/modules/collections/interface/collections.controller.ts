@@ -36,6 +36,7 @@ import { CreateCollection } from '../application/create-collection.use-case.js';
 import { DeleteCollection } from '../application/delete-collection.use-case.js';
 import { GetCollection } from '../application/get-collection.use-case.js';
 import { GetCollectionStats } from '../application/get-collection-stats.use-case.js';
+import { RenewShareLink } from '../application/renew-share-link.use-case.js';
 import { ListCollections } from '../application/list-collections.use-case.js';
 import { UpdateCustomFields } from '../application/update-custom-fields.use-case.js';
 import { UpdateCollection } from '../application/update-collection.use-case.js';
@@ -53,6 +54,7 @@ export class CollectionsController {
     @Inject(ListCollections) private readonly listCollections: ListCollections,
     @Inject(GetCollection) private readonly getCollection: GetCollection,
     @Inject(UpdateCollection) private readonly updateCollection: UpdateCollection,
+    @Inject(RenewShareLink) private readonly renewShareLink: RenewShareLink,
     @Inject(UpdateCustomFields) private readonly updateCustomFields: UpdateCustomFields,
     @Inject(DeleteCollection) private readonly deleteCollection: DeleteCollection,
     @Inject(GetCollectionStats) private readonly getStats: GetCollectionStats,
@@ -108,6 +110,25 @@ export class CollectionsController {
       }),
     );
     return withEtag(reply, updated);
+  }
+
+  @Post(':collectionId/share-link')
+  @HttpCode(200)
+  async renewLink(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('collectionId', collectionId) id: string,
+    @Headers('if-match') ifMatch: string | undefined,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ): Promise<CollectionDto> {
+    const expectedVersion = expectedVersionFrom(ifMatch);
+    const renewed = unwrapOrThrow(
+      await this.renewShareLink.execute({
+        userId: user.userId,
+        collectionId: id,
+        ...(expectedVersion === undefined ? {} : { expectedVersion }),
+      }),
+    );
+    return withEtag(reply, renewed);
   }
 
   @Get(':collectionId/stats')
