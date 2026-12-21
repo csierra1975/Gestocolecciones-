@@ -1,4 +1,8 @@
-import { ValidationError, type FieldIssue } from '../../../shared-kernel/domain/domain-error.js';
+import {
+  ConflictError,
+  ValidationError,
+  type FieldIssue,
+} from '../../../shared-kernel/domain/domain-error.js';
 import {
   DEFAULT_CURRENCY,
   parseCurrency,
@@ -33,6 +37,8 @@ export interface CollectionProps {
   /** Campos personalizados de la colección, en el orden en que se muestran. */
   readonly customFields: readonly CustomField[];
   readonly visibility: CollectionVisibility;
+  /** Identificador del enlace secreto (ADR 081): empieza siendo `id` y se puede cambiar. */
+  readonly shareId: string;
   /** Cuándo pasó a pública por primera vez (para el portal); null si nunca lo ha sido. */
   readonly publishedAt: Date | null;
   readonly version: number;
@@ -84,6 +90,7 @@ export class Collection {
         ...fields.value,
         customFields: [],
         visibility: 'private',
+        shareId: input.id,
         publishedAt: null,
         version: 1,
         createdAt: input.now,
@@ -145,13 +152,42 @@ export class Collection {
     });
   }
 
+  /**
+   * Cambia el enlace secreto; el anterior deja de funcionar. En una colección pública no
+   * serviría de nada, porque cualquiera la encuentra por su id: se rechaza.
+   */
+  renewShareLink(shareId: string, now: Date): Result<Collection, ConflictError> {
+    if (this.isPublic()) return err(new ConflictError('collection_is_public'));
+    return ok(
+      new Collection({
+        ...this.props,
+        shareId,
+        version: this.props.version + 1,
+        updatedAt: now,
+      }),
+    );
+  }
+
   isOwnedBy(userId: string): boolean {
     return this.props.ownerId === userId;
   }
 
-  /** Se puede ver sin ser su dueña: con enlace (oculta) o pública. */
-  isViewableByOthers(): boolean {
-    return this.props.visibility !== 'private';
+  /**
+   * Si `ref` (lo que lleva el enlace) da acceso sin ser su dueña: el enlace secreto vigente, si
+   * no es privada, y también el id cuando es pública.
+   */
+  isSharedAs(ref: string): boolean {
+    if (this.props.visibility === 'private') return false;
+    return ref === this.props.shareId || (this.isPublic() && ref === this.props.id);
+  }
+
+  private isPublic(): boolean {
+    return this.props.visibility === 'public';
+  }
+
+  /** Identificador que ven los demás: el id solo sale si la colección es pública. */
+  get publicRef(): string {
+    return this.isPublic() ? this.props.id : this.props.shareId;
   }
 
   get id(): string {
@@ -180,6 +216,9 @@ export class Collection {
   }
   get visibility(): CollectionVisibility {
     return this.props.visibility;
+  }
+  get shareId(): string {
+    return this.props.shareId;
   }
   get publishedAt(): Date | null {
     return this.props.publishedAt;

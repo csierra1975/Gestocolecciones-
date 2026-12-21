@@ -21,7 +21,8 @@ export function toPublicCollectionSummaryDto({
   itemCount,
 }: SharedCollection): PublicCollectionSummaryDto {
   return {
-    id: collection.id,
+    // El id real solo sale si es pública; con enlace, el identificador del enlace (ADR 081).
+    id: collection.publicRef,
     typeId: collection.typeId,
     name: collection.name,
     description: collection.description,

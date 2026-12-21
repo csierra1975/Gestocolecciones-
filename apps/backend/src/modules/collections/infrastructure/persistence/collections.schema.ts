@@ -10,6 +10,7 @@ import {
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 import type { ConditionReport } from '../../domain/condition-report.js';
@@ -36,6 +37,9 @@ export const collections = pgTable(
     // Definiciones de los campos personalizados (validadas en el dominio).
     customFields: jsonb('custom_fields').$type<StoredCustomField[]>().notNull().default([]),
     visibility: text('visibility').notNull().default('private'),
+    // Enlace secreto (ADR 081). El valor por defecto solo lo usa la versión anterior de la API
+    // mientras se actualiza: el dominio siempre lo da.
+    shareId: uuid('share_id').notNull().defaultRandom(),
     publishedAt: timestamp('published_at', { withTimezone: true }),
     archivedAt: timestamp('archived_at', { withTimezone: true }),
     version: integer('version').notNull().default(1),
@@ -50,6 +54,7 @@ export const collections = pgTable(
       'collections_visibility_check',
       sql`${table.visibility} in ('private', 'unlisted', 'public')`,
     ),
+    uniqueIndex('collections_share_id_idx').on(table.shareId),
     index('collections_public_idx')
       .on(table.ownerId, table.publishedAt)
       .where(sql`${table.visibility} = 'public'`),

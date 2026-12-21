@@ -86,6 +86,14 @@ export class CollectionsApi {
     });
   }
 
+  /** Cambia el enlace secreto de la colección; el anterior deja de funcionar. */
+  renewShareLink(collection: Pick<Collection, 'id' | 'version'>): Observable<Collection> {
+    return this.collections.renewShareLink({
+      collectionId: collection.id,
+      'If-Match': etagOf(collection.version),
+    });
+  }
+
   /** Sustituye la lista de campos propios de la colección (los que no se envían se borran). */
   updateCustomFields(
     collection: Pick<Collection, 'id' | 'version'>,

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import type { TestRequest } from '@angular/common/http/testing';
 import { provideTestingI18n } from '../../shared/testing/i18n.testing';
@@ -89,6 +89,34 @@ describe('CollectionItemsPage', () => {
     expect(await screen.findByText('Con enlace')).toBeTruthy();
     const link = screen.getByRole('link', { name: 'Ver la página pública' });
     expect(link.getAttribute('href')).toBe(`/c/${COLLECTION_ID}`);
+  });
+
+  it('cambia el enlace secreto tras confirmarlo y enlaza el nuevo', async () => {
+    const user = userEvent.setup();
+    const { http, nextItems } = await setup(aCollection({ visibility: 'unlisted' }));
+    (await nextItems()).flush({ items: [], groups: [], nextCursor: null });
+
+    await user.click(await screen.findByRole('button', { name: 'Cambiar enlace' }));
+    const dialog = (await screen.findAllByRole('alertdialog', { hidden: true })).at(-1);
+    if (!dialog) throw new Error('Falta el diálogo de confirmación');
+    expect(within(dialog).getByText(/dejará de funcionar/)).toBeTruthy();
+    await user.click(within(dialog).getByRole('button', { name: 'Cambiar enlace', hidden: true }));
+
+    const request = http.expectOne(`${API}/collections/${COLLECTION_ID}/share-link`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.headers.get('If-Match')).toBe('W/"1"');
+    request.flush(aCollection({ visibility: 'unlisted', shareId: OTHER_ID, version: 2 }));
+
+    expect(await screen.findByText('Enlace cambiado. El anterior ya no funciona.')).toBeTruthy();
+    const link = screen.getByRole('link', { name: 'Ver la página pública' });
+    expect(link.getAttribute('href')).toBe(`/c/${OTHER_ID}`);
+  });
+
+  it('una colección pública no ofrece cambiar el enlace', async () => {
+    const { nextItems } = await setup(aCollection({ visibility: 'public' }));
+    (await nextItems()).flush({ items: [], groups: [], nextCursor: null });
+    expect(await screen.findByText('Pública')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Cambiar enlace' })).toBeNull();
   });
 
   it('sin ítems, invita a añadir el primero', async () => {

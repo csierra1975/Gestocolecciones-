@@ -35,6 +35,7 @@ export interface Collection {
   id: string;
   name: string;
   publishedAt: string | null;
+  shareId: string;
   typeId: string;
   typeVersion: number;
   updatedAt: string;

@@ -87,6 +87,8 @@ export type { UpdateCollection$Params as UpdateCollection$Params } from './fn/co
 export { updateCollection as updateCollection } from './fn/collections/update-collection';
 export type { UpdateCustomFields$Params as UpdateCustomFields$Params } from './fn/collections/update-custom-fields';
 export { updateCustomFields as updateCustomFields } from './fn/collections/update-custom-fields';
+export type { RenewShareLink$Params as RenewShareLink$Params } from './fn/collections/renew-share-link';
+export { renewShareLink as renewShareLink } from './fn/collections/renew-share-link';
 export type { GetCollectionStats$Params as GetCollectionStats$Params } from './fn/collections/get-collection-stats';
 export { getCollectionStats as getCollectionStats } from './fn/collections/get-collection-stats';
 export type { DownloadAppraisal$Params as DownloadAppraisal$Params } from './fn/appraisal/download-appraisal';

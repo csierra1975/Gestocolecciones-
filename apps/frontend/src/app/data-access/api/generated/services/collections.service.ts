@@ -23,6 +23,8 @@ import { getCollectionStats } from '../fn/collections/get-collection-stats';
 import { GetCollectionStats$Params } from '../fn/collections/get-collection-stats';
 import { listCollections } from '../fn/collections/list-collections';
 import { ListCollections$Params } from '../fn/collections/list-collections';
+import { renewShareLink } from '../fn/collections/renew-share-link';
+import { RenewShareLink$Params } from '../fn/collections/renew-share-link';
 import { updateCollection } from '../fn/collections/update-collection';
 import { UpdateCollection$Params } from '../fn/collections/update-collection';
 import { updateCustomFields } from '../fn/collections/update-custom-fields';
@@ -253,6 +255,42 @@ export class CollectionsService extends BaseService {
     context?: HttpContext,
   ): Observable<Collection> {
     const resp = this.updateCustomFields$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<Collection>): Collection => r.body));
+  }
+
+  /** Path part for operation `renewShareLink()` */
+  static readonly RenewShareLinkPath = '/collections/{collectionId}/share-link';
+
+  /**
+   * Cambia el enlace secreto; el anterior deja de funcionar (409 si es pública).
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `renewShareLink()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  renewShareLink$Response(
+    params: RenewShareLink$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<Collection>> {
+    const obs = renewShareLink(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Cambia el enlace secreto; el anterior deja de funcionar (409 si es pública).
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `renewShareLink$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  renewShareLink(params: RenewShareLink$Params, context?: HttpContext): Observable<Collection> {
+    const resp = this.renewShareLink$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<Collection>): Collection => r.body));
   }
 

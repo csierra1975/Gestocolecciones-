@@ -15,6 +15,7 @@ export class CollectionBuilder {
     currency: 'EUR' as CurrencyCode,
     customFields: [],
     visibility: 'private',
+    shareId: '00000000-0000-7000-8000-00000000c001',
     publishedAt: null,
     version: 1,
     createdAt: DEFAULT_NOW,
@@ -22,7 +23,13 @@ export class CollectionBuilder {
   };
 
   withId(id: string): this {
-    this.props = { ...this.props, id };
+    // Como en una colección nueva: el enlace secreto empieza siendo el id.
+    this.props = { ...this.props, id, shareId: id };
+    return this;
+  }
+
+  withShareId(shareId: string): this {
+    this.props = { ...this.props, shareId };
     return this;
   }
 

@@ -16,9 +16,8 @@ export class InMemoryCollectionRepository implements CollectionRepository {
     return Promise.resolve(owned);
   }
 
-  findShared(id: string): Promise<Collection | null> {
-    const found = this.rows.get(id);
-    return Promise.resolve(found?.isViewableByOthers() ? found : null);
+  findShared(ref: string): Promise<Collection | null> {
+    return Promise.resolve([...this.rows.values()].find((c) => c.isSharedAs(ref)) ?? null);
   }
 
   listPublicByOwner(ownerId: string): Promise<readonly Collection[]> {

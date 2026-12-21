@@ -1,3 +1,4 @@
+import { aCollection } from '../testing/collection.builder.js';
 import { Collection } from './collection.js';
 
 const now = new Date('2026-05-01T10:00:00.000Z');
@@ -27,6 +28,7 @@ describe('Collection', () => {
       currency: 'EUR',
       customFields: [],
       visibility: 'private',
+      shareId: 'c1',
       publishedAt: null,
       version: 1,
       createdAt: now,
@@ -72,12 +74,13 @@ describe('Collection', () => {
   it('cambia la visibilidad y recuerda cuándo se publicó por primera vez', () => {
     const original = create();
     if (!original.ok) throw new Error('fixture');
-    expect(original.value.isViewableByOthers()).toBe(false);
+    expect(original.value.isSharedAs('c1')).toBe(false);
 
     const unlisted = original.value.edit({ visibility: 'unlisted' }, later);
-    expect(
-      unlisted.ok && [unlisted.value.isViewableByOthers(), unlisted.value.publishedAt],
-    ).toEqual([true, null]);
+    expect(unlisted.ok && [unlisted.value.isSharedAs('c1'), unlisted.value.publishedAt]).toEqual([
+      true,
+      null,
+    ]);
     if (!unlisted.ok) throw new Error('fixture');
 
     const published = unlisted.value.edit({ visibility: 'public' }, later);
@@ -107,5 +110,33 @@ describe('Collection', () => {
     expect(edited.ok).toBe(false);
     expect(original.value.isOwnedBy('u1')).toBe(true);
     expect(original.value.isOwnedBy('u2')).toBe(false);
+  });
+
+  describe('enlace secreto', () => {
+    const withLink = (visibility: 'private' | 'unlisted' | 'public') =>
+      aCollection().withId('c1').withShareId('s1').withVisibility(visibility).build();
+
+    it('da acceso solo por el enlace vigente, y por el id si es pública', () => {
+      const access = (c: Collection) => [c.isSharedAs('c1'), c.isSharedAs('s1'), c.publicRef];
+      expect(access(withLink('private'))).toEqual([false, false, 's1']);
+      expect(access(withLink('unlisted'))).toEqual([false, true, 's1']);
+      expect(access(withLink('public'))).toEqual([true, true, 'c1']);
+    });
+
+    it('al cambiarlo, el anterior deja de valer y sube la versión', () => {
+      const now = new Date('2026-07-01T00:00:00.000Z');
+      const renewed = withLink('unlisted').renewShareLink('s2', now);
+      if (!renewed.ok) throw new Error('setup');
+      expect([renewed.value.isSharedAs('s1'), renewed.value.isSharedAs('s2')]).toEqual([
+        false,
+        true,
+      ]);
+      expect([renewed.value.version, renewed.value.updatedAt]).toEqual([2, now]);
+    });
+
+    it('no se cambia en una colección pública: se ve igual por su id', () => {
+      const result = withLink('public').renewShareLink('s2', new Date());
+      expect(!result.ok && result.error.code).toBe('collection_is_public');
+    });
   });
 });

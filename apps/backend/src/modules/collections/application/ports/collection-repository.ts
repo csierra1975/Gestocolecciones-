@@ -6,10 +6,11 @@ export interface CollectionRepository {
   /** Colecciones del usuario, de la más reciente a la más antigua. */
   listOwned(ownerId: string): Promise<readonly Collection[]>;
   /**
-   * Colección que su dueña comparte (con enlace o pública), sin filtrar por propietario: es
-   * la única lectura que no lo hace y la usan solo las vistas públicas.
+   * Colección que su dueña comparte, sin filtrar por propietario: es la única lectura que no lo
+   * hace y la usan solo las vistas públicas. `ref` es el enlace secreto vigente o, si la
+   * colección es pública, también su id (`Collection.isSharedAs`).
    */
-  findShared(id: string): Promise<Collection | null>;
+  findShared(ref: string): Promise<Collection | null>;
   /** Colecciones públicas de un usuario, de la publicada más recientemente a la más antigua. */
   listPublicByOwner(ownerId: string): Promise<readonly Collection[]>;
   /** De entre `ids`, las colecciones públicas (para el portal y el feed). */

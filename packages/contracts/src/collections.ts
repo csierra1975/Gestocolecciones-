@@ -108,6 +108,8 @@ export const collectionSchema = z.object({
   currency: z.string(),
   customFields: z.array(customFieldSchema),
   visibility: collectionVisibilitySchema,
+  /** Identificador de su enlace para compartir (`/c/{shareId}`); cambia al renovarlo. */
+  shareId: z.uuid(),
   /** Cuándo pasó a pública por primera vez; null si nunca lo ha sido. */
   publishedAt: z.iso.datetime().nullable(),
   version: z.number().int(),

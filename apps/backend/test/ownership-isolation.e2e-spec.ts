@@ -64,6 +64,12 @@ const CASES: readonly IsolationCase[] = [
     expectedCode: 'collection_not_found',
   },
   {
+    method: 'post',
+    path: '/collections/{collectionId}/share-link',
+    url: (o) => `/collections/${o.collectionId}/share-link`,
+    expectedCode: 'collection_not_found',
+  },
+  {
     method: 'get',
     path: '/collections/{collectionId}/stats',
     url: (o) => `/collections/${o.collectionId}/stats`,

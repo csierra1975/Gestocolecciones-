@@ -309,6 +309,13 @@
       "when": 1797885983773,
       "tag": "0043_social_login",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797889127915,
+      "tag": "0044_share_link",
+      "breakpoints": true
     }
   ]
 }
