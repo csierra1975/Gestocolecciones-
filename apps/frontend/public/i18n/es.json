@@ -379,6 +379,129 @@
           "label": "Prestado a"
         }
       }
+    },
+    "movies": {
+      "label": "Películas",
+      "kinds": {
+        "movie": "Película"
+      },
+      "fields": {
+        "format": "Formato",
+        "region": "Región",
+        "videoStandard": "Sistema de vídeo",
+        "edition": "Edición",
+        "packaging": "Empaque",
+        "discCount": "Número de discos",
+        "audioLanguages": "Idiomas de audio",
+        "subtitleLanguages": "Subtítulos",
+        "barcode": "Código de barras",
+        "digitalStore": "Tienda digital",
+        "watchStatus": "¿La has visto?"
+      },
+      "options": {
+        "format": {
+          "dvd": "DVD",
+          "bluray": "Blu-ray",
+          "uhd_bluray": "4K Ultra HD Blu-ray",
+          "bluray_3d": "Blu-ray 3D",
+          "vhs": "VHS",
+          "laserdisc": "LaserDisc",
+          "umd": "UMD",
+          "vcd": "Video CD",
+          "digital": "Digital"
+        },
+        "region": {
+          "region_free": "Sin región",
+          "dvd_1": "DVD región 1",
+          "dvd_2": "DVD región 2",
+          "dvd_3": "DVD región 3",
+          "dvd_4": "DVD región 4",
+          "dvd_5": "DVD región 5",
+          "dvd_6": "DVD región 6",
+          "bluray_a": "Blu-ray región A",
+          "bluray_b": "Blu-ray región B",
+          "bluray_c": "Blu-ray región C"
+        },
+        "videoStandard": {
+          "pal": "PAL",
+          "ntsc": "NTSC"
+        },
+        "packaging": {
+          "keep_case": "Caja estándar",
+          "steelbook": "Steelbook",
+          "digipak": "Digipak",
+          "slipcase": "Funda",
+          "mediabook": "Mediabook",
+          "box_set": "Caja recopilatoria",
+          "other": "Otro"
+        },
+        "language": {
+          "es": "Español",
+          "en": "Inglés",
+          "fr": "Francés",
+          "de": "Alemán",
+          "it": "Italiano",
+          "pt": "Portugués",
+          "ja": "Japonés",
+          "zh": "Chino",
+          "ko": "Coreano",
+          "other": "Otro"
+        },
+        "digitalStore": {
+          "apple_tv": "Apple TV",
+          "google_play": "Google Play",
+          "prime_video": "Prime Video",
+          "movies_anywhere": "Movies Anywhere",
+          "rakuten": "Rakuten TV",
+          "other": "Otra"
+        },
+        "watchStatus": {
+          "not_watched": "Sin ver",
+          "watched": "Vista",
+          "rewatch_pending": "Para volver a verla"
+        }
+      },
+      "condition": {
+        "components": {
+          "case": "Caja",
+          "discs": "Discos o cinta",
+          "slipcover": "Funda exterior",
+          "booklet": "Libreto",
+          "inserts": "Insertos"
+        },
+        "defects": {
+          "disc_scratched": "Disco rayado",
+          "case_cracked": "Caja rota",
+          "slipcover_damaged": "Funda dañada",
+          "sun_fade": "Decoloración por sol",
+          "price_sticker": "Pegatina de precio",
+          "handwriting": "Escritura a mano",
+          "water_damage": "Daños por agua",
+          "smoke_odor": "Olor a tabaco",
+          "missing_parts": "Faltan piezas",
+          "rental_copy": "Copia de videoclub"
+        }
+      },
+      "templates": {
+        "timesWatched": {
+          "label": "Veces vista"
+        },
+        "favorite": {
+          "label": "Favorita"
+        },
+        "personalRating": {
+          "label": "Mi valoración"
+        },
+        "estimatedValue": {
+          "label": "Valor estimado"
+        },
+        "shelfLocation": {
+          "label": "Ubicación en la estantería"
+        },
+        "lentTo": {
+          "label": "Prestada a"
+        }
+      }
     }
   },
   "dynamicForm": {
@@ -584,9 +707,28 @@
       "publishers": "Distribución",
       "genres": "Géneros",
       "attribution": "Datos de {{provider}}",
-      "updated": "actualizados el {{date}}"
+      "updated": "actualizados el {{date}}",
+      "movieTitle": "Sobre la película",
+      "originalTitle": "Título original",
+      "runtime": "Duración",
+      "directors": "Dirección",
+      "cast": "Reparto"
     },
-    "hiddenBadge": "Oculto al compartir"
+    "hiddenBadge": "Oculto al compartir",
+    "movieSearch": {
+      "title": "Buscar la película",
+      "hint": "Busca la película y elige la tuya para rellenar el título. Formato, región y edición son de tu copia.",
+      "text": "Título de la película",
+      "year": "Año de estreno",
+      "use": "Usar esta película",
+      "picked": "Película elegida: {{title}}.",
+      "empty": "Ninguna película coincide. Prueba con otro título o rellena el formulario a mano.",
+      "fromCatalog": "Estas películas ya están en nuestro catálogo.",
+      "searchProvider": "¿No está la tuya? Buscar en {{provider}}",
+      "tmdbNotice": "Este producto usa la API de TMDB, pero TMDB no lo respalda ni lo certifica.",
+      "unavailable": "El buscador de películas no responde ahora mismo. Puedes rellenar el formulario a mano.",
+      "notConfigured": "El buscador de películas no está disponible en este servidor. Rellena el formulario a mano."
+    }
   },
   "customFields": {
     "title": "Campos propios",

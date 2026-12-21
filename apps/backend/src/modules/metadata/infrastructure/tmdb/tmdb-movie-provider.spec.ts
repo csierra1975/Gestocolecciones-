@@ -105,7 +105,11 @@ describe('TmdbMovieProvider', () => {
   it.each([
     ['un 429', { status: 429 }, 'metadata.rate_limited'],
     ['un 401 (token no válido)', { status: 401 }, 'external_service_unavailable'],
-    ['una respuesta inesperada', { status: 200, body: { results: 'x' } }, 'external_service_unavailable'],
+    [
+      'una respuesta inesperada',
+      { status: 200, body: { results: 'x' } },
+      'external_service_unavailable',
+    ],
     ['un error de red', { networkError: true }, 'external_service_unavailable'],
   ])('trata %s como servicio no disponible', async (_case, options, code) => {
     const result = await make(options).provider.search(query({ text: 'blade runner' }));

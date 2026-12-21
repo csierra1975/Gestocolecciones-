@@ -133,6 +133,8 @@ export function providerName(provider: string | null): string {
       return 'IGDB';
     case 'rawg':
       return 'RAWG';
+    case 'tmdb':
+      return 'TMDB';
     default:
       return provider ?? '';
   }

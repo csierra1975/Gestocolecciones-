@@ -1,0 +1,449 @@
+{
+  "id": "movies",
+  "version": 1,
+  "labelKey": "collectionTypes.movies.label",
+  "kinds": [
+    {
+      "kind": "movie",
+      "labelKey": "collectionTypes.movies.kinds.movie",
+      "condition": {
+        "components": [
+          {
+            "value": "case",
+            "labelKey": "collectionTypes.movies.condition.components.case"
+          },
+          {
+            "value": "discs",
+            "labelKey": "collectionTypes.movies.condition.components.discs"
+          },
+          {
+            "value": "slipcover",
+            "labelKey": "collectionTypes.movies.condition.components.slipcover"
+          },
+          {
+            "value": "booklet",
+            "labelKey": "collectionTypes.movies.condition.components.booklet"
+          },
+          {
+            "value": "inserts",
+            "labelKey": "collectionTypes.movies.condition.components.inserts"
+          }
+        ],
+        "defects": [
+          {
+            "value": "disc_scratched",
+            "labelKey": "collectionTypes.movies.condition.defects.disc_scratched"
+          },
+          {
+            "value": "case_cracked",
+            "labelKey": "collectionTypes.movies.condition.defects.case_cracked"
+          },
+          {
+            "value": "slipcover_damaged",
+            "labelKey": "collectionTypes.movies.condition.defects.slipcover_damaged"
+          },
+          {
+            "value": "sun_fade",
+            "labelKey": "collectionTypes.movies.condition.defects.sun_fade"
+          },
+          {
+            "value": "price_sticker",
+            "labelKey": "collectionTypes.movies.condition.defects.price_sticker"
+          },
+          {
+            "value": "handwriting",
+            "labelKey": "collectionTypes.movies.condition.defects.handwriting"
+          },
+          {
+            "value": "water_damage",
+            "labelKey": "collectionTypes.movies.condition.defects.water_damage"
+          },
+          {
+            "value": "smoke_odor",
+            "labelKey": "collectionTypes.movies.condition.defects.smoke_odor"
+          },
+          {
+            "value": "missing_parts",
+            "labelKey": "collectionTypes.movies.condition.defects.missing_parts"
+          },
+          {
+            "value": "rental_copy",
+            "labelKey": "collectionTypes.movies.condition.defects.rental_copy"
+          }
+        ]
+      },
+      "fields": [
+        {
+          "key": "format",
+          "labelKey": "collectionTypes.movies.fields.format",
+          "dataType": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "dvd",
+              "labelKey": "collectionTypes.movies.options.format.dvd"
+            },
+            {
+              "value": "bluray",
+              "labelKey": "collectionTypes.movies.options.format.bluray"
+            },
+            {
+              "value": "uhd_bluray",
+              "labelKey": "collectionTypes.movies.options.format.uhd_bluray"
+            },
+            {
+              "value": "bluray_3d",
+              "labelKey": "collectionTypes.movies.options.format.bluray_3d"
+            },
+            {
+              "value": "vhs",
+              "labelKey": "collectionTypes.movies.options.format.vhs"
+            },
+            {
+              "value": "laserdisc",
+              "labelKey": "collectionTypes.movies.options.format.laserdisc"
+            },
+            {
+              "value": "umd",
+              "labelKey": "collectionTypes.movies.options.format.umd"
+            },
+            {
+              "value": "vcd",
+              "labelKey": "collectionTypes.movies.options.format.vcd"
+            },
+            {
+              "value": "digital",
+              "labelKey": "collectionTypes.movies.options.format.digital"
+            }
+          ]
+        },
+        {
+          "key": "region",
+          "labelKey": "collectionTypes.movies.fields.region",
+          "dataType": "select",
+          "required": false,
+          "options": [
+            {
+              "value": "region_free",
+              "labelKey": "collectionTypes.movies.options.region.region_free"
+            },
+            {
+              "value": "dvd_1",
+              "labelKey": "collectionTypes.movies.options.region.dvd_1"
+            },
+            {
+              "value": "dvd_2",
+              "labelKey": "collectionTypes.movies.options.region.dvd_2"
+            },
+            {
+              "value": "dvd_3",
+              "labelKey": "collectionTypes.movies.options.region.dvd_3"
+            },
+            {
+              "value": "dvd_4",
+              "labelKey": "collectionTypes.movies.options.region.dvd_4"
+            },
+            {
+              "value": "dvd_5",
+              "labelKey": "collectionTypes.movies.options.region.dvd_5"
+            },
+            {
+              "value": "dvd_6",
+              "labelKey": "collectionTypes.movies.options.region.dvd_6"
+            },
+            {
+              "value": "bluray_a",
+              "labelKey": "collectionTypes.movies.options.region.bluray_a"
+            },
+            {
+              "value": "bluray_b",
+              "labelKey": "collectionTypes.movies.options.region.bluray_b"
+            },
+            {
+              "value": "bluray_c",
+              "labelKey": "collectionTypes.movies.options.region.bluray_c"
+            }
+          ]
+        },
+        {
+          "key": "videoStandard",
+          "labelKey": "collectionTypes.movies.fields.videoStandard",
+          "dataType": "select",
+          "required": false,
+          "options": [
+            {
+              "value": "pal",
+              "labelKey": "collectionTypes.movies.options.videoStandard.pal"
+            },
+            {
+              "value": "ntsc",
+              "labelKey": "collectionTypes.movies.options.videoStandard.ntsc"
+            }
+          ]
+        },
+        {
+          "key": "edition",
+          "labelKey": "collectionTypes.movies.fields.edition",
+          "dataType": "text",
+          "required": false,
+          "constraints": {
+            "maxLength": 100
+          }
+        },
+        {
+          "key": "packaging",
+          "labelKey": "collectionTypes.movies.fields.packaging",
+          "dataType": "select",
+          "required": false,
+          "options": [
+            {
+              "value": "keep_case",
+              "labelKey": "collectionTypes.movies.options.packaging.keep_case"
+            },
+            {
+              "value": "steelbook",
+              "labelKey": "collectionTypes.movies.options.packaging.steelbook"
+            },
+            {
+              "value": "digipak",
+              "labelKey": "collectionTypes.movies.options.packaging.digipak"
+            },
+            {
+              "value": "slipcase",
+              "labelKey": "collectionTypes.movies.options.packaging.slipcase"
+            },
+            {
+              "value": "mediabook",
+              "labelKey": "collectionTypes.movies.options.packaging.mediabook"
+            },
+            {
+              "value": "box_set",
+              "labelKey": "collectionTypes.movies.options.packaging.box_set"
+            },
+            {
+              "value": "other",
+              "labelKey": "collectionTypes.movies.options.packaging.other"
+            }
+          ]
+        },
+        {
+          "key": "discCount",
+          "labelKey": "collectionTypes.movies.fields.discCount",
+          "dataType": "number",
+          "required": false,
+          "constraints": {
+            "integer": true,
+            "min": 1,
+            "max": 100
+          }
+        },
+        {
+          "key": "audioLanguages",
+          "labelKey": "collectionTypes.movies.fields.audioLanguages",
+          "dataType": "multiselect",
+          "required": false,
+          "options": [
+            {
+              "value": "es",
+              "labelKey": "collectionTypes.movies.options.language.es"
+            },
+            {
+              "value": "en",
+              "labelKey": "collectionTypes.movies.options.language.en"
+            },
+            {
+              "value": "fr",
+              "labelKey": "collectionTypes.movies.options.language.fr"
+            },
+            {
+              "value": "de",
+              "labelKey": "collectionTypes.movies.options.language.de"
+            },
+            {
+              "value": "it",
+              "labelKey": "collectionTypes.movies.options.language.it"
+            },
+            {
+              "value": "pt",
+              "labelKey": "collectionTypes.movies.options.language.pt"
+            },
+            {
+              "value": "ja",
+              "labelKey": "collectionTypes.movies.options.language.ja"
+            },
+            {
+              "value": "zh",
+              "labelKey": "collectionTypes.movies.options.language.zh"
+            },
+            {
+              "value": "ko",
+              "labelKey": "collectionTypes.movies.options.language.ko"
+            },
+            {
+              "value": "other",
+              "labelKey": "collectionTypes.movies.options.language.other"
+            }
+          ]
+        },
+        {
+          "key": "subtitleLanguages",
+          "labelKey": "collectionTypes.movies.fields.subtitleLanguages",
+          "dataType": "multiselect",
+          "required": false,
+          "options": [
+            {
+              "value": "es",
+              "labelKey": "collectionTypes.movies.options.language.es"
+            },
+            {
+              "value": "en",
+              "labelKey": "collectionTypes.movies.options.language.en"
+            },
+            {
+              "value": "fr",
+              "labelKey": "collectionTypes.movies.options.language.fr"
+            },
+            {
+              "value": "de",
+              "labelKey": "collectionTypes.movies.options.language.de"
+            },
+            {
+              "value": "it",
+              "labelKey": "collectionTypes.movies.options.language.it"
+            },
+            {
+              "value": "pt",
+              "labelKey": "collectionTypes.movies.options.language.pt"
+            },
+            {
+              "value": "ja",
+              "labelKey": "collectionTypes.movies.options.language.ja"
+            },
+            {
+              "value": "zh",
+              "labelKey": "collectionTypes.movies.options.language.zh"
+            },
+            {
+              "value": "ko",
+              "labelKey": "collectionTypes.movies.options.language.ko"
+            },
+            {
+              "value": "other",
+              "labelKey": "collectionTypes.movies.options.language.other"
+            }
+          ]
+        },
+        {
+          "key": "barcode",
+          "labelKey": "collectionTypes.movies.fields.barcode",
+          "dataType": "text",
+          "required": false,
+          "constraints": {
+            "maxLength": 32
+          }
+        },
+        {
+          "key": "digitalStore",
+          "labelKey": "collectionTypes.movies.fields.digitalStore",
+          "dataType": "select",
+          "required": false,
+          "options": [
+            {
+              "value": "apple_tv",
+              "labelKey": "collectionTypes.movies.options.digitalStore.apple_tv"
+            },
+            {
+              "value": "google_play",
+              "labelKey": "collectionTypes.movies.options.digitalStore.google_play"
+            },
+            {
+              "value": "prime_video",
+              "labelKey": "collectionTypes.movies.options.digitalStore.prime_video"
+            },
+            {
+              "value": "movies_anywhere",
+              "labelKey": "collectionTypes.movies.options.digitalStore.movies_anywhere"
+            },
+            {
+              "value": "rakuten",
+              "labelKey": "collectionTypes.movies.options.digitalStore.rakuten"
+            },
+            {
+              "value": "other",
+              "labelKey": "collectionTypes.movies.options.digitalStore.other"
+            }
+          ]
+        },
+        {
+          "key": "watchStatus",
+          "labelKey": "collectionTypes.movies.fields.watchStatus",
+          "dataType": "select",
+          "required": false,
+          "options": [
+            {
+              "value": "not_watched",
+              "labelKey": "collectionTypes.movies.options.watchStatus.not_watched"
+            },
+            {
+              "value": "watched",
+              "labelKey": "collectionTypes.movies.options.watchStatus.watched"
+            },
+            {
+              "value": "rewatch_pending",
+              "labelKey": "collectionTypes.movies.options.watchStatus.rewatch_pending"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "customFieldTemplates": [
+    {
+      "key": "timesWatched",
+      "labelKey": "collectionTypes.movies.templates.timesWatched.label",
+      "dataType": "number",
+      "required": false,
+      "constraints": {
+        "integer": true,
+        "min": 0,
+        "max": 10000
+      }
+    },
+    {
+      "key": "favorite",
+      "labelKey": "collectionTypes.movies.templates.favorite.label",
+      "dataType": "boolean",
+      "required": false
+    },
+    {
+      "key": "personalRating",
+      "labelKey": "collectionTypes.movies.templates.personalRating.label",
+      "dataType": "rating",
+      "required": false
+    },
+    {
+      "key": "estimatedValue",
+      "labelKey": "collectionTypes.movies.templates.estimatedValue.label",
+      "dataType": "money",
+      "required": false
+    },
+    {
+      "key": "shelfLocation",
+      "labelKey": "collectionTypes.movies.templates.shelfLocation.label",
+      "dataType": "text",
+      "required": false,
+      "constraints": {
+        "maxLength": 100
+      }
+    },
+    {
+      "key": "lentTo",
+      "labelKey": "collectionTypes.movies.templates.lentTo.label",
+      "dataType": "text",
+      "required": false,
+      "constraints": {
+        "maxLength": 100
+      }
+    }
+  ]
+}
