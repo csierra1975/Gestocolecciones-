@@ -699,6 +699,20 @@
         "busy": "You’ve sent many photos in a row. Wait a minute and try again.",
         "unavailable": "We can’t read photos right now. Search the game by title.",
         "invalid": "We couldn’t open that photo. Try another one (JPEG, PNG or WebP)."
+      },
+      "voice": {
+        "title": "Or say it out loud",
+        "listening": "Working out what you said…",
+        "heard": "We understood: “{{text}}”.",
+        "details": "What you said about your copy: {{details}}. We'll fill it in when you pick the game.",
+        "year": "from {{year}}",
+        "edition": "{{edition}} edition",
+        "noTitle": "We couldn't make out the title. Try again saying the game's name first, or search by title.",
+        "dailyLimit": "You've reached today's limit for voice searches. Search by title or try again tomorrow.",
+        "busy": "You've sent many recordings in a row. Wait a minute and try again.",
+        "unavailable": "We can't understand recordings right now. Search for the game by title.",
+        "notConfigured": "Voice search isn't available on this server. Search for the game by title.",
+        "invalid": "We couldn't play that recording. Please try again."
       }
     },
     "catalog": {
@@ -1651,6 +1665,19 @@
     "hint": "The photo is only used to read the title and isn’t stored, unless you ask for it when picking the game.",
     "errors": {
       "unreadable": "We couldn’t open that photo. Try another one (JPEG, PNG or WebP)."
+    }
+  },
+  "voiceNote": {
+    "start": "Say the game",
+    "stop": "Done",
+    "recording": "Recording {{elapsed}} of {{max}}",
+    "hint": "Say the title and, if you like, the platform, year, edition and condition. For example: “Shadow of the Colossus for PS2, sealed”. The recording isn't kept.",
+    "unsupported": "This browser can't record audio. Search for the game by title or with a photo.",
+    "errors": {
+      "denied": "We don't have permission to use the microphone. Allow it in your browser settings and try again.",
+      "noMicrophone": "We couldn't find a working microphone.",
+      "tooShort": "The recording is too short. Keep recording while you speak and press “Done” when you finish.",
+      "tooLong": "The recording is too long. Try saying just one game."
     }
   }
 }

@@ -3,10 +3,12 @@ import type { Observable } from 'rxjs';
 import type { CoverIdentification } from '../api/generated/models/cover-identification';
 import type { GameDetails } from '../api/generated/models/game-details';
 import type { GameSearchResult } from '../api/generated/models/game-search-result';
+import type { VoiceIdentification } from '../api/generated/models/voice-identification';
 import { MetadataService } from '../api/generated/services/metadata.service';
 
 export type GameCandidate = GameSearchResult['items'][number];
-export type { CoverIdentification, GameDetails, GameSearchResult };
+export type { CoverIdentification, GameDetails, GameSearchResult, VoiceIdentification };
+export type VoiceCopyHints = VoiceIdentification['copy'];
 
 /** Metadatos de juegos (catálogo compartido y proveedores externos), siempre a través del backend (ADR 028). */
 @Injectable({ providedIn: 'root' })
@@ -36,5 +38,10 @@ export class MetadataApi {
   /** Identifica un juego por la foto de su portada (OCR en el servidor, ADR 065). */
   identifyCover(photo: Blob): Observable<CoverIdentification> {
     return this.metadata.identifyGameFromCover({ body: photo });
+  }
+
+  /** Identifica un juego por lo que se dice (transcripción en el servidor, ADR 071). */
+  identifyVoice(audio: Blob): Observable<VoiceIdentification> {
+    return this.metadata.identifyGameFromVoice({ body: audio });
   }
 }

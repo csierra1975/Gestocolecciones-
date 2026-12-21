@@ -63,6 +63,36 @@ export const coverIdentificationSchema = z.object({
 export type CoverIdentification = z.infer<typeof coverIdentificationSchema>;
 
 /**
+ * Datos de la copia que la persona dijo al dictar el juego, con los valores de los campos del
+ * tipo Videojuegos (`format`, `completeness`, `edition`), para precargar el alta. `null` si no
+ * se dijo.
+ */
+export const voiceCopyHintsSchema = z.object({
+  format: z.enum(['physical', 'digital']).nullable(),
+  completeness: z.enum(['loose', 'boxed', 'complete', 'sealed']).nullable(),
+  edition: z.string().nullable(),
+});
+export type VoiceCopyHints = z.infer<typeof voiceCopyHintsSchema>;
+
+/**
+ * POST /metadata/voice-identifications: lo que se entendió al dictar un juego y los juegos que
+ * encajan (primero se busca en el catálogo compartido). `transcript` es la transcripción tal
+ * cual; `query`, el título que se sacó de ella. Los candidatos vienen ordenados: primero los
+ * que coinciden con el año, la plataforma y la edición dichos.
+ */
+export const voiceIdentificationSchema = z.object({
+  transcript: z.string(),
+  query: z.string().nullable(),
+  platformId: z.uuid().nullable(),
+  releaseYear: z.number().int().nullable(),
+  copy: voiceCopyHintsSchema,
+  provider: z.string().nullable(),
+  source: gameSearchSourceSchema.nullable(),
+  items: z.array(gameCandidateSchema),
+});
+export type VoiceIdentification = z.infer<typeof voiceIdentificationSchema>;
+
+/**
  * GET /metadata/movies/search: búsqueda de películas para el alta asistida. Primero en el
  * catálogo compartido; `skipCatalog=true` va directo al proveedor (TMDB). `year` acota los
  * remakes y homónimas.

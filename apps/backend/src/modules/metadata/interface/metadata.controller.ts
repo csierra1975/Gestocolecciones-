@@ -15,6 +15,7 @@ import {
   type MovieDetails as MovieDetailsDto,
   type MovieSearchResult as MovieSearchResultDto,
   type CoverIdentification as CoverIdentificationDto,
+  type VoiceIdentification as VoiceIdentificationDto,
   type GameDetails as GameDetailsDto,
   type GameSearchResult as GameSearchResultDto,
 } from '@gestocolecciones/contracts';
@@ -28,6 +29,7 @@ import { RateLimit } from '../../../shared-kernel/interface/http/rate-limit.js';
 import { ZodValidationPipe } from '../../../shared-kernel/interface/http/zod-validation.pipe.js';
 import { GetGameDetails } from '../application/get-game-details.use-case.js';
 import { IdentifyGameFromCover } from '../application/identify-game-from-cover.use-case.js';
+import { IdentifyGameFromVoice } from '../application/identify-game-from-voice.use-case.js';
 import { GetMovieDetails } from '../application/get-movie-details.use-case.js';
 import { SearchGames } from '../application/search-games.use-case.js';
 import { SearchMovies } from '../application/search-movies.use-case.js';
@@ -47,6 +49,7 @@ export class MetadataController {
     @Inject(SearchGames) private readonly searchGames: SearchGames,
     @Inject(GetGameDetails) private readonly getGameDetails: GetGameDetails,
     @Inject(IdentifyGameFromCover) private readonly identifyCover: IdentifyGameFromCover,
+    @Inject(IdentifyGameFromVoice) private readonly identifyVoice: IdentifyGameFromVoice,
     @Inject(SearchMovies) private readonly searchMovies: SearchMovies,
     @Inject(GetMovieDetails) private readonly getMovieDetails: GetMovieDetails,
   ) {}
@@ -147,6 +150,33 @@ export class MetadataController {
       platformId: result.platformId,
       provider: result.provider,
       source: result.source,
+      items: result.items.map((item) => ({ ...item, platformIds: [...item.platformIds] })),
+    };
+  }
+
+  /**
+   * Identifica un juego por lo que la persona dice (ADR 071). El cuerpo es la grabación tal
+   * cual (WebM, Ogg, MP4, MP3 o WAV; como mucho 30 s); no se guarda. Además del cupo diario
+   * por persona, un límite por minuto frena las ráfagas.
+   */
+  @Post('voice-identifications')
+  @HttpCode(200)
+  @RateLimit({ name: 'metadata-voice', limit: 6, windowSeconds: 60 })
+  @Header('Cache-Control', 'no-store')
+  async identifyFromVoice(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() body: unknown,
+  ): Promise<VoiceIdentificationDto> {
+    const result = unwrapOrThrow(
+      await this.identifyVoice.execute({
+        userId: user.userId,
+        // Con otro Content-Type el cuerpo no llega como bytes: se trata como vacío (sin firma).
+        audio: Buffer.isBuffer(body) ? new Uint8Array(body) : new Uint8Array(),
+      }),
+    );
+    return {
+      ...result,
+      copy: { ...result.copy },
       items: result.items.map((item) => ({ ...item, platformIds: [...item.platformIds] })),
     };
   }
