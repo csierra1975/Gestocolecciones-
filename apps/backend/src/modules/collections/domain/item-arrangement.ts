@@ -66,10 +66,11 @@ export function isStoredSort(sort: ItemArrangement['sort']): sort is ItemSort {
   return (ITEM_SORT_FIELDS as readonly string[]).includes(sort.field);
 }
 
-/** Si el repositorio puede seguir desde este cursor: por fecha, solo vale una fecha ISO. */
+/** Si el repositorio puede seguir desde este cursor: por fecha, solo vale la fecha ISO que él escribe. */
 export function isStoredCursor(cursor: ItemCursor, field: ItemSortField): boolean {
   if (field === 'title') return true;
-  return /^\d{4}-\d{2}-\d{2}T/.test(cursor.value) && !Number.isNaN(Date.parse(cursor.value));
+  const date = new Date(cursor.value);
+  return !Number.isNaN(date.getTime()) && date.toISOString() === cursor.value;
 }
 
 /**
