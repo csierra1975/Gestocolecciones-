@@ -147,9 +147,6 @@ export interface PickedGame {
               } @else {
                 <p class="game-search__hint">
                   {{ 'items.search.cover.read' | transloco: { text: text() } }}
-                  @if (store.coverFromCatalog()) {
-                    {{ 'items.search.cover.fromCatalog' | transloco }}
-                  }
                 </p>
               }
             }
@@ -190,6 +187,9 @@ export interface PickedGame {
             @if (store.results().length === 0) {
               <p class="game-search__empty">{{ 'items.search.empty' | transloco }}</p>
             } @else {
+              @if (store.fromCatalog()) {
+                <p class="game-search__hint">{{ 'items.search.fromCatalog' | transloco }}</p>
+              }
               <ul class="game-search__list">
                 @for (game of store.results(); track game.externalId) {
                   <li class="candidate">
@@ -243,6 +243,15 @@ export interface PickedGame {
               <p class="game-search__attribution">
                 {{ 'items.search.attribution' | transloco: { provider: provider() } }}
               </p>
+              @if (store.fromCatalog()) {
+                <p-button
+                  type="button"
+                  icon="pi pi-search"
+                  [text]="true"
+                  [label]="'items.search.searchOutside' | transloco"
+                  (onClick)="searchOutside()"
+                />
+              }
             }
           }
         }
@@ -446,6 +455,11 @@ export class GameSearchComponent {
     if (!result) return;
     if (result.query) this.text.set(result.query);
     if (result.platformId) this.platformId.set(result.platformId);
+  }
+
+  /** Lo que ya tenemos en el catálogo no es lo buscado: pregunta directamente al proveedor. */
+  protected searchOutside(): void {
+    void this.store.search(this.text(), this.platformId(), true);
   }
 
   /** Prueba otro de los textos leídos en la portada. */

@@ -3,6 +3,8 @@ import {
   gameSearchResultSchema,
   problemDetailsSchema,
 } from '@gestocolecciones/contracts';
+import { CatalogEntry } from '../src/modules/catalog/index.js';
+import { PS2 } from '../src/modules/catalog/testing/platform.fixtures.js';
 import { SHADOW_OF_THE_COLOSSUS } from '../src/modules/metadata/testing/game.fixtures.js';
 import { signInAs } from './support/auth.js';
 import { createTestApp, type TestApp } from './support/test-app.js';
@@ -41,17 +43,55 @@ describe('Metadatos de juegos (e2e)', () => {
     expect(res.statusCode).toBe(200);
     const body = gameSearchResultSchema.parse(res.json());
     expect(body.provider).toBe('igdb');
+    expect(body.source).toBe('provider');
     expect(body.items.map((game) => game.externalId)).toEqual([SHADOW_OF_THE_COLOSSUS.externalId]);
     expect(body.items[0]?.sourceUrl).toBe(SHADOW_OF_THE_COLOSSUS.sourceUrl);
   });
 
-  it.each(['text=a', 'text=colossus&limit=50', 'text=colossus&platform=no-uuid', 'text=x&extra=1'])(
-    'rechaza parámetros no válidos (%s)',
-    async (query) => {
-      const res = await get(`/search?${query}`);
-      expect(res.statusCode).toBe(400);
-    },
-  );
+  it('si el juego ya está en el catálogo compartido lo devuelve sin preguntar al proveedor', async () => {
+    await t.catalogEntries.insertOrGetExisting(
+      CatalogEntry.restore({
+        id: '01940000-0000-7000-8000-00000000e001',
+        typeId: 'videogames',
+        kind: 'game',
+        title: 'Shadow of the Colossus',
+        data: { releaseDate: '2005-10-18', platformIds: [PS2.id], coverUrl: null },
+        externalRefs: [
+          { provider: 'igdb', externalId: '1001', url: 'https://www.igdb.com/games/sotc' },
+        ],
+        fetchedAt: null,
+      }),
+    );
+    t.metadata.calls.length = 0;
+
+    const res = await get('/search?text=shadow%20of%20the%20colossus');
+
+    expect(res.statusCode).toBe(200);
+    expect(gameSearchResultSchema.parse(res.json())).toMatchObject({
+      provider: 'igdb',
+      source: 'catalog',
+      items: [
+        { externalId: '1001', releaseYear: 2005, sourceUrl: 'https://www.igdb.com/games/sotc' },
+      ],
+    });
+    expect(t.metadata.calls).toEqual([]);
+
+    const outside = await get('/search?text=shadow%20of%20the%20colossus&skipCatalog=true');
+
+    expect(gameSearchResultSchema.parse(outside.json()).source).toBe('provider');
+    expect(t.metadata.calls).toHaveLength(1);
+  });
+
+  it.each([
+    'text=a',
+    'text=colossus&limit=50',
+    'text=colossus&platform=no-uuid',
+    'text=x&extra=1',
+    'text=colossus&skipCatalog=quizas',
+  ])('rechaza parámetros no válidos (%s)', async (query) => {
+    const res = await get(`/search?${query}`);
+    expect(res.statusCode).toBe(400);
+  });
 
   it('si IGDB está caído responde RAWG, y la ficha se pide a RAWG', async () => {
     t.metadata.failing = true;

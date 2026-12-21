@@ -53,10 +53,12 @@ export class MetadataController {
         text: query.text,
         platformId: query.platform,
         limit: query.limit,
+        skipCatalog: query.skipCatalog,
       }),
     );
     return {
       provider: result.provider,
+      source: result.source,
       items: result.items.map((item) => ({ ...item, platformIds: [...item.platformIds] })),
     };
   }
