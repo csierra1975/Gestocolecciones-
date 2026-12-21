@@ -168,4 +168,6 @@ Las fases 2, 3 y 4 solo dependen de la primera. El 2026-12-21 la persona respons
 - Positivas: añadir un tipo deja de tocar el alta, los endpoints y las vistas; los datos actuales no se mueven; la atribución y los límites se declaran en un solo sitio.
 - Negativas o riesgos: la fase 1 cambia código que funciona sin aportar nada visible. `facts` es menos estricto en el cliente que un contrato con campos fijos; se compensa validándolo en el backend con la definición del tipo.
 - Negativas o riesgos: se depende de servicios gratuitos de terceros. Si uno falla o cambia sus condiciones, ese tipo se queda con el alta manual y las fichas ya guardadas.
-- Por comprobar antes de cada fase: cobertura en español de TCGdex y de Open Library, y dominios reales de las imágenes.
+- Probado el 2026-12-21 con Scryfall: hay impresiones en español en las cinco expansiones modernas miradas (por ejemplo, 341 de 397 en `blb` y 480 de 771 en `fdn`, contando variantes), y ninguna en Alpha. El alta debe ofrecer la carta en inglés cuando no exista en español.
+- Probado el 2026-12-21 con Open Library: encontró 10 de 12 ISBN de ediciones españolas; de 8 en los que se miró la portada, 6 la tenían. Varias peticiones se cortaron y salieron al reintentar, así que los reintentos son necesarios. La muestra es pequeña.
+- Por comprobar: cobertura en español de TCGdex y dominios reales de las imágenes.
