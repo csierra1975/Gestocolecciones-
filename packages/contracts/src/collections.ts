@@ -123,12 +123,34 @@ export type CollectionList = z.infer<typeof collectionListSchema>;
 /** Recuento por un valor; `key` null agrupa los ítems sin ese dato. */
 export const countBySchema = z.object({ key: z.string().nullable(), count: z.number().int() });
 
-/** Suma de importes en una moneda (no se convierten monedas). */
+/** Suma de importes en una moneda. */
 export const moneyTotalSchema = z.object({
   currency: z.string(),
   amountMinor: z.number().int(),
   items: z.number().int(),
 });
+
+/** Suma de importes de varias monedas pasada a una sola (ADR 069). */
+export const convertedTotalSchema = z.object({
+  amountMinor: z.number().int(),
+  items: z.number().int(),
+  /** Monedas sin tipo de referencia: no se han podido convertir y quedan fuera de la suma. */
+  missingCurrencies: z.array(z.string()),
+});
+
+/**
+ * Los importes de las estadísticas en la moneda de la colección, con el día y la fuente de
+ * los tipos usados y cuánto vale 1 unidad de cada moneda convertida.
+ */
+export const convertedStatsSchema = z.object({
+  currency: z.string(),
+  ratesDate: z.string(),
+  source: z.string(),
+  rates: z.array(z.object({ currency: z.string(), rate: z.string() })),
+  spent: convertedTotalSchema,
+  customMoney: z.array(z.object({ key: z.string(), total: convertedTotalSchema })),
+});
+export type ConvertedStats = z.infer<typeof convertedStatsSchema>;
 
 /** GET /collections/{collectionId}/stats. */
 export const collectionStatsSchema = z.object({
@@ -141,5 +163,7 @@ export const collectionStatsSchema = z.object({
   spent: z.array(moneyTotalSchema),
   customMoney: z.array(z.object({ key: z.string(), totals: z.array(moneyTotalSchema) })),
   addedByMonth: z.array(z.object({ month: z.string(), count: z.number().int() })),
+  /** null mientras no haya tipos de cambio para la moneda de la colección. */
+  converted: convertedStatsSchema.nullable(),
 });
 export type CollectionStats = z.infer<typeof collectionStatsSchema>;

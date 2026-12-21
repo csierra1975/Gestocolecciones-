@@ -675,6 +675,13 @@
     "units": "Units",
     "spent": "Spent",
     "currencyNote": "Each currency is added up separately: they aren't converted.",
+    "conversion": {
+      "total": "In total:",
+      "rates": "Exchange rates used",
+      "ecb": "Totals converted to the collection's currency with the ECB reference rates of {{date}}.",
+      "other": "Totals converted to the collection's currency with the exchange rates of {{date}}.",
+      "missing": "No reference rate, left out of the total: {{currencies}}."
+    },
     "byStatus": "By status",
     "byKind": "By kind",
     "byPlatform": "By platform",

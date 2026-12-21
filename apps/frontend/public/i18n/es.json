@@ -675,6 +675,13 @@
     "units": "Unidades",
     "spent": "Gastado",
     "currencyNote": "Cada moneda se suma por separado: no se convierten entre sí.",
+    "conversion": {
+      "total": "En total:",
+      "rates": "Tipos de cambio usados",
+      "ecb": "Totales pasados a la moneda de la colección con los tipos de referencia del BCE del {{date}}.",
+      "other": "Totales pasados a la moneda de la colección con los tipos de cambio del {{date}}.",
+      "missing": "Sin tipo de referencia, fuera del total: {{currencies}}."
+    },
     "byStatus": "Por estado",
     "byKind": "Por clase",
     "byPlatform": "Por plataforma",
