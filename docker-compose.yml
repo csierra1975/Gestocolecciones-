@@ -76,14 +76,14 @@ services:
     ports:
       - '127.0.0.1:8000:8000'
 
-  # Observabilidad (ADR 079): Grafana con métricas, trazas y logs en un solo contenedor. Opcional:
-  #   npm run infra:observabilidad     # o: docker compose --profile observabilidad up -d
-  #   npm run dev:backend:otel         # con OTEL_EXPORTER_OTLP_ENDPOINT en apps/backend/.env
-  # Grafana, sin contraseña, en http://localhost:3001 (el 3000 es de la API).
+  # Observabilidad (ADR 079): Grafana con métricas, trazas y logs en un solo contenedor, en
+  # http://localhost:3001 sin contraseña (el 3000 es de la API). Para no arrancarlo:
+  # OBSERVABILITY_REPLICAS=0 en .env y TELEMETRY_ENABLED=false en apps/backend/.env.
   observabilidad:
     image: grafana/otel-lgtm:0.44.0
-    profiles: [observabilidad]
     restart: unless-stopped
+    deploy:
+      replicas: ${OBSERVABILITY_REPLICAS:-1}
     environment:
       GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /otel-lgtm/gestocolecciones/gestocolecciones.json
       # Los datos se borran solos a los 7 días.

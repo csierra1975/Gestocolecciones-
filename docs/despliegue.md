@@ -58,7 +58,7 @@ Todo se configura con variables de entorno; no hay ficheros de configuración po
 | `TRUST_PROXY`                                                                                     | Sí                                                        | Proxies delante de la API: `1` si solo está el nginx de la web, `2` con un proxy TLS o balanceador más (ADR 067)                                                                                                                                                      |
 | `PORT`, `HOST`                                                                                    | No                                                        | 3000 y 0.0.0.0                                                                                                                                                                                                                                                        |
 | `LOG_LEVEL`                                                                                       | No                                                        | `info`; los logs salen en JSON por la salida estándar                                                                                                                                                                                                                 |
-| `OTEL_SDK_DISABLED`, `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_HEADERS`                  | No                                                        | Métricas, trazas y logs con OpenTelemetry hacia cualquier colector OTLP (ver «Observabilidad»)                                                                                                                                                                        |
+| `TELEMETRY_ENABLED`, `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_HEADERS`                  | No                                                        | Métricas, trazas y logs con OpenTelemetry hacia cualquier colector OTLP (ver «Observabilidad»)                                                                                                                                                                        |
 | `API_UPSTREAM` (imagen web)                                                                       | Sí, en la imagen web                                      | URL interna de la API, por ejemplo `http://api:3000`                                                                                                                                                                                                                  |
 
 Los secretos (`DATABASE_URL`, `REDIS_URL`, `SMTP_URL`, `JWT_PRIVATE_KEY`, `MFA_ENCRYPTION_KEY`, `GOOGLE_CLIENT_SECRET`, `MEDIA_SIGNING_SECRET`, `S3_SECRET_ACCESS_KEY`) se guardan en el gestor de secretos de cada plataforma (AWS Secrets Manager, Azure Key Vault, secretos de Docker o un `.env` con permisos `600` en un servidor propio) y llegan a la API como variables de entorno.
@@ -95,7 +95,7 @@ Las dos imágenes traen su `HEALTHCHECK`. La API cierra de forma ordenada al rec
 
 ## Observabilidad
 
-La API puede enviar **métricas, trazas y logs** con OpenTelemetry (OTLP por HTTP). Viene apagado y nada más depende de ello: si el colector se cae, la API sigue funcionando y solo se pierden esos datos. Qué se mide y cómo añadir métricas propias está en [observabilidad.md](observabilidad.md).
+La API puede enviar **métricas, trazas y logs** con OpenTelemetry (OTLP por HTTP). Está activada por defecto (`TELEMETRY_ENABLED=true`), pero no sale nada hasta que se define `OTEL_EXPORTER_OTLP_ENDPOINT`; con `false` no se mide nada. Nada más depende de ello: si el colector se cae, la API sigue funcionando y solo se pierden esos datos. Qué se mide y cómo añadir métricas propias está en [observabilidad.md](observabilidad.md).
 
 ### Con el Grafana incluido
 
@@ -103,7 +103,6 @@ El compose de `deploy/` trae el perfil `observabilidad`: un solo contenedor ([gr
 
 ```sh
 COMPOSE_PROFILES=observabilidad
-OTEL_SDK_DISABLED=false
 OTEL_EXPORTER_OTLP_ENDPOINT=http://observabilidad:4318
 GRAFANA_ADMIN_PASSWORD=                    # obligatoria: openssl rand -hex 24
 ```

@@ -7,8 +7,7 @@
   "scripts": {
     "build": "nest build -p tsconfig.build.json",
     "start": "node --import ./dist/telemetry/register.js dist/main.js",
-    "start:dev": "nest start --watch",
-    "start:dev:otel": "nest start --watch --exec \"node --import ./dist/telemetry/register.js\"",
+    "start:dev": "nest start --watch --exec \"node --import ./dist/telemetry/register.js\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint:deps": "depcruise src --config .dependency-cruiser.cjs",
     "test": "vitest run --project unit",

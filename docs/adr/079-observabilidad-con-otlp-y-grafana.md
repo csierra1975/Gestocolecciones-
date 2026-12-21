@@ -9,9 +9,9 @@ El [ADR 013](013-opentelemetry-trazas.md) dejó las trazas listas para exportars
 
 ## Decisión
 
-1. **La API envía las tres señales por OTLP** al mismo `OTEL_EXPORTER_OTLP_ENDPOINT`. Sin endpoint no se exporta nada. Cada señal se apaga con `OTEL_<SEÑAL>_EXPORTER=none`.
+1. **La API envía las tres señales por OTLP** al mismo `OTEL_EXPORTER_OTLP_ENDPOINT`. `TELEMETRY_ENABLED` (por defecto `true`) lo apaga del todo. Sin endpoint no se exporta nada. Cada señal se apaga con `OTEL_<SEÑAL>_EXPORTER=none`.
 2. **Los logs salen de la misma línea que escribe Pino**, ya censurada, y siguen yendo a la salida estándar.
-3. **El destino incluido es `grafana/otel-lgtm`**: Grafana, Prometheus, Tempo, Loki y un OpenTelemetry Collector en un contenedor, con versión fija. Va en el perfil `observabilidad` de los dos compose, así que el arranque normal no cambia.
+3. **El destino incluido es `grafana/otel-lgtm`**: Grafana, Prometheus, Tempo, Loki y un OpenTelemetry Collector en un contenedor, con versión fija. En local arranca con `infra:up` (`OBSERVABILITY_REPLICAS=0` para no hacerlo). En el servidor va en el perfil `observabilidad`, porque exige contraseña y gasta memoria.
 4. **En el servidor**, Grafana escucha solo en `127.0.0.1`, exige `GRAFANA_ADMIN_PASSWORD` (sin ella el contenedor no arranca), no admite acceso anónimo y tiene tope de memoria. Los datos caducan a los 15 días.
 5. **Instrumentaciones nuevas**: `fetch` (undici) y el proceso de Node.
    - De las llamadas salientes se guarda la URL sin la consulta, porque la clave de RAWG va en ella.

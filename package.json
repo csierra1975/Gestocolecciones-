@@ -14,7 +14,6 @@
   "scripts": {
     "build": "npm run build:contracts && npm run build -w @gestocolecciones/backend && npm run build -w @gestocolecciones/frontend",
     "dev:backend": "npm run start:dev -w @gestocolecciones/backend",
-    "dev:backend:otel": "npm run start:dev:otel -w @gestocolecciones/backend",
     "dev:frontend": "npm run start -w @gestocolecciones/frontend",
     "lint": "npm run build:contracts && eslint . && npm run lint:deps -w @gestocolecciones/backend",
     "format": "prettier --write .",
@@ -25,7 +24,6 @@
     "test:e2e": "npm run build:contracts && npm run test:e2e --workspaces --if-present",
     "test:int": "npm run build:contracts && npm run test:int --workspaces --if-present",
     "infra:up": "docker compose up -d",
-    "infra:observabilidad": "docker compose --profile observabilidad up -d",
     "infra:down": "docker compose down",
     "build:contracts": "npm run build -w @gestocolecciones/contracts",
     "api:generate": "npm run build:contracts && npm run openapi:generate -w @gestocolecciones/backend && npm run api:generate -w @gestocolecciones/frontend",

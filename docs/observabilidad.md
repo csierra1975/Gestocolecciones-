@@ -4,10 +4,11 @@ Cómo ver qué pasa en la API y cómo añadir métricas y trazas propias. La pue
 
 ## Verlo en local
 
-1. `npm run infra:observabilidad` levanta la infraestructura de siempre más Grafana.
-2. En `apps/backend/.env`, descomenta `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318`.
-3. `npm run dev:backend:otel` en vez de `npm run dev:backend`.
-4. Abre <http://localhost:3001>: sale el panel «Gestocolecciones», sin contraseña.
+Viene activado. `npm run infra:up` levanta Grafana junto al resto y `npm run dev:backend` envía los datos. Abre <http://localhost:3001>: sale el panel «Gestocolecciones», sin contraseña.
+
+Si ya tenías un `apps/backend/.env`, añádele `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318`.
+
+Para apagarlo, pon `TELEMETRY_ENABLED=false` en `apps/backend/.env`. Para no arrancar tampoco el contenedor (hasta 1 GB de RAM y unos 4 GB de imagen), `OBSERVABILITY_REPLICAS=0` en el `.env` de la raíz.
 
 Las métricas se envían cada minuto. Para verlas antes, `OTEL_METRIC_EXPORT_INTERVAL=15000`.
 
