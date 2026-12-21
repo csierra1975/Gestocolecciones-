@@ -9,10 +9,10 @@ map $http_x_forwarded_proto $forwarded_proto {
   ''      $scheme;
 }
 
-# Imágenes: las propias, las portadas de IGDB y RAWG y, si las fotos están en S3, su origen
+# Imágenes: las propias, las portadas de IGDB, RAWG y TMDB y, si las fotos están en S3, su origen
 # (CSP_IMG_SRC_EXTRA). Antes era cualquier https:, que deja meter píxeles de seguimiento.
 map $scheme $content_security_policy {
-  default "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://images.igdb.com https://media.rawg.io ${CSP_IMG_SRC_EXTRA}; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+  default "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://images.igdb.com https://media.rawg.io https://image.tmdb.org ${CSP_IMG_SRC_EXTRA}; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 }
 
 # HSTS solo cuando la petición llegó por HTTPS al proxy de delante: por HTTP el navegador la
