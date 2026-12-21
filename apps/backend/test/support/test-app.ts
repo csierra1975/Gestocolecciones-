@@ -107,6 +107,8 @@ import { FakeFeedFetcher } from '../../src/modules/news/testing/fake-feed-fetche
 import { InMemoryNewsRepository } from '../../src/modules/news/testing/in-memory-news-repository.js';
 import { InMemoryAdRepository } from '../../src/modules/board/testing/in-memory-ad-repository.js';
 import { TRADE_REPOSITORY } from '../../src/modules/trading/index.js';
+import { AGREEMENT_REPOSITORY } from '../../src/modules/agreements/index.js';
+import { InMemoryAgreementRepository } from '../../src/modules/agreements/testing/in-memory-agreement-repository.js';
 import { InMemoryTradeRepository } from '../../src/modules/trading/testing/in-memory-trade-repository.js';
 import { InMemoryMessagingRepository } from '../../src/modules/messaging/testing/in-memory-messaging-repository.js';
 import { InMemoryCommentRepository } from '../../src/modules/social/testing/in-memory-comment-repository.js';
@@ -374,6 +376,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(new InMemoryAdRepository())
     .overrideProvider(TRADE_REPOSITORY)
     .useValue(new InMemoryTradeRepository())
+    .overrideProvider(AGREEMENT_REPOSITORY)
+    .useValue(new InMemoryAgreementRepository())
     .overrideProvider(OUTBOX_REPOSITORY)
     .useValue(notifications)
     .overrideProvider(NOTIFICATION_REPOSITORY)

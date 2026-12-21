@@ -18,6 +18,7 @@ export { PhotosService } from './services/photos.service';
 export { HealthService } from './services/health.service';
 export { MeService } from './services/me.service';
 export { AchievementsService } from './services/achievements.service';
+export { AgreementsService } from './services/agreements.service';
 export { ModerationService } from './services/moderation.service';
 export { MessagingService } from './services/messaging.service';
 export { ActivityService } from './services/activity.service';

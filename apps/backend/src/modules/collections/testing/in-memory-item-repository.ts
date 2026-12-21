@@ -38,15 +38,59 @@ export class InMemoryItemRepository implements ItemRepository, ItemReader {
     if (!stored || stored.version !== item.version - 1 || stored.ownerId !== item.ownerId) {
       return Promise.resolve(false);
     }
-    this.rows.set(item.id, Item.restore(item.toProps()));
+    // Como en PostgreSQL, editar no cambia la reserva.
+    const lockedBy = stored.toProps().lockedBy;
+    this.rows.set(item.id, Item.restore({ ...item.toProps(), lockedBy }));
     return Promise.resolve(true);
   }
 
   async deleteOwned(collectionId: string, itemId: string, ownerId: string): Promise<boolean> {
     const found = await this.findOwned(collectionId, itemId, ownerId);
-    if (!found) return false;
+    if (!found || found.locked) return false;
     this.rows.delete(itemId);
     return true;
+  }
+
+  reserve(itemId: string, ownerId: string, agreementId: string, now: Date): Promise<boolean> {
+    const p = this.rows.get(itemId)?.toProps();
+    if (p?.ownerId !== ownerId || p.status !== 'owned' || p.lockedBy !== null) {
+      return Promise.resolve(false);
+    }
+    this.rows.set(
+      itemId,
+      Item.restore({ ...p, lockedBy: agreementId, version: p.version + 1, updatedAt: now }),
+    );
+    return Promise.resolve(true);
+  }
+
+  release(itemId: string, agreementId: string, now: Date): Promise<boolean> {
+    const p = this.rows.get(itemId)?.toProps();
+    if (p?.lockedBy !== agreementId) return Promise.resolve(false);
+    this.rows.set(
+      itemId,
+      Item.restore({ ...p, lockedBy: null, version: p.version + 1, updatedAt: now }),
+    );
+    return Promise.resolve(true);
+  }
+
+  handOver(itemId: string, agreementId: string, now: Date): Promise<boolean> {
+    const p = this.rows.get(itemId)?.toProps();
+    if (p?.lockedBy !== agreementId) return Promise.resolve(false);
+    this.rows.set(
+      itemId,
+      Item.restore({
+        ...p,
+        status: 'sold',
+        lockedBy: null,
+        version: p.version + 1,
+        updatedAt: now,
+      }),
+    );
+    return Promise.resolve(true);
+  }
+
+  hasReserved(collectionId: string): Promise<boolean> {
+    return Promise.resolve(this.all().some((i) => i.collectionId === collectionId && i.locked));
   }
 
   list(spec: ItemSpec, page: ItemPageRequest): Promise<ItemPage> {

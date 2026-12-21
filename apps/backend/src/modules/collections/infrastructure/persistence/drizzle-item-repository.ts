@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, isNotNull, isNull, sql, type SQL } from 'drizzle-orm';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import type { Database } from '../../../../infrastructure/database/database.types.js';
 import { Money } from '../../../../shared-kernel/domain/money.js';
@@ -51,7 +51,8 @@ export class DrizzleItemRepository implements ItemRepository, ItemReader {
     const { id, collectionId, ownerId, ...row } = toRow(item);
     const updated = await this.db
       .update(items)
-      .set({ ...row, createdAt: undefined })
+      // La reserva no se toca al editar: solo la cambian reserve/release/handOver.
+      .set({ ...row, createdAt: undefined, lockedBy: undefined })
       .where(
         and(
           eq(items.id, id),
@@ -163,10 +164,63 @@ export class DrizzleItemRepository implements ItemRepository, ItemReader {
     const deleted = await this.db
       .delete(items)
       .where(
-        and(eq(items.id, itemId), eq(items.collectionId, collectionId), eq(items.ownerId, ownerId)),
+        and(
+          eq(items.id, itemId),
+          eq(items.collectionId, collectionId),
+          eq(items.ownerId, ownerId),
+          isNull(items.lockedBy),
+        ),
       )
       .returning({ id: items.id });
     return deleted.length === 1;
+  }
+
+  async reserve(itemId: string, ownerId: string, agreementId: string, now: Date): Promise<boolean> {
+    const updated = await this.db
+      .update(items)
+      .set({ lockedBy: agreementId, version: sql`${items.version} + 1`, updatedAt: now })
+      .where(
+        and(
+          eq(items.id, itemId),
+          eq(items.ownerId, ownerId),
+          eq(items.status, 'owned'),
+          isNull(items.lockedBy),
+        ),
+      )
+      .returning({ id: items.id });
+    return updated.length === 1;
+  }
+
+  async release(itemId: string, agreementId: string, now: Date): Promise<boolean> {
+    const updated = await this.db
+      .update(items)
+      .set({ lockedBy: null, version: sql`${items.version} + 1`, updatedAt: now })
+      .where(and(eq(items.id, itemId), eq(items.lockedBy, agreementId)))
+      .returning({ id: items.id });
+    return updated.length === 1;
+  }
+
+  async handOver(itemId: string, agreementId: string, now: Date): Promise<boolean> {
+    const updated = await this.db
+      .update(items)
+      .set({
+        status: 'sold',
+        lockedBy: null,
+        version: sql`${items.version} + 1`,
+        updatedAt: now,
+      })
+      .where(and(eq(items.id, itemId), eq(items.lockedBy, agreementId)))
+      .returning({ id: items.id });
+    return updated.length === 1;
+  }
+
+  async hasReserved(collectionId: string): Promise<boolean> {
+    const [row] = await this.db
+      .select({ id: items.id })
+      .from(items)
+      .where(and(eq(items.collectionId, collectionId), isNotNull(items.lockedBy)))
+      .limit(1);
+    return row !== undefined;
   }
 }
 
@@ -247,6 +301,7 @@ function toRow(item: Item): ItemInsert {
     purchaseCurrency: p.purchasePrice?.currency ?? null,
     purchasePlace: p.purchasePlace,
     hidden: p.hidden,
+    lockedBy: p.lockedBy,
     version: p.version,
     createdAt: p.createdAt,
     updatedAt: p.updatedAt,
@@ -274,6 +329,7 @@ function toItem(row: ItemRow): Item {
     platformId: row.platformId,
     catalogEntryId: row.catalogEntryId,
     source: oneOf(ITEM_SOURCES, row.source, 'manual') as ItemSource,
+    lockedBy: row.lockedBy,
     version: row.version,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,

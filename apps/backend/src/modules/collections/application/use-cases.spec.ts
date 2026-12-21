@@ -4,6 +4,8 @@ import { SequentialIdGenerator } from '../../../shared-kernel/testing/sequential
 import { createTypeRegistry, GetCollectionType } from '../../type-system/index.js';
 import { aCollection } from '../testing/collection.builder.js';
 import { InMemoryCollectionRepository } from '../testing/in-memory-collection-repository.js';
+import { InMemoryItemRepository } from '../testing/in-memory-item-repository.js';
+import { anItem } from '../testing/item.builder.js';
 import { CreateCollection } from './create-collection.use-case.js';
 import { DeleteCollection } from './delete-collection.use-case.js';
 import { GetCollection } from './get-collection.use-case.js';
@@ -18,15 +20,17 @@ function fixture() {
   const repo = new InMemoryCollectionRepository();
   const types = new GetCollectionType(createTypeRegistry());
   const events = new RecordingEventPublisher();
+  const items = new InMemoryItemRepository();
   return {
     clock,
     repo,
+    items,
     events,
     create: new CreateCollection(types, repo, new SequentialIdGenerator('col'), clock),
     list: new ListCollections(repo),
     get: new GetCollection(repo),
     update: new UpdateCollection(repo, clock, events),
-    remove: new DeleteCollection(repo),
+    remove: new DeleteCollection(repo, items),
   };
 }
 
@@ -142,5 +146,17 @@ describe('casos de uso de colecciones', () => {
     await f.repo.insert(collection);
     expect((await f.remove.execute({ userId: ADA, collectionId: collection.id })).ok).toBe(true);
     expect(await f.list.execute({ userId: ADA })).toEqual([]);
+  });
+
+  it('no borra una colección con ítems reservados por un acuerdo (ADR 074)', async () => {
+    const f = fixture();
+    const collection = aCollection().ownedBy(ADA).build();
+    await f.repo.insert(collection);
+    const item = anItem().inCollection(collection.id).ownedBy(ADA).build();
+    await f.items.insert(item);
+    await f.items.reserve(item.id, ADA, '00000000-0000-7000-8000-00000000a001', new Date());
+    const result = await f.remove.execute({ userId: ADA, collectionId: collection.id });
+    expect(!result.ok && result.error.code).toBe('collection_has_locked_items');
+    expect(await f.list.execute({ userId: ADA })).toHaveLength(1);
   });
 });

@@ -90,12 +90,20 @@ export const items = pgTable(
     purchaseCurrency: text('purchase_currency'),
     purchasePlace: text('purchase_place'),
     hidden: boolean('hidden').notNull().default(false),
+    /**
+     * Acuerdo abierto que reserva el ítem (ADR 074). Sin clave foránea: `agreements` es otro
+     * módulo; solo lo escriben las operaciones condicionadas de reserva.
+     */
+    lockedBy: uuid('locked_by'),
     version: integer('version').notNull().default(1),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull(),
   },
   (table) => [
     index('items_collection_kind_idx').on(table.collectionId, table.kind),
+    index('items_locked_by_idx')
+      .on(table.lockedBy)
+      .where(sql`${table.lockedBy} is not null`),
     index('items_owner_idx').on(table.ownerId),
     index('items_attributes_gin_idx').using('gin', sql`${table.attributes} jsonb_path_ops`),
     index('items_custom_values_gin_idx').using('gin', sql`${table.customValues} jsonb_path_ops`),

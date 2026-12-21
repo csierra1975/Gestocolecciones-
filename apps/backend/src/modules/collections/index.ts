@@ -21,6 +21,12 @@ export {
   RestoreTradedItem,
   type TradableItem,
 } from './application/trade-items.use-cases.js';
+// Casos de uso que agreements usa para reservar, liberar y entregar los ítems de un acuerdo.
+export {
+  HandOverReservedItems,
+  ReleaseReservedItems,
+  ReserveItems,
+} from './application/agreement-items.use-cases.js';
 // Caso de uso que achievements usa para los logros de catalogar.
 export { CountCataloguedItems } from './application/count-catalogued-items.use-case.js';
 export { ListPurchaseSamples } from './application/list-purchase-samples.use-case.js';

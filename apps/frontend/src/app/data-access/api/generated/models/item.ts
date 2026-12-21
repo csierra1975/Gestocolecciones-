@@ -34,6 +34,7 @@ export interface Item {
   hidden: boolean;
   id: string;
   kind: string;
+  lockedByAgreementId: string | null;
   platformId: string | null;
   purchasePlace: string | null;
   purchasePrice: {

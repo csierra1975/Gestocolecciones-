@@ -13,6 +13,7 @@ import { NEWS_OPERATIONS } from '../modules/news/index.js';
 import { APPRAISAL_OPERATIONS } from '../modules/appraisal/index.js';
 import { SETS_OPERATIONS } from '../modules/sets/index.js';
 import { LOANS_OPERATIONS } from '../modules/loans/index.js';
+import { AGREEMENTS_OPERATIONS } from '../modules/agreements/index.js';
 import { ACHIEVEMENTS_OPERATIONS } from '../modules/achievements/index.js';
 import { CHALLENGES_OPERATIONS } from '../modules/challenges/index.js';
 import { VALUATION_OPERATIONS } from '../modules/valuation/index.js';
@@ -51,6 +52,7 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
   ...NEWS_OPERATIONS,
   ...WISHLIST_OPERATIONS,
   ...LOANS_OPERATIONS,
+  ...AGREEMENTS_OPERATIONS,
   ...SETS_OPERATIONS,
   ...ACHIEVEMENTS_OPERATIONS,
   ...CHALLENGES_OPERATIONS,
