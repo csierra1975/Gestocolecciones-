@@ -15,8 +15,9 @@ export interface ListItems$Params {
   platform?: string;
   status?: 'owned' | 'wishlist' | 'sold' | 'lent' | 'ordered';
   q?: string;
-  sort?: 'createdAt' | 'updatedAt' | 'title';
+  sort?: 'createdAt' | 'updatedAt' | 'title' | 'platform' | 'releaseYear' | 'status' | 'value';
   order?: 'asc' | 'desc';
+  group?: 'platform' | 'releaseYear' | 'status' | 'value';
   limit?: number;
   cursor?: string;
 }
@@ -36,6 +37,7 @@ export function listItems(
     rb.query('q', params.q, {});
     rb.query('sort', params.sort, {});
     rb.query('order', params.order, {});
+    rb.query('group', params.group, {});
     rb.query('limit', params.limit, {});
     rb.query('cursor', params.cursor, {});
   }

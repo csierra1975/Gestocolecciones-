@@ -3,7 +3,8 @@ import { aCollection } from '../testing/collection.builder.js';
 import { InMemoryCollectionRepository } from '../testing/in-memory-collection-repository.js';
 import { InMemoryItemRepository } from '../testing/in-memory-item-repository.js';
 import { anItem, PS2_ID } from '../testing/item.builder.js';
-import { ListItems, type ItemFilters } from './list-items.use-case.js';
+import type { ItemFilters } from './item-filters.js';
+import { ListItems } from './list-items.use-case.js';
 
 const ADA = '00000000-0000-7000-8000-000000000001';
 const BOB = '00000000-0000-7000-8000-000000000002';

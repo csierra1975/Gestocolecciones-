@@ -3,6 +3,7 @@ import type {
   TitleSearch,
 } from '../application/ports/catalog-entry-repository.js';
 import { titleSimilarity, type CatalogEntry } from '../domain/catalog-entry.js';
+import { workSummary, type WorkSummary } from '../domain/work-summary.js';
 
 /** Fichas en memoria para tests de casos de uso y e2e. */
 export class InMemoryCatalogEntryRepository implements CatalogEntryRepository {
@@ -10,6 +11,21 @@ export class InMemoryCatalogEntryRepository implements CatalogEntryRepository {
 
   findById(id: string): Promise<CatalogEntry | null> {
     return Promise.resolve(this.entries.get(id) ?? null);
+  }
+
+  findSummaries(ids: readonly string[]): Promise<WorkSummary[]> {
+    return Promise.resolve(
+      [...this.entries.values()]
+        .filter((entry) => ids.includes(entry.id))
+        .map((entry) =>
+          workSummary({
+            id: entry.id,
+            coverUrl: entry.data['coverUrl'],
+            releaseDate: entry.data['releaseDate'],
+            provider: entry.externalRefs[0]?.provider ?? null,
+          }),
+        ),
+    );
   }
 
   findByExternalRef(provider: string, externalId: string): Promise<CatalogEntry | null> {

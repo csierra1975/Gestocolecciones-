@@ -1,4 +1,5 @@
 import type {
+  ItemOutline,
   ItemPage,
   ItemPageRequest,
   ItemReader,
@@ -111,6 +112,34 @@ export class InMemoryItemRepository implements ItemRepository, ItemReader {
         ? { value: sortValueOf(last, field), id: last.id }
         : null;
     return Promise.resolve({ items, next });
+  }
+
+  outline(spec: ItemSpec): Promise<readonly ItemOutline[]> {
+    return Promise.resolve(
+      this.all()
+        .filter((item) => isSatisfiedBy(spec, item))
+        .map((item) => {
+          const p = item.toProps();
+          return {
+            id: p.id,
+            title: p.title,
+            status: p.status,
+            platformId: p.platformId,
+            catalogEntryId: p.catalogEntryId,
+            purchasePrice: p.purchasePrice
+              ? { amountMinor: p.purchasePrice.amountMinor, currency: p.purchasePrice.currency }
+              : null,
+            createdAt: p.createdAt,
+            updatedAt: p.updatedAt,
+          };
+        }),
+    );
+  }
+
+  findMany(spec: ItemSpec, ids: readonly string[]): Promise<readonly Item[]> {
+    return Promise.resolve(
+      this.all().filter((item) => ids.includes(item.id) && isSatisfiedBy(spec, item)),
+    );
   }
 
   findVisible(collectionId: string, itemId: string): Promise<Item | null> {

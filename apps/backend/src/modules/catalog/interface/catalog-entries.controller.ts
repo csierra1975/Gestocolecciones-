@@ -4,6 +4,7 @@ import { unwrapOrThrow } from '../../../shared-kernel/interface/http/domain-exce
 import { UuidParamPipe } from '../../../shared-kernel/interface/http/uuid-param.pipe.js';
 import { GetCatalogEntry } from '../application/get-catalog-entry.use-case.js';
 import type { CatalogEntry } from '../domain/catalog-entry.js';
+import { httpsUrl, isoDate } from '../domain/work-summary.js';
 
 export const entryIdPipe = new UuidParamPipe('catalog_entry_not_found');
 
@@ -42,16 +43,6 @@ export function toCatalogEntryDto(entry: CatalogEntry): CatalogEntryDto {
     sources: entry.externalRefs.map((ref) => ({ provider: ref.provider, url: httpsUrl(ref.url) })),
     fetchedAt: entry.fetchedAt?.toISOString() ?? null,
   };
-}
-
-function httpsUrl(value: unknown): string | null {
-  return typeof value === 'string' && value.startsWith('https://') && URL.canParse(value)
-    ? value
-    : null;
-}
-
-function isoDate(value: unknown): string | null {
-  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
 }
 
 function positiveInt(value: unknown): number | null {
