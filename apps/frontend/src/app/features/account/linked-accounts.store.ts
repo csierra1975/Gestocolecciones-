@@ -31,7 +31,7 @@ const initialState: LinkedAccountsState = {
 const codeOf = (error: unknown): string =>
   error instanceof ApiError ? error.code : 'unexpected_error';
 
-/** Cuentas de login social de la pantalla de seguridad (ADR 075). */
+/** Cuentas de login social de la pantalla de seguridad (ADR 076). */
 export const LinkedAccountsStore = signalStore(
   withState(initialState),
   withMethods((store, api = inject(OAuthService)) => ({

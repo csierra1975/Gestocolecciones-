@@ -26,6 +26,7 @@ import { AgreementsModule } from './modules/agreements/index.js';
 import { AchievementsModule } from './modules/achievements/index.js';
 import { ChallengesModule } from './modules/challenges/index.js';
 import { ValuationModule } from './modules/valuation/index.js';
+import { ExchangeRatesModule } from './modules/exchange-rates/index.js';
 import { WishlistModule } from './modules/wishlist/index.js';
 import { TradingModule } from './modules/trading/index.js';
 import { ModerationModule } from './modules/moderation/index.js';
@@ -51,6 +52,7 @@ export class AppModule {
         HealthModule,
         IdentityModule,
         TypeSystemModule,
+        ExchangeRatesModule,
         CollectionsModule,
         CatalogModule,
         MetadataModule,

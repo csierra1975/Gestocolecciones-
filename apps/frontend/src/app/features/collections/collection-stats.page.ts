@@ -12,13 +12,15 @@ import { ButtonModule } from 'primeng/button';
 import { SkeletonModule } from 'primeng/skeleton';
 import { injectActiveLang } from '../../core/i18n/active-lang';
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
-import { statsView } from './collection-stats-model';
+import { statsView, type StatsView } from './collection-stats-model';
 import { CollectionStatsStore } from './collection-stats.store';
 import { errorKey, isNotFound } from './feedback';
 
 /**
  * Estadísticas de una colección (`/collections/:collectionId/stats`): cifras destacadas,
- * desgloses en barras de un solo color y las altas de los últimos 12 meses. Cada gráfico tiene
+ * importes por moneda con su total en la moneda de la colección (convertido con los tipos de
+ * referencia del BCE, que se enseñan), desgloses en barras de un solo color y las altas de los
+ * últimos 12 meses. Cada gráfico tiene
  * sus valores escritos al lado (o en una tabla), así que nada depende solo del color.
  */
 import { ValueHistoryPanelComponent } from './ui/value-history-panel.component';
@@ -89,10 +91,38 @@ import { ValueHistoryPanelComponent } from './ui/value-history-panel.component';
                     @for (amount of tile.amounts; track amount) {
                       <span class="tile__value tile__value--money">{{ amount }}</span>
                     }
+                    @if (tile.total) {
+                      <span class="tile__total"
+                        >{{ 'stats.conversion.total' | transloco }}
+                        <strong>{{ tile.total }}</strong></span
+                      >
+                    }
                   </li>
                 }
               </ul>
-              @if (view.money.length > 1) {
+              @if (view.conversion; as conversion) {
+                <div class="hint conversion">
+                  <p>{{ conversion.noteKey | transloco: { date: conversion.date } }}</p>
+                  @if (conversion.rates.length > 0) {
+                    <ul
+                      class="conversion__rates"
+                      [attr.aria-label]="'stats.conversion.rates' | transloco"
+                    >
+                      @for (rate of conversion.rates; track rate) {
+                        <li>{{ rate }}</li>
+                      }
+                    </ul>
+                  }
+                  @if (conversion.missing.length > 0) {
+                    <p>
+                      {{
+                        'stats.conversion.missing'
+                          | transloco: { currencies: conversion.missing.join(', ') }
+                      }}
+                    </p>
+                  }
+                </div>
+              } @else if (hasMixedCurrencies(view)) {
                 <p class="hint">{{ 'stats.currencyNote' | transloco }}</p>
               }
 
@@ -199,6 +229,23 @@ import { ValueHistoryPanelComponent } from './ui/value-history-panel.component';
       margin: -0.75rem 0 0;
       color: var(--p-text-muted-color);
     }
+    .conversion {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .conversion p {
+      margin: 0;
+    }
+    .conversion__rates {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-variant-numeric: tabular-nums;
+    }
     .skeleton {
       display: flex;
       flex-direction: column;
@@ -247,6 +294,14 @@ import { ValueHistoryPanelComponent } from './ui/value-history-panel.component';
     }
     .tile__value--money {
       font-size: 1.375rem;
+    }
+    .tile__total {
+      margin-top: 0.25rem;
+      color: var(--p-text-muted-color);
+      font-variant-numeric: tabular-nums;
+    }
+    .tile__total strong {
+      color: var(--p-text-color);
     }
     .breakdowns {
       display: grid;
@@ -403,6 +458,10 @@ export class CollectionStatsPage implements OnInit {
 
   protected load(): void {
     void this.store.load(this.collectionId());
+  }
+
+  protected hasMixedCurrencies(view: StatsView): boolean {
+    return view.money.some((tile) => tile.amounts.length > 1);
   }
 
   protected number(value: number): string {

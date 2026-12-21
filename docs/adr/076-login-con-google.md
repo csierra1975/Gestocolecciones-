@@ -1,4 +1,4 @@
-# 075. Login con Google por OpenID Connect
+# 076. Login con Google por OpenID Connect
 
 - Estado: Aceptada
 - Fecha: 2026-12-21
@@ -18,7 +18,7 @@ La última parte de #66 es el login social. La persona responsable eligió **sol
    - Si no, y Google da un **email verificado** que no tiene cuenta, se crea una cuenta nueva con el email ya verificado y el idioma de la web. No tiene contraseña conocida (se guarda el hash de un valor aleatorio): quien la quiera la pone con «¿Has olvidado la contraseña?».
    - Si ese email **ya tiene cuenta, no se vincula solo** (`oauth_account_exists`). Hay que entrar como siempre y vincular Google desde Seguridad. Vincular por email abriría la puerta a que una cuenta creada por un atacante con el email de otra persona acabe unida a su Google.
 6. **Vincular y desvincular desde Seguridad** (`GET /me/oauth`, `POST /me/oauth/{provider}/link`, `DELETE /me/oauth/{provider}`, todo `own-scope`). Vincular sigue el mismo flujo con la cuenta de la sesión guardada en el `state`, y se avisa por email. Un mismo `sub` no puede estar en dos cuentas y cada cuenta tiene como mucho uno por proveedor.
-7. **Datos** (`user_oauth_identities`, migración 0042): proveedor, `sub`, cuenta, el email que dio Google (solo informativo) y la fecha. Ningún token de Google se guarda: solo se usa el ID token para saber quién es.
+7. **Datos** (`user_oauth_identities`, migración 0043): proveedor, `sub`, cuenta, el email que dio Google (solo informativo) y la fecha. Ningún token de Google se guarda: solo se usa el ID token para saber quién es.
 8. **Configuración opcional**: `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` (van juntas). Sin ellas no se registra el proveedor, `GET /auth/oauth/providers` devuelve la lista vacía y la web no enseña el botón ni el panel. En la consola de Google se da de alta como URI de redirección `<APP_URL>/api/v1/auth/oauth/google/callback`.
 
 ## Alternativas

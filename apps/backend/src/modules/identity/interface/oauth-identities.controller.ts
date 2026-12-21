@@ -24,7 +24,7 @@ import { COOKIE_SETTINGS } from './auth.controller.js';
 import { setOAuthBindingCookie } from './oauth-cookies.js';
 import type { CookieSettings } from './session-cookies.js';
 
-/** Proveedores de login social de la cuenta autenticada (ADR 075). */
+/** Proveedores de login social de la cuenta autenticada (ADR 076). */
 @Controller('me/oauth')
 export class OAuthIdentitiesController {
   constructor(

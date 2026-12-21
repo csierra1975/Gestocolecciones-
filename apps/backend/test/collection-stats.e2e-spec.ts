@@ -78,6 +78,34 @@ describe('Estadísticas de la colección (e2e)', () => {
     ]);
     expect(stats.addedByMonth).toHaveLength(12);
     expect(stats.addedByMonth.at(-1)?.count).toBe(2);
+    // Sin tipos de cambio descargados todavía, no hay conversión.
+    expect(stats.converted).toBeNull();
+
+    t.exchangeRateSource.publish({
+      date: '2026-12-16',
+      rates: [
+        { currency: 'USD', rate: '1.0523' },
+        { currency: 'JPY', rate: '162.45' },
+      ],
+    });
+    await t.refreshExchangeRates();
+    const converted = await t.app.inject({
+      method: 'GET',
+      url: `${collectionUrl}/stats`,
+      headers: ada,
+    });
+
+    expect(collectionStatsSchema.parse(converted.json()).converted).toEqual({
+      currency: 'EUR',
+      ratesDate: '2026-12-16',
+      source: 'ecb',
+      rates: [{ currency: 'USD', rate: '0.95029934' }],
+      // 20,00 € + 15,00 $ / 1,0523 = 20,00 € + 14,25 €
+      spent: { amountMinor: 3425, items: 2, missingCurrencies: [] },
+      customMoney: [
+        { key: valueKey, total: { amountMinor: 9000, items: 1, missingCurrencies: [] } },
+      ],
+    });
   });
 
   it('una colección ajena responde 404', async () => {

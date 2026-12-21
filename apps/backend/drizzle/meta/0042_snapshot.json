@@ -1,5 +1,5 @@
 {
-  "id": "3a578083-9f27-424d-a784-440fadd663db",
+  "id": "60cec37c-0676-457c-964d-04e4cbbaad25",
   "prevId": "cb4785eb-a698-4d4e-bcde-016baf55cdc3",
   "version": "7",
   "dialect": "postgresql",
@@ -97,7 +97,7 @@
       "checkConstraints": {
         "account_tokens_purpose_check": {
           "name": "account_tokens_purpose_check",
-          "value": "\"account_tokens\".\"purpose\" in ('email_verification', 'password_reset', 'mfa_challenge', 'oauth_login')"
+          "value": "\"account_tokens\".\"purpose\" in ('email_verification', 'password_reset', 'mfa_challenge')"
         }
       },
       "isRLSEnabled": false
@@ -220,75 +220,6 @@
       },
       "policies": {},
       "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.user_oauth_identities": {
-      "name": "user_oauth_identities",
-      "schema": "",
-      "columns": {
-        "provider": {
-          "name": "provider",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "subject": {
-          "name": "subject",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "email": {
-          "name": "email",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "user_oauth_identities_user_id_users_id_fk": {
-          "name": "user_oauth_identities_user_id_users_id_fk",
-          "tableFrom": "user_oauth_identities",
-          "tableTo": "users",
-          "columnsFrom": ["user_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "user_oauth_identities_provider_subject_pk": {
-          "name": "user_oauth_identities_provider_subject_pk",
-          "columns": ["provider", "subject"]
-        }
-      },
-      "uniqueConstraints": {
-        "user_oauth_identities_user_provider_unique": {
-          "name": "user_oauth_identities_user_provider_unique",
-          "nullsNotDistinct": false,
-          "columns": ["user_id", "provider"]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {
-        "user_oauth_identities_provider_check": {
-          "name": "user_oauth_identities_provider_check",
-          "value": "\"user_oauth_identities\".\"provider\" in ('google')"
-        }
-      },
       "isRLSEnabled": false
     },
     "public.user_passkeys": {
@@ -4856,6 +4787,53 @@
         "agreements_paid_by_check": {
           "name": "agreements_paid_by_check",
           "value": "coalesce(\"agreements\".\"price_paid_by\", 'proposer') in ('proposer', 'counterparty') and coalesce(\"agreements\".\"shipping_paid_by\", 'proposer') in ('proposer', 'counterparty')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.exchange_rates": {
+      "name": "exchange_rates",
+      "schema": "",
+      "columns": {
+        "source": {
+          "name": "source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rate_date": {
+          "name": "rate_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "currency": {
+          "name": "currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "units_per_eur": {
+          "name": "units_per_eur",
+          "type": "numeric(20, 10)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "exchange_rates_source_rate_date_currency_pk": {
+          "name": "exchange_rates_source_rate_date_currency_pk",
+          "columns": ["source", "rate_date", "currency"]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "exchange_rates_positive_check": {
+          "name": "exchange_rates_positive_check",
+          "value": "\"exchange_rates\".\"units_per_eur\" > 0"
         }
       },
       "isRLSEnabled": false

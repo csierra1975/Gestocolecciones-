@@ -299,8 +299,15 @@
     {
       "idx": 42,
       "version": "7",
-      "when": 1797881846866,
-      "tag": "0042_social_login",
+      "when": 1797881542685,
+      "tag": "0042_exchange_rates",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797885983773,
+      "tag": "0043_social_login",
       "breakpoints": true
     }
   ]

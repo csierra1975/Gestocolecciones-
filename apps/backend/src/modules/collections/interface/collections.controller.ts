@@ -127,6 +127,18 @@ export class CollectionsController {
       spent: [...stats.spent],
       customMoney: stats.customMoney.map(({ key, totals }) => ({ key, totals: [...totals] })),
       addedByMonth: [...stats.addedByMonth],
+      converted: stats.converted && {
+        ...stats.converted,
+        rates: [...stats.converted.rates],
+        spent: {
+          ...stats.converted.spent,
+          missingCurrencies: [...stats.converted.spent.missingCurrencies],
+        },
+        customMoney: stats.converted.customMoney.map(({ key, total }) => ({
+          key,
+          total: { ...total, missingCurrencies: [...total.missingCurrencies] },
+        })),
+      },
     };
   }
 

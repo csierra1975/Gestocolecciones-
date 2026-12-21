@@ -34,6 +34,7 @@ const STATS: CollectionStats = {
   spent: [{ currency: 'EUR', amountMinor: 4200, items: 2 }],
   customMoney: [],
   addedByMonth: months([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2]),
+  converted: null,
 };
 
 async function setup() {
@@ -78,6 +79,43 @@ describe('CollectionStatsPage', () => {
         'Liga tus ítems a fichas del catálogo para estimar el valor de la colección.',
       ),
     ).toBeTruthy();
+    http.verify();
+  });
+
+  it('suma lo gastado en varias monedas en la de la colección y enseña el tipo usado', async () => {
+    const http = await setup();
+    http.expectOne(STATS_URL).flush({
+      ...STATS,
+      spent: [
+        { currency: 'EUR', amountMinor: 4200, items: 2 },
+        { currency: 'USD', amountMinor: 1500, items: 1 },
+      ],
+      converted: {
+        currency: 'EUR',
+        ratesDate: '2026-12-16',
+        source: 'ecb',
+        rates: [{ currency: 'USD', rate: '0.95029934' }],
+        spent: { amountMinor: 5625, items: 3, missingCurrencies: [] },
+        customMoney: [],
+      },
+    } satisfies CollectionStats);
+    await flushCollectionContext(http);
+
+    const summary = await screen.findByRole('list', { name: 'Resumen' });
+    expect(within(summary).getByText('En total:').textContent).toMatch(/56,25\s€/u);
+    expect(
+      screen.getByText(
+        'Totales pasados a la moneda de la colección con los tipos de referencia del BCE del 16 de diciembre de 2026.',
+      ),
+    ).toBeTruthy();
+    const rates = screen.getByRole('list', { name: 'Tipos de cambio usados' });
+    expect(within(rates).getByRole('listitem').textContent).toMatch(/^1\sUS\$ = 0,950299\s€$/u);
+    http.expectOne(`${API}/collections/${COLLECTION_ID}/value-history`).flush({
+      currency: 'EUR',
+      heldItems: 3,
+      cataloguedItems: 0,
+      points: [],
+    });
     http.verify();
   });
 

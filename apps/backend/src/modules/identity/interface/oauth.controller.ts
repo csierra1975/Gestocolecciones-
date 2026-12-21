@@ -47,7 +47,7 @@ const single = (value: unknown): string | undefined =>
   typeof value === 'string' && value.length > 0 && value.length <= 2048 ? value : undefined;
 
 /**
- * Login social (ADR 075). La ida y el canje del ticket son JSON; la vuelta del proveedor es
+ * Login social (ADR 076). La ida y el canje del ticket son JSON; la vuelta del proveedor es
  * una navegación del navegador, así que responde con una redirección a la web y el resultado
  * en el fragmento.
  */

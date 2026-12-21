@@ -12215,6 +12215,104 @@
               "required": ["month", "count"],
               "additionalProperties": false
             }
+          },
+          "converted": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "currency": {
+                    "type": "string"
+                  },
+                  "ratesDate": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "type": "string"
+                  },
+                  "rates": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "currency": {
+                          "type": "string"
+                        },
+                        "rate": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["currency", "rate"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "spent": {
+                    "type": "object",
+                    "properties": {
+                      "amountMinor": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "items": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "missingCurrencies": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": ["amountMinor", "items", "missingCurrencies"],
+                    "additionalProperties": false
+                  },
+                  "customMoney": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string"
+                        },
+                        "total": {
+                          "type": "object",
+                          "properties": {
+                            "amountMinor": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "items": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "missingCurrencies": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": ["amountMinor", "items", "missingCurrencies"],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": ["key", "total"],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": ["currency", "ratesDate", "source", "rates", "spent", "customMoney"],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -12226,7 +12324,8 @@
           "byGrade",
           "spent",
           "customMoney",
-          "addedByMonth"
+          "addedByMonth",
+          "converted"
         ],
         "additionalProperties": false
       },

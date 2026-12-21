@@ -13,7 +13,7 @@ const LINKED_ACCOUNT_ERRORS = new Set([
   'network_error',
 ]);
 
-/** Cuentas de Google (y futuros proveedores) para entrar sin contraseña (ADR 075). */
+/** Cuentas de Google (y futuros proveedores) para entrar sin contraseña (ADR 076). */
 @Component({
   selector: 'app-linked-accounts-panel',
   imports: [TranslocoPipe, ButtonModule, MessageModule, SkeletonModule],

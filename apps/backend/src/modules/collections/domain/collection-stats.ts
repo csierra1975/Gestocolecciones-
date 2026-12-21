@@ -5,7 +5,7 @@ export interface CountBy {
   readonly count: number;
 }
 
-/** Suma de importes en una moneda. Nunca se mezclan monedas (no hay conversión). */
+/** Suma de importes en una moneda (la conversión a una sola va aparte: `ConvertedTotal`). */
 export interface MoneyTotal {
   readonly currency: string;
   readonly amountMinor: number;
@@ -62,3 +62,32 @@ export function sortCounts(counts: Iterable<CountBy>): CountBy[] {
 /** Ordena los totales por moneda (código ISO), para que la respuesta sea estable. */
 export const sortTotals = (totals: Iterable<MoneyTotal>): MoneyTotal[] =>
   [...totals].sort((a, b) => a.currency.localeCompare(b.currency));
+
+/** Suma de varias monedas pasadas a una sola (ADR 075). */
+export interface ConvertedTotal {
+  readonly amountMinor: number;
+  /** Ítems que aportan a la suma. */
+  readonly items: number;
+  /** Monedas que no se han podido convertir (sin tipo de referencia): quedan fuera. */
+  readonly missingCurrencies: readonly string[];
+}
+
+/** Suma los totales por moneda ya convertidos (`converted[i]` es `totals[i]`, o null). */
+export function sumConverted(
+  totals: readonly MoneyTotal[],
+  converted: readonly (number | null)[],
+): ConvertedTotal {
+  let amountMinor = 0;
+  let items = 0;
+  const missingCurrencies: string[] = [];
+  totals.forEach((total, index) => {
+    const value = converted[index];
+    if (value === null || value === undefined) {
+      missingCurrencies.push(total.currency);
+      return;
+    }
+    amountMinor += value;
+    items += total.items;
+  });
+  return { amountMinor, items, missingCurrencies };
+}

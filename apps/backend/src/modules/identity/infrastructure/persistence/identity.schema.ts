@@ -145,7 +145,7 @@ export const userPasskeys = pgTable(
 
 export type UserPasskeyRow = typeof userPasskeys.$inferSelect;
 
-/** Cuentas de proveedores de login social vinculadas (ADR 075). */
+/** Cuentas de proveedores de login social vinculadas (ADR 076). */
 export const userOAuthIdentities = pgTable(
   'user_oauth_identities',
   {
