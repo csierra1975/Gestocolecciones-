@@ -10,7 +10,7 @@ describe('GetWorkDefinition', () => {
 
     expect(get.execute({ typeId: 'movies' })?.kind).toBe('movie');
     expect(get.execute({ typeId: 'videogames' })?.kind).toBe('game');
-    expect(get.execute({ typeId: 'books' })).toBeNull();
+    expect(get.execute({ typeId: 'boardgames' })).toBeNull();
   });
 });
 
@@ -31,6 +31,6 @@ describe('ReadWorkFacts', () => {
   });
 
   it('no da nada de un tipo desconocido', () => {
-    expect(read({ directors: ['Ridley Scott'] }, 'books')).toEqual({});
+    expect(read({ directors: ['Ridley Scott'] }, 'boardgames')).toEqual({});
   });
 });

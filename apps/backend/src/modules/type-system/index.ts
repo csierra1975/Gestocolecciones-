@@ -26,6 +26,7 @@ export { TypeRegistry } from './domain/type-registry.js';
 export {
   findKind,
   type CollectionTypeDefinition,
+  type WorkIdentifierScheme,
   type ConditionCatalog,
   type ItemKindDefinition,
   type WorkDefinition,

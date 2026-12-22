@@ -22,6 +22,10 @@ export interface ItemKindDefinition {
   readonly condition: ConditionCatalog;
 }
 
+/** Identificadores de obra que se saben reconocer en lo que se busca. */
+export type WorkIdentifierScheme = 'isbn13';
+export type WorkIdentification = 'barcode' | 'photo' | 'voice';
+
 /**
  * La obra de un tipo de colección (ADR 084): lo que comparten las copias idénticas y lo que
  * hace falta para buscarla y mostrarla sin condiciones por tipo.
@@ -43,6 +47,13 @@ export interface WorkDefinition {
    * identificador exacto (`identifier`). Con `identifier`, buscar por texto va al proveedor.
    */
   readonly catalogMatch: 'title' | 'identifier';
+  /**
+   * Claves de `facts` que identifican la obra por sí solas (`isbn13`). Si lo buscado es uno de
+   * ellos, el catálogo propio responde sin preguntar fuera.
+   */
+  readonly identifiers?: readonly WorkIdentifierScheme[];
+  /** Formas de identificar la obra que ofrece el buscador, además de escribir. */
+  readonly identifyBy?: readonly WorkIdentification[];
   /** Claves de `facts` por las que se puede agrupar la colección. */
   readonly groupings?: readonly string[];
   /** Resultados de una búsqueda si no se pide otra cosa. */

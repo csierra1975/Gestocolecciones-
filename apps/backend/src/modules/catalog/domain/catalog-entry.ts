@@ -5,6 +5,18 @@ export interface ExternalReference {
   readonly url: string | null;
 }
 
+/**
+ * Datos de la ficha que identifican la obra fuera de cualquier proveedor. Dos ediciones pueden
+ * compartir un ISBN, así que no son únicos.
+ */
+export const IDENTIFIER_SCHEMES = ['isbn13'] as const;
+export type IdentifierScheme = (typeof IDENTIFIER_SCHEMES)[number];
+
+export interface CatalogIdentifier {
+  readonly scheme: IdentifierScheme;
+  readonly value: string;
+}
+
 export interface CatalogEntryProps {
   readonly id: string;
   readonly typeId: string;
@@ -49,6 +61,13 @@ export class CatalogEntry {
   }
   get externalRefs(): readonly ExternalReference[] {
     return this.props.externalRefs;
+  }
+  /** Identificadores que traen sus datos (ISBN), para encontrarla sin preguntar fuera. */
+  get identifiers(): readonly CatalogIdentifier[] {
+    return IDENTIFIER_SCHEMES.flatMap((scheme) => {
+      const value = this.props.data[scheme];
+      return typeof value === 'string' && value !== '' ? [{ scheme, value }] : [];
+    });
   }
   get fetchedAt(): Date | null {
     return this.props.fetchedAt;

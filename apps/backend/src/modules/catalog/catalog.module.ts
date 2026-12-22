@@ -20,6 +20,7 @@ import { FindPlatformExternalId } from './application/find-platform-external-id.
 import { FindPlatform } from './application/find-platform.use-case.js';
 import { ListPlatforms } from './application/list-platforms.use-case.js';
 import {
+  FindCatalogEntriesByIdentifier,
   FindCatalogEntryByExternalRef,
   SearchCatalogEntries,
 } from './application/search-catalog-entries.use-case.js';
@@ -92,6 +93,11 @@ import { PlatformsController } from './interface/platforms.controller.js';
       useFactory: (entries: CatalogEntryRepository) => new FindCatalogEntryByExternalRef(entries),
     },
     {
+      provide: FindCatalogEntriesByIdentifier,
+      inject: [CATALOG_ENTRY_REPOSITORY],
+      useFactory: (entries: CatalogEntryRepository) => new FindCatalogEntriesByIdentifier(entries),
+    },
+    {
       provide: FindPlatformExternalId,
       inject: [PLATFORM_CATALOG],
       useFactory: (catalog: PlatformCatalog) => new FindPlatformExternalId(catalog),
@@ -114,6 +120,7 @@ import { PlatformsController } from './interface/platforms.controller.js';
     RefreshCatalogEntry,
     SearchCatalogEntries,
     FindCatalogEntryByExternalRef,
+    FindCatalogEntriesByIdentifier,
   ],
 })
 export class CatalogModule {}

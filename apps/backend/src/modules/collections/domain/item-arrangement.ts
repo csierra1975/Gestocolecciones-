@@ -9,7 +9,14 @@ import {
 } from './item-specification.js';
 
 /** Datos por los que se puede agrupar una colección; también sirven para ordenarla. */
-export const ITEM_GROUPINGS = ['platform', 'releaseYear', 'setName', 'status', 'value'] as const;
+export const ITEM_GROUPINGS = [
+  'platform',
+  'releaseYear',
+  'setName',
+  'authors',
+  'status',
+  'value',
+] as const;
 export type ItemGrouping = (typeof ITEM_GROUPINGS)[number];
 export type ItemArrangeField = ItemSortField | ItemGrouping;
 
@@ -19,8 +26,9 @@ export interface ItemArrangement {
 }
 
 /**
- * Lo justo de un ítem para colocarlo en el listado. El nombre de la plataforma, el año y la
- * expansión de la obra y el precio en la moneda de la colección vienen de otros módulos; null si no se conocen.
+ * Lo justo de un ítem para colocarlo en el listado. El nombre de la plataforma, el año, la
+ * expansión y el autor de la obra y el precio en la moneda de la colección vienen de otros módulos;
+ * null si no se conocen.
  */
 export interface ArrangeableItem {
   readonly id: string;
@@ -32,6 +40,8 @@ export interface ArrangeableItem {
   readonly releaseYear: number | null;
   /** Expansión de la obra (cartas). */
   readonly setName: string | null;
+  /** Primer autor de la obra (libros): un libro va en un solo grupo. */
+  readonly author: string | null;
   readonly valueMinor: number | null;
 }
 
@@ -58,6 +68,7 @@ const GROUP_DIRECTIONS: Readonly<Record<ItemGrouping, SortDirection>> = {
   platform: 'asc',
   releaseYear: 'desc',
   setName: 'asc',
+  authors: 'asc',
   status: 'asc',
   value: 'desc',
 };
@@ -159,14 +170,19 @@ function sortKey(item: ArrangeableItem, field: ItemArrangeField): Key {
     case 'releaseYear':
       return item.releaseYear;
     case 'setName':
-      // Con el nombre exacto detrás, cada grupo es un solo nombre.
-      return item.setName ? `${searchable(item.setName)} ${item.setName}` : null;
+      return nameKey(item.setName);
+    case 'authors':
+      return nameKey(item.author);
     case 'status':
       return ITEM_STATUSES.indexOf(item.status);
     case 'value':
       return item.valueMinor;
   }
 }
+
+/** Con el nombre exacto detrás, cada grupo es un solo nombre. */
+const nameKey = (name: string | null): string | null =>
+  name ? `${searchable(name)} ${name}` : null;
 
 const groupRank = (item: ArrangeableItem, groupBy: ItemGrouping): Key =>
   groupBy === 'value' ? valueBand(item.valueMinor) : sortKey(item, groupBy);
@@ -179,6 +195,8 @@ function groupKey(item: ArrangeableItem, groupBy: ItemGrouping): string {
       return item.releaseYear === null ? NO_GROUP : String(item.releaseYear);
     case 'setName':
       return item.setName ?? NO_GROUP;
+    case 'authors':
+      return item.author ?? NO_GROUP;
     case 'status':
       return item.status;
     case 'value': {

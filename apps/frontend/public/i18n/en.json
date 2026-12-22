@@ -709,6 +709,118 @@
           "G": "Green"
         }
       }
+    },
+    "books": {
+      "label": "Books",
+      "kinds": {
+        "book": "Book"
+      },
+      "fields": {
+        "format": "Format",
+        "edition": "Edition",
+        "printing": "Printing number",
+        "signed": "Signed",
+        "numbered": "Numbered copy",
+        "dustJacket": "With dust jacket",
+        "readStatus": "Have you read it?"
+      },
+      "options": {
+        "format": {
+          "hardcover": "Hardcover",
+          "paperback": "Paperback",
+          "pocket": "Pocket",
+          "digital": "Digital"
+        },
+        "readStatus": {
+          "not_read": "Not read",
+          "reading": "Reading",
+          "read": "Read",
+          "abandoned": "Abandoned"
+        },
+        "language": {
+          "es": "Spanish",
+          "en": "English",
+          "ca": "Catalan",
+          "gl": "Galician",
+          "eu": "Basque",
+          "fr": "French",
+          "de": "German",
+          "it": "Italian",
+          "pt": "Portuguese",
+          "la": "Latin",
+          "ja": "Japanese",
+          "zh": "Chinese",
+          "ru": "Russian",
+          "other": "Other"
+        }
+      },
+      "condition": {
+        "components": {
+          "cover": "Cover",
+          "spine": "Spine",
+          "pages": "Pages",
+          "dust_jacket": "Dust jacket",
+          "slipcase": "Slipcase"
+        },
+        "defects": {
+          "corner_wear": "Worn corners",
+          "spine_creased": "Creased spine",
+          "sun_fade": "Sun fading",
+          "yellowing": "Yellowed pages",
+          "foxing": "Foxing",
+          "loose_pages": "Loose pages",
+          "missing_pages": "Missing pages",
+          "underlining": "Underlining",
+          "handwriting": "Handwriting",
+          "library_marks": "Library stamps",
+          "jacket_damaged": "Damaged dust jacket",
+          "price_sticker": "Price sticker",
+          "water_damage": "Water damage",
+          "smoke_odor": "Smoke odor"
+        }
+      },
+      "about": "About the book",
+      "facts": {
+        "authors": "Authors",
+        "publisher": "Publisher",
+        "releaseYear": "Edition year",
+        "isbn13": "ISBN",
+        "pageCount": "Pages",
+        "language": "Language",
+        "series": "Series"
+      },
+      "search": {
+        "title": "Find the book",
+        "hint": "The ISBN is the quickest way: type it or scan the barcode. Searching by title shows one edition of each book; add the publisher or the year to find yours.",
+        "text": "Title or ISBN",
+        "author": "Author",
+        "publisher": "Publisher",
+        "year": "Edition year",
+        "use": "Use this book",
+        "picked": "Selected book: {{title}}.",
+        "empty": "No books match. Try the title, remove a filter or fill in the form by hand.",
+        "fromCatalog": "These books are already in our catalog.",
+        "searchProvider": "Not yours? Search {{provider}}",
+        "unavailable": "The book search is not responding right now. You can fill in the form by hand.",
+        "notConfigured": "The book search is not available on this server. Fill in the form by hand."
+      },
+      "templates": {
+        "favorite": {
+          "label": "Favorite"
+        },
+        "personalRating": {
+          "label": "My rating"
+        },
+        "estimatedValue": {
+          "label": "Estimated value"
+        },
+        "shelfLocation": {
+          "label": "Where I keep it"
+        },
+        "lentTo": {
+          "label": "Lent to"
+        }
+      }
     }
   },
   "dynamicForm": {
@@ -962,6 +1074,7 @@
       "onlyTitle": "Title only",
       "field": {
         "setName": "Set and number",
+        "authors": "Authors and publisher",
         "platform": "Platform",
         "releaseYear": "Year",
         "edition": "Edition",
@@ -977,6 +1090,7 @@
       "count": "{{count}} in total",
       "by": {
         "setName": "Set",
+        "authors": "Author",
         "platform": "Platform",
         "releaseYear": "Release year",
         "status": "Status",
@@ -984,6 +1098,7 @@
       },
       "none": {
         "setName": "No set",
+        "authors": "No author",
         "platform": "No platform",
         "releaseYear": "No year",
         "value": "No price or no exchange rate"
@@ -1841,7 +1956,7 @@
     "start": "Turn on the camera",
     "stop": "Turn off the camera",
     "videoLabel": "Camera image",
-    "pointing": "Point at the barcode on the box.",
+    "pointing": "Point at the barcode.",
     "unsupported": "This browser cannot read barcodes with the camera. Type the number instead.",
     "manual": "Or type the barcode number",
     "use": "Use code",

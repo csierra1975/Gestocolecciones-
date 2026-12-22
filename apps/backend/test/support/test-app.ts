@@ -140,6 +140,7 @@ import type { PhotoStorage } from '../../src/modules/media/application/ports/pho
 import { InMemoryPhotoRepository } from '../../src/modules/media/testing/in-memory-photo-repository.js';
 import { InMemoryPhotoStorage } from '../../src/modules/media/testing/in-memory-photo-storage.js';
 import { FakeMetadataProvider } from '../../src/modules/metadata/testing/fake-metadata-provider.js';
+import { BOOK_FIXTURES } from '../../src/modules/metadata/testing/book.fixtures.js';
 import { CARD_FIXTURES } from '../../src/modules/metadata/testing/card.fixtures.js';
 import { FakeWorkProvider } from '../../src/modules/metadata/testing/fake-work-provider.js';
 import { FakeSpeechTranscriber } from '../../src/modules/metadata/testing/fake-speech-transcriber.js';
@@ -206,6 +207,8 @@ export interface TestApp {
   readonly movies: FakeWorkProvider;
   /** Proveedor de cartas Magic (Scryfall). */
   readonly cards: FakeWorkProvider;
+  /** Proveedor de libros simulado. */
+  readonly books: FakeWorkProvider;
   /** OCR de la identificación por portada: «lee» las líneas que se le configuren. */
   readonly ocr: FakeTextRecognizer;
   readonly speech: FakeSpeechTranscriber;
@@ -276,6 +279,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   const rawg = new FakeMetadataProvider(undefined, 'rawg');
   const movies = new FakeWorkProvider(undefined, 'tmdb');
   const cards = new FakeWorkProvider(CARD_FIXTURES, 'scryfall');
+  const books = new FakeWorkProvider(BOOK_FIXTURES, 'openlibrary');
   const ocr = new FakeTextRecognizer();
   const speech = new FakeSpeechTranscriber();
   const catalogEntries = new InMemoryCatalogEntryRepository();
@@ -352,6 +356,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
       new WorkProviderRegistry([
         { typeId: 'movies', providers: [movies] },
         { typeId: 'magic_cards', providers: [cards] },
+        { typeId: 'books', providers: [books] },
       ]),
     )
     .overrideProvider(TEXT_RECOGNIZER)
@@ -473,6 +478,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     rawg,
     movies,
     cards,
+    books,
     ocr,
     speech,
     catalogEntries,

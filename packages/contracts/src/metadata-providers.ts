@@ -29,4 +29,5 @@ export const METADATA_PROVIDERS: Readonly<Record<string, MetadataProviderInfo>> 
     siteUrl: 'https://scryfall.com',
     noticeKey: 'metadataProviders.scryfall.notice',
   },
+  openlibrary: { name: 'Open Library', siteUrl: 'https://openlibrary.org' },
 };

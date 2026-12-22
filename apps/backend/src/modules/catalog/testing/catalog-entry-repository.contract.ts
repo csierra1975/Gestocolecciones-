@@ -74,6 +74,7 @@ export function catalogEntryRepositoryContract(
             releaseDate: '2001-09-24',
             setName: 'Team Ico',
             hp: 60,
+            authors: ['Fumito Ueda'],
           },
           externalRefs: [{ provider: 'igdb', externalId: '7', url: null }],
           fetchedAt: null,
@@ -82,7 +83,7 @@ export function catalogEntryRepositoryContract(
       await repo.insertOrGetExisting(anEntry(bare, '8'));
       const found = await repo.findSummaries(
         [bare, id, '01940000-0000-7000-8000-00000000efff'],
-        ['setName', 'hp', 'missing'],
+        ['setName', 'hp', 'authors', 'missing'],
       );
       expect(found.toSorted((a, b) => a.id.localeCompare(b.id))).toEqual([
         {
@@ -90,10 +91,51 @@ export function catalogEntryRepositoryContract(
           coverUrl: 'https://images.igdb.com/ico.jpg',
           releaseYear: 2001,
           provider: 'igdb',
-          facts: { setName: 'Team Ico' },
+          facts: { setName: 'Team Ico', authors: ['Fumito Ueda'] },
         },
         { id: bare, coverUrl: null, releaseYear: null, provider: 'igdb', facts: {} },
       ]);
+    });
+
+    it('encuentra las fichas de un tipo por su ISBN, también tras un refresco', async () => {
+      const aBook = (id: string, externalId: string, isbn13: string | null) =>
+        CatalogEntry.restore({
+          id,
+          typeId: 'books',
+          kind: 'book',
+          title: 'La sombra del viento',
+          data: { isbn13, releaseYear: 2016 },
+          externalRefs: [{ provider: 'openlibrary', externalId, url: null }],
+          fetchedAt: null,
+        });
+      const first = await repo.insertOrGetExisting(
+        aBook('01940000-0000-7000-8000-00000000e001', 'OL1M', '9788408163435'),
+      );
+      const second = await repo.insertOrGetExisting(
+        aBook('01940000-0000-7000-8000-00000000e002', 'OL2M', '9788408163435'),
+      );
+      await repo.insertOrGetExisting(aBook('01940000-0000-7000-8000-00000000e003', 'OL3M', null));
+      const find = async (value: string, typeId = 'books', limit = 5) =>
+        (await repo.findByIdentifier({ typeId, scheme: 'isbn13', value, limit })).map((e) => e.id);
+
+      expect(await find('9788408163435')).toEqual([first.id, second.id]);
+      expect(await find('9788408163435', 'books', 1)).toEqual([first.id]);
+      expect(await find('9788408163435', 'videogames')).toEqual([]);
+      expect((await repo.findSummaries([first.id], []))[0]?.releaseYear).toBe(2016);
+
+      await repo.update(
+        first.refreshed(
+          {
+            provider: 'openlibrary',
+            title: first.title,
+            url: null,
+            data: { isbn13: '9788408043645' },
+          },
+          new Date('2026-12-20T08:00:00.000Z'),
+        ),
+      );
+      expect(await find('9788408163435')).toEqual([second.id]);
+      expect(await find('9788408043645')).toEqual([first.id]);
     });
 
     it('devuelve null si no existe', async () => {

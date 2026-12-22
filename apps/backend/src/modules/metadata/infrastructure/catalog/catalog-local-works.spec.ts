@@ -46,7 +46,17 @@ function local(entries: CatalogEntry[]) {
         entries.find((e) => e.referenceFor(provider)?.externalId === externalId) ?? null,
       ),
   };
-  return { works: new CatalogLocalWorks(search, find, readFacts), search };
+  const byIdentifier = {
+    execute: ({ typeId, scheme, value }: { typeId: string; scheme: string; value: string }) =>
+      Promise.resolve(
+        entries.filter(
+          (e) =>
+            e.typeId === typeId &&
+            e.identifiers.some((i) => i.scheme === scheme && i.value === value),
+        ),
+      ),
+  };
+  return { works: new CatalogLocalWorks(search, find, byIdentifier, readFacts), search };
 }
 
 describe('CatalogLocalWorks', () => {
@@ -96,6 +106,34 @@ describe('CatalogLocalWorks', () => {
 
     expect(details).toMatchObject({ title: 'Blade Runner', summary: null, facts: {} });
     expect(details?.facts).toEqual({});
+  });
+
+  it('encuentra un libro por su ISBN, con el año aunque no se sepa la fecha', async () => {
+    const book = entry({
+      typeId: 'books',
+      kind: 'book',
+      title: 'La sombra del viento',
+      data: { isbn13: '9788408163435', releaseYear: 2016, releaseDate: null },
+      externalRefs: [
+        { provider: 'openlibrary', externalId: 'OL1M', url: 'https://openlibrary.org/books/OL1M' },
+      ],
+    });
+    const { works } = local([entry(), book]);
+
+    const found = await works.findByIdentifier(
+      'books',
+      { scheme: 'isbn13', value: '9788408163435' },
+      5,
+    );
+
+    expect(found).toEqual([
+      expect.objectContaining({
+        provider: 'openlibrary',
+        externalId: 'OL1M',
+        releaseYear: 2016,
+        facts: { isbn13: '9788408163435', releaseYear: 2016 },
+      }),
+    ]);
   });
 
   it('no da como película una ficha de otro tipo', async () => {

@@ -14,6 +14,7 @@ export type CollectionView = (typeof COLLECTION_VIEWS)[number];
 /** Datos que se pueden enseñar junto a cada portada, en el orden en que salen. */
 export const CARD_FIELDS = [
   'setName',
+  'authors',
   'platform',
   'releaseYear',
   'edition',
@@ -25,6 +26,7 @@ export const CARD_FIELDS = [
 export type CardField = (typeof CARD_FIELDS)[number];
 export const DEFAULT_CARD_FIELDS: readonly CardField[] = [
   'setName',
+  'authors',
   'platform',
   'edition',
   'status',
@@ -33,6 +35,7 @@ export const DEFAULT_CARD_FIELDS: readonly CardField[] = [
 
 export const GROUPINGS: readonly ItemGrouping[] = [
   'setName',
+  'authors',
   'platform',
   'releaseYear',
   'status',
@@ -71,28 +74,35 @@ export const arrangementOf = ({ sort, order, group }: ItemQuery): ItemArrangemen
 export const hasPlatforms = (type: CollectionType | null): boolean =>
   type?.kinds.some((kind) => kind.fields.some((field) => field.dataType === 'platform')) ?? false;
 
-/** Los tipos cuyas fichas son de una expansión (cartas) se agrupan por ella y la enseñan. */
-export const hasSets = (type: CollectionType | null): boolean =>
-  type?.work?.groupings.includes('setName') ?? false;
+/** Datos de la ficha por los que solo se agrupan los tipos que lo declaran: cartas y libros. */
+const WORK_GROUPINGS: readonly string[] = ['setName', 'authors'];
 
 /** Lo que tiene un tipo de colección y otros no: decide qué opciones de vista se ofrecen. */
 export interface TypeTraits {
   readonly platforms: boolean;
-  readonly sets: boolean;
+  /** Datos de la ficha por los que se agrupa: la expansión en las cartas, el autor en los libros. */
+  readonly groupings: readonly string[];
 }
+
+export const traitsOf = (type: CollectionType | null): TypeTraits => ({
+  platforms: hasPlatforms(type),
+  groupings: type?.work?.groupings ?? [],
+});
 
 /** Si un orden, grupo o dato (`platform`, `setName`...) existe en el tipo de colección. */
 export const offeredBy =
-  ({ platforms, sets }: TypeTraits) =>
+  ({ platforms, groupings }: TypeTraits) =>
   (option: string): boolean =>
-    option === 'platform' ? platforms : option !== 'setName' || sets;
+    option === 'platform'
+      ? platforms
+      : !WORK_GROUPINGS.includes(option) || groupings.includes(option);
 
 /** Quita del orden recordado lo que este tipo de colección no tiene. */
 export function arrangementFor(
   arrangement: ItemArrangement,
   type: CollectionType | null,
 ): ItemArrangement {
-  const offered = offeredBy({ platforms: hasPlatforms(type), sets: hasSets(type) });
+  const offered = offeredBy(traitsOf(type));
   const { sort, order, group } = arrangement;
   return arrangementOf({
     ...(sort && !offered(sort) ? {} : { sort, order }),
@@ -117,7 +127,7 @@ export function sectionsOf(
     .filter((section) => section.items.length > 0);
 }
 
-/** Texto de un grupo: literal (plataforma, expansión, año) o una clave de traducción con sus parámetros. */
+/** Texto de un grupo: literal (plataforma, expansión, autor, año) o una clave de traducción con sus parámetros. */
 export type GroupLabel =
   | { readonly text: string }
   | { readonly key: string; readonly params?: Readonly<Record<string, string>> };
@@ -138,6 +148,7 @@ export function groupLabel(
     case 'platform':
       return { text: platformNames.get(key) ?? key };
     case 'setName':
+    case 'authors':
     case 'releaseYear':
       return { text: key };
     case 'status':
@@ -161,6 +172,8 @@ export function groupLabel(
 export interface CardFacts {
   /** Expansión y número de la carta. */
   readonly setName: string | null;
+  /** Autores y editorial del libro. */
+  readonly authors: string | null;
   readonly platform: string | null;
   readonly releaseYear: number | null;
   readonly edition: string | null;
@@ -180,6 +193,7 @@ export function cardFacts(
   const edition: unknown = item.attributes['edition'];
   return {
     setName: pick('setName', item.work?.subtitle),
+    authors: pick('authors', item.work?.subtitle),
     platform: pick('platform', item.platformId ? platformNames.get(item.platformId) : null),
     releaseYear: pick('releaseYear', item.work?.releaseYear),
     edition: pick('edition', typeof edition === 'string' && edition ? edition : null),

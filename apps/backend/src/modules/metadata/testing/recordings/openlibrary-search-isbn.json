@@ -1,0 +1,43 @@
+{
+  "numFound": 2,
+  "docs": [
+    {
+      "author_name": ["Carlos Ruiz Zafón"],
+      "key": "/works/OL278437W",
+      "editions": {
+        "numFound": 3,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL17191188M",
+            "title": "La sombra del viento",
+            "cover_i": 8300156,
+            "language": ["spa"],
+            "publisher": ["Planeta"],
+            "publish_year": [2005],
+            "isbn": ["9788408043645", "8408043641"]
+          }
+        ]
+      }
+    },
+    {
+      "author_name": ["Carlos Ruiz Zafón"],
+      "key": "/works/OL36896125W",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL63641787M",
+            "title": "La Sombra del Viento",
+            "publisher": ["Planeta"],
+            "publish_year": [2001],
+            "isbn": ["9788408043645", "8408043641"]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -127,6 +127,7 @@ export const VIDEOGAMES_TYPE: CollectionTypeDefinition = {
     },
   ],
   work: {
+    identifyBy: ['barcode', 'photo', 'voice'],
     kind: 'game',
     facts: [factList('developers'), factList('publishers'), factList('genres')],
     subtitleFacts: [],

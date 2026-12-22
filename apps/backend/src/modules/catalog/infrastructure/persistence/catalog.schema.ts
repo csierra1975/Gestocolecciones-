@@ -88,3 +88,22 @@ export const externalReferences = pgTable(
     unique('external_references_provider_external_unique').on(table.provider, table.externalId),
   ],
 );
+
+/**
+ * Identificadores de cada ficha que no son de un proveedor (ISBN), para encontrarla por ellos
+ * (ADR 084 y 086). Sin unicidad por valor: dos ediciones pueden compartir un ISBN.
+ */
+export const catalogIdentifiers = pgTable(
+  'catalog_identifiers',
+  {
+    catalogEntryId: uuid('catalog_entry_id')
+      .notNull()
+      .references(() => catalogEntries.id, { onDelete: 'cascade' }),
+    scheme: text('scheme').notNull(),
+    value: text('value').notNull(),
+  },
+  (table) => [
+    primaryKey({ name: 'catalog_identifiers_pk', columns: [table.catalogEntryId, table.scheme] }),
+    index('catalog_identifiers_scheme_value_idx').on(table.scheme, table.value),
+  ],
+);

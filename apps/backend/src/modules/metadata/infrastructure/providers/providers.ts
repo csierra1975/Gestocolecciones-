@@ -14,6 +14,12 @@ import {
 } from '../igdb/igdb-metadata-provider.js';
 import { TwitchAppToken } from '../igdb/twitch-app-token.js';
 import {
+  OPEN_LIBRARY_HOSTS,
+  OPEN_LIBRARY_IMAGE_HOSTS,
+  OPEN_LIBRARY_PROVIDER_ID,
+  OpenLibraryBookProvider,
+} from '../open-library/open-library-book-provider.js';
+import {
   RAWG_HOSTS,
   RAWG_IMAGE_HOSTS,
   RAWG_PROVIDER_ID,
@@ -46,6 +52,9 @@ import {
 } from './provider-descriptor.js';
 
 const MONTH_MS = 30 * 24 * 60 * 60 * 1000;
+
+/** Nombre genérico: el contacto de quien despliega, si quiere darlo, va aparte. */
+const BOOKS_APP_NAME = 'collection-manager/1.0';
 
 export const GAMES_TYPE_ID = 'videogames';
 
@@ -136,6 +145,30 @@ export const WORK_PROVIDERS: readonly WorkProviderDescriptor[] = [
         ? new ScryfallCardProvider(http, {
             language: config.CARDS_LANGUAGE,
             userAgent: config.CARDS_USER_AGENT,
+            timeoutMs,
+          })
+        : null,
+  },
+  {
+    id: OPEN_LIBRARY_PROVIDER_ID,
+    typeId: 'books',
+    apiHosts: OPEN_LIBRARY_HOSTS,
+    imageHosts: OPEN_LIBRARY_IMAGE_HOSTS,
+    // Una petición por segundo, o tres si se da un contacto. Traer una ficha puede costar dos.
+    limits: ({ BOOKS_CONTACT }) => ({
+      limit: BOOKS_CONTACT ? 3 : 1,
+      windowMs: 2_000,
+      maxConcurrent: 2,
+      maxWaitMs: 4_000,
+    }),
+    searchCacheSeconds: 24 * 3600,
+    create: ({ config, http, timeoutMs }) =>
+      config.BOOKS_SEARCH_ENABLED
+        ? new OpenLibraryBookProvider(http, {
+            language: config.BOOKS_LANGUAGE,
+            userAgent: config.BOOKS_CONTACT
+              ? `${BOOKS_APP_NAME} (${config.BOOKS_CONTACT})`
+              : BOOKS_APP_NAME,
             timeoutMs,
           })
         : null,

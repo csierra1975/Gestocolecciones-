@@ -12,7 +12,7 @@ import { MOVIE_FIXTURES } from './movie.fixtures.js';
 
 /**
  * Proveedor de obras en memoria para tests y e2e: busca por subcadena del título (sin
- * mayúsculas) y aplica los filtros. `failing = true` simula que el servicio está caído.
+ * mayúsculas) o por ISBN exacto, y aplica los filtros. `failing = true` simula que el servicio está caído.
  */
 export class FakeWorkProvider implements WorkProvider {
   failing = false;
@@ -31,7 +31,9 @@ export class FakeWorkProvider implements WorkProvider {
     if (this.failing) return Promise.resolve(err(new ExternalServiceUnavailableError(this.id)));
     const text = query.text.toLowerCase();
     const found = this.works
-      .filter((work) => work.title.toLowerCase().includes(text))
+      .filter(
+        (work) => work.title.toLowerCase().includes(text) || work.facts['isbn13'] === query.text,
+      )
       .filter((work) => matchesFilters(work, query.filters))
       .slice(0, query.limit)
       .map((work) => toProviderWork({ ...work, provider: this.id }));

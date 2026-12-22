@@ -11,9 +11,8 @@ import {
 import { loadCollectionContext } from './collection-context';
 import {
   arrangementFor,
-  hasPlatforms,
-  hasSets,
   sectionsOf,
+  traitsOf,
   type ItemArrangement,
   type ItemGroup,
   type ListedItem,
@@ -79,7 +78,7 @@ export const CollectionItemsStore = signalStore(
     filtered: computed(() => isFiltered(query())),
     isEmpty: computed(() => itemsStatus() === 'ready' && items().length === 0),
     sections: computed(() => sectionsOf(items(), groups())),
-    traits: computed(() => ({ platforms: hasPlatforms(type()), sets: hasSets(type()) })),
+    traits: computed(() => traitsOf(type())),
     hasMore: computed(() => nextCursor() !== null),
     platformNames: computed(() => new Map(platforms().map((p) => [p.id, p.name]))),
   })),

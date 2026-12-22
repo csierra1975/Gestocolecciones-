@@ -5,6 +5,7 @@ import {
   type ProviderWork,
   type ProviderWorkDetails,
 } from '../domain/work-metadata.js';
+import type { WorkIdentifier } from '../domain/work-identifier.js';
 import type { WorkQuery } from '../domain/work-query.js';
 
 /** Catálogo local de obras de un tipo en memoria: busca por título exacto (sin mayúsculas). */
@@ -22,6 +23,19 @@ export class FakeLocalWorkCatalog implements LocalWorkCatalog {
         .filter((work) => work.title.toLowerCase() === wanted)
         .filter((work) => matchesFilters(work, query.filters))
         .slice(0, query.limit)
+        .map(toProviderWork),
+    );
+  }
+
+  findByIdentifier(
+    typeId: string,
+    { scheme, value }: WorkIdentifier,
+    limit: number,
+  ): Promise<readonly ProviderWork[]> {
+    return Promise.resolve(
+      this.works
+        .filter((work) => typeId === this.typeId && work.facts[scheme] === value)
+        .slice(0, limit)
         .map(toProviderWork),
     );
   }

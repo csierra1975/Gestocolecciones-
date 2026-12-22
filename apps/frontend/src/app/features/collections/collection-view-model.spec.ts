@@ -1,13 +1,16 @@
 import {
   arrangementFor,
-  cardFacts,
   CARD_FIELDS,
+  offeredBy,
+  traitsOf,
+  cardFacts,
   creditsOf,
   groupLabel,
   sectionsOf,
 } from './collection-view-model';
 import {
   aListedItem,
+  BOOKS,
   MAGIC_CARDS,
   MOVIES,
   PLATFORMS,
@@ -67,6 +70,17 @@ describe('modelo de las vistas de colección', () => {
     expect(groupLabel('setName', 'none', context)).toEqual({ key: 'items.groups.none.setName' });
     const item = aListedItem({ work: { ...work, subtitle: 'Bloomburrow · 1' } });
     expect(cardFacts(item, ['setName'], context).setName).toBe('Bloomburrow · 1');
+  });
+
+  it('solo los libros se agrupan por autor', () => {
+    const remembered = { sort: 'title', order: 'asc', group: 'authors' } as const;
+    expect(arrangementFor(remembered, BOOKS)).toEqual(remembered);
+    expect(arrangementFor(remembered, MAGIC_CARDS)).toEqual({ sort: 'title', order: 'asc' });
+    expect(CARD_FIELDS.filter(offeredBy(traitsOf(BOOKS)))).not.toContain('setName');
+    expect(CARD_FIELDS.filter(offeredBy(traitsOf(MAGIC_CARDS)))).not.toContain('authors');
+    expect(groupLabel('authors', 'Terry Pratchett', context)).toEqual({ text: 'Terry Pratchett' });
+    const item = aListedItem({ work: { ...work, subtitle: 'Terry Pratchett · Minotauro' } });
+    expect(cardFacts(item, ['authors'], context).authors).toBe('Terry Pratchett · Minotauro');
   });
 
   it('enseña solo los datos elegidos y que el ítem tiene', () => {

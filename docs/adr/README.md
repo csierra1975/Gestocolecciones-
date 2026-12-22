@@ -81,3 +81,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [083](083-copias-de-seguridad-cifradas-con-restauracion-probada.md)      | Copias de seguridad cifradas, con restauración probada en la CI                         | Aceptada  |
 | [084](084-tipos-de-coleccion-enchufables.md)                             | Tipos de colección enchufables: un modelo común y solo lo que cambia en cada tipo       | Propuesta |
 | [085](085-cartas-pokemon-y-magic.md)                                     | Cartas Pokémon y Magic sobre la base común                                              | Propuesta |
+| [086](086-libros-con-open-library.md)                                    | Libros con Open Library sobre la base común                                             | Propuesta |

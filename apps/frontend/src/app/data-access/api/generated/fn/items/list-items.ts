@@ -22,10 +22,11 @@ export interface ListItems$Params {
     | 'platform'
     | 'releaseYear'
     | 'setName'
+    | 'authors'
     | 'status'
     | 'value';
   order?: 'asc' | 'desc';
-  group?: 'platform' | 'releaseYear' | 'setName' | 'status' | 'value';
+  group?: 'platform' | 'releaseYear' | 'setName' | 'authors' | 'status' | 'value';
   limit?: number;
   cursor?: string;
 }

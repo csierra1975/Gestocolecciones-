@@ -1,5 +1,5 @@
 import { normalizeTitle, type CatalogEntry } from '../domain/catalog-entry.js';
-import type { CatalogEntryRepository } from './ports/catalog-entry-repository.js';
+import type { CatalogEntryRepository, IdentifierSearch } from './ports/catalog-entry-repository.js';
 
 /**
  * Parecido mínimo (trigramas, de 0 a 1) para dar una ficha por buena. Alto a propósito: un
@@ -36,5 +36,14 @@ export class FindCatalogEntryByExternalRef {
 
   execute(query: { provider: string; externalId: string }): Promise<CatalogEntry | null> {
     return this.entries.findByExternalRef(query.provider, query.externalId);
+  }
+}
+
+/** Fichas compartidas de un tipo con un identificador exacto (ISBN), si alguien ya las dio de alta. */
+export class FindCatalogEntriesByIdentifier {
+  constructor(private readonly entries: CatalogEntryRepository) {}
+
+  execute(query: IdentifierSearch): Promise<CatalogEntry[]> {
+    return this.entries.findByIdentifier(query);
   }
 }

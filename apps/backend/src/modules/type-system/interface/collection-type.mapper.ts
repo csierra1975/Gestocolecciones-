@@ -25,6 +25,7 @@ export function toCollectionTypeDto(type: CollectionTypeDefinition): CollectionT
           kind: type.work.kind,
           facts: type.work.facts.map(toFieldDto),
           searchFilters: type.work.searchFilters.map(toFieldDto),
+          identifyBy: [...(type.work.identifyBy ?? [])],
           groupings: [...(type.work.groupings ?? [])],
           cover: { ratio: type.work.cover.ratio, crop: type.work.cover.crop },
         }

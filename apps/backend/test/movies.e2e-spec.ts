@@ -94,13 +94,16 @@ describe('Colecciones de películas (e2e)', () => {
     expect((await get(`/metadata/types/movies/search?${query}`)).statusCode).toBe(400);
   });
 
-  it.each(['videogames', 'books'])('el tipo %s no usa el buscador común: 404', async (typeId) => {
-    for (const path of ['search?text=dune', 'works/tmdb/78']) {
-      const res = await get(`/metadata/types/${typeId}/${path}`);
-      expect(res.statusCode).toBe(404);
-      expect(problemDetailsSchema.parse(res.json()).code).toBe('metadata.type_unsupported');
-    }
-  });
+  it.each(['videogames', 'boardgames'])(
+    'el tipo %s no usa el buscador común: 404',
+    async (typeId) => {
+      for (const path of ['search?text=dune', 'works/tmdb/78']) {
+        const res = await get(`/metadata/types/${typeId}/${path}`);
+        expect(res.statusCode).toBe(404);
+        expect(problemDetailsSchema.parse(res.json()).code).toBe('metadata.type_unsupported');
+      }
+    },
+  );
 
   it('da de alta una película enlazada con su ficha y la muestra con dirección y reparto', async () => {
     const itemsUrl = await moviesCollection();

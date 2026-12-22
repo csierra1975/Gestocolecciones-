@@ -2,7 +2,7 @@
 export { CatalogModule } from './catalog.module.js';
 export { GetCatalogEntry } from './application/get-catalog-entry.use-case.js';
 export { FindWorkSummaries } from './application/find-work-summaries.use-case.js';
-export type { WorkSummary } from './domain/work-summary.js';
+export { releaseYearOf, type WorkSummary } from './domain/work-summary.js';
 export { FindPlatform } from './application/find-platform.use-case.js';
 export { ListPlatforms } from './application/list-platforms.use-case.js';
 export { FindPlatformExternalId } from './application/find-platform-external-id.use-case.js';
@@ -11,6 +11,7 @@ export {
   type ImportCatalogEntryCommand,
 } from './application/import-catalog-entry.use-case.js';
 export {
+  FindCatalogEntriesByIdentifier,
   FindCatalogEntryByExternalRef,
   SearchCatalogEntries,
 } from './application/search-catalog-entries.use-case.js';
@@ -27,6 +28,7 @@ export {
   CatalogEntry,
   normalizeTitle,
   type CatalogEntrySnapshot,
+  type CatalogIdentifier,
   type ExternalReference,
 } from './domain/catalog-entry.js';
 export { CATALOG_OPERATIONS } from './interface/catalog.openapi.js';

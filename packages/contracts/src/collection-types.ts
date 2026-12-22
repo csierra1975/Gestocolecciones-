@@ -76,7 +76,9 @@ export const workDefinitionSchema = z.object({
   facts: z.array(fieldDefinitionSchema),
   /** Filtros del buscador, además del texto. */
   searchFilters: z.array(fieldDefinitionSchema),
-  /** Datos de la ficha por los que se puede agrupar la colección (`setName`). */
+  /** Formas de identificar la obra que ofrece el buscador, además de escribir. */
+  identifyBy: z.array(z.enum(['barcode', 'photo', 'voice'])),
+  /** Datos de la ficha por los que se puede agrupar la colección (`setName`, `authors`). */
   groupings: z.array(z.string()),
   /** Proporción de la portada (CSS `aspect-ratio`) y si se puede recortar para llenarla. */
   cover: z.object({ ratio: z.string(), crop: z.boolean() }),

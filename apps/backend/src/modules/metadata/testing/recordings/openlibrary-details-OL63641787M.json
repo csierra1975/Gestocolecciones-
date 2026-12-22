@@ -1,0 +1,21 @@
+{
+  "OLID:OL63641787M": {
+    "bib_key": "OLID:OL63641787M",
+    "info_url": "http://openlibrary.org/books/OL63641787M/La_Sombra_del_Viento",
+    "preview": "noview",
+    "preview_url": "http://openlibrary.org/books/OL63641787M/La_Sombra_del_Viento",
+    "details": {
+      "works": [{ "key": "/works/OL36896125W" }],
+      "title": "La Sombra del Viento",
+      "publishers": ["Planeta"],
+      "publish_date": "2001",
+      "key": "/books/OL63641787M",
+      "type": { "key": "/type/edition" },
+      "isbn_13": ["9788408043645"],
+      "latest_revision": 1,
+      "revision": 1,
+      "created": { "type": "/type/datetime", "value": "2026-12-09T11:06:11.708619" },
+      "last_modified": { "type": "/type/datetime", "value": "2026-12-09T11:06:11.708619" }
+    }
+  }
+}
