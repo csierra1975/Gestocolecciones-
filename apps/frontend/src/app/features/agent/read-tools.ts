@@ -40,6 +40,21 @@ export function readTools(): AgentTool[] {
   const router = inject(Router);
   const transloco = inject(TranslocoService);
   const label = (key: string) => transloco.translate(key);
+  // El cursor del servidor lleva dentro el título del último ítem, que puede estar oculto: el
+  // agente recibe solo una referencia.
+  const cursors = new Map<string, { collectionId: string; cursor: string }>();
+  const remember = (collectionId: string, cursor: string | null): string | null => {
+    if (!cursor) return null;
+    const handle = `page-${String(cursors.size + 1)}`;
+    cursors.set(handle, { collectionId, cursor });
+    return handle;
+  };
+  const recall = (collectionId: string, handle: string | undefined): string | undefined => {
+    if (handle === undefined) return undefined;
+    const found = cursors.get(handle);
+    if (found?.collectionId !== collectionId) throw new InvalidInput('cursor');
+    return found.cursor;
+  };
 
   const definitions: ToolDefinition[] = [
     {
@@ -116,12 +131,13 @@ export function readTools(): AgentTool[] {
       run: async (input) => {
         const collectionId = id(input, 'collectionId');
         const q = optionalText(input, 'text', 200);
+        const cursor = recall(collectionId, optionalText(input, 'cursor', 20));
         const [page, platforms] = await Promise.all([
           firstValueFrom(
             api.listItems(
               collectionId,
               { sort: 'title', order: 'asc', ...(q ? { q } : {}) },
-              optionalText(input, 'cursor', 1000),
+              cursor,
             ),
           ),
           firstValueFrom(api.listPlatforms()),
@@ -131,7 +147,7 @@ export function readTools(): AgentTool[] {
           items: page.items
             .filter((item) => !item.hidden)
             .map((item) => publicGameData(item, platforms)),
-          nextCursor: page.nextCursor,
+          nextCursor: remember(collectionId, page.nextCursor),
         };
       },
     },

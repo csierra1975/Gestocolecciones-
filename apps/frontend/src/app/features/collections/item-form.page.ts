@@ -517,6 +517,8 @@ export class ItemFormPage implements OnInit {
       filled.push('work');
     }
     if (draft.title) {
+      // Otro título sin ficha: la que hubiera enlazada era de otra obra.
+      if (!draft.work) this.unlink();
       this.general()?.form.get('title')?.setValue(draft.title);
       report('title', true);
     }

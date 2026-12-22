@@ -149,6 +149,35 @@ describe('herramientas para agentes (WebMCP)', () => {
     });
   });
 
+  it('el cursor de página no lleva dentro el título de un ítem oculto', async () => {
+    const { call, respond, http } = setup();
+    // El cursor del servidor es el título y el id del último ítem, en base64.
+    const cursor = btoa(JSON.stringify(['secreto-oculto', 'id']));
+    const first = call('search_my_items', { collectionId: COLLECTION });
+    await respond(`/collections/${COLLECTION}/items`, {
+      items: [item()],
+      groups: [],
+      nextCursor: cursor,
+    });
+    await respond('/platforms', platforms);
+    const { nextCursor } = JSON.parse(await first) as { nextCursor: string };
+    expect(nextCursor).not.toBe(cursor);
+
+    const second = call('search_my_items', { collectionId: COLLECTION, cursor: nextCursor });
+    const request = await respond(`/collections/${COLLECTION}/items`, {
+      items: [],
+      groups: [],
+      nextCursor: null,
+    });
+    expect(request.params.get('cursor')).toBe(cursor);
+    await second;
+
+    expect(JSON.parse(await call('search_my_items', { collectionId: COLLECTION, cursor }))).toEqual(
+      { error: 'invalid_input', field: 'cursor' },
+    );
+    http.verify();
+  });
+
   it('las colecciones, propias o ajenas, tampoco sueltan datos privados', async () => {
     const { call, respond } = setup();
     const mine = call('list_my_collections');

@@ -28,7 +28,8 @@ export function fillTools(): AgentTool[] {
 
   const fill = async (path: string, draft: AgentDraft) => {
     const result = drafts.offer(draft);
-    if (router.url.split('?')[0] !== path) {
+    // Con parámetros (p. ej. un deseo ligado a una ficha) se vuelve a la pantalla limpia.
+    if (router.url !== path) {
       // Angular reutiliza el formulario de ítem entre colecciones sin recargarlo: se sale antes.
       if (/^\/collections\/[^/]+\/items\/new/.test(router.url)) {
         await router.navigateByUrl('/collections', { skipLocationChange: true });

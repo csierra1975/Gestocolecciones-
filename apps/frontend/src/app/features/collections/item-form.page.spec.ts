@@ -85,6 +85,20 @@ describe('ItemFormPage', () => {
     http.verify();
   });
 
+  it('otro título del agente suelta la ficha del catálogo que estaba enlazada', async () => {
+    await setup();
+    const drafts = TestBed.inject(AgentDrafts);
+    const draft = { form: 'item', collectionId: COLLECTION_ID } as const;
+    await drafts.offer({ ...draft, work: SHADOW_DETAILS });
+    expect(await screen.findByRole('link', { name: /IGDB/ })).toBeTruthy();
+
+    await drafts.offer({ ...draft, title: 'Ico' });
+
+    await vi.waitFor(() => {
+      expect(screen.queryByRole('link', { name: /IGDB/ })).toBeNull();
+    });
+  });
+
   it('alta manual: elegir la clase muestra sus campos y se envía el ítem completo', async () => {
     const user = userEvent.setup();
     const { http, navigate } = await setup();
