@@ -1,10 +1,18 @@
-import { ChangeDetectionStrategy, Component, effect, inject, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  Injector,
+  untracked,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { SelectButtonModule } from 'primeng/selectbutton';
+import { AgentToolsSettings } from './core/agent/agent-tools-settings';
 import { SessionStore } from './core/auth/session.store';
 import { AVAILABLE_LANGS } from './core/i18n/i18n';
 import { AuthSessionService } from './data-access/auth/auth-session.service';
@@ -25,6 +33,9 @@ import { NotificationsStore } from './data-access/notifications/notifications.st
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.app-restoring]': "session.status() === 'unknown'" },
   template: `
+    <a class="app-skip" href="#contenido" (click)="skipToContent($event, content)">{{
+      'app.skipToContent' | transloco
+    }}</a>
     <header class="app-header">
       <a class="app-brand" routerLink="/">
         <span class="app-brand__mark" aria-hidden="true"
@@ -172,7 +183,7 @@ import { NotificationsStore } from './data-access/notifications/notifications.st
         />
       </nav>
     </header>
-    <main class="app-main">
+    <main class="app-main" id="contenido" tabindex="-1" #content>
       <router-outlet />
     </main>
   `,
@@ -191,6 +202,20 @@ import { NotificationsStore } from './data-access/notifications/notifications.st
       to {
         visibility: visible;
       }
+    }
+    .app-skip {
+      position: absolute;
+      left: -999rem;
+    }
+    .app-skip:focus {
+      left: 0.75rem;
+      top: 0.75rem;
+      z-index: 10;
+      padding: 0.75rem 1rem;
+      border: var(--gc-outline);
+      border-radius: var(--gc-radius-card);
+      background: var(--gc-card);
+      color: var(--p-text-color);
     }
     .app-header {
       display: flex;
@@ -320,6 +345,9 @@ export class App {
   protected readonly notifications = inject(NotificationsStore);
   private readonly messaging = inject(MessagingStore);
   protected readonly langs = [...AVAILABLE_LANGS];
+  private readonly agentTools = inject(AgentToolsSettings);
+  private readonly injector = inject(Injector);
+  private agentToolsLoaded = false;
 
   constructor() {
     // El flujo de avisos vive mientras haya sesión.
@@ -333,6 +361,23 @@ export class App {
         }
       });
     });
+    // Herramientas para agentes (ADR 088): apagadas por defecto; su código ni se descarga.
+    effect(() => {
+      const enabled = this.agentTools.enabled();
+      if (!this.agentTools.supported || (!enabled && !this.agentToolsLoaded)) return;
+      this.agentToolsLoaded = true;
+      void import('./features/agent/agent-tools').then(({ AgentTools }) => {
+        untracked(() => {
+          this.injector.get(AgentTools).sync();
+        });
+      });
+    });
+  }
+
+  /** Con `<base href="/">`, el ancla llevaría a la portada: se mueve el foco a mano. */
+  protected skipToContent(event: Event, content: HTMLElement): void {
+    event.preventDefault();
+    content.focus();
   }
 
   async logOut(): Promise<void> {

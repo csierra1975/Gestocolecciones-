@@ -1,9 +1,11 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  effect,
   inject,
   input,
   signal,
+  untracked,
   type OnInit,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -14,6 +16,7 @@ import { MessageModule } from 'primeng/message';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TagModule } from 'primeng/tag';
 import { firstValueFrom } from 'rxjs';
+import { AgentDrafts } from '../../core/agent/agent-drafts';
 import { ApiError } from '../../core/http/api-error';
 import {
   WISH_NOTE_MAX_LENGTH,
@@ -51,6 +54,9 @@ const CURRENCIES = ['EUR', 'USD', 'GBP', 'JPY'] as const;
         <p-message severity="error" role="alert">{{ key | transloco }}</p-message>
       }
 
+      @if (agentFilled()) {
+        <p-message severity="info">{{ 'agent.filled' | transloco }}</p-message>
+      }
       <form class="form" (ngSubmit)="add()">
         <label for="wish-title">{{ 'wishlist.form.title' | transloco }}</label>
         <input
@@ -228,6 +234,23 @@ export class WishlistPage implements OnInit {
   protected readonly sending = signal(false);
   protected readonly busy = signal<string | null>(null);
   protected readonly errorKey = signal<string | null>(null);
+
+  protected readonly agentFilled = signal(false);
+  private readonly agentDrafts = inject(AgentDrafts);
+
+  constructor() {
+    // Borrador de un agente (ADR 088): escribe el título y no añade nada.
+    effect(() => {
+      const pending = this.agentDrafts.pending();
+      if (pending?.draft.form !== 'wish') return;
+      const { title } = pending.draft;
+      untracked(() => {
+        this.text.set(title.slice(0, WISH_TITLE_MAX_LENGTH));
+        this.agentFilled.set(true);
+        pending.done({ filled: ['title'], rejected: [] });
+      });
+    });
+  }
 
   ngOnInit(): void {
     const prefill = this.title();

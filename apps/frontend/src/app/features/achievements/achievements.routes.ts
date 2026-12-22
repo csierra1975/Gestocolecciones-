@@ -4,6 +4,7 @@ import type { Routes } from '@angular/router';
 export const ACHIEVEMENTS_ROUTES: Routes = [
   {
     path: '',
+    title: 'titles.achievements',
     loadComponent: () => import('./achievements.page').then((m) => m.AchievementsPage),
   },
 ];

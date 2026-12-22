@@ -4,6 +4,7 @@ import type { Routes } from '@angular/router';
 export const SETS_ROUTES: Routes = [
   {
     path: '',
+    title: 'titles.sets',
     loadComponent: () => import('./sets.page').then((m) => m.SetsPage),
   },
 ];

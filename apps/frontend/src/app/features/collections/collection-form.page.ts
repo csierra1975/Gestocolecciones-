@@ -2,9 +2,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   signal,
+  untracked,
   type OnInit,
 } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -15,6 +17,7 @@ import type {
   FieldDefinition,
 } from '@gestocolecciones/contracts';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { AgentDrafts, type AgentDraft, type DraftResult } from '../../core/agent/agent-drafts';
 import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
 import { SkeletonModule } from 'primeng/skeleton';
@@ -140,6 +143,9 @@ function collectionFields(types: readonly CollectionType[], isEdit: boolean): Fi
           <a routerLink="/collections">{{ 'collections.backToList' | transloco }}</a>
         }
         @case ('ready') {
+          @if (agentFilled()) {
+            <p-message severity="info">{{ 'agent.filled' | transloco }}</p-message>
+          }
           @if (editor(); as editor) {
             <form
               class="form-stack panel gc-rise"
@@ -242,8 +248,47 @@ export class CollectionFormPage implements OnInit {
     return id ? ['/collections', id] : ['/collections'];
   });
 
+  protected readonly agentFilled = signal(false);
+  private readonly agentDrafts = inject(AgentDrafts);
+
+  constructor() {
+    // Borrador de un agente (ADR 088): se rellena el alta y no se envía.
+    effect(() => {
+      const pending = this.agentDrafts.pending();
+      const editor = this.editor();
+      if (!editor || this.collectionId() || pending?.draft.form !== 'collection') return;
+      const { draft } = pending;
+      untracked(() => {
+        pending.done(this.applyDraft(editor, draft));
+        this.agentFilled.set(true);
+      });
+    });
+  }
+
   ngOnInit(): void {
     this.load();
+  }
+
+  private applyDraft(
+    { fields, form }: NonNullable<ReturnType<typeof this.editor>>,
+    draft: Extract<AgentDraft, { form: 'collection' }>,
+  ): DraftResult {
+    const filled: string[] = [];
+    const rejected: string[] = [];
+    for (const key of ['typeId', 'name', 'currency', 'description'] as const) {
+      const value = draft[key];
+      if (value === undefined) continue;
+      const field = fields.find((f) => f.key === key);
+      // Al crear no hay todos los campos (ni al revés): solo los que pinta el formulario.
+      if (!field || (field.options && !field.options.some((o) => o.value === value))) {
+        rejected.push(key);
+        continue;
+      }
+      form.controls[key].setValue(value);
+      form.controls[key].markAsDirty();
+      filled.push(key);
+    }
+    return { filled, rejected };
   }
 
   protected load(): void {

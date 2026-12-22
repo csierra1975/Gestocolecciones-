@@ -1,16 +1,28 @@
 import { ChangeDetectionStrategy, Component, inject, type OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
+import { CheckboxModule } from 'primeng/checkbox';
 import { MessageModule } from 'primeng/message';
 import { SkeletonModule } from 'primeng/skeleton';
+import { AgentToolsSettings } from '../../core/agent/agent-tools-settings';
 import { AccountStore } from './account.store';
 
 /** Zona privada mínima: comprueba de punta a punta la sesión y el interceptor. */
 @Component({
   selector: 'app-account-page',
-  imports: [RouterLink, TranslocoPipe, ButtonModule, CardModule, MessageModule, SkeletonModule],
+  imports: [
+    FormsModule,
+    RouterLink,
+    TranslocoPipe,
+    ButtonModule,
+    CardModule,
+    CheckboxModule,
+    MessageModule,
+    SkeletonModule,
+  ],
   providers: [AccountStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -55,6 +67,24 @@ import { AccountStore } from './account.store';
             <a pButton [outlined]="true" routerLink="/account/blocks">{{
               'moderation.blocks.link' | transloco
             }}</a>
+
+            <section class="account-agents" aria-labelledby="account-agents-title">
+              <h2 id="account-agents-title">{{ 'agent.title' | transloco }}</h2>
+              <p>{{ 'agent.intro' | transloco }}</p>
+              <div class="account-agents__switch">
+                <p-checkbox
+                  inputId="agent-tools"
+                  [binary]="true"
+                  [ngModel]="agentTools.enabled()"
+                  (ngModelChange)="agentTools.setEnabled($event)"
+                />
+                <label for="agent-tools">{{ 'agent.enable' | transloco }}</label>
+              </div>
+              <p class="account-agents__hint">{{ 'agent.screenWarning' | transloco }}</p>
+              @if (!agentTools.supported) {
+                <p class="account-agents__hint">{{ 'agent.unsupported' | transloco }}</p>
+              }
+            </section>
           }
         }
       }
@@ -86,6 +116,22 @@ import { AccountStore } from './account.store';
     .account-profile {
       margin-top: 1.5rem;
     }
+    .account-agents {
+      margin-top: 2rem;
+    }
+    .account-agents h2 {
+      font-size: 1.25rem;
+    }
+    .account-agents__switch {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 44px;
+    }
+    .account-agents__hint {
+      color: var(--p-text-muted-color);
+      font-size: 0.875rem;
+    }
     .account-retry {
       display: inline-block;
       margin-top: 1rem;
@@ -94,6 +140,7 @@ import { AccountStore } from './account.store';
 })
 export class AccountPage implements OnInit {
   protected readonly account = inject(AccountStore);
+  protected readonly agentTools = inject(AgentToolsSettings);
 
   ngOnInit(): void {
     void this.account.load();
