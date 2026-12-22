@@ -14,6 +14,7 @@ export const routes: Routes = [
   },
   {
     path: 'account/profile',
+    title: 'titles.editProfile',
     canActivate: [authGuard],
     loadComponent: () =>
       import('./features/profiles/profile-edit.page').then((m) => m.ProfileEditPage),
@@ -45,17 +46,20 @@ export const routes: Routes = [
   },
   {
     path: 'portal',
+    title: 'titles.portal',
     data: { source: 'portal' },
     loadComponent: () => import('./features/activity/activity.page').then((m) => m.ActivityPage),
   },
   {
     path: 'feed',
+    title: 'titles.feed',
     canActivate: [authGuard],
     data: { source: 'feed' },
     loadComponent: () => import('./features/activity/activity.page').then((m) => m.ActivityPage),
   },
   {
     path: 'notifications/preferences',
+    title: 'titles.notificationPreferences',
     canActivate: [authGuard],
     loadComponent: () =>
       import('./features/notifications/notification-preferences.page').then(
@@ -64,6 +68,7 @@ export const routes: Routes = [
   },
   {
     path: 'notifications',
+    title: 'titles.notifications',
     canActivate: [authGuard],
     loadComponent: () =>
       import('./features/notifications/notifications.page').then((m) => m.NotificationsPage),
@@ -128,6 +133,7 @@ export const routes: Routes = [
   },
   {
     path: 'rules',
+    title: 'titles.rules',
     loadComponent: () => import('./features/rules/rules.page').then((m) => m.RulesPage),
   },
   { path: '**', redirectTo: '' },

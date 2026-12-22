@@ -1,4 +1,4 @@
-# 088. Feeds comprimidos y en otras codificaciones, autor y extracto breve
+# 089. Feeds comprimidos y en otras codificaciones, autor y extracto breve
 
 - Estado: Aceptada
 - Fecha: 2026-12-22

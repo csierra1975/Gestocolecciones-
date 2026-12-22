@@ -4,11 +4,13 @@ import type { Routes } from '@angular/router';
 export const MESSAGING_ROUTES: Routes = [
   {
     path: '',
+    title: 'titles.messages',
     pathMatch: 'full',
     loadComponent: () => import('./messages.page').then((m) => m.MessagesPage),
   },
   {
     path: ':id',
+    title: 'titles.conversation',
     loadComponent: () => import('./messages.page').then((m) => m.MessagesPage),
   },
 ];

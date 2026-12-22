@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { AgentDrafts } from '../../core/agent/agent-drafts';
 import { problemDetailsInterceptor } from '../../core/http/problem-details.interceptor';
 import { provideApiConfiguration } from '../../data-access/api/generated/api-configuration';
 import { provideTestingI18n } from '../../shared/testing/i18n.testing';
@@ -50,6 +51,17 @@ describe('WishlistPage', () => {
     expect(screen.getAllByText('Con avisos')).toHaveLength(1);
     expect(screen.getByText(/35,00/)).toBeTruthy();
     expect(screen.getByText('con caja')).toBeTruthy();
+  });
+
+  it('escribe el título que propone un agente sin añadir el deseo', async () => {
+    const http = await setup();
+    const result = await TestBed.inject(AgentDrafts).offer({ form: 'wish', title: 'Ico' });
+
+    expect(result).toEqual({ filled: ['title'], rejected: [] });
+    await vi.waitFor(() => {
+      expect(screen.getByLabelText<HTMLInputElement>('Qué buscas').value).toBe('Ico');
+    });
+    http.verify();
   });
 
   it('añade un deseo suelto y vacía el formulario', async () => {

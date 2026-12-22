@@ -4,7 +4,7 @@ import { FeedError } from './feed-errors.js';
 import { safeLink } from './feed-url.js';
 
 export const NEWS_TITLE_MAX_LENGTH = 200;
-/** Extracto muy breve, no el artículo (ADR 088). */
+/** Extracto muy breve, no el artículo (ADR 089). */
 export const NEWS_SUMMARY_MAX_LENGTH = 150;
 export const NEWS_AUTHOR_MAX_LENGTH = 80;
 export const MAX_ENTRIES_PER_FETCH = 50;

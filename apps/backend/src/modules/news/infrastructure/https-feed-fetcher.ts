@@ -20,7 +20,7 @@ export interface HttpsFeedFetcherOptions {
  * Descarga un feed con las defensas de ADR 047: solo HTTPS al puerto 443, comprobación de las
  * IP a las que resuelve el nombre en el momento de conectar (evita SSRF y rebinding), sin
  * redirecciones, tiempo total máximo y tamaño máximo (se corta en cuanto se supera). Se pide
- * sin comprimir; si aun así llega en gzip, se descomprime con el mismo tope de tamaño (ADR 088).
+ * sin comprimir; si aun así llega en gzip, se descomprime con el mismo tope de tamaño (ADR 089).
  */
 export class HttpsFeedFetcher implements FeedFetcher {
   constructor(private readonly options: HttpsFeedFetcherOptions) {}

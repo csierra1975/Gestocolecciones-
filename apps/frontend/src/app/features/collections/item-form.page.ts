@@ -7,12 +7,14 @@ import {
   input,
   linkedSignal,
   signal,
+  untracked,
   type OnInit,
 } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import type { FieldDefinition, ItemKindDefinition } from '@gestocolecciones/contracts';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { AgentDrafts, type AgentDraft, type DraftResult } from '../../core/agent/agent-drafts';
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
 import { MessageModule } from 'primeng/message';
@@ -111,6 +113,9 @@ interface KindSections {
           <a [routerLink]="cancelLink()">{{ 'common.back' | transloco }}</a>
         }
         @case ('ready') {
+          @if (agentFilled()) {
+            <p-message severity="info">{{ 'agent.filled' | transloco }}</p-message>
+          }
           @if (assisted(); as type) {
             @if (pickedWork(); as game) {
               <div class="picked panel gc-rise" aria-live="polite">
@@ -480,6 +485,58 @@ export class ItemFormPage implements OnInit {
         subscription.unsubscribe();
       });
     });
+    // Borrador de un agente (ADR 088): solo en el alta de esta colección, y no se envía.
+    effect(() => {
+      const pending = this.agentDrafts.pending();
+      if (pending?.draft.form !== 'item' || !this.general() || this.itemId()) return;
+      const { draft } = pending;
+      if (
+        draft.collectionId !== this.collectionId() ||
+        this.store.collection()?.id !== draft.collectionId
+      ) {
+        return;
+      }
+      untracked(() => {
+        pending.done(this.applyDraft(draft));
+        this.agentFilled.set(true);
+      });
+    });
+  }
+
+  protected readonly agentFilled = signal(false);
+  private readonly agentDrafts = inject(AgentDrafts);
+
+  private applyDraft(draft: Extract<AgentDraft, { form: 'item' }>): DraftResult {
+    const filled: string[] = [];
+    const rejected: string[] = [];
+    const report = (key: string, done: boolean) => (done ? filled : rejected).push(key);
+    if (draft.work) {
+      this.pickedPhoto.set(null);
+      this.savePhoto.set(false);
+      this.applyWork(draft.work);
+      filled.push('work');
+    }
+    if (draft.title) {
+      // Otro título sin ficha: la que hubiera enlazada era de otra obra.
+      if (!draft.work) this.unlink();
+      this.general()?.form.get('title')?.setValue(draft.title);
+      report('title', true);
+    }
+    if (draft.kind) {
+      const known = this.store.type()?.kinds.some((k) => k.kind === draft.kind) ?? false;
+      if (known) {
+        this.kindPicker()?.form.get('kind')?.setValue(draft.kind);
+        this.selectedKind.set(draft.kind);
+      }
+      report('kind', known);
+    }
+    if (draft.platformId) {
+      const control = this.kindSections()?.attributes.form.get('platform');
+      const known = this.store.platforms().some((p) => p.id === draft.platformId);
+      if (known) control?.setValue(draft.platformId);
+      report('platformId', known && control !== undefined && control !== null);
+    }
+    return { filled, rejected };
   }
 
   ngOnInit(): void {

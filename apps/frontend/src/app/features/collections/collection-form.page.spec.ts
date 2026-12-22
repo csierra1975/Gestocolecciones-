@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { AgentDrafts } from '../../core/agent/agent-drafts';
 import { provideTestingI18n } from '../../shared/testing/i18n.testing';
 import { CollectionFormPage } from './collection-form.page';
 import {
@@ -26,6 +27,24 @@ async function setup(collectionId?: string) {
 }
 
 describe('CollectionFormPage', () => {
+  it('rellena el borrador de un agente sin guardar y rechaza opciones inventadas', async () => {
+    const { http } = await setup();
+    http.expectOne(`${API}/collection-types`).flush({ items: [VIDEOGAMES] });
+    await screen.findByRole('textbox', { name: /Nombre/ });
+
+    const result = await TestBed.inject(AgentDrafts).offer({
+      form: 'collection',
+      name: 'Retro PAL',
+      currency: 'XXX',
+    });
+
+    expect(result).toEqual({ filled: ['name'], rejected: ['currency'] });
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: /Nombre/ }).value).toBe(
+      'Retro PAL',
+    );
+    http.verify();
+  });
+
   it('crea una colección del único tipo disponible y abre su página', async () => {
     const user = userEvent.setup();
     const { http, navigate } = await setup();
