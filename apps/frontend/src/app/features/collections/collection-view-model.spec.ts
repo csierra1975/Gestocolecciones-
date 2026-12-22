@@ -10,6 +10,7 @@ import {
 } from './collection-view-model';
 import {
   aListedItem,
+  BOARDGAMES,
   BOOKS,
   MAGIC_CARDS,
   MOVIES,
@@ -70,6 +71,19 @@ describe('modelo de las vistas de colección', () => {
     expect(groupLabel('setName', 'none', context)).toEqual({ key: 'items.groups.none.setName' });
     const item = aListedItem({ work: { ...work, subtitle: 'Bloomburrow · 1' } });
     expect(cardFacts(item, ['setName'], context).setName).toBe('Bloomburrow · 1');
+  });
+
+  it('sin fichas de obra no se ordena ni agrupa por año', () => {
+    const remembered = { sort: 'releaseYear', order: 'desc', group: 'releaseYear' } as const;
+    expect(arrangementFor(remembered, BOOKS)).toEqual(remembered);
+    expect(arrangementFor(remembered, BOARDGAMES)).toEqual({});
+    expect(CARD_FIELDS.filter(offeredBy(traitsOf(BOARDGAMES)))).toEqual([
+      'edition',
+      'status',
+      'condition',
+      'value',
+      'quantity',
+    ]);
   });
 
   it('solo los libros se agrupan por autor', () => {

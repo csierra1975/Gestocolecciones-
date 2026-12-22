@@ -38,6 +38,7 @@ describe('Tipos de colección (e2e)', () => {
       'pokemon_cards',
       'magic_cards',
       'books',
+      'boardgames',
     ]);
   });
 
@@ -111,10 +112,26 @@ describe('Tipos de colección (e2e)', () => {
     expect(res.json()).toEqual(fixture);
   });
 
-  it('responde 404 con un código estable para un tipo desconocido', async () => {
+  it('el tipo Juegos de mesa coincide con el esquema que usan los tests del frontend', async () => {
+    // Si cambia el tipo, regenera apps/frontend/src/app/shared/testing/boardgames-type.json.
+    const fixture: unknown = JSON.parse(
+      readFileSync(
+        new URL('../../frontend/src/app/shared/testing/boardgames-type.json', import.meta.url),
+        'utf8',
+      ),
+    );
     const res = await t.app.inject({
       method: 'GET',
       url: '/api/v1/collection-types/boardgames',
+      headers,
+    });
+    expect(res.json()).toEqual(fixture);
+  });
+
+  it('responde 404 con un código estable para un tipo desconocido', async () => {
+    const res = await t.app.inject({
+      method: 'GET',
+      url: '/api/v1/collection-types/tipo_inexistente',
       headers,
     });
     expect(res.statusCode).toBe(404);

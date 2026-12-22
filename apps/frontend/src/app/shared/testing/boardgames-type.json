@@ -1,0 +1,315 @@
+{
+  "id": "boardgames",
+  "version": 1,
+  "labelKey": "collectionTypes.boardgames.label",
+  "kinds": [
+    {
+      "kind": "boardgame",
+      "labelKey": "collectionTypes.boardgames.kinds.boardgame",
+      "condition": {
+        "components": [
+          {
+            "value": "box",
+            "labelKey": "collectionTypes.boardgames.condition.components.box"
+          },
+          {
+            "value": "board",
+            "labelKey": "collectionTypes.boardgames.condition.components.board"
+          },
+          {
+            "value": "rulebook",
+            "labelKey": "collectionTypes.boardgames.condition.components.rulebook"
+          },
+          {
+            "value": "cards",
+            "labelKey": "collectionTypes.boardgames.condition.components.cards"
+          },
+          {
+            "value": "pieces",
+            "labelKey": "collectionTypes.boardgames.condition.components.pieces"
+          },
+          {
+            "value": "insert",
+            "labelKey": "collectionTypes.boardgames.condition.components.insert"
+          }
+        ],
+        "defects": [
+          {
+            "value": "box_damaged",
+            "labelKey": "collectionTypes.boardgames.condition.defects.box_damaged"
+          },
+          {
+            "value": "corner_wear",
+            "labelKey": "collectionTypes.boardgames.condition.defects.corner_wear"
+          },
+          {
+            "value": "sun_fade",
+            "labelKey": "collectionTypes.boardgames.condition.defects.sun_fade"
+          },
+          {
+            "value": "missing_parts",
+            "labelKey": "collectionTypes.boardgames.condition.defects.missing_parts"
+          },
+          {
+            "value": "worn_cards",
+            "labelKey": "collectionTypes.boardgames.condition.defects.worn_cards"
+          },
+          {
+            "value": "warped_board",
+            "labelKey": "collectionTypes.boardgames.condition.defects.warped_board"
+          },
+          {
+            "value": "handwriting",
+            "labelKey": "collectionTypes.boardgames.condition.defects.handwriting"
+          },
+          {
+            "value": "price_sticker",
+            "labelKey": "collectionTypes.boardgames.condition.defects.price_sticker"
+          },
+          {
+            "value": "water_damage",
+            "labelKey": "collectionTypes.boardgames.condition.defects.water_damage"
+          },
+          {
+            "value": "smoke_odor",
+            "labelKey": "collectionTypes.boardgames.condition.defects.smoke_odor"
+          }
+        ],
+        "grades": ["sealed", "like_new", "very_good", "good", "fair", "poor", "for_parts"],
+        "professionalGrading": false
+      },
+      "fields": [
+        {
+          "key": "minPlayers",
+          "labelKey": "collectionTypes.boardgames.fields.minPlayers",
+          "dataType": "number",
+          "required": false,
+          "constraints": {
+            "integer": true,
+            "min": 1,
+            "max": 999
+          }
+        },
+        {
+          "key": "maxPlayers",
+          "labelKey": "collectionTypes.boardgames.fields.maxPlayers",
+          "dataType": "number",
+          "required": false,
+          "constraints": {
+            "integer": true,
+            "min": 1,
+            "max": 999
+          }
+        },
+        {
+          "key": "playingTime",
+          "labelKey": "collectionTypes.boardgames.fields.playingTime",
+          "dataType": "number",
+          "required": false,
+          "constraints": {
+            "integer": true,
+            "min": 1,
+            "max": 10000
+          }
+        },
+        {
+          "key": "minAge",
+          "labelKey": "collectionTypes.boardgames.fields.minAge",
+          "dataType": "number",
+          "required": false,
+          "constraints": {
+            "integer": true,
+            "min": 0,
+            "max": 99
+          }
+        },
+        {
+          "key": "publisher",
+          "labelKey": "collectionTypes.boardgames.fields.publisher",
+          "dataType": "text",
+          "required": false,
+          "constraints": {
+            "maxLength": 200
+          }
+        },
+        {
+          "key": "edition",
+          "labelKey": "collectionTypes.boardgames.fields.edition",
+          "dataType": "text",
+          "required": false,
+          "constraints": {
+            "maxLength": 100
+          }
+        },
+        {
+          "key": "languages",
+          "labelKey": "collectionTypes.boardgames.fields.languages",
+          "dataType": "multiselect",
+          "required": false,
+          "options": [
+            {
+              "value": "independent",
+              "labelKey": "collectionTypes.boardgames.options.language.independent"
+            },
+            {
+              "value": "es",
+              "labelKey": "collectionTypes.boardgames.options.language.es"
+            },
+            {
+              "value": "en",
+              "labelKey": "collectionTypes.boardgames.options.language.en"
+            },
+            {
+              "value": "fr",
+              "labelKey": "collectionTypes.boardgames.options.language.fr"
+            },
+            {
+              "value": "de",
+              "labelKey": "collectionTypes.boardgames.options.language.de"
+            },
+            {
+              "value": "it",
+              "labelKey": "collectionTypes.boardgames.options.language.it"
+            },
+            {
+              "value": "pt",
+              "labelKey": "collectionTypes.boardgames.options.language.pt"
+            },
+            {
+              "value": "ja",
+              "labelKey": "collectionTypes.boardgames.options.language.ja"
+            },
+            {
+              "value": "zh",
+              "labelKey": "collectionTypes.boardgames.options.language.zh"
+            },
+            {
+              "value": "ko",
+              "labelKey": "collectionTypes.boardgames.options.language.ko"
+            },
+            {
+              "value": "other",
+              "labelKey": "collectionTypes.boardgames.options.language.other"
+            }
+          ]
+        },
+        {
+          "key": "completeness",
+          "labelKey": "collectionTypes.boardgames.fields.completeness",
+          "dataType": "select",
+          "required": false,
+          "options": [
+            {
+              "value": "complete",
+              "labelKey": "collectionTypes.boardgames.options.completeness.complete"
+            },
+            {
+              "value": "missing_pieces",
+              "labelKey": "collectionTypes.boardgames.options.completeness.missing_pieces"
+            },
+            {
+              "value": "unchecked",
+              "labelKey": "collectionTypes.boardgames.options.completeness.unchecked"
+            }
+          ]
+        },
+        {
+          "key": "sleeved",
+          "labelKey": "collectionTypes.boardgames.fields.sleeved",
+          "dataType": "boolean",
+          "required": false
+        },
+        {
+          "key": "ownedExpansions",
+          "labelKey": "collectionTypes.boardgames.fields.ownedExpansions",
+          "dataType": "textList",
+          "required": false,
+          "constraints": {
+            "maxItems": 100,
+            "maxLength": 200
+          }
+        },
+        {
+          "key": "barcode",
+          "labelKey": "collectionTypes.boardgames.fields.barcode",
+          "dataType": "text",
+          "required": false,
+          "constraints": {
+            "maxLength": 32
+          }
+        },
+        {
+          "key": "playStatus",
+          "labelKey": "collectionTypes.boardgames.fields.playStatus",
+          "dataType": "select",
+          "required": false,
+          "options": [
+            {
+              "value": "not_played",
+              "labelKey": "collectionTypes.boardgames.options.playStatus.not_played"
+            },
+            {
+              "value": "learning",
+              "labelKey": "collectionTypes.boardgames.options.playStatus.learning"
+            },
+            {
+              "value": "played",
+              "labelKey": "collectionTypes.boardgames.options.playStatus.played"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "work": null,
+  "marketEstimate": false,
+  "customFieldTemplates": [
+    {
+      "key": "timesPlayed",
+      "labelKey": "collectionTypes.boardgames.templates.timesPlayed.label",
+      "dataType": "number",
+      "required": false,
+      "constraints": {
+        "integer": true,
+        "min": 0,
+        "max": 10000
+      }
+    },
+    {
+      "key": "favorite",
+      "labelKey": "collectionTypes.boardgames.templates.favorite.label",
+      "dataType": "boolean",
+      "required": false
+    },
+    {
+      "key": "personalRating",
+      "labelKey": "collectionTypes.boardgames.templates.personalRating.label",
+      "dataType": "rating",
+      "required": false
+    },
+    {
+      "key": "estimatedValue",
+      "labelKey": "collectionTypes.boardgames.templates.estimatedValue.label",
+      "dataType": "money",
+      "required": false
+    },
+    {
+      "key": "shelfLocation",
+      "labelKey": "collectionTypes.boardgames.templates.shelfLocation.label",
+      "dataType": "text",
+      "required": false,
+      "constraints": {
+        "maxLength": 100
+      }
+    },
+    {
+      "key": "lentTo",
+      "labelKey": "collectionTypes.boardgames.templates.lentTo.label",
+      "dataType": "text",
+      "required": false,
+      "constraints": {
+        "maxLength": 100
+      }
+    }
+  ]
+}

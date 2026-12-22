@@ -67,7 +67,11 @@ describe('casos de uso de colecciones', () => {
 
   it('rechaza un tipo desconocido y datos inválidos', async () => {
     const f = fixture();
-    const unknown = await f.create.execute({ userId: ADA, typeId: 'boardgames', name: 'Mesa' });
+    const unknown = await f.create.execute({
+      userId: ADA,
+      typeId: 'tipo_inexistente',
+      name: 'Mesa',
+    });
     expect(!unknown.ok && unknown.error.issues).toEqual([
       { path: 'typeId', code: 'unknown_collection_type' },
     ]);

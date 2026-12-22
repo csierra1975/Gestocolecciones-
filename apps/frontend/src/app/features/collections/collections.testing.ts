@@ -9,6 +9,7 @@ import type { Collection } from '../../data-access/api/generated/models/collecti
 import type { Item } from '../../data-access/api/generated/models/item';
 import type { Platform } from '../../data-access/collections/collections-api.service';
 import type { ListedItem } from './collection-view-model';
+import boardgames from '../../shared/testing/boardgames-type.json';
 import books from '../../shared/testing/books-type.json';
 import magicCards from '../../shared/testing/magic-cards-type.json';
 import movies from '../../shared/testing/movies-type.json';
@@ -26,7 +27,8 @@ export const MOVIES = movies as CollectionType;
 export const POKEMON_CARDS = pokemonCards as CollectionType;
 export const MAGIC_CARDS = magicCards as CollectionType;
 export const BOOKS = books as CollectionType;
-const TYPES = [VIDEOGAMES, MOVIES, POKEMON_CARDS, MAGIC_CARDS, BOOKS];
+export const BOARDGAMES = boardgames as CollectionType;
+const TYPES = [VIDEOGAMES, MOVIES, POKEMON_CARDS, MAGIC_CARDS, BOOKS, BOARDGAMES];
 
 export const PLATFORMS: Platform[] = [
   {

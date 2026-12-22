@@ -10,6 +10,7 @@ import { TYPE_REGISTRY } from './application/ports/type-registry.token.js';
 import { ReadWorkFacts } from './application/read-work-facts.use-case.js';
 import { ValidateFieldValues } from './application/validate-field-values.use-case.js';
 import { ValidateItemAttributes } from './application/validate-item-attributes.use-case.js';
+import { BOARDGAMES_TYPE } from './domain/definitions/boardgames.js';
 import { BOOKS_TYPE } from './domain/definitions/books.js';
 import { MAGIC_CARDS_TYPE } from './domain/definitions/magic-cards.js';
 import { MOVIES_TYPE } from './domain/definitions/movies.js';
@@ -26,7 +27,8 @@ export const createTypeRegistry = (): TypeRegistry =>
     .register(MOVIES_TYPE)
     .register(POKEMON_CARDS_TYPE)
     .register(MAGIC_CARDS_TYPE)
-    .register(BOOKS_TYPE);
+    .register(BOOKS_TYPE)
+    .register(BOARDGAMES_TYPE);
 
 /** Validador de campos (adaptador Zod). Lo usan la composición y los tests de otros módulos. */
 export const createAttributesValidator = (): AttributesValidator => new ZodAttributesValidator();

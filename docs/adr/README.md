@@ -82,3 +82,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [084](084-tipos-de-coleccion-enchufables.md)                             | Tipos de colección enchufables: un modelo común y solo lo que cambia en cada tipo       | Propuesta |
 | [085](085-cartas-pokemon-y-magic.md)                                     | Cartas Pokémon y Magic sobre la base común                                              | Propuesta |
 | [086](086-libros-con-open-library.md)                                    | Libros con Open Library sobre la base común                                             | Propuesta |
+| [087](087-juegos-de-mesa-con-alta-manual.md)                             | Juegos de mesa solo con alta manual, a la espera de una fuente de búsqueda              | Propuesta |

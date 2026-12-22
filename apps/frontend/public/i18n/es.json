@@ -821,6 +821,93 @@
           "label": "Prestado a"
         }
       }
+    },
+    "boardgames": {
+      "label": "Juegos de mesa",
+      "kinds": {
+        "boardgame": "Juego de mesa"
+      },
+      "fields": {
+        "minPlayers": "Jugadores (mínimo)",
+        "maxPlayers": "Jugadores (máximo)",
+        "playingTime": "Duración (minutos)",
+        "minAge": "Edad mínima (años)",
+        "publisher": "Editorial",
+        "edition": "Edición",
+        "languages": "Idiomas",
+        "completeness": "Completitud",
+        "sleeved": "Cartas enfundadas",
+        "ownedExpansions": "Expansiones que tengo (una por línea)",
+        "barcode": "Código de barras",
+        "playStatus": "¿Lo has jugado?"
+      },
+      "options": {
+        "language": {
+          "independent": "Independiente del idioma",
+          "es": "Español",
+          "en": "Inglés",
+          "fr": "Francés",
+          "de": "Alemán",
+          "it": "Italiano",
+          "pt": "Portugués",
+          "ja": "Japonés",
+          "zh": "Chino",
+          "ko": "Coreano",
+          "other": "Otro"
+        },
+        "completeness": {
+          "complete": "Completo",
+          "missing_pieces": "Faltan piezas",
+          "unchecked": "Sin comprobar"
+        },
+        "playStatus": {
+          "not_played": "Sin jugar",
+          "learning": "Aprendiendo",
+          "played": "Jugado"
+        }
+      },
+      "condition": {
+        "components": {
+          "box": "Caja",
+          "board": "Tablero",
+          "rulebook": "Reglamento",
+          "cards": "Cartas",
+          "pieces": "Fichas y piezas",
+          "insert": "Inserto de la caja"
+        },
+        "defects": {
+          "box_damaged": "Caja rota o aplastada",
+          "corner_wear": "Esquinas gastadas",
+          "sun_fade": "Decolorado por el sol",
+          "missing_parts": "Faltan piezas",
+          "worn_cards": "Cartas gastadas",
+          "warped_board": "Tablero combado",
+          "handwriting": "Escritura a mano",
+          "price_sticker": "Pegatina de precio",
+          "water_damage": "Daños por agua",
+          "smoke_odor": "Olor a tabaco"
+        }
+      },
+      "templates": {
+        "timesPlayed": {
+          "label": "Partidas jugadas"
+        },
+        "favorite": {
+          "label": "Favorito"
+        },
+        "personalRating": {
+          "label": "Mi nota"
+        },
+        "estimatedValue": {
+          "label": "Valor estimado"
+        },
+        "shelfLocation": {
+          "label": "Dónde lo guardo"
+        },
+        "lentTo": {
+          "label": "Prestado a"
+        }
+      }
     }
   },
   "dynamicForm": {
