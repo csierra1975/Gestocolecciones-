@@ -709,6 +709,118 @@
           "G": "Verde"
         }
       }
+    },
+    "books": {
+      "label": "Libros",
+      "kinds": {
+        "book": "Libro"
+      },
+      "fields": {
+        "format": "Formato",
+        "edition": "Edición",
+        "printing": "Número de impresión",
+        "signed": "Firmado",
+        "numbered": "Ejemplar numerado",
+        "dustJacket": "Con sobrecubierta",
+        "readStatus": "¿Lo has leído?"
+      },
+      "options": {
+        "format": {
+          "hardcover": "Tapa dura",
+          "paperback": "Tapa blanda",
+          "pocket": "Bolsillo",
+          "digital": "Digital"
+        },
+        "readStatus": {
+          "not_read": "Sin leer",
+          "reading": "Leyendo",
+          "read": "Leído",
+          "abandoned": "Abandonado"
+        },
+        "language": {
+          "es": "Español",
+          "en": "Inglés",
+          "ca": "Catalán",
+          "gl": "Gallego",
+          "eu": "Euskera",
+          "fr": "Francés",
+          "de": "Alemán",
+          "it": "Italiano",
+          "pt": "Portugués",
+          "la": "Latín",
+          "ja": "Japonés",
+          "zh": "Chino",
+          "ru": "Ruso",
+          "other": "Otro"
+        }
+      },
+      "condition": {
+        "components": {
+          "cover": "Cubierta",
+          "spine": "Lomo",
+          "pages": "Páginas",
+          "dust_jacket": "Sobrecubierta",
+          "slipcase": "Estuche"
+        },
+        "defects": {
+          "corner_wear": "Esquinas gastadas",
+          "spine_creased": "Lomo marcado",
+          "sun_fade": "Decolorado por el sol",
+          "yellowing": "Páginas amarillentas",
+          "foxing": "Manchas de óxido en el papel",
+          "loose_pages": "Páginas sueltas",
+          "missing_pages": "Faltan páginas",
+          "underlining": "Subrayados",
+          "handwriting": "Escritura a mano",
+          "library_marks": "Sellos de biblioteca",
+          "jacket_damaged": "Sobrecubierta dañada",
+          "price_sticker": "Pegatina de precio",
+          "water_damage": "Daños por agua",
+          "smoke_odor": "Olor a tabaco"
+        }
+      },
+      "about": "Sobre el libro",
+      "facts": {
+        "authors": "Autoría",
+        "publisher": "Editorial",
+        "releaseYear": "Año de la edición",
+        "isbn13": "ISBN",
+        "pageCount": "Páginas",
+        "language": "Idioma",
+        "series": "Colección o serie"
+      },
+      "search": {
+        "title": "Buscar el libro",
+        "hint": "Lo más rápido es el ISBN: escríbelo o escanea el código de barras. Por título sale una edición de cada libro; con la editorial o el año encuentras la tuya.",
+        "text": "Título o ISBN",
+        "author": "Autor o autora",
+        "publisher": "Editorial",
+        "year": "Año de la edición",
+        "use": "Usar este libro",
+        "picked": "Libro elegido: {{title}}.",
+        "empty": "Ningún libro coincide. Prueba con el título, quita algún filtro o rellena el formulario a mano.",
+        "fromCatalog": "Estos libros ya están en nuestro catálogo.",
+        "searchProvider": "¿No está el tuyo? Buscar en {{provider}}",
+        "unavailable": "El buscador de libros no responde ahora mismo. Puedes rellenar el formulario a mano.",
+        "notConfigured": "El buscador de libros no está disponible en este servidor. Rellena el formulario a mano."
+      },
+      "templates": {
+        "favorite": {
+          "label": "Favorito"
+        },
+        "personalRating": {
+          "label": "Mi nota"
+        },
+        "estimatedValue": {
+          "label": "Valor estimado"
+        },
+        "shelfLocation": {
+          "label": "Dónde lo guardo"
+        },
+        "lentTo": {
+          "label": "Prestado a"
+        }
+      }
     }
   },
   "dynamicForm": {
@@ -962,6 +1074,7 @@
       "onlyTitle": "Solo el título",
       "field": {
         "setName": "Expansión y número",
+        "authors": "Autoría y editorial",
         "platform": "Plataforma",
         "releaseYear": "Año",
         "edition": "Edición",
@@ -977,6 +1090,7 @@
       "count": "{{count}} en total",
       "by": {
         "setName": "Expansión",
+        "authors": "Autor",
         "platform": "Plataforma",
         "releaseYear": "Año de lanzamiento",
         "status": "Estado",
@@ -984,6 +1098,7 @@
       },
       "none": {
         "setName": "Sin expansión",
+        "authors": "Sin autor",
         "platform": "Sin plataforma",
         "releaseYear": "Sin año",
         "value": "Sin precio o sin tipo de cambio"
@@ -1841,7 +1956,7 @@
     "start": "Activar la cámara",
     "stop": "Apagar la cámara",
     "videoLabel": "Imagen de la cámara",
-    "pointing": "Apunta al código de barras de la caja.",
+    "pointing": "Apunta al código de barras.",
     "unsupported": "Este navegador no puede leer códigos con la cámara. Escribe el número del código.",
     "manual": "O escribe el número del código",
     "use": "Usar código",

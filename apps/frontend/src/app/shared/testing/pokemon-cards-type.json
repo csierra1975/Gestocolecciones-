@@ -277,6 +277,7 @@
         }
       }
     ],
+    "identifyBy": [],
     "groupings": ["setName"],
     "cover": {
       "ratio": "63 / 88",

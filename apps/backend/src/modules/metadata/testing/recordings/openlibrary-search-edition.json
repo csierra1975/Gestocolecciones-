@@ -1,0 +1,23 @@
+{
+  "numFound": 1,
+  "docs": [
+    {
+      "author_name": ["Carlos Ruiz Zafón"],
+      "key": "/works/OL36896125W",
+      "editions": {
+        "numFound": 1,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL63641787M",
+            "title": "La Sombra del Viento",
+            "publisher": ["Planeta"],
+            "publish_year": [2001],
+            "isbn": ["9788408043645", "8408043641"]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -146,7 +146,14 @@ export const itemSortFieldSchema = z.enum(['createdAt', 'updatedAt', 'title']);
 export type ItemSortField = z.infer<typeof itemSortFieldSchema>;
 
 /** Datos por los que se puede agrupar el listado de una colección propia (ADR 076). */
-export const itemGroupingSchema = z.enum(['platform', 'releaseYear', 'setName', 'status', 'value']);
+export const itemGroupingSchema = z.enum([
+  'platform',
+  'releaseYear',
+  'setName',
+  'authors',
+  'status',
+  'value',
+]);
 export type ItemGrouping = z.infer<typeof itemGroupingSchema>;
 
 /** Orden del listado de una colección propia: el de las vistas públicas y el de los grupos. */

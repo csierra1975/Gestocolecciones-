@@ -126,7 +126,7 @@ Reputación, logros e insignias, retos y eventos, compartir en redes y valor de 
 Candidatas sin fase asignada.
 
 - [#65 Segundo tipo de colección (películas con TMDB)](https://github.com/csierra1975/Gestocolecciones-/issues/65) (backend, frontend)
-- Tipos de colección enchufables (ADR 084): base común y cartas Pokémon y Magic (ADR 085); quedan libros y juegos de mesa
+- Tipos de colección enchufables (ADR 084): base común, cartas Pokémon y Magic (ADR 085) y libros (ADR 086); quedan los juegos de mesa
 - [#66 2FA y passkeys](https://github.com/csierra1975/Gestocolecciones-/issues/66) (seguridad, backend, frontend)
 - [#67 Foro general de coleccionismo](https://github.com/csierra1975/Gestocolecciones-/issues/67) (backend, frontend, decisión)
 - [#68 Conversión de moneda en estadísticas](https://github.com/csierra1975/Gestocolecciones-/issues/68) (backend)

@@ -1,11 +1,12 @@
 import { Logger } from '@nestjs/common';
 import { WorkQuery, type WorkFilters } from '../../domain/work-query.js';
-import { recordedTcgdex, type RecordedCardsOptions } from '../../testing/card-recordings.js';
+import { recordedTcgdex } from '../../testing/card-recordings.js';
+import type { RecordedOptions } from '../../testing/recorded-api.js';
 import { workProviderContract } from '../../testing/work-provider.contract.js';
 import { allowlistedFetch } from '../http/allowlisted-fetch.js';
 import { TCGDEX_HOSTS, TcgdexCardProvider } from './tcgdex-card-provider.js';
 
-function make(options: RecordedCardsOptions = {}) {
+function make(options: RecordedOptions = {}) {
   const recorded = recordedTcgdex(options);
   const provider = new TcgdexCardProvider(allowlistedFetch(TCGDEX_HOSTS, recorded.fetch), {
     language: 'es',
@@ -114,7 +115,7 @@ describe('TcgdexCardProvider', () => {
   });
 
   it('distingue el límite de peticiones de una caída, y no acepta otra cosa que su formato', async () => {
-    const code = async (options: RecordedCardsOptions) => {
+    const code = async (options: RecordedOptions) => {
       const result = await make(options).provider.search(query('pikachu'));
       return result.ok ? null : result.error.code;
     };

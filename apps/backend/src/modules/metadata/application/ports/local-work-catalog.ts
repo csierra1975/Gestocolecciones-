@@ -1,4 +1,5 @@
 import type { ProviderWork, ProviderWorkDetails } from '../../domain/work-metadata.js';
+import type { WorkIdentifier } from '../../domain/work-identifier.js';
 import type { WorkQuery } from '../../domain/work-query.js';
 
 /**
@@ -8,6 +9,12 @@ import type { WorkQuery } from '../../domain/work-query.js';
 export interface LocalWorkCatalog {
   /** Obras del tipo cuyo título se parece mucho al buscado y que cumplen los filtros. */
   search(query: WorkQuery): Promise<readonly ProviderWork[]>;
+  /** Obras del tipo con ese identificador exacto (ISBN), como mucho `limit`. */
+  findByIdentifier(
+    typeId: string,
+    identifier: WorkIdentifier,
+    limit: number,
+  ): Promise<readonly ProviderWork[]>;
   /** La ficha ya catalogada de una obra de un proveedor, si existe y es de ese tipo. */
   details(
     typeId: string,

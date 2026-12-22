@@ -21,6 +21,7 @@ import { debounceTime, Subject } from 'rxjs';
 import type { WorkDetails, WorkSearch } from '../../data-access/metadata/work-metadata-api.service';
 import { DynamicFormBuilder } from '../../shared/dynamic-form/dynamic-form-builder';
 import { DynamicFormComponent } from '../../shared/dynamic-form/dynamic-form.component';
+import { BarcodeScannerComponent } from '../../shared/ui/barcode-scanner.component';
 import { providerName, providerNoticeKey } from './metadata-providers';
 import { SEARCH_DEBOUNCE_MS } from './ui/item-filters.component';
 import { WorkCandidatesComponent, type CandidateView } from './ui/work-candidates.component';
@@ -48,6 +49,7 @@ export function workSearchErrorKey(typeId: string, code: string | null): string 
 @Component({
   selector: 'app-work-search',
   imports: [
+    BarcodeScannerComponent,
     FormsModule,
     TranslocoPipe,
     ButtonModule,
@@ -91,6 +93,23 @@ export function workSearchErrorKey(typeId: string, code: string | null): string 
           />
         }
       </form>
+      @if (work().identifyBy.includes('barcode')) {
+        <div class="work-search__scan">
+          <p-button
+            type="button"
+            icon="pi pi-barcode"
+            [text]="true"
+            [label]="
+              (scanOpen() ? 'items.search.scan.close' : 'items.search.scan.open') | transloco
+            "
+            [attr.aria-expanded]="scanOpen()"
+            (onClick)="scanOpen.set(!scanOpen())"
+          />
+          @if (scanOpen()) {
+            <app-barcode-scanner (code)="onCode($event)" />
+          }
+        </div>
+      }
 
       <div aria-live="polite" class="work-search__results">
         @switch (store.status()) {
@@ -184,6 +203,12 @@ export function workSearchErrorKey(typeId: string, code: string | null): string 
       gap: 0.375rem;
       min-width: 0;
     }
+    .work-search__scan {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      align-items: flex-start;
+    }
     .work-search__results {
       display: flex;
       flex-direction: column;
@@ -213,6 +238,7 @@ export class WorkSearchComponent {
 
   protected readonly store = inject(WorkSearchStore);
   protected readonly text = signal('');
+  protected readonly scanOpen = signal(false);
   protected readonly provider = computed(() => providerName(this.store.provider()));
   protected readonly noticeKey = computed(() => providerNoticeKey(this.store.provider()));
   protected readonly candidates = computed<CandidateView[]>(() =>
@@ -259,6 +285,18 @@ export class WorkSearchComponent {
     this.text.set(text);
     if (text.trim().length < WORK_SEARCH_MIN_LENGTH) this.store.clear();
     this.changed.next();
+  }
+
+  /**
+   * Un código leído con la cámara (o escrito) identifica la obra: se busca sin filtros y, si solo
+   * hay una, se elige sola. El código queda en el buscador por si hay que corregirlo.
+   */
+  protected async onCode(code: string): Promise<void> {
+    this.scanOpen.set(false);
+    this.text.set(code);
+    await this.store.search({ typeId: this.typeId(), text: code, filters: {} });
+    const found = this.store.results();
+    if (found.length === 1 && this.text() === code) await this.pick(found[0].externalId);
   }
 
   protected searchProvider(): void {

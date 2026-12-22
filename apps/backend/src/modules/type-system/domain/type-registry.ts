@@ -94,6 +94,7 @@ function assertValidWork(
   }
   const facts = new Set(work.facts.map((f) => f.key));
   for (const key of work.subtitleFacts) if (!facts.has(key)) fail(`subtítulo con ${key}`);
+  for (const key of work.identifiers ?? []) if (!facts.has(key)) fail(`identificador ${key}`);
   for (const key of work.groupings ?? []) if (!facts.has(key)) fail(`grupo por ${key}`);
 }
 

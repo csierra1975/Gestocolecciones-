@@ -792,4 +792,70 @@ describe('ItemFormPage', () => {
       metadata: { provider: 'scryfall', externalId: 'm10-146' },
     });
   });
+
+  describe('alta asistida de libros', () => {
+    const BOOK_SEARCH_URL = `${API}/metadata/types/books/search`;
+    const SOMBRA = {
+      provider: 'openlibrary',
+      externalId: 'OL37070014M',
+      title: 'La sombra del viento',
+      subtitle: 'Carlos Ruiz Zafón · Booket',
+      releaseYear: 2016,
+      coverUrl: null,
+      sourceUrl: 'https://openlibrary.org/books/OL37070014M',
+      facts: { isbn13: '9788408163435' },
+    };
+
+    /** Escribe un código en el escáner (sin cámara) y devuelve la búsqueda que lanza. */
+    async function scan(code: string) {
+      const user = userEvent.setup();
+      const { http } = await setup(undefined, aCollection({ typeId: 'books', name: 'Biblioteca' }));
+      await user.type(await screen.findByRole('textbox', { name: 'Editorial' }), 'otra');
+      await user.type(screen.getByRole('searchbox', { name: 'Título o ISBN' }), 'sombra');
+      const typed = await vi.waitFor(() => http.expectOne((req) => req.url === BOOK_SEARCH_URL));
+      expect(typed.request.params.getAll('filter')).toEqual(['publisher:otra']);
+      typed.flush({ provider: 'openlibrary', source: 'provider', items: [] });
+      await user.click(screen.getByRole('button', { name: 'Escanear código de barras' }));
+      await user.type(await screen.findByRole('textbox', { name: /código/i }), code);
+      await user.click(screen.getByRole('button', { name: 'Usar código' }));
+      const search = await vi.waitFor(() => http.expectOne((req) => req.url === BOOK_SEARCH_URL));
+      return { http, user, search };
+    }
+
+    it('al escanear un ISBN con una sola edición la elige y la enlaza al guardar', async () => {
+      const { http, user, search } = await scan('9788408163435');
+      expect(search.request.params.get('text')).toBe('9788408163435');
+      // Los filtros escritos antes no pueden esconder el libro escaneado.
+      expect(search.request.params.getAll('filter')).toBeNull();
+      search.flush({ provider: 'openlibrary', source: 'catalog', items: [SOMBRA] });
+
+      const details = await vi.waitFor(() =>
+        http.expectOne(`${API}/metadata/types/books/works/openlibrary/OL37070014M`),
+      );
+      details.flush({ ...SOMBRA, summary: null, releaseDate: null });
+      expect(await screen.findByText('Libro elegido: La sombra del viento.')).toBeTruthy();
+
+      await choose(/Formato/, 'Tapa dura');
+      await user.click(screen.getByRole('button', { name: 'Guardar' }));
+      const request = http.expectOne(`${API}/collections/${COLLECTION_ID}/items`);
+      expect(request.request.body).toMatchObject({
+        kind: 'book',
+        title: 'La sombra del viento',
+        attributes: { format: 'hardcover' },
+        metadata: { provider: 'openlibrary', externalId: 'OL37070014M' },
+      });
+    });
+
+    it('si dos ediciones comparten el ISBN, deja elegir', async () => {
+      const { http, search } = await scan('9788408043645');
+      const other = { ...SOMBRA, externalId: 'OL2M', subtitle: 'Carlos Ruiz Zafón · Planeta' };
+      search.flush({ provider: 'openlibrary', source: 'provider', items: [SOMBRA, other] });
+
+      expect(await screen.findByText('Carlos Ruiz Zafón · Planeta')).toBeTruthy();
+      expect(
+        screen.getAllByRole('button', { name: 'Usar este libro: La sombra del viento' }),
+      ).toHaveLength(2);
+      http.expectNone((req) => req.url.includes('/works/'));
+    });
+  });
 });

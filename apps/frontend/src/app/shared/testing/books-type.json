@@ -1,0 +1,270 @@
+{
+  "id": "books",
+  "version": 1,
+  "labelKey": "collectionTypes.books.label",
+  "kinds": [
+    {
+      "kind": "book",
+      "labelKey": "collectionTypes.books.kinds.book",
+      "condition": {
+        "components": [
+          { "value": "cover", "labelKey": "collectionTypes.books.condition.components.cover" },
+          { "value": "spine", "labelKey": "collectionTypes.books.condition.components.spine" },
+          { "value": "pages", "labelKey": "collectionTypes.books.condition.components.pages" },
+          {
+            "value": "dust_jacket",
+            "labelKey": "collectionTypes.books.condition.components.dust_jacket"
+          },
+          { "value": "slipcase", "labelKey": "collectionTypes.books.condition.components.slipcase" }
+        ],
+        "defects": [
+          {
+            "value": "corner_wear",
+            "labelKey": "collectionTypes.books.condition.defects.corner_wear"
+          },
+          {
+            "value": "spine_creased",
+            "labelKey": "collectionTypes.books.condition.defects.spine_creased"
+          },
+          { "value": "sun_fade", "labelKey": "collectionTypes.books.condition.defects.sun_fade" },
+          { "value": "yellowing", "labelKey": "collectionTypes.books.condition.defects.yellowing" },
+          { "value": "foxing", "labelKey": "collectionTypes.books.condition.defects.foxing" },
+          {
+            "value": "loose_pages",
+            "labelKey": "collectionTypes.books.condition.defects.loose_pages"
+          },
+          {
+            "value": "missing_pages",
+            "labelKey": "collectionTypes.books.condition.defects.missing_pages"
+          },
+          {
+            "value": "underlining",
+            "labelKey": "collectionTypes.books.condition.defects.underlining"
+          },
+          {
+            "value": "handwriting",
+            "labelKey": "collectionTypes.books.condition.defects.handwriting"
+          },
+          {
+            "value": "library_marks",
+            "labelKey": "collectionTypes.books.condition.defects.library_marks"
+          },
+          {
+            "value": "jacket_damaged",
+            "labelKey": "collectionTypes.books.condition.defects.jacket_damaged"
+          },
+          {
+            "value": "price_sticker",
+            "labelKey": "collectionTypes.books.condition.defects.price_sticker"
+          },
+          {
+            "value": "water_damage",
+            "labelKey": "collectionTypes.books.condition.defects.water_damage"
+          },
+          {
+            "value": "smoke_odor",
+            "labelKey": "collectionTypes.books.condition.defects.smoke_odor"
+          }
+        ],
+        "grades": ["sealed", "like_new", "very_good", "good", "fair", "poor", "for_parts"],
+        "professionalGrading": false
+      },
+      "fields": [
+        {
+          "key": "format",
+          "labelKey": "collectionTypes.books.fields.format",
+          "dataType": "select",
+          "required": false,
+          "options": [
+            { "value": "hardcover", "labelKey": "collectionTypes.books.options.format.hardcover" },
+            { "value": "paperback", "labelKey": "collectionTypes.books.options.format.paperback" },
+            { "value": "pocket", "labelKey": "collectionTypes.books.options.format.pocket" },
+            { "value": "digital", "labelKey": "collectionTypes.books.options.format.digital" }
+          ]
+        },
+        {
+          "key": "edition",
+          "labelKey": "collectionTypes.books.fields.edition",
+          "dataType": "text",
+          "required": false,
+          "constraints": { "maxLength": 100 }
+        },
+        {
+          "key": "printing",
+          "labelKey": "collectionTypes.books.fields.printing",
+          "dataType": "number",
+          "required": false,
+          "constraints": { "integer": true, "min": 1, "max": 1000 }
+        },
+        {
+          "key": "signed",
+          "labelKey": "collectionTypes.books.fields.signed",
+          "dataType": "boolean",
+          "required": false
+        },
+        {
+          "key": "numbered",
+          "labelKey": "collectionTypes.books.fields.numbered",
+          "dataType": "boolean",
+          "required": false
+        },
+        {
+          "key": "dustJacket",
+          "labelKey": "collectionTypes.books.fields.dustJacket",
+          "dataType": "boolean",
+          "required": false
+        },
+        {
+          "key": "readStatus",
+          "labelKey": "collectionTypes.books.fields.readStatus",
+          "dataType": "select",
+          "required": false,
+          "options": [
+            {
+              "value": "not_read",
+              "labelKey": "collectionTypes.books.options.readStatus.not_read"
+            },
+            { "value": "reading", "labelKey": "collectionTypes.books.options.readStatus.reading" },
+            { "value": "read", "labelKey": "collectionTypes.books.options.readStatus.read" },
+            {
+              "value": "abandoned",
+              "labelKey": "collectionTypes.books.options.readStatus.abandoned"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "work": {
+    "kind": "book",
+    "facts": [
+      {
+        "key": "authors",
+        "labelKey": "collectionTypes.books.facts.authors",
+        "dataType": "textList",
+        "required": false,
+        "constraints": { "maxItems": 200, "maxLength": 500 }
+      },
+      {
+        "key": "publisher",
+        "labelKey": "collectionTypes.books.facts.publisher",
+        "dataType": "text",
+        "required": false,
+        "constraints": { "maxLength": 200 }
+      },
+      {
+        "key": "releaseYear",
+        "labelKey": "collectionTypes.books.facts.releaseYear",
+        "dataType": "number",
+        "required": false,
+        "constraints": { "integer": true, "min": 1000, "max": 2200 },
+        "numberFormat": "year"
+      },
+      {
+        "key": "isbn13",
+        "labelKey": "collectionTypes.books.facts.isbn13",
+        "dataType": "text",
+        "required": false,
+        "constraints": { "minLength": 13, "maxLength": 13 }
+      },
+      {
+        "key": "pageCount",
+        "labelKey": "collectionTypes.books.facts.pageCount",
+        "dataType": "number",
+        "required": false,
+        "constraints": { "integer": true, "min": 1, "max": 100000 }
+      },
+      {
+        "key": "language",
+        "labelKey": "collectionTypes.books.facts.language",
+        "dataType": "select",
+        "required": false,
+        "options": [
+          { "value": "es", "labelKey": "collectionTypes.books.options.language.es" },
+          { "value": "en", "labelKey": "collectionTypes.books.options.language.en" },
+          { "value": "ca", "labelKey": "collectionTypes.books.options.language.ca" },
+          { "value": "gl", "labelKey": "collectionTypes.books.options.language.gl" },
+          { "value": "eu", "labelKey": "collectionTypes.books.options.language.eu" },
+          { "value": "fr", "labelKey": "collectionTypes.books.options.language.fr" },
+          { "value": "de", "labelKey": "collectionTypes.books.options.language.de" },
+          { "value": "it", "labelKey": "collectionTypes.books.options.language.it" },
+          { "value": "pt", "labelKey": "collectionTypes.books.options.language.pt" },
+          { "value": "la", "labelKey": "collectionTypes.books.options.language.la" },
+          { "value": "ja", "labelKey": "collectionTypes.books.options.language.ja" },
+          { "value": "zh", "labelKey": "collectionTypes.books.options.language.zh" },
+          { "value": "ru", "labelKey": "collectionTypes.books.options.language.ru" },
+          { "value": "other", "labelKey": "collectionTypes.books.options.language.other" }
+        ]
+      },
+      {
+        "key": "series",
+        "labelKey": "collectionTypes.books.facts.series",
+        "dataType": "text",
+        "required": false,
+        "constraints": { "maxLength": 300 }
+      }
+    ],
+    "searchFilters": [
+      {
+        "key": "author",
+        "labelKey": "collectionTypes.books.search.author",
+        "dataType": "text",
+        "required": false,
+        "constraints": { "maxLength": 60 }
+      },
+      {
+        "key": "publisher",
+        "labelKey": "collectionTypes.books.search.publisher",
+        "dataType": "text",
+        "required": false,
+        "constraints": { "maxLength": 60 }
+      },
+      {
+        "key": "year",
+        "labelKey": "collectionTypes.books.search.year",
+        "dataType": "number",
+        "required": false,
+        "constraints": { "integer": true, "min": 1000, "max": 2200 },
+        "numberFormat": "year"
+      }
+    ],
+    "identifyBy": ["barcode"],
+    "groupings": ["authors"],
+    "cover": { "ratio": "2 / 3", "crop": false }
+  },
+  "marketEstimate": true,
+  "customFieldTemplates": [
+    {
+      "key": "favorite",
+      "labelKey": "collectionTypes.books.templates.favorite.label",
+      "dataType": "boolean",
+      "required": false
+    },
+    {
+      "key": "personalRating",
+      "labelKey": "collectionTypes.books.templates.personalRating.label",
+      "dataType": "rating",
+      "required": false
+    },
+    {
+      "key": "estimatedValue",
+      "labelKey": "collectionTypes.books.templates.estimatedValue.label",
+      "dataType": "money",
+      "required": false
+    },
+    {
+      "key": "shelfLocation",
+      "labelKey": "collectionTypes.books.templates.shelfLocation.label",
+      "dataType": "text",
+      "required": false,
+      "constraints": { "maxLength": 100 }
+    },
+    {
+      "key": "lentTo",
+      "labelKey": "collectionTypes.books.templates.lentTo.label",
+      "dataType": "text",
+      "required": false,
+      "constraints": { "maxLength": 100 }
+    }
+  ]
+}

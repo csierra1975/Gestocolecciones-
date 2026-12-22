@@ -37,6 +37,7 @@ describe('Tipos de colección (e2e)', () => {
       'movies',
       'pokemon_cards',
       'magic_cards',
+      'books',
     ]);
   });
 
@@ -113,7 +114,7 @@ describe('Tipos de colección (e2e)', () => {
   it('responde 404 con un código estable para un tipo desconocido', async () => {
     const res = await t.app.inject({
       method: 'GET',
-      url: '/api/v1/collection-types/books',
+      url: '/api/v1/collection-types/boardgames',
       headers,
     });
     expect(res.statusCode).toBe(404);

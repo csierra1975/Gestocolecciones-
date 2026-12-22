@@ -7,6 +7,7 @@ import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
 import type { FieldDefinition, ValidateFieldValues } from '../../type-system/index.js';
 import type { MetadataProviderId } from '../domain/game-metadata.js';
 import type { ProviderWork, WorkCandidate } from '../domain/work-metadata.js';
+import { readIdentifier } from '../domain/work-identifier.js';
 import { WorkQuery } from '../domain/work-query.js';
 import type { LocalWorkCatalog } from './ports/local-work-catalog.js';
 import type { WorkDescriber } from './work-describer.js';
@@ -37,7 +38,7 @@ export interface WorkSearchResult {
  * Busca obras de cualquier tipo de colección para el alta asistida (ADR 084): primero en el
  * catálogo compartido (ADR 005), que no gasta cuota, y si no hay nada parecido, en los
  * proveedores del tipo. En los tipos donde el título no basta para dar con la obra
- * (`catalogMatch: 'identifier'`) se pregunta siempre fuera.
+ * (`catalogMatch: 'identifier'`) el catálogo solo responde a un identificador exacto (ISBN).
  */
 export class SearchWorks {
   constructor(
@@ -63,16 +64,21 @@ export class SearchWorks {
       path: 'filter',
     });
     if (!filters.ok) return filters;
+    // Un ISBN basta para dar con la obra: los filtros solo podrían esconderla.
+    const identifier = readIdentifier(input.text, definition.identifiers ?? []);
     const query = WorkQuery.create({
       ...input,
+      text: identifier?.value ?? input.text,
       limit: input.limit ?? definition.searchLimit,
-      filters: filters.value,
+      filters: identifier ? {} : filters.value,
     });
     if (!query.ok) return query;
 
     const describe = (work: ProviderWork) => this.describer.describe(typeId, work);
-    if (!input.skipCatalog && definition.catalogMatch === 'title') {
-      const known = await this.local.search(query.value);
+    if (!input.skipCatalog && (identifier || definition.catalogMatch === 'title')) {
+      const known = identifier
+        ? await this.local.findByIdentifier(typeId, identifier, query.value.limit)
+        : await this.local.search(query.value);
       const provider = known[0]?.provider;
       if (provider !== undefined) {
         // Una sola atribución por respuesta: los del mismo proveedor que el más parecido.

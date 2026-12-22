@@ -7,6 +7,7 @@ import {
 } from '../../type-system/index.js';
 import { FakeLocalWorkCatalog } from '../testing/fake-local-work-catalog.js';
 import { FakeWorkProvider } from '../testing/fake-work-provider.js';
+import { BOOK_FIXTURES, SOMBRA_BOOKET } from '../testing/book.fixtures.js';
 import { AMELIE, BLADE_RUNNER } from '../testing/movie.fixtures.js';
 import { aWorkDescriber } from '../testing/work-describer.fixture.js';
 import { GetWorkDetails } from './get-work-details.use-case.js';
@@ -135,6 +136,53 @@ describe('SearchWorks', () => {
     ).execute({ typeId: 'movies', text: 'Blade Runner' });
 
     expect(result.ok && result.value.source).toBe('provider');
+  });
+
+  describe('con un ISBN', () => {
+    const books = (local: FakeLocalWorkCatalog) => {
+      const provider = new FakeWorkProvider(BOOK_FIXTURES, 'openlibrary');
+      const registry = new WorkProviderRegistry([{ typeId: 'books', providers: [provider] }]);
+      return { provider, search: searching(registry, local) };
+    };
+    const owned = new FakeLocalWorkCatalog([SOMBRA_BOOKET], 'books');
+
+    it('responde el catálogo si tiene esa edición, sin que los filtros la escondan', async () => {
+      const { provider, search } = books(owned);
+
+      const result = await search.execute({
+        typeId: 'books',
+        text: '978-84-08-16343-5',
+        filters: { publisher: 'otra' },
+      });
+
+      expect(result.ok && result.value).toMatchObject({
+        provider: 'openlibrary',
+        source: 'catalog',
+        items: [{ externalId: 'OL37070014M', subtitle: 'Carlos Ruiz Zafón · Booket' }],
+      });
+      expect(provider.calls).toEqual([]);
+    });
+
+    it('si no la tiene, o se pide, pregunta fuera por el ISBN-13', async () => {
+      const { provider, search } = books(owned);
+
+      await search.execute({ typeId: 'books', text: '84-08-04364-1' });
+      await search.execute({ typeId: 'books', text: '8408163434', skipCatalog: true });
+
+      expect(provider.calls).toEqual([
+        'search:books|9788408043645|*|20',
+        'search:books|9788408163435|*|20',
+      ]);
+    });
+
+    it('por título sale todo, aunque alguien tenga ya una edición', async () => {
+      const { search } = books(owned);
+
+      const result = await search.execute({ typeId: 'books', text: 'la sombra del viento' });
+
+      expect(result.ok && result.value.source).toBe('provider');
+      expect(result.ok && result.value.items).toHaveLength(2);
+    });
   });
 
   it('si el primer proveedor falla, responde el siguiente', async () => {

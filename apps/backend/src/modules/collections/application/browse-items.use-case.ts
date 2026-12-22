@@ -40,13 +40,17 @@ export interface BrowsedPage {
   readonly next: ItemCursor | null;
 }
 
+/** Un dato de la ficha como un solo texto: de una lista, el primero. */
+const firstOf = (fact: string | readonly string[] | undefined): string | null =>
+  [fact ?? []].flat()[0] ?? null;
+
 const invalidCursor = () => new ValidationError([{ path: 'cursor', code: 'invalid_cursor' }]);
 
 /**
  * La pantalla de una colección propia (ADR 076): los ítems con la portada y el año de su obra,
  * ordenados y, si se pide, agrupados. Por fecha o título pagina la base de datos. Por plataforma,
- * año, expansión, estado o valor el orden depende de otros módulos: se coloca un esquema ligero de la
- * colección en el dominio y solo se traen completos los ítems de la página.
+ * año, expansión, autor, estado o valor el orden depende de otros módulos: se coloca un esquema
+ * ligero de la colección en el dominio y solo se traen completos los ítems de la página.
  */
 export class BrowseItems {
   constructor(
@@ -124,7 +128,8 @@ export class BrowseItems {
     });
     return entries.map(({ item, group }) => {
       const work = works.get(item.catalogEntryId ?? '') ?? null;
-      const subtitle = keys.flatMap((key) => work?.facts[key] ?? []).join(' · ') || null;
+      const subtitle =
+        keys.flatMap((key) => [work?.facts[key] ?? []].flat().join(', ') || []).join(' · ') || null;
       return { item, group, work, subtitle };
     });
   }
@@ -136,12 +141,13 @@ export class BrowseItems {
     currency: string,
   ): Promise<ArrangeableItem[]> {
     const uses = (field: ItemArrangement['groupBy']) => sort.field === field || groupBy === field;
+    const facts = (['setName', 'authors'] as const).filter(uses);
     const [platforms, works, values] = await Promise.all([
       uses('platform') ? this.platforms.execute() : [],
-      uses('releaseYear') || uses('setName')
+      uses('releaseYear') || facts.length > 0
         ? this.works.execute({
             ids: outlines.flatMap((o) => o.catalogEntryId ?? []),
-            facts: ['setName'],
+            facts,
           })
         : new Map<string, WorkSummary>(),
       uses('value') ? this.valuesIn(currency, outlines) : new Map<string, number>(),
@@ -149,6 +155,7 @@ export class BrowseItems {
     const names = new Map(platforms.map((p) => [p.id, p.name]));
     return outlines.map((outline) => {
       const name = names.get(outline.platformId ?? '');
+      const work = works.get(outline.catalogEntryId ?? '');
       return {
         id: outline.id,
         title: outline.title,
@@ -156,8 +163,9 @@ export class BrowseItems {
         updatedAt: outline.updatedAt,
         status: outline.status,
         platform: outline.platformId && name ? { id: outline.platformId, name } : null,
-        releaseYear: works.get(outline.catalogEntryId ?? '')?.releaseYear ?? null,
-        setName: works.get(outline.catalogEntryId ?? '')?.facts['setName'] ?? null,
+        releaseYear: work?.releaseYear ?? null,
+        setName: firstOf(work?.facts['setName']),
+        author: firstOf(work?.facts['authors']),
         valueMinor: values.get(outline.id) ?? null,
       };
     });

@@ -39,6 +39,9 @@ x-api-environment: &api-environment
   CARDS_SEARCH_ENABLED: ${CARDS_SEARCH_ENABLED:-true}
   CARDS_LANGUAGE: ${CARDS_LANGUAGE:-es}
   CARDS_USER_AGENT: ${CARDS_USER_AGENT:-collection-manager/1.0}
+  BOOKS_SEARCH_ENABLED: ${BOOKS_SEARCH_ENABLED:-true}
+  BOOKS_LANGUAGE: ${BOOKS_LANGUAGE:-es}
+  BOOKS_CONTACT: ${BOOKS_CONTACT:-}
   # Identificación por foto de la portada (ADR 065): fotos por persona y día, y tiempo
   # máximo de cada lectura OCR.
   COVER_SCANS_PER_DAY: ${COVER_SCANS_PER_DAY:-20}

@@ -2952,6 +2952,7 @@
                 "platform",
                 "releaseYear",
                 "setName",
+                "authors",
                 "status",
                 "value"
               ]
@@ -2973,7 +2974,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["platform", "releaseYear", "setName", "status", "value"]
+              "enum": ["platform", "releaseYear", "setName", "authors", "status", "value"]
             }
           },
           {
@@ -12857,6 +12858,13 @@
                       "additionalProperties": false
                     }
                   },
+                  "identifyBy": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": ["barcode", "photo", "voice"]
+                    }
+                  },
                   "groupings": {
                     "type": "array",
                     "items": {
@@ -12877,7 +12885,7 @@
                     "additionalProperties": false
                   }
                 },
-                "required": ["kind", "facts", "searchFilters", "groupings", "cover"],
+                "required": ["kind", "facts", "searchFilters", "identifyBy", "groupings", "cover"],
                 "additionalProperties": false
               },
               {

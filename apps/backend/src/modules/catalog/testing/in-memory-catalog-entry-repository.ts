@@ -1,5 +1,6 @@
 import type {
   CatalogEntryRepository,
+  IdentifierSearch,
   TitleSearch,
 } from '../application/ports/catalog-entry-repository.js';
 import { titleSimilarity, type CatalogEntry } from '../domain/catalog-entry.js';
@@ -22,6 +23,7 @@ export class InMemoryCatalogEntryRepository implements CatalogEntryRepository {
             id: entry.id,
             coverUrl: entry.data['coverUrl'],
             releaseDate: entry.data['releaseDate'],
+            releaseYear: entry.data['releaseYear'],
             provider: entry.externalRefs[0]?.provider ?? null,
             facts: Object.fromEntries(facts.map((key) => [key, entry.data[key]])),
           }),
@@ -45,6 +47,17 @@ export class InMemoryCatalogEntryRepository implements CatalogEntryRepository {
       .slice(0, query.limit)
       .map(({ entry }) => entry);
     return Promise.resolve(found);
+  }
+
+  findByIdentifier(query: IdentifierSearch): Promise<CatalogEntry[]> {
+    const wanted = `${query.scheme}:${query.value}`;
+    const found = [...this.entries.values()]
+      .filter((entry) => entry.typeId === query.typeId)
+      .filter((entry) =>
+        entry.identifiers.some(({ scheme, value }) => `${scheme}:${value}` === wanted),
+      )
+      .sort((a, b) => a.id.localeCompare(b.id));
+    return Promise.resolve(found.slice(0, query.limit));
   }
 
   async insertOrGetExisting(entry: CatalogEntry): Promise<CatalogEntry> {

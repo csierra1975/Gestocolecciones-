@@ -9,6 +9,7 @@ import {
 } from '../../shared-kernel/application/ports/rate-limiter.js';
 import {
   CatalogModule,
+  FindCatalogEntriesByIdentifier,
   FindCatalogEntryByExternalRef,
   FindPlatformExternalId,
   ListPlatforms,
@@ -157,12 +158,18 @@ const mountDeps = (
     },
     {
       provide: LOCAL_WORK_CATALOG,
-      inject: [SearchCatalogEntries, FindCatalogEntryByExternalRef, ReadWorkFacts],
+      inject: [
+        SearchCatalogEntries,
+        FindCatalogEntryByExternalRef,
+        FindCatalogEntriesByIdentifier,
+        ReadWorkFacts,
+      ],
       useFactory: (
         search: SearchCatalogEntries,
         find: FindCatalogEntryByExternalRef,
+        findByIdentifier: FindCatalogEntriesByIdentifier,
         readFacts: ReadWorkFacts,
-      ) => new CatalogLocalWorks(search, find, readFacts),
+      ) => new CatalogLocalWorks(search, find, findByIdentifier, readFacts),
     },
     {
       provide: WorkDescriber,

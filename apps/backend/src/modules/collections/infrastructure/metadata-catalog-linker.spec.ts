@@ -195,7 +195,7 @@ describe('MetadataCatalogLinker', () => {
       importing([]),
     );
 
-    const result = await linker.link({ ...request, typeId: 'books' });
+    const result = await linker.link({ ...request, typeId: 'boardgames' });
 
     expect(result.ok ? null : result.error.code).toBe('metadata.type_unsupported');
   });

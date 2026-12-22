@@ -1,8 +1,10 @@
 import * as z from 'zod';
-import type {
-  CatalogEntry,
-  FindCatalogEntryByExternalRef,
-  SearchCatalogEntries,
+import {
+  releaseYearOf,
+  type CatalogEntry,
+  type FindCatalogEntriesByIdentifier,
+  type FindCatalogEntryByExternalRef,
+  type SearchCatalogEntries,
 } from '../../../catalog/index.js';
 import type { ReadWorkFacts } from '../../../type-system/index.js';
 import type { LocalWorkCatalog } from '../../application/ports/local-work-catalog.js';
@@ -12,6 +14,7 @@ import {
   type ProviderWork,
   type ProviderWorkDetails,
 } from '../../domain/work-metadata.js';
+import type { WorkIdentifier } from '../../domain/work-identifier.js';
 import type { WorkQuery } from '../../domain/work-query.js';
 
 /** Datos comunes a las fichas de cualquier tipo; lo que falte o no encaje se lee con defectos. */
@@ -29,19 +32,21 @@ export class CatalogLocalWorks implements LocalWorkCatalog {
   constructor(
     private readonly searchEntries: Pick<SearchCatalogEntries, 'execute'>,
     private readonly findEntry: Pick<FindCatalogEntryByExternalRef, 'execute'>,
+    private readonly findByIdentity: Pick<FindCatalogEntriesByIdentifier, 'execute'>,
     private readonly readFacts: Pick<ReadWorkFacts, 'execute'>,
   ) {}
 
   async search({ typeId, text, filters, limit }: WorkQuery): Promise<readonly ProviderWork[]> {
     const entries = await this.searchEntries.execute({ typeId, title: text, limit });
-    return entries
-      .flatMap((entry) => {
-        const ref = entry.externalRefs.find((candidate) => candidate.url !== null);
-        const work = ref ? this.toDetails(entry, ref.provider) : null;
-        return work ? [work] : [];
-      })
-      .filter((work) => matchesFilters(work, filters))
-      .map(toProviderWork);
+    return this.toWorks(entries).filter((work) => matchesFilters(work, filters));
+  }
+
+  async findByIdentifier(
+    typeId: string,
+    identifier: WorkIdentifier,
+    limit: number,
+  ): Promise<readonly ProviderWork[]> {
+    return this.toWorks(await this.findByIdentity.execute({ typeId, ...identifier, limit }));
   }
 
   async details(
@@ -53,6 +58,14 @@ export class CatalogLocalWorks implements LocalWorkCatalog {
     return entry && entry.typeId === typeId ? this.toDetails(entry, provider) : null;
   }
 
+  private toWorks(entries: readonly CatalogEntry[]): ProviderWork[] {
+    return entries.flatMap((entry) => {
+      const ref = entry.externalRefs.find((candidate) => candidate.url !== null);
+      const work = ref ? this.toDetails(entry, ref.provider) : null;
+      return work ? [toProviderWork(work)] : [];
+    });
+  }
+
   private toDetails(entry: CatalogEntry, provider: string): ProviderWorkDetails | null {
     const ref = entry.referenceFor(provider);
     // Sin página del proveedor no se puede citar: mejor preguntar al proveedor.
@@ -62,7 +75,7 @@ export class CatalogLocalWorks implements LocalWorkCatalog {
       provider,
       externalId: ref.externalId,
       title: entry.title,
-      releaseYear: releaseDate ? Number(releaseDate.slice(0, 4)) : null,
+      releaseYear: releaseYearOf({ releaseDate, releaseYear: entry.data['releaseYear'] }),
       coverUrl,
       sourceUrl: ref.url,
       facts: this.readFacts.execute({ typeId: entry.typeId, data: entry.data }),

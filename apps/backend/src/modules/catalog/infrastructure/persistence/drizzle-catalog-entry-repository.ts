@@ -3,11 +3,12 @@ import type { Database } from '../../../../infrastructure/database/database.type
 import { isUniqueViolation } from '../../../../infrastructure/database/pg-errors.js';
 import type {
   CatalogEntryRepository,
+  IdentifierSearch,
   TitleSearch,
 } from '../../application/ports/catalog-entry-repository.js';
 import { CatalogEntry } from '../../domain/catalog-entry.js';
 import { workSummary, type WorkSummary } from '../../domain/work-summary.js';
-import { catalogEntries, externalReferences } from './catalog.schema.js';
+import { catalogEntries, catalogIdentifiers, externalReferences } from './catalog.schema.js';
 
 const REF_UNIQUE = 'external_references_provider_external_unique';
 
@@ -27,6 +28,7 @@ export class DrizzleCatalogEntryRepository implements CatalogEntryRepository {
         id: catalogEntries.id,
         coverUrl: sql<unknown>`${catalogEntries.data} -> 'coverUrl'`,
         releaseDate: sql<unknown>`${catalogEntries.data} -> 'releaseDate'`,
+        releaseYear: sql<unknown>`${catalogEntries.data} -> 'releaseYear'`,
         provider: catalogEntries.providerPrimary,
         facts: sql<Record<string, unknown>>`(
           select coalesce(jsonb_object_agg(key, ${catalogEntries.data} -> key), '{}'::jsonb)
@@ -80,6 +82,8 @@ export class DrizzleCatalogEntryRepository implements CatalogEntryRepository {
             ),
           );
       }
+      await tx.delete(catalogIdentifiers).where(eq(catalogIdentifiers.catalogEntryId, entry.id));
+      await saveIdentifiers(tx, entry);
     });
   }
 
@@ -115,6 +119,23 @@ export class DrizzleCatalogEntryRepository implements CatalogEntryRepository {
     return this.withReferences(rows);
   }
 
+  async findByIdentifier(query: IdentifierSearch): Promise<CatalogEntry[]> {
+    const rows = await this.db
+      .select({ entry: catalogEntries })
+      .from(catalogIdentifiers)
+      .innerJoin(catalogEntries, eq(catalogEntries.id, catalogIdentifiers.catalogEntryId))
+      .where(
+        and(
+          eq(catalogIdentifiers.scheme, query.scheme),
+          eq(catalogIdentifiers.value, query.value),
+          eq(catalogEntries.typeId, query.typeId),
+        ),
+      )
+      .orderBy(asc(catalogEntries.id))
+      .limit(query.limit);
+    return this.withReferences(rows.map(({ entry }) => entry));
+  }
+
   async insertOrGetExisting(entry: CatalogEntry): Promise<CatalogEntry> {
     try {
       await this.db.transaction(async (tx) => {
@@ -138,6 +159,7 @@ export class DrizzleCatalogEntryRepository implements CatalogEntryRepository {
             })),
           );
         }
+        await saveIdentifiers(tx, entry);
       });
       return entry;
     } catch (error) {
@@ -177,6 +199,13 @@ export class DrizzleCatalogEntryRepository implements CatalogEntryRepository {
       }),
     );
   }
+}
+
+async function saveIdentifiers(tx: Pick<Database, 'insert'>, entry: CatalogEntry): Promise<void> {
+  if (entry.identifiers.length === 0) return;
+  await tx
+    .insert(catalogIdentifiers)
+    .values(entry.identifiers.map((identifier) => ({ catalogEntryId: entry.id, ...identifier })));
 }
 
 type CatalogEntryRow = typeof catalogEntries.$inferSelect;

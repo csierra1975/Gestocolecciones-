@@ -165,6 +165,7 @@ export interface CollectionType {
       private?: boolean;
       numberFormat?: 'year' | 'minutes';
     }>;
+    identifyBy: Array<'barcode' | 'photo' | 'voice'>;
     groupings: Array<string>;
     cover: {
       ratio: string;

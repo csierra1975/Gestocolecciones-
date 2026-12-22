@@ -14,6 +14,7 @@ const item = (id: string, overrides: Partial<ArrangeableItem> = {}): Arrangeable
   platform: null,
   releaseYear: null,
   setName: null,
+  author: null,
   valueMinor: null,
   ...overrides,
 });
@@ -104,11 +105,22 @@ describe('arrangeItems', () => {
       platform: null,
       releaseYear: null,
       setName,
+      author: null,
       valueMinor: null,
     }));
     const page = arrangeItems(cards, by('title', 'asc', 'setName'), { limit: 10 });
     expect(page?.groups.map((g) => g.key).toSorted()).toEqual(['Base', 'Jungla', 'base', 'none']);
     expect(page?.groups.slice(2).map((g) => g.key)).toEqual(['Jungla', 'none']);
+  });
+
+  it('agrupa por autor, y lo que no lo tiene va al final', () => {
+    const books = [item('1'), item('2', { author: 'Zafón' }), item('3', { author: 'Ángela' })];
+    const page = arrangeItems(books, by('title', 'asc', 'authors'), { limit: 10 });
+    expect(page?.entries).toEqual([
+      { id: '3', group: 'Ángela' },
+      { id: '2', group: 'Zafón' },
+      { id: '1', group: 'none' },
+    ]);
   });
 
   it('agrupa el valor por tramos, con cada límite en el tramo que empieza', () => {

@@ -1,11 +1,12 @@
 import { Logger } from '@nestjs/common';
 import { WorkQuery, type WorkFilters } from '../../domain/work-query.js';
-import { recordedScryfall, type RecordedCardsOptions } from '../../testing/card-recordings.js';
+import { recordedScryfall } from '../../testing/card-recordings.js';
+import type { RecordedOptions } from '../../testing/recorded-api.js';
 import { workProviderContract } from '../../testing/work-provider.contract.js';
 import { allowlistedFetch } from '../http/allowlisted-fetch.js';
 import { SCRYFALL_HOSTS, ScryfallCardProvider } from './scryfall-card-provider.js';
 
-function make(options: RecordedCardsOptions = {}, language = 'es') {
+function make(options: RecordedOptions = {}, language = 'es') {
   const recorded = recordedScryfall(options);
   const provider = new ScryfallCardProvider(allowlistedFetch(SCRYFALL_HOSTS, recorded.fetch), {
     language,
@@ -138,7 +139,7 @@ describe('ScryfallCardProvider', () => {
   });
 
   it('distingue el límite de peticiones de una caída, y no acepta otra cosa que su formato', async () => {
-    const code = async (options: RecordedCardsOptions) => {
+    const code = async (options: RecordedOptions) => {
       const result = await make(options).provider.search(query('banishing light'));
       return result.ok ? null : result.error.code;
     };

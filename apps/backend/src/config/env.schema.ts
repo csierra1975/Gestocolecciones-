@@ -134,6 +134,18 @@ export const envSchema = z
       .string()
       .regex(/^[\x20-\x7e]{3,200}$/)
       .default('collection-manager/1.0'),
+    // Buscador de libros en Open Library (ADR 086), sin clave. Con `false` solo queda el alta
+    // manual. BOOKS_LANGUAGE elige entre las ediciones de un libro. Con BOOKS_CONTACT (un correo o
+    // una página, que se manda a Open Library en el User-Agent) admite tres veces más peticiones.
+    BOOKS_SEARCH_ENABLED: z.stringbool().default(true),
+    BOOKS_LANGUAGE: z.enum(['es', 'en', 'fr', 'de', 'it', 'pt']).default('es'),
+    BOOKS_CONTACT: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z
+        .string()
+        .regex(/^[\x21-\x27\x2a-\x7e]{3,200}$/)
+        .optional(),
+    ),
     // Identificación por foto de la portada (ADR 065): OCR con Tesseract en el servidor.
     // Cada persona puede identificar COVER_SCANS_PER_DAY fotos al día; cada lectura tiene
     // como mucho COVER_OCR_TIMEOUT_MS.

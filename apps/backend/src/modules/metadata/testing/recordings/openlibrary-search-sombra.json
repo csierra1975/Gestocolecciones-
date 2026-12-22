@@ -1,0 +1,62 @@
+{
+  "numFound": 66,
+  "docs": [
+    {
+      "author_name": ["Carlos Ruiz Zafón"],
+      "key": "/works/OL278437W",
+      "editions": {
+        "numFound": 99,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL37070014M",
+            "title": "La sombra del viento",
+            "cover_i": 15156378,
+            "language": ["spa"],
+            "publisher": ["Booket"],
+            "publish_year": [2016],
+            "isbn": ["9788408163435", "8408163434"]
+          }
+        ]
+      }
+    },
+    {
+      "author_name": ["Carlos Ruiz Zafón"],
+      "key": "/works/OL36896125W",
+      "editions": {
+        "numFound": 2,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL63641787M",
+            "title": "La Sombra del Viento",
+            "publisher": ["Planeta"],
+            "publish_year": [2001],
+            "isbn": ["9788408043645", "8408043641"]
+          }
+        ]
+      }
+    },
+    {
+      "author_name": ["Carlos Ruiz Zafón", "Tarja Härkönen", "Otava, kustannusosakeyhtiö"],
+      "key": "/works/OL47128390W",
+      "editions": {
+        "numFound": 5,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL64082205M",
+            "title": "Tuulen varjo",
+            "language": ["fin"],
+            "publisher": ["Otava"],
+            "publish_year": [2012],
+            "isbn": ["9789511265412", "9511265415"]
+          }
+        ]
+      }
+    }
+  ]
+}

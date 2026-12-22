@@ -715,6 +715,7 @@
       }
     ],
     "searchFilters": [],
+    "identifyBy": ["barcode", "photo", "voice"],
     "groupings": [],
     "cover": {
       "ratio": "3 / 4",

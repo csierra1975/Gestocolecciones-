@@ -13,6 +13,9 @@ import type { CardFacts } from '../collection-view-model';
     @if (f.setName) {
       <span>{{ f.setName }}</span>
     }
+    @if (f.authors) {
+      <span>{{ f.authors }}</span>
+    }
     @if (f.platform) {
       <span>{{ f.platform }}</span>
     }

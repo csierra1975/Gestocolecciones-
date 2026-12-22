@@ -26,6 +26,7 @@ import {
   creditsOf,
   DEFAULT_CARD_FIELDS,
   groupLabel,
+  offeredBy,
   type CardField,
   type CollectionView,
   type ItemArrangement,
@@ -267,13 +268,13 @@ import { ShareButtonComponent } from '../../shared/ui/share-button.component';
                             [items]="section.items"
                             [kinds]="store.type()?.kinds ?? []"
                             [platformNames]="store.platformNames()"
-                            [subtitles]="store.traits().sets"
+                            [subtitles]="showsSubtitles()"
                           />
                         }
                         @case ('cards') {
                           <app-item-cards
                             [items]="section.items"
-                            [fields]="fields()"
+                            [fields]="shownFields()"
                             [platformNames]="store.platformNames()"
                             [cover]="cover()"
                             [locale]="lang()"
@@ -282,7 +283,7 @@ import { ShareButtonComponent } from '../../shared/ui/share-button.component';
                         @case ('covers') {
                           <app-item-covers
                             [items]="section.items"
-                            [fields]="fields()"
+                            [fields]="shownFields()"
                             [platformNames]="store.platformNames()"
                             [cover]="cover()"
                             [locale]="lang()"
@@ -472,14 +473,19 @@ export class CollectionItemsPage implements OnInit {
     }));
   });
 
+  /** Los datos elegidos que tiene este tipo: la elección vale para todas las colecciones. */
+  protected readonly shownFields = computed(() =>
+    this.fields().filter(offeredBy(this.store.traits())),
+  );
+  /** Si la lista dice junto al título la expansión de la carta o el autor del libro. */
+  protected readonly showsSubtitles = computed(() => this.store.traits().groupings.length > 0);
+
   /** Proporción de las portadas del tipo; las cajas de juego si no la dice. */
   protected readonly cover = computed(() => this.store.type()?.work?.cover ?? DEFAULT_COVER);
 
-  /** La lista solo enseña datos del proveedor si agrupa por el año o dice la expansión. */
+  /** La lista solo enseña datos del proveedor si agrupa por el año o dice la expansión o el autor. */
   protected readonly credits = computed(() =>
-    this.view() === 'list' &&
-    this.store.query().group !== 'releaseYear' &&
-    !this.store.traits().sets
+    this.view() === 'list' && this.store.query().group !== 'releaseYear' && !this.showsSubtitles()
       ? []
       : creditsOf(this.store.items()),
   );

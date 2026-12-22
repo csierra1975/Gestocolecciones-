@@ -286,7 +286,7 @@ describe('CollectionItemsPage', () => {
       expect(await screen.findByText('2005')).toBeTruthy();
       expect(JSON.parse(localStorage.getItem(VIEW_PREFERENCES_KEY) ?? '{}')).toEqual({
         view: 'cards',
-        fields: ['setName', 'platform', 'releaseYear', 'edition', 'status', 'value'],
+        fields: ['setName', 'authors', 'platform', 'releaseYear', 'edition', 'status', 'value'],
       });
     });
 
@@ -325,6 +325,35 @@ describe('CollectionItemsPage', () => {
       await vi.waitFor(() => {
         expect(document.querySelector('img')?.style.objectFit).toBe('contain');
       });
+    });
+
+    it('los libros dicen autor y editorial una sola vez y se agrupan por autor', async () => {
+      const user = userEvent.setup();
+      const book = aListedItem({
+        kind: 'book',
+        title: 'La sombra del viento',
+        platformId: null,
+        attributes: {},
+        work: {
+          coverUrl: null,
+          releaseYear: 2016,
+          provider: 'openlibrary',
+          subtitle: 'Carlos Ruiz Zafón · Booket',
+        },
+      });
+      const { nextItems } = await setup(aCollection({ typeId: 'books' }));
+      (await nextItems()).flush(page([book]));
+      expect(await screen.findByText('Carlos Ruiz Zafón · Booket')).toBeTruthy();
+      expect(screen.getByRole('link', { name: 'Datos de Open Library' })).toBeTruthy();
+
+      await user.click(screen.getByRole('button', { name: 'Tarjetas' }));
+      expect(await screen.findAllByText('Carlos Ruiz Zafón · Booket')).toHaveLength(1);
+
+      screen.getByRole('combobox', { name: 'Agrupar por' }).focus();
+      await user.keyboard('{ArrowDown}');
+      expect(screen.queryByRole('option', { name: 'Expansión' })).toBeNull();
+      await user.click(await screen.findByRole('option', { name: 'Autor' }));
+      expect((await nextItems()).request.params.get('group')).toBe('authors');
     });
 
     it('si la portada no carga, deja una cubierta con el título', async () => {

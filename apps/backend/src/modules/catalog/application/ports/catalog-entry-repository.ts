@@ -1,4 +1,4 @@
-import type { CatalogEntry } from '../../domain/catalog-entry.js';
+import type { CatalogEntry, CatalogIdentifier } from '../../domain/catalog-entry.js';
 import type { WorkSummary } from '../../domain/work-summary.js';
 
 export interface TitleSearch {
@@ -6,6 +6,11 @@ export interface TitleSearch {
   /** Título ya normalizado con `normalizeTitle`. */
   readonly normalizedTitle: string;
   readonly minSimilarity: number;
+  readonly limit: number;
+}
+
+export interface IdentifierSearch extends CatalogIdentifier {
+  readonly typeId: string;
   readonly limit: number;
 }
 
@@ -20,6 +25,8 @@ export interface CatalogEntryRepository {
    * `minSimilarity`, ya normalizados), de la más parecida a la menos, como mucho `limit`.
    */
   searchByTitle(query: TitleSearch): Promise<CatalogEntry[]>;
+  /** Fichas de un tipo con ese identificador exacto, por id. */
+  findByIdentifier(query: IdentifierSearch): Promise<CatalogEntry[]>;
   /**
    * Guarda una ficha nueva. Si otra petición ya importó la misma obra (misma referencia
    * externa), no duplica: devuelve la existente.

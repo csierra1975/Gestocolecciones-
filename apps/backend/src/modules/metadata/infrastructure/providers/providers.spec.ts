@@ -23,6 +23,7 @@ function deps(config: Partial<AppConfig> = {}) {
       TMDB_LANGUAGE: 'es-ES',
       RAWG_MONTHLY_BUDGET: 100,
       CARDS_LANGUAGE: 'es',
+      BOOKS_LANGUAGE: 'es',
       ...config,
     } as AppConfig,
     clock: { now: () => new Date('2026-12-21T12:00:00Z') },
@@ -81,9 +82,37 @@ describe('proveedores registrados', () => {
         RAWG_API_KEY: 'key',
         TMDB_API_TOKEN: 'token',
         CARDS_SEARCH_ENABLED: true,
+        BOOKS_SEARCH_ENABLED: true,
       }),
-    ).toEqual(['igdb', 'rawg', 'tmdb', 'tcgdex', 'scryfall']);
+    ).toEqual(['igdb', 'rawg', 'tmdb', 'tcgdex', 'scryfall', 'openlibrary']);
     for (const { limits } of DESCRIPTORS) expect(limits(mount.config).limit).toBeGreaterThan(0);
+  });
+});
+
+describe('Open Library', () => {
+  const books = WORK_PROVIDERS.find(({ id }) => id === 'openlibrary')!;
+
+  it('solo con un contacto se identifica con él y pide más deprisa', async () => {
+    const agents: (string | null)[] = [];
+    const { mount } = deps({ BOOKS_SEARCH_ENABLED: true });
+    for (const BOOKS_CONTACT of [undefined, 'admin@example.com']) {
+      const config = { ...mount.config, BOOKS_CONTACT };
+      const provider = books.create({
+        ...mount,
+        config,
+        timeoutMs: 1_000,
+        http: (_, init) => {
+          agents.push(new Headers(init.headers).get('user-agent'));
+          return Promise.resolve(Response.json({}));
+        },
+      });
+      await provider?.getDetails('OL1M');
+      expect(books.limits(config).limit).toBe(BOOKS_CONTACT ? 3 : 1);
+    }
+    expect(agents).toEqual([
+      'collection-manager/1.0',
+      'collection-manager/1.0 (admin@example.com)',
+    ]);
   });
 });
 
@@ -93,7 +122,7 @@ describe('createWorkProviderRegistry', () => {
 
     const details = await registry.chain('movies')?.provider('none')?.getDetails('78');
 
-    expect(registry.typeIds).toEqual(['movies', 'pokemon_cards', 'magic_cards']);
+    expect(registry.typeIds).toEqual(['movies', 'pokemon_cards', 'magic_cards', 'books']);
     expect(details?.ok === false && details.error.code).toBe('metadata.not_configured');
     expect(registry.chain('videogames')).toBeUndefined();
   });

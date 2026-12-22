@@ -1,0 +1,32 @@
+{
+  "OLID:OL37070014M": {
+    "bib_key": "OLID:OL37070014M",
+    "info_url": "http://openlibrary.org/books/OL37070014M/La_sombra_del_viento",
+    "preview": "borrow",
+    "preview_url": "https://archive.org/details/lasombradelvient0000carl",
+    "thumbnail_url": "https://covers.openlibrary.org/b/id/15156378-S.jpg",
+    "details": {
+      "title": "La sombra del viento",
+      "authors": [{ "key": "/authors/OL2632116A", "name": "Carlos Ruiz Zaf\u00f3n" }],
+      "publish_date": "Oct 11, 2016",
+      "type": { "key": "/type/edition" },
+      "source_records": ["amazon:8408163434"],
+      "publishers": ["Booket"],
+      "physical_format": "Paperback",
+      "full_title": "La Sombra del Viento",
+      "key": "/books/OL37070014M",
+      "number_of_pages": 592,
+      "works": [{ "key": "/works/OL278437W" }],
+      "covers": [15156378],
+      "languages": [{ "key": "/languages/spa" }],
+      "identifiers": {},
+      "ocaid": "lasombradelvient0000carl",
+      "isbn_10": ["8408163434"],
+      "isbn_13": ["9788408163435"],
+      "latest_revision": 7,
+      "revision": 7,
+      "created": { "type": "/type/datetime", "value": "2022-02-20T00:38:43.349060" },
+      "last_modified": { "type": "/type/datetime", "value": "2026-01-21T00:36:41.592802" }
+    }
+  }
+}
