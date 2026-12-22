@@ -60,6 +60,7 @@ export interface TagOption {
           (change)="pick($event)"
         />
         <p-button
+          styleClass="gc-has-icon"
           icon="pi pi-camera"
           [label]="'photos.add' | transloco"
           [outlined]="true"

@@ -92,9 +92,9 @@ export interface ListedItem {
       content: '';
       position: absolute;
       inset: 0 auto 0 0;
-      width: 0.625rem;
-      border-right: var(--gc-outline);
+      width: 1.125rem;
       background: var(--tone);
+      mask: url('/brush/spine.svg') left / 100% 100% no-repeat;
     }
     .item-row:hover,
     .item-row:focus-within {

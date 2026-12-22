@@ -14,13 +14,14 @@
   --gc-font-body: 'Nunito Variable', system-ui, sans-serif;
   --gc-font-display: 'Bricolage Grotesque Variable', 'Nunito Variable', system-ui, sans-serif;
 
-  /* Tinta: contornos, sombras y texto sobre los colores vivos. */
-  --gc-ink: light-dark(#1f1633, #fffaf2);
-  /* Texto sobre los rellenos vivos: tinta oscura en los dos modos (los rellenos son claros). */
-  --gc-on-color: #1f1633;
-  --gc-ink-soft: light-dark(rgb(31 22 51 / 14%), rgb(255 250 242 / 14%));
-  --gc-paper: light-dark(#fffaf2, #140d24);
-  --gc-card: light-dark(#ffffff, #1f1633);
+  /* Tinta sumi (negro cálido): contornos, sombras y texto sobre los colores vivos. */
+  --gc-ink: light-dark(#17121a, #fdf6e6);
+  /* Texto sobre los rellenos vivos: tinta oscura en los dos modos (≥ 5:1). */
+  --gc-on-color: #17121a;
+  --gc-ink-soft: light-dark(rgb(23 18 26 / 14%), rgb(253 246 230 / 14%));
+  /* Papel washi y cartulina. */
+  --gc-paper: light-dark(#fbf1dc, #100c13);
+  --gc-card: light-dark(#fffcf4, #1c1620);
   --gc-outline: 2px solid var(--gc-ink);
   --gc-shadow-pop: 4px 4px 0 var(--gc-ink);
   --gc-shadow-pop-lg: 6px 6px 0 var(--gc-ink);
@@ -32,21 +33,21 @@
   --gc-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /*
-   * Colores de colecciones y estados: relleno vivo con texto de tinta (≥ 7:1) y un tinte
-   * claro para fondos grandes.
+   * Colores de colecciones y estados, inspirados en Ōkami: bermellón, amarillo sol, verde
+   * brote, azul, violeta glicina y rosa cerezo. Relleno vivo con texto de tinta y un tinte.
    */
-  --gc-grape: light-dark(#b69aff, #8a63ff);
-  --gc-grape-tint: light-dark(#efe7ff, #2c1f52);
-  --gc-mint: light-dark(#4cdfa4, #2fbf86);
-  --gc-mint-tint: light-dark(#dcfbee, #123a2c);
-  --gc-coral: light-dark(#ff8a6b, #f2704e);
-  --gc-coral-tint: light-dark(#ffe6de, #47211a);
-  --gc-sky: light-dark(#5cc8ff, #2fa8e8);
-  --gc-sky-tint: light-dark(#ddf3ff, #133449);
-  --gc-sun: light-dark(#ffcd3c, #e8b31f);
-  --gc-sun-tint: light-dark(#fff3cc, #3f3212);
-  --gc-bubblegum: light-dark(#ff86c3, #ef6aae);
-  --gc-bubblegum-tint: light-dark(#ffe3f1, #45192f);
+  --gc-grape: light-dark(#a77bff, #8f5cff);
+  --gc-grape-tint: light-dark(#e6d8ff, #2e1d57);
+  --gc-mint: light-dark(#27c24c, #22ad44);
+  --gc-mint-tint: light-dark(#cdf3c9, #0f3a1c);
+  --gc-coral: light-dark(#ff4a2e, #f23d22);
+  --gc-coral-tint: light-dark(#ffd3c6, #4d160e);
+  --gc-sky: light-dark(#14a5f5, #1193dc);
+  --gc-sky-tint: light-dark(#c8eaff, #0b314d);
+  --gc-sun: light-dark(#ffc400, #efb400);
+  --gc-sun-tint: light-dark(#ffeaa3, #453300);
+  --gc-bubblegum: light-dark(#ff619c, #ee4c89);
+  --gc-bubblegum-tint: light-dark(#ffd3e3, #4d1530);
 }
 
 .app-dark {
@@ -78,6 +79,25 @@ h3 {
   line-height: 1.1;
 }
 
+/* Brochazo bajo los títulos de página; no ocupa sitio. */
+h1 {
+  position: relative;
+}
+h1::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -0.24em;
+  width: min(100%, 5.5em);
+  height: 0.3em;
+  background: var(--gc-brush, var(--gc-coral));
+  mask: url('/brush/swash.svg') center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.tone-hero h1 {
+  --gc-brush: var(--gc-card);
+}
+
 a {
   color: var(--p-primary-color);
   text-underline-offset: 0.2em;
@@ -107,6 +127,23 @@ a[pButton] {
 }
 .p-button:not(.p-button-text):not(.p-button-link):active {
   transform: translate(2px, 2px);
+}
+
+/*
+ * Cargando sin saltos: en un botón sin icono, el giro va encima del texto (oculto, pero
+ * ocupando su sitio) para que ni el botón ni su contenedor cambien de tamaño. En los que
+ * tienen icono (`gc-has-icon`), el giro ocupa el sitio del icono.
+ */
+.p-button-loading:not(.gc-has-icon) {
+  position: relative;
+}
+.p-button-loading:not(.gc-has-icon) .p-button-label {
+  visibility: hidden;
+}
+.p-button-loading:not(.gc-has-icon) .p-button-loading-icon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
 }
 
 /*
@@ -208,14 +245,13 @@ a[pButton] {
 .tone-hero::after {
   content: '';
   position: absolute;
-  top: -3.5rem;
-  right: -2.5rem;
+  top: -1.25rem;
+  right: -1rem;
   z-index: -1;
   width: 11rem;
   height: 11rem;
-  border: var(--gc-outline);
-  border-radius: 999px;
-  background: var(--tone-tint);
+  background: var(--gc-card);
+  mask: url('/brush/enso.svg') center / contain no-repeat;
 }
 .tone-hero h1 {
   margin: 0;

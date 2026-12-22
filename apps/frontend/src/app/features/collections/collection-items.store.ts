@@ -109,6 +109,9 @@ export const CollectionItemsStore = signalStore(
       }
     }
 
+    /** Con ítems a la vista se quedan hasta que llegan los nuevos: sin esqueleto ni saltos. */
+    const whileReloading = (): 'ready' | 'loading' => (store.items().length ? 'ready' : 'loading');
+
     return {
       /** `arrangement` es el orden y el grupo que se recuerdan de la última vez. */
       async load(collectionId: string, arrangement: ItemArrangement = {}): Promise<void> {
@@ -138,11 +141,16 @@ export const CollectionItemsStore = signalStore(
         }
       },
       async search(query: ItemQuery): Promise<void> {
-        patchState(store, { query, itemsStatus: 'loading', errorCode: null, nextCursor: null });
+        patchState(store, {
+          query,
+          itemsStatus: whileReloading(),
+          errorCode: null,
+          nextCursor: null,
+        });
         await fetchPage();
       },
       async reloadItems(): Promise<void> {
-        patchState(store, { itemsStatus: 'loading', errorCode: null });
+        patchState(store, { itemsStatus: whileReloading(), errorCode: null });
         await fetchPage();
       },
       async loadMore(): Promise<void> {

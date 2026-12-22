@@ -172,6 +172,19 @@ import { errorKey } from './feedback';
       transform: rotate(3deg) translate(6px, 2px);
       transition: transform 260ms var(--gc-ease-pop);
     }
+    /* Cara delantera en el color de la colección, por encima de la carta de detrás. */
+    .collection-card::after {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      z-index: -1;
+      border: var(--gc-outline);
+      border-radius: inherit;
+      background: var(--tone);
+    }
+    .collection-card--placeholder::after {
+      background: var(--gc-card);
+    }
     /* translate y rotate son independientes de transform: no chocan con la entrada. */
     .collection-card {
       transition:
@@ -234,6 +247,7 @@ import { errorKey } from './feedback';
       min-height: 44px;
       color: inherit;
       text-decoration: none;
+      background: url('/brush/swash-ink.svg') left bottom / 100% 0.45rem no-repeat;
     }
     /* Toda la tarjeta es el enlace a la colección; las acciones quedan por encima. */
     .collection-card__title a::after {

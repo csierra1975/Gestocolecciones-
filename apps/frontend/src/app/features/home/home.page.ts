@@ -21,6 +21,7 @@ import { StatusBadgeComponent } from '../../shared/ui/status-badge.component';
         }
       </p>
       <p-button
+        styleClass="gc-has-icon"
         [label]="'home.retry' | transloco"
         icon="pi pi-refresh"
         [loading]="health.status() === 'loading'"

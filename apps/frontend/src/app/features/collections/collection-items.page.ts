@@ -110,6 +110,7 @@ import { ShareButtonComponent } from '../../shared/ui/share-button.component';
                         [title]="collection.name"
                       />
                       <p-button
+                        styleClass="gc-has-icon"
                         icon="pi pi-refresh"
                         [text]="true"
                         severity="contrast"

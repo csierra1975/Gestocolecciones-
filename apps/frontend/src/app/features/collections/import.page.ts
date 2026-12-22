@@ -361,6 +361,7 @@ const PAGE = 50;
               (change)="onFile(fileInput)"
             />
             <p-button
+              styleClass="gc-has-icon"
               [label]="'import.choose' | transloco"
               icon="pi pi-upload"
               [loading]="store.status() === 'uploading'"
