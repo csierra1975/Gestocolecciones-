@@ -83,3 +83,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [085](085-cartas-pokemon-y-magic.md)                                     | Cartas Pokémon y Magic sobre la base común                                              | Propuesta |
 | [086](086-libros-con-open-library.md)                                    | Libros con Open Library sobre la base común                                             | Propuesta |
 | [087](087-juegos-de-mesa-con-alta-manual.md)                             | Juegos de mesa solo con alta manual, a la espera de una fuente de búsqueda              | Propuesta |
+| [088](088-herramientas-para-agentes-webmcp.md)                           | Herramientas para agentes con WebMCP, apagadas por defecto y sin datos privados         | Aceptada  |

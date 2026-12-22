@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { AgentDrafts } from '../../core/agent/agent-drafts';
 import { provideTestingI18n } from '../../shared/testing/i18n.testing';
 import { stubMicrophone } from '../../shared/testing/media-recorder.testing';
 import {
@@ -63,6 +64,41 @@ async function choose(label: RegExp | string, option: string): Promise<void> {
 }
 
 describe('ItemFormPage', () => {
+  it('rellena lo que propone un agente, lo avisa y no guarda', async () => {
+    const { http } = await setup();
+
+    const result = await TestBed.inject(AgentDrafts).offer({
+      form: 'item',
+      collectionId: COLLECTION_ID,
+      title: 'Ico',
+      kind: 'game',
+      platformId: PS2,
+    });
+
+    expect(result).toEqual({ filled: ['title', 'kind', 'platformId'], rejected: [] });
+    const title = await screen.findByRole<HTMLInputElement>('textbox', { name: /Título/ });
+    expect(title.value).toBe('Ico');
+    expect(screen.getByRole('combobox', { name: /Plataforma/ }).textContent).toContain(
+      'PlayStation 2',
+    );
+    expect(screen.getByText(/Un agente ha rellenado el formulario/)).toBeTruthy();
+    http.verify();
+  });
+
+  it('otro título del agente suelta la ficha del catálogo que estaba enlazada', async () => {
+    await setup();
+    const drafts = TestBed.inject(AgentDrafts);
+    const draft = { form: 'item', collectionId: COLLECTION_ID } as const;
+    await drafts.offer({ ...draft, work: SHADOW_DETAILS });
+    expect(await screen.findByRole('link', { name: /IGDB/ })).toBeTruthy();
+
+    await drafts.offer({ ...draft, title: 'Ico' });
+
+    await vi.waitFor(() => {
+      expect(screen.queryByRole('link', { name: /IGDB/ })).toBeNull();
+    });
+  });
+
   it('alta manual: elegir la clase muestra sus campos y se envía el ítem completo', async () => {
     const user = userEvent.setup();
     const { http, navigate } = await setup();

@@ -5,7 +5,7 @@ import {
   provideZonelessChangeDetection,
   type ApplicationConfig,
 } from '@angular/core';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideRouter, TitleStrategy, withComponentInputBinding } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 import { providePrimeNG } from 'primeng/config';
 import { API_PREFIX } from '@gestocolecciones/contracts';
@@ -15,6 +15,7 @@ import { provideAuth } from './core/auth/auth.providers';
 import { GestoPreset } from './core/theme/gesto-preset';
 import { problemDetailsInterceptor } from './core/http/problem-details.interceptor';
 import { provideI18n } from './core/i18n/i18n';
+import { TranslatedTitleStrategy } from './core/i18n/translated-title.strategy';
 import { provideApiConfiguration } from './data-access/api/generated/api-configuration';
 import { AuthSessionService } from './data-access/auth/auth-session.service';
 
@@ -30,6 +31,7 @@ export const appConfig: ApplicationConfig = {
       ripple: false,
     }),
     provideI18n(),
+    { provide: TitleStrategy, useClass: TranslatedTitleStrategy },
     // Cliente generado desde OpenAPI: mismas rutas que API_BASE_URL.
     provideApiConfiguration(API_PREFIX),
     provideAuth(AuthSessionService),
