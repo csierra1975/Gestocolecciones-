@@ -62,7 +62,6 @@ function supportedType(): string | undefined {
           </p>
         } @else {
           <p-button
-            styleClass="gc-has-icon"
             type="button"
             icon="pi pi-microphone"
             [outlined]="true"

@@ -101,7 +101,6 @@ const PASSKEY_ERRORS = new Set([
                   </span>
                 </div>
                 <p-button
-                  styleClass="gc-has-icon"
                   icon="pi pi-trash"
                   severity="danger"
                   [text]="true"

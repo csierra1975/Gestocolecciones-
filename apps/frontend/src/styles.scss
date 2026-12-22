@@ -88,8 +88,8 @@ h1::after {
   position: absolute;
   left: 0;
   bottom: -0.24em;
-  width: min(100%, 5.5em);
-  height: 0.3em;
+  width: min(100%, 7em);
+  height: 0.42em;
   background: var(--gc-brush, var(--gc-coral));
   mask: url('/brush/swash.svg') center / 100% 100% no-repeat;
   pointer-events: none;
@@ -118,9 +118,15 @@ a[pButton] {
  * hacer clic (se mueve el botón, la sombra no se anima).
  */
 .p-button:not(.p-button-text):not(.p-button-link) {
-  border: var(--gc-outline);
   box-shadow: 3px 3px 0 var(--gc-ink);
   transition: transform 120ms var(--gc-ease-out);
+}
+/*
+ * PrimeNG pone `border: 1px` al pasar por encima y al pulsar; el botón encogía 2 px y con él su
+ * contenedor. `:root` y la clase repetida ganan a todas sus variantes, en cualquier estado.
+ */
+:root .p-button.p-button:not(.p-button-text):not(.p-button-link) {
+  border: var(--gc-outline);
 }
 .p-button:not(.p-button-text):not(.p-button-link):hover {
   transform: translate(-1px, -1px);
@@ -128,22 +134,55 @@ a[pButton] {
 .p-button:not(.p-button-text):not(.p-button-link):active {
   transform: translate(2px, 2px);
 }
+/*
+ * Al moverse, el botón se saldría de debajo del ratón en sus bordes y entraría y saldría del
+ * hover sin parar: mientras dura, su zona sensible sobresale un poco.
+ */
+.p-button:not(.p-button-text):not(.p-button-link):hover {
+  overflow: visible;
+}
+.p-button:not(.p-button-text):not(.p-button-link):hover::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: inherit;
+}
 
 /*
- * Cargando sin saltos: en un botón sin icono, el giro va encima del texto (oculto, pero
- * ocupando su sitio) para que ni el botón ni su contenedor cambien de tamaño. En los que
- * tienen icono (`gc-has-icon`), el giro ocupa el sitio del icono.
+ * Botón cargando: no cambia de tamaño. Con icono, el spinner ocupa su sitio; sin icono, va
+ * centrado sobre el texto, que se oculta solo a la vista. Todo espera 150 ms: si la respuesta
+ * llega antes, no se nota nada.
  */
-.p-button-loading:not(.gc-has-icon) {
-  position: relative;
+.p-button.p-button-loading.p-button-loading {
+  transition:
+    transform 120ms var(--gc-ease-out),
+    opacity 120ms 150ms;
 }
-.p-button-loading:not(.gc-has-icon) .p-button-label {
-  visibility: hidden;
+p-button:not([icon]) > .p-button-loading > .p-button-label {
+  color: transparent;
+  transition: color 120ms 150ms;
 }
-.p-button-loading:not(.gc-has-icon) .p-button-loading-icon {
+p-button:not([icon]) > .p-button-loading > .p-button-loading-icon {
   position: absolute;
   inset: 0;
   margin: auto;
+  transition: opacity 120ms 150ms;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+/*
+ * Contenido que se vuelve a pedir (filtros, pestañas): lo anterior sigue en su sitio hasta que
+ * llega lo nuevo y solo se atenúa si tarda.
+ */
+.gc-refreshable {
+  transition: opacity 150ms;
+}
+.gc-refreshable[aria-busy='true'] {
+  opacity: 0.6;
+  transition-delay: 250ms;
 }
 
 /*
@@ -165,6 +204,10 @@ a[pButton] {
   animation: gc-rise 420ms var(--gc-ease-pop) backwards;
   animation-delay: calc(min(var(--i, 0), 12) * 45ms);
 }
+/* Lo que sustituye a contenido que ya estaba a la vista no vuelve a hacer la entrada. */
+.gc-still .gc-rise {
+  animation: none;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -180,30 +223,45 @@ a[pButton] {
 .tone {
   --tone: var(--gc-grape);
   --tone-tint: var(--gc-grape-tint);
+  /* Brochazos de cada tono: un círculo (ensō) y una pasada ancha de otro color. */
+  --brush-enso: url('/brush/enso-sun.svg');
+  --brush-sweep: url('/brush/sweep-blue.svg');
 }
 .tone--grape {
   --tone: var(--gc-grape);
   --tone-tint: var(--gc-grape-tint);
+  --brush-enso: url('/brush/enso-sun.svg');
+  --brush-sweep: url('/brush/sweep-blue.svg');
 }
 .tone--mint {
   --tone: var(--gc-mint);
   --tone-tint: var(--gc-mint-tint);
+  --brush-enso: url('/brush/enso-white.svg');
+  --brush-sweep: url('/brush/sweep-sun.svg');
 }
 .tone--coral {
   --tone: var(--gc-coral);
   --tone-tint: var(--gc-coral-tint);
+  --brush-enso: url('/brush/enso-white.svg');
+  --brush-sweep: url('/brush/sweep-sun.svg');
 }
 .tone--sky {
   --tone: var(--gc-sky);
   --tone-tint: var(--gc-sky-tint);
+  --brush-enso: url('/brush/enso-white.svg');
+  --brush-sweep: url('/brush/sweep-green.svg');
 }
 .tone--sun {
   --tone: var(--gc-sun);
   --tone-tint: var(--gc-sun-tint);
+  --brush-enso: url('/brush/enso-white.svg');
+  --brush-sweep: url('/brush/sweep-red.svg');
 }
 .tone--bubblegum {
   --tone: var(--gc-bubblegum);
   --tone-tint: var(--gc-bubblegum-tint);
+  --brush-enso: url('/brush/enso-white.svg');
+  --brush-sweep: url('/brush/sweep-violet.svg');
 }
 
 /* Etiqueta-pegatina: relleno vivo, texto y contorno de tinta. Siempre con texto. */
@@ -238,20 +296,13 @@ a[pButton] {
   padding: 1.75rem 1.5rem 1.5rem;
   border: var(--gc-outline);
   border-radius: var(--gc-radius-card);
-  background: var(--tone);
+  background:
+    var(--brush-enso) right -2rem top -2rem / 14rem 14rem no-repeat,
+    var(--brush-sweep) right -3rem bottom -3.75rem / 30rem 8rem no-repeat,
+    var(--brush-sweep) left -6rem top -3rem / 22rem 7rem no-repeat,
+    var(--tone);
   color: var(--gc-on-color);
   box-shadow: var(--gc-shadow-pop-lg);
-}
-.tone-hero::after {
-  content: '';
-  position: absolute;
-  top: -1.25rem;
-  right: -1rem;
-  z-index: -1;
-  width: 11rem;
-  height: 11rem;
-  background: var(--gc-card);
-  mask: url('/brush/enso.svg') center / contain no-repeat;
 }
 .tone-hero h1 {
   margin: 0;

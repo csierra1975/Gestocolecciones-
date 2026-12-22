@@ -111,7 +111,11 @@ export function workSearchErrorKey(typeId: string, code: string | null): string 
         </div>
       }
 
-      <div aria-live="polite" class="work-search__results">
+      <div
+        aria-live="polite"
+        class="work-search__results gc-refreshable"
+        [attr.aria-busy]="store.refreshing()"
+      >
         @switch (store.status()) {
           @case ('loading') {
             <div

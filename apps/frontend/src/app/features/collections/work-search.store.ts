@@ -16,6 +16,8 @@ type SearchStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 interface WorkSearchState {
   status: SearchStatus;
+  /** Se repite la búsqueda con los resultados anteriores todavía a la vista. */
+  refreshing: boolean;
   /** Proveedor que se cita (para la atribución). */
   provider: string | null;
   /** Las obras salieron de nuestro catálogo (ya las tiene alguien) o del proveedor. */
@@ -28,6 +30,7 @@ interface WorkSearchState {
 
 const initialState: WorkSearchState = {
   status: 'idle',
+  refreshing: false,
   provider: null,
   source: null,
   results: [],
@@ -51,19 +54,30 @@ export const WorkSearchStore = signalStore(
         patchState(store, initialState);
         return;
       }
-      patchState(store, { status: 'loading', errorCode: null });
+      const listed = store.status() === 'ready';
+      patchState(store, {
+        status: listed ? 'ready' : 'loading',
+        refreshing: listed,
+        errorCode: null,
+      });
       try {
         const result = await firstValueFrom(api.search({ ...search, text }, skipCatalog));
         if (current !== request) return;
         patchState(store, {
           status: 'ready',
+          refreshing: false,
           provider: result.provider,
           source: result.source,
           results: result.items,
         });
       } catch (error) {
         if (current !== request) return;
-        patchState(store, { status: 'error', results: [], errorCode: toApiError(error).code });
+        patchState(store, {
+          status: 'error',
+          refreshing: false,
+          results: [],
+          errorCode: toApiError(error).code,
+        });
       }
     };
     return {

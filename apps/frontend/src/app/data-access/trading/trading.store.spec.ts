@@ -68,6 +68,28 @@ describe('TradingStore', () => {
     expect(store.cursor()).toBeNull();
   });
 
+  it('al filtrar conserva la lista anterior y descarta las respuestas atrasadas', async () => {
+    const { store, http } = setup();
+    const load = store.load(null);
+    http
+      .expectOne((r) => r.url === `${API}/me/trades`)
+      .flush({ items: [trade()], nextCursor: null });
+    await load;
+
+    const first = store.refresh('accepted');
+    const second = store.refresh('rejected');
+    expect(store.trades()?.map((x) => x.id)).toEqual([T1]);
+    expect(store.refreshing()).toBe(true);
+
+    const [old, current] = http.match((r) => r.url === `${API}/me/trades`);
+    current.flush({ items: [trade(T2)], nextCursor: null });
+    await second;
+    old.flush({ items: [], nextCursor: null });
+    await first;
+    expect(store.trades()?.map((x) => x.id)).toEqual([T2]);
+    expect(store.refreshing()).toBe(false);
+  });
+
   it('aplica una transición con la versión vista y sustituye el intercambio', async () => {
     const { store, http } = setup();
     const load = store.load(null);

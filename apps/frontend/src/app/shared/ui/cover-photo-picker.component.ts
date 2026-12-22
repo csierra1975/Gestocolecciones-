@@ -17,7 +17,6 @@ import { reducePhoto } from './reduce-photo';
     <div class="cover-picker">
       <div class="cover-picker__actions">
         <p-button
-          styleClass="gc-has-icon"
           type="button"
           icon="pi pi-camera"
           [outlined]="true"

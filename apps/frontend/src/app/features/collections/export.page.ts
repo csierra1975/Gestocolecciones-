@@ -68,7 +68,6 @@ const FORMATS: readonly { value: ExportFormat; icon: string }[] = [
 
       <div class="actions">
         <p-button
-          styleClass="gc-has-icon"
           [label]="'export.start' | transloco"
           icon="pi pi-download"
           [loading]="store.starting()"
@@ -95,7 +94,6 @@ const FORMATS: readonly { value: ExportFormat; icon: string }[] = [
                 {{ 'export.expires' | transloco: { hours: hours, time: expiresAt() } }}
               </p>
               <p-button
-                styleClass="gc-has-icon"
                 [label]="'export.download' | transloco: { file: job.fileName }"
                 icon="pi pi-file-export"
                 [loading]="store.downloading()"

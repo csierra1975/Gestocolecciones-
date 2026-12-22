@@ -110,7 +110,6 @@ import { ShareButtonComponent } from '../../shared/ui/share-button.component';
                         [title]="collection.name"
                       />
                       <p-button
-                        styleClass="gc-has-icon"
                         icon="pi pi-refresh"
                         [text]="true"
                         severity="contrast"
@@ -205,7 +204,7 @@ import { ShareButtonComponent } from '../../shared/ui/share-button.component';
             />
 
             <div class="visually-hidden" aria-live="polite">
-              @if (store.itemsStatus() === 'ready') {
+              @if (store.itemsStatus() === 'ready' && !store.refreshing()) {
                 {{ 'collections.items.count' | transloco: { count: store.items().length } }}
               }
             </div>
@@ -250,7 +249,12 @@ import { ShareButtonComponent } from '../../shared/ui/share-button.component';
                   </div>
                 } @else {
                   @for (section of sections(); track section.key) {
-                    <section class="group" [attr.aria-labelledby]="section.headingId">
+                    <section
+                      class="group gc-refreshable"
+                      [class.gc-still]="store.refreshed()"
+                      [attr.aria-busy]="store.refreshing()"
+                      [attr.aria-labelledby]="section.headingId"
+                    >
                       @if (section.label; as label) {
                         <h2 class="group__title" [id]="section.headingId">
                           {{
@@ -459,7 +463,7 @@ export class CollectionItemsPage implements OnInit {
   );
 
   protected readonly sections = computed(() => {
-    const groupBy = this.store.query().group;
+    const groupBy = this.store.listedQuery().group;
     const context = {
       locale: this.lang(),
       currency: this.store.collection()?.currency ?? 'EUR',
@@ -486,7 +490,9 @@ export class CollectionItemsPage implements OnInit {
 
   /** La lista solo enseña datos del proveedor si agrupa por el año o dice la expansión o el autor. */
   protected readonly credits = computed(() =>
-    this.view() === 'list' && this.store.query().group !== 'releaseYear' && !this.showsSubtitles()
+    this.view() === 'list' &&
+    this.store.listedQuery().group !== 'releaseYear' &&
+    !this.showsSubtitles()
       ? []
       : creditsOf(this.store.items()),
   );

@@ -27,6 +27,8 @@ type SearchStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 interface GameSearchState {
   status: SearchStatus;
+  /** Se repite la búsqueda con los resultados anteriores todavía a la vista. */
+  refreshing: boolean;
   /** Proveedor que respondió (para la atribución). */
   provider: string | null;
   results: GameCandidate[];
@@ -56,6 +58,7 @@ type VoiceStatus = 'idle' | 'listening' | 'done' | 'error';
 
 const initialState: GameSearchState = {
   status: 'idle',
+  refreshing: false,
   provider: null,
   results: [],
   errorCode: null,
@@ -115,7 +118,13 @@ export const GameSearchStore = signalStore(
           patchState(store, initialState);
           return;
         }
-        patchState(store, { status: 'loading', errorCode: null, skipCatalog });
+        const listed = store.status() === 'ready';
+        patchState(store, {
+          status: listed ? 'ready' : 'loading',
+          refreshing: listed,
+          errorCode: null,
+          skipCatalog,
+        });
         try {
           const result = await firstValueFrom(
             api.search(text.trim(), platformId, skipCatalog, store.tags()),
@@ -123,6 +132,7 @@ export const GameSearchStore = signalStore(
           if (current !== request) return;
           patchState(store, {
             status: 'ready',
+            refreshing: false,
             provider: result.provider,
             results: result.items,
             fromCatalog: result.source === 'catalog',
@@ -131,6 +141,7 @@ export const GameSearchStore = signalStore(
           if (current !== request) return;
           patchState(store, {
             status: 'error',
+            refreshing: false,
             results: [],
             fromCatalog: false,
             errorCode: toApiError(error).code,
@@ -157,6 +168,7 @@ export const GameSearchStore = signalStore(
         const current = ++request;
         patchState(store, {
           status: 'loading',
+          refreshing: false,
           errorCode: null,
           cover: 'reading',
           coverErrorCode: null,
@@ -173,6 +185,7 @@ export const GameSearchStore = signalStore(
           if (current !== request) return null;
           patchState(store, {
             status: result.titles.length > 0 ? 'ready' : 'idle',
+            refreshing: false,
             provider: result.provider,
             results: result.items,
             cover: 'done',
@@ -184,6 +197,7 @@ export const GameSearchStore = signalStore(
           if (current !== request) return null;
           patchState(store, {
             status: 'idle',
+            refreshing: false,
             results: [],
             cover: 'error',
             coverErrorCode: toApiError(error).code,
@@ -215,6 +229,7 @@ export const GameSearchStore = signalStore(
         const current = ++request;
         patchState(store, {
           status: 'loading',
+          refreshing: false,
           errorCode: null,
           voice: 'listening',
           voiceErrorCode: null,
@@ -228,6 +243,7 @@ export const GameSearchStore = signalStore(
           if (current !== request) return null;
           patchState(store, {
             status: result.query ? 'ready' : 'idle',
+            refreshing: false,
             provider: result.provider,
             results: result.items,
             voice: 'done',
@@ -239,6 +255,7 @@ export const GameSearchStore = signalStore(
           if (current !== request) return null;
           patchState(store, {
             status: 'idle',
+            refreshing: false,
             results: [],
             voice: 'error',
             voiceErrorCode: toApiError(error).code,

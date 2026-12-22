@@ -16,6 +16,8 @@ interface AgreementsState {
   /** Filtro por estado; `null` los enseña todos. */
   status: AgreementStatus | null;
   loadingMore: boolean;
+  /** Se cambia de filtro con la lista anterior todavía a la vista. */
+  refreshing: boolean;
   /** Acuerdo con una acción en curso. */
   busyId: string | null;
   /** Clave de error de la última acción, ya lista para traducir. */
@@ -27,6 +29,7 @@ const initialState: AgreementsState = {
   cursor: null,
   status: null,
   loadingMore: false,
+  refreshing: false,
   busyId: null,
   errorKey: null,
 };
@@ -49,31 +52,53 @@ export const AgreementsStore = signalStore(
         agreements: (store.agreements() ?? []).map((a) => (a.id === updated.id ? updated : a)),
       });
 
+    let request = 0;
+
+    async function refresh(status: AgreementStatus | null = store.status()): Promise<void> {
+      const current = ++request;
+      patchState(store, { status, refreshing: true, loadingMore: false, errorKey: null });
+      try {
+        const page = await firstValueFrom(api.list(status ?? undefined));
+        if (current !== request) return;
+        patchState(store, { agreements: page.items, cursor: page.nextCursor, refreshing: false });
+      } catch (error) {
+        if (current !== request) return;
+        patchState(store, {
+          agreements: [],
+          cursor: null,
+          refreshing: false,
+          errorKey: agreementErrorKeyOf(error),
+        });
+      }
+    }
+
     return {
+      /** Primera carga de la pantalla: empieza de cero. */
       async load(status: AgreementStatus | null = store.status()): Promise<void> {
-        patchState(store, { status, agreements: null, cursor: null, errorKey: null });
-        try {
-          const page = await firstValueFrom(api.list(status ?? undefined));
-          patchState(store, { agreements: page.items, cursor: page.nextCursor });
-        } catch (error) {
-          patchState(store, { agreements: [], errorKey: agreementErrorKeyOf(error) });
-        }
+        patchState(store, { agreements: null, cursor: null });
+        await refresh(status);
       },
+
+      /** Cambia el filtro sin quitar la lista anterior hasta que llega la nueva. */
+      refresh,
 
       async loadMore(): Promise<void> {
         const cursor = store.cursor();
-        if (!cursor || store.loadingMore()) return;
+        if (!cursor || store.loadingMore() || store.refreshing()) return;
+        const current = request;
         patchState(store, { loadingMore: true });
         try {
           const page = await firstValueFrom(api.list(store.status() ?? undefined, cursor));
+          if (current !== request) return;
           patchState(store, {
             agreements: [...(store.agreements() ?? []), ...page.items],
             cursor: page.nextCursor,
           });
         } catch (error) {
+          if (current !== request) return;
           patchState(store, { errorKey: agreementErrorKeyOf(error) });
         } finally {
-          patchState(store, { loadingMore: false });
+          if (current === request) patchState(store, { loadingMore: false });
         }
       },
 
@@ -85,7 +110,7 @@ export const AgreementsStore = signalStore(
           return true;
         } catch (error) {
           const errorKey = agreementErrorKeyOf(error);
-          if (error instanceof ApiError && error.status === 409) await this.load();
+          if (error instanceof ApiError && error.status === 409) await refresh();
           patchState(store, { errorKey });
           return false;
         } finally {

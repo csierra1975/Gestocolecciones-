@@ -77,7 +77,7 @@ const SEVERITY = {
         @if (list.length === 0) {
           <p class="panel">{{ 'trading.empty' | transloco }}</p>
         }
-        <ol class="entries">
+        <ol class="entries gc-refreshable" [attr.aria-busy]="store.refreshing()">
           @for (t of list; track t.id) {
             <li class="entry">
               <p class="entry__head">
@@ -355,7 +355,7 @@ export class TradesPage {
   }
 
   protected filter(f: TradeStatus | 'all'): void {
-    void this.store.load(f === 'all' ? null : f);
+    void this.store.refresh(f === 'all' ? null : f);
   }
 
   protected async run(trade: Trade, action: TradeAction): Promise<void> {

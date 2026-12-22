@@ -91,7 +91,7 @@ import { relativeTime } from '../../shared/format/relative-time';
         @if (list.length === 0) {
           <p class="panel">{{ (mine() ? 'board.emptyMine' : 'board.empty') | transloco }}</p>
         }
-        <ol class="entries">
+        <ol class="entries gc-refreshable" [attr.aria-busy]="refreshing()">
           @for (ad of list; track ad.id) {
             <li class="entry">
               <p class="entry__head">
@@ -235,6 +235,9 @@ export class BoardPage {
   protected readonly text = signal('');
   protected readonly ads = signal<Ad[] | null>(null);
   protected readonly cursor = signal<string | null>(null);
+  /** Se busca de nuevo con los anuncios anteriores todavía a la vista. */
+  protected readonly refreshing = signal(false);
+  private request = 0;
   protected readonly errorKey = signal<string | null>(null);
   protected readonly busy = signal<string | null>(null);
 
@@ -242,7 +245,10 @@ export class BoardPage {
     // Las entradas se enlazan después de construir: se carga cuando se sabe qué lista toca.
     effect(() => {
       this.mine();
-      untracked(() => void this.search());
+      untracked(() => {
+        this.ads.set(null);
+        void this.search();
+      });
     });
   }
 
@@ -259,17 +265,18 @@ export class BoardPage {
   }
 
   protected async search(): Promise<void> {
-    this.ads.set(null);
-    this.cursor.set(null);
+    this.refreshing.set(true);
     this.errorKey.set(null);
     await this.load();
   }
 
   protected async more(cursor: string): Promise<void> {
+    if (this.refreshing()) return;
     await this.load(cursor);
   }
 
   private async load(cursor?: string): Promise<void> {
+    const current = ++this.request;
     try {
       const filter = this.type()
         ? { type: this.type() as AdType, q: this.text() }
@@ -277,14 +284,18 @@ export class BoardPage {
       const page = await firstValueFrom(
         this.mine() ? this.api.mine(cursor) : this.api.ads(filter, cursor),
       );
-      this.ads.update((current) => [...(cursor ? (current ?? []) : []), ...page.items]);
+      if (current !== this.request) return;
+      this.ads.update((ads) => [...(cursor ? (ads ?? []) : []), ...page.items]);
       this.cursor.set(page.nextCursor);
     } catch (error) {
+      if (current !== this.request) return;
       this.ads.set([]);
+      this.cursor.set(null);
       this.errorKey.set(
         error instanceof ApiError ? 'board.errors.load_failed' : 'errors.unexpected_error',
       );
     }
+    this.refreshing.set(false);
   }
 
   protected async close(ad: Ad): Promise<void> {

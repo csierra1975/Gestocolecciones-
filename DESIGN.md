@@ -23,7 +23,7 @@ Una app de coleccionista para disfrutar, no una herramienta de oficina ni una pl
 | Error   | paleta **red** del preset                                                                                                                  | Errores                                                       |
 
 - La paleta se inspira en Ōkami. La navegación activa va en amarillo sol.
-- **Trazo de pincel** (`public/brush/`): brochazo bajo los títulos, ensō (círculo de una pincelada) en las cabeceras y lomo pintado en las filas de la lista. Es decorativo y no ocupa sitio en la maquetación.
+- **Trazo de pincel** (`public/brush/`): brochazo bajo los títulos, lomo pintado en las filas de la lista y, en cabeceras, tarjetas de colección y portadas sin imagen, un ensō (círculo de una pincelada) y una pasada ancha de otro color (`--brush-enso` y `--brush-sweep` de cada tono). Es decorativo y no ocupa sitio en la maquetación. Las fotos y portadas reales no se tocan.
 - Cada colección tiene un tono estable calculado a partir de su id (`shared/ui/tone.ts`). Su tarjeta y la cabecera de sus páginas (`.tone-hero`) usan ese tono.
 - Estados de un ítem: en la colección = mint, lo quiero = bubblegum, pedido = grape, prestado = sky, vendido = sun (`statusTone()`). En la lista, el estado colorea también el lomo de la fila. El color siempre acompaña al texto, nunca lo sustituye.
 - Sobre un relleno vivo el texto es siempre tinta (`--gc-on-color`, ≥ 7:1). Texto normal ≥ 4,5:1; controles y contornos ≥ 3:1.
@@ -53,9 +53,14 @@ Sutil y con un pequeño rebote, nunca decorativo en bucle. Solo se animan `trans
 
 - **Entrada**: tarjetas, filas y paneles suben y aparecen con `.gc-rise` (360 ms, `--gc-ease-out`), escalonados 45 ms con la variable `--i` (máximo 24 pasos).
 - **Hover**: la tarjeta se levanta (`translate` −3 px, rotación leve) y la carta de detrás se abre en abanico; filas y botones se desplazan hacia su sombra al pulsar. 150–250 ms con `--gc-ease-pop`.
-- **Cargando**: nada salta. El giro de un botón no cambia su tamaño y al filtrar u ordenar se mantienen los ítems hasta que llegan los nuevos.
 - **Marca**: las tres cartas del logo se abren al pasar el ratón.
 - `prefers-reduced-motion: reduce` desactiva entradas, abanicos y desplazamientos.
+
+## Sin parpadeos ni saltos
+
+- Un botón no cambia de tamaño al pasar por encima, al pulsarlo ni al cargar: el spinner va dentro del hueco que ya tiene y solo aparece si la respuesta tarda más de 150 ms.
+- Al filtrar, buscar o cambiar de pestaña, lo anterior sigue a la vista (`.gc-refreshable` con `aria-busy`) hasta que llega lo nuevo. El esqueleto es solo para la primera carga.
+- Lo que se levanta al pasar el ratón amplía su zona sensible para que el hover no entre y salga en los bordes.
 
 ## Imágenes
 

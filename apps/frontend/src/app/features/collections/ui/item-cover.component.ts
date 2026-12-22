@@ -45,7 +45,10 @@ export const DEFAULT_COVER: WorkDefinition['cover'] = { ratio: '3 / 4', crop: tr
       width: 100%;
       height: 100%;
       padding: 0.75rem;
-      background: var(--tone);
+      background:
+        var(--brush-enso) right -18% top 6% / 90% auto no-repeat,
+        var(--brush-sweep) left -30% bottom 26% / 170% 30% no-repeat,
+        var(--tone);
       color: var(--gc-on-color);
     }
     .blank__title {

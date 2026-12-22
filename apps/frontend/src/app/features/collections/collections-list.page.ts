@@ -180,7 +180,10 @@ import { errorKey } from './feedback';
       z-index: -1;
       border: var(--gc-outline);
       border-radius: inherit;
-      background: var(--tone);
+      background:
+        var(--brush-enso) right -1.5rem top 1.25rem / 9.5rem 9.5rem no-repeat,
+        var(--brush-sweep) right -4.5rem bottom -1rem / 15rem 5.5rem no-repeat,
+        var(--tone);
     }
     .collection-card--placeholder::after {
       background: var(--gc-card);
@@ -195,6 +198,10 @@ import { errorKey } from './feedback';
     .collection-card:focus-within {
       translate: 0 -4px;
       rotate: -0.75deg;
+    }
+    /* Al levantarse, el borde se saldría de debajo del ratón y el hover parpadearía. */
+    .collection-card:hover .collection-card__title a::after {
+      inset: -10px;
     }
     .collection-card:hover::before,
     .collection-card:focus-within::before {
@@ -247,7 +254,7 @@ import { errorKey } from './feedback';
       min-height: 44px;
       color: inherit;
       text-decoration: none;
-      background: url('/brush/swash-ink.svg') left bottom / 100% 0.45rem no-repeat;
+      background: url('/brush/swash-ink.svg') left bottom / 100% 0.65rem no-repeat;
     }
     /* Toda la tarjeta es el enlace a la colección; las acciones quedan por encima. */
     .collection-card__title a::after {
