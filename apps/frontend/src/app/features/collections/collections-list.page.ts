@@ -181,7 +181,7 @@ import { errorKey } from './feedback';
       border: var(--gc-outline);
       border-radius: inherit;
       background:
-        var(--brush-enso) right -1.5rem top 1.25rem / 9.5rem 9.5rem no-repeat,
+        var(--brush-figure) right -1.5rem top 1.25rem / 9.5rem 9.5rem no-repeat,
         var(--brush-sweep) right -4.5rem bottom -1rem / 15rem 5.5rem no-repeat,
         var(--tone);
     }
@@ -278,6 +278,9 @@ import { errorKey } from './feedback';
       padding-top: 0.5rem;
     }
     .empty-state {
+      background:
+        url('/brush/swash-sun.svg') right -2rem bottom 1rem / 16rem 2.5rem no-repeat,
+        var(--gc-card);
       display: flex;
       flex-direction: column;
       align-items: flex-start;

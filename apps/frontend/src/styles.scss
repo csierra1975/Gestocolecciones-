@@ -223,44 +223,44 @@ p-button:not([icon]) > .p-button-loading > .p-button-loading-icon {
 .tone {
   --tone: var(--gc-grape);
   --tone-tint: var(--gc-grape-tint);
-  /* Brochazos de cada tono: un círculo (ensō) y una pasada ancha de otro color. */
-  --brush-enso: url('/brush/enso-sun.svg');
+  /* Brochazos de cada tono: su figura (espiral, hojas, sol, ola, ensō o flor) y una pasada ancha. */
+  --brush-figure: url('/brush/spiral.svg');
   --brush-sweep: url('/brush/sweep-blue.svg');
 }
 .tone--grape {
   --tone: var(--gc-grape);
   --tone-tint: var(--gc-grape-tint);
-  --brush-enso: url('/brush/enso-sun.svg');
+  --brush-figure: url('/brush/spiral.svg');
   --brush-sweep: url('/brush/sweep-blue.svg');
 }
 .tone--mint {
   --tone: var(--gc-mint);
   --tone-tint: var(--gc-mint-tint);
-  --brush-enso: url('/brush/enso-white.svg');
+  --brush-figure: url('/brush/leaves.svg');
   --brush-sweep: url('/brush/sweep-sun.svg');
 }
 .tone--coral {
   --tone: var(--gc-coral);
   --tone-tint: var(--gc-coral-tint);
-  --brush-enso: url('/brush/enso-white.svg');
+  --brush-figure: url('/brush/sun.svg');
   --brush-sweep: url('/brush/sweep-sun.svg');
 }
 .tone--sky {
   --tone: var(--gc-sky);
   --tone-tint: var(--gc-sky-tint);
-  --brush-enso: url('/brush/enso-white.svg');
+  --brush-figure: url('/brush/wave.svg');
   --brush-sweep: url('/brush/sweep-green.svg');
 }
 .tone--sun {
   --tone: var(--gc-sun);
   --tone-tint: var(--gc-sun-tint);
-  --brush-enso: url('/brush/enso-white.svg');
+  --brush-figure: url('/brush/enso-white.svg');
   --brush-sweep: url('/brush/sweep-red.svg');
 }
 .tone--bubblegum {
   --tone: var(--gc-bubblegum);
   --tone-tint: var(--gc-bubblegum-tint);
-  --brush-enso: url('/brush/enso-white.svg');
+  --brush-figure: url('/brush/blossom.svg');
   --brush-sweep: url('/brush/sweep-violet.svg');
 }
 
@@ -297,7 +297,7 @@ p-button:not([icon]) > .p-button-loading > .p-button-loading-icon {
   border: var(--gc-outline);
   border-radius: var(--gc-radius-card);
   background:
-    var(--brush-enso) right -2rem top -2rem / 14rem 14rem no-repeat,
+    var(--brush-figure) right -2rem top -2rem / 14rem 14rem no-repeat,
     var(--brush-sweep) right -3rem bottom -3.75rem / 30rem 8rem no-repeat,
     var(--brush-sweep) left -6rem top -3rem / 22rem 7rem no-repeat,
     var(--tone);
@@ -349,6 +349,22 @@ p-button:not([icon]) > .p-button-loading > .p-button-loading-icon {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+}
+
+/* Subrayado corto bajo los títulos de los paneles, cada uno de un color; no ocupa sitio. */
+.panel h2::after {
+  content: '';
+  display: block;
+  width: 4.5rem;
+  height: 0.4rem;
+  margin: 0.15rem 0 -0.55rem;
+  background: var(--panel-swash, url('/brush/swash-red.svg')) center / 100% 100% no-repeat;
+}
+.panel:nth-of-type(3n + 2) h2 {
+  --panel-swash: url('/brush/swash-blue.svg');
+}
+.panel:nth-of-type(3n) h2 {
+  --panel-swash: url('/brush/swash-green.svg');
 }
 
 .visually-hidden {
