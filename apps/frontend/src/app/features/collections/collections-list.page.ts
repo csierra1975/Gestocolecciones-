@@ -183,6 +183,13 @@ import { errorKey } from './feedback';
       translate: 0 -4px;
       rotate: -0.75deg;
     }
+    /* Al levantarse, el borde se saldría de debajo del ratón y el hover parpadearía. */
+    .collection-card:hover::after {
+      content: '';
+      position: absolute;
+      inset: -10px;
+      z-index: -1;
+    }
     .collection-card:hover::before,
     .collection-card:focus-within::before {
       transform: rotate(6deg) translate(12px, 4px);

@@ -83,18 +83,16 @@ export interface ListedItem {
       padding: 0.5rem 1rem 0.75rem 1.75rem;
       border: var(--gc-outline);
       border-radius: var(--gc-radius-panel);
-      background: var(--gc-card);
+      /* El lomo es parte del fondo: así respeta las esquinas sin recortar la fila. */
+      background: linear-gradient(
+          to right,
+          var(--tone) 0.625rem,
+          var(--gc-ink) 0.625rem calc(0.625rem + 2px),
+          transparent 0
+        )
+        padding-box var(--gc-card);
       box-shadow: var(--gc-shadow-pop);
-      overflow: hidden;
       transition: translate 180ms var(--gc-ease-pop);
-    }
-    .item-row::before {
-      content: '';
-      position: absolute;
-      inset: 0 auto 0 0;
-      width: 0.625rem;
-      border-right: var(--gc-outline);
-      background: var(--tone);
     }
     .item-row:hover,
     .item-row:focus-within {
@@ -121,6 +119,10 @@ export interface ListedItem {
       content: '';
       position: absolute;
       inset: 0;
+    }
+    /* Al levantarse, el borde se saldría de debajo del ratón y el hover parpadearía. */
+    .item-row:hover .item-row__title::after {
+      inset: -5px;
     }
     .item-row__title:hover {
       text-decoration: underline;

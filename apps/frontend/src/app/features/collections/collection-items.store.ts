@@ -28,8 +28,14 @@ interface CollectionItemsState {
   type: CollectionType | null;
   platforms: Platform[];
   query: ItemQuery;
+  /** Consulta a la que responden los ítems a la vista: la anterior mientras llega la nueva. */
+  listedQuery: ItemQuery;
   /** Estado de la página de ítems, aparte del de la colección. */
   itemsStatus: Status;
+  /** Se busca de nuevo con la lista anterior todavía a la vista. */
+  refreshing: boolean;
+  /** La lista ya ha sustituido a otra: no vuelve a hacer la animación de entrada. */
+  refreshed: boolean;
   items: ListedItem[];
   /** Todos los grupos del listado, también los que aún no se han cargado. */
   groups: ItemGroup[];
@@ -48,7 +54,10 @@ const initialState: CollectionItemsState = {
   type: null,
   platforms: [],
   query: {},
+  listedQuery: {},
   itemsStatus: 'loading',
+  refreshing: false,
+  refreshed: false,
   items: [],
   groups: [],
   nextCursor: null,
@@ -74,8 +83,8 @@ const isFiltered = (query: ItemQuery): boolean =>
  */
 export const CollectionItemsStore = signalStore(
   withState(initialState),
-  withComputed(({ query, items, groups, itemsStatus, nextCursor, platforms, type }) => ({
-    filtered: computed(() => isFiltered(query())),
+  withComputed(({ listedQuery, items, groups, itemsStatus, nextCursor, platforms, type }) => ({
+    filtered: computed(() => isFiltered(listedQuery())),
     isEmpty: computed(() => itemsStatus() === 'ready' && items().length === 0),
     sections: computed(() => sectionsOf(items(), groups())),
     traits: computed(() => traitsOf(type())),
@@ -89,11 +98,14 @@ export const CollectionItemsStore = signalStore(
       const collection = store.collection();
       if (!collection) return;
       const current = ++request;
+      const query = store.query();
       try {
-        const page = await firstValueFrom(api.listItems(collection.id, store.query(), cursor));
+        const page = await firstValueFrom(api.listItems(collection.id, query, cursor));
         if (current !== request) return;
         patchState(store, {
           itemsStatus: 'ready',
+          listedQuery: query,
+          refreshing: false,
           items: cursor ? [...store.items(), ...page.items] : page.items,
           groups: page.groups,
           nextCursor: page.nextCursor,
@@ -103,6 +115,7 @@ export const CollectionItemsStore = signalStore(
         if (current !== request) return;
         patchState(store, {
           itemsStatus: cursor ? 'ready' : 'error',
+          refreshing: false,
           errorCode: toApiError(error).code,
           loadingMore: false,
         });
@@ -112,7 +125,13 @@ export const CollectionItemsStore = signalStore(
     return {
       /** `arrangement` es el orden y el grupo que se recuerdan de la última vez. */
       async load(collectionId: string, arrangement: ItemArrangement = {}): Promise<void> {
-        patchState(store, { status: 'loading', errorCode: null, itemsStatus: 'loading' });
+        patchState(store, {
+          status: 'loading',
+          errorCode: null,
+          itemsStatus: 'loading',
+          refreshing: false,
+          refreshed: false,
+        });
         try {
           const context = await loadCollectionContext(api, collectionId);
           patchState(store, {
@@ -138,7 +157,17 @@ export const CollectionItemsStore = signalStore(
         }
       },
       async search(query: ItemQuery): Promise<void> {
-        patchState(store, { query, itemsStatus: 'loading', errorCode: null, nextCursor: null });
+        // Con una lista a la vista, se queda hasta que llega la nueva: cambiarla por el esqueleto
+        // encogía la página, saltaba el scroll y parpadeaba en cada filtro.
+        const listed = store.itemsStatus() === 'ready';
+        patchState(store, {
+          query,
+          errorCode: null,
+          loadingMore: false,
+          ...(listed
+            ? { refreshing: true, refreshed: true }
+            : { itemsStatus: 'loading' as const, nextCursor: null }),
+        });
         await fetchPage();
       },
       async reloadItems(): Promise<void> {
@@ -147,7 +176,7 @@ export const CollectionItemsStore = signalStore(
       },
       async loadMore(): Promise<void> {
         const cursor = store.nextCursor();
-        if (!cursor || store.loadingMore()) return;
+        if (!cursor || store.loadingMore() || store.refreshing()) return;
         patchState(store, { loadingMore: true, errorCode: null });
         await fetchPage(cursor);
       },

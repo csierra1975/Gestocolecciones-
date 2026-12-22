@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   input,
   signal,
@@ -101,10 +102,10 @@ type Tab = 'active' | 'returned';
       @if (loans(); as list) {
         @if (list.length === 0) {
           <p class="panel">
-            {{ (tab() === 'active' ? 'loans.empty' : 'loans.emptyReturned') | transloco }}
+            {{ (listedTab() === 'active' ? 'loans.empty' : 'loans.emptyReturned') | transloco }}
           </p>
         }
-        <ul class="entries">
+        <ul class="entries gc-refreshable" [attr.aria-busy]="refreshing()">
           @for (loan of list; track loan.id) {
             <li class="entry">
               <p class="entry__head">
@@ -221,6 +222,9 @@ export class LoansPage implements OnInit {
   protected readonly today = new Date().toISOString().slice(0, 10);
   protected readonly tab = signal<Tab>('active');
   protected readonly loans = signal<Loan[] | null>(null);
+  /** Pestaña a la que pertenece la lista a la vista: la anterior mientras llega la nueva. */
+  protected readonly listedTab = signal<Tab>('active');
+  protected readonly refreshing = computed(() => this.tab() !== this.listedTab());
   protected readonly borrower = signal('');
   protected readonly note = signal('');
   protected readonly due = signal('');
@@ -243,13 +247,17 @@ export class LoansPage implements OnInit {
   }
 
   private async load(): Promise<void> {
-    this.loans.set(null);
+    const tab = this.tab();
     try {
-      this.loans.set((await firstValueFrom(this.api.list(this.tab()))).items);
+      const { items } = await firstValueFrom(this.api.list(tab));
+      if (tab !== this.tab()) return;
+      this.loans.set(items);
     } catch {
+      if (tab !== this.tab()) return;
       this.loans.set([]);
       this.errorKey.set('loans.errors.load_failed');
     }
+    this.listedTab.set(tab);
   }
 
   protected async lend(): Promise<void> {

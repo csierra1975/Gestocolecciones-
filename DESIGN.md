@@ -54,6 +54,12 @@ Sutil y con un pequeño rebote, nunca decorativo en bucle. Solo se animan `trans
 - **Marca**: las tres cartas del logo se abren al pasar el ratón.
 - `prefers-reduced-motion: reduce` desactiva entradas, abanicos y desplazamientos.
 
+## Sin parpadeos ni saltos
+
+- Un botón no cambia de tamaño al pasar por encima, al pulsarlo ni al cargar: el spinner va dentro del hueco que ya tiene y solo aparece si la respuesta tarda más de 150 ms.
+- Al filtrar, buscar o cambiar de pestaña, lo anterior sigue a la vista (`.gc-refreshable` con `aria-busy`) hasta que llega lo nuevo. El esqueleto es solo para la primera carga.
+- Lo que se levanta al pasar el ratón amplía su zona sensible para que el hover no entre y salga en los bordes.
+
 ## Imágenes
 
 - Portadas en proporción del soporte (caja de videojuego aprox. 3:4), recortadas con `object-fit: cover`, con placeholder neutro mientras cargan. Las cartas van en 63:88 y enteras (`object-fit: contain`): no se recortan. Los libros, en 2:3 y también enteros, porque su formato varía.

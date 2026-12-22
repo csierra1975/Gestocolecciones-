@@ -74,6 +74,28 @@ describe('AgreementsStore', () => {
     expect(store.agreements()?.map((a) => a.id)).toEqual([A1, A2]);
   });
 
+  it('al filtrar conserva la lista anterior y descarta las respuestas atrasadas', async () => {
+    const { store, http } = setup();
+    const load = store.load(null);
+    http
+      .expectOne((r) => r.url === `${API}/me/agreements`)
+      .flush({ items: [agreementFixture()], nextCursor: null });
+    await load;
+
+    const first = store.refresh('accepted');
+    const second = store.refresh('rejected');
+    expect(store.agreements()?.map((x) => x.id)).toEqual([A1]);
+    expect(store.refreshing()).toBe(true);
+
+    const [old, current] = http.match((r) => r.url === `${API}/me/agreements`);
+    current.flush({ items: [agreementFixture(A2)], nextCursor: null });
+    await second;
+    old.flush({ items: [], nextCursor: null });
+    await first;
+    expect(store.agreements()?.map((x) => x.id)).toEqual([A2]);
+    expect(store.refreshing()).toBe(false);
+  });
+
   it('aplica cada transición con la versión vista', async () => {
     const { store, http } = setup();
     const a = agreementFixture() as unknown as Parameters<typeof store.act>[0];

@@ -138,6 +138,10 @@ type Person = ProfileSummaryPage['items'][number];
       position: absolute;
       inset: 0;
     }
+    /* Al levantarse, el borde se saldría de debajo del ratón y el hover parpadearía. */
+    .person:hover .person__link::after {
+      inset: -5px;
+    }
     .person__name {
       font-weight: 800;
       overflow-wrap: anywhere;

@@ -55,6 +55,26 @@ describe('GameSearchStore', () => {
     expect(store.fromCatalog()).toBe(false);
   });
 
+  it('al buscar otra vez conserva los resultados hasta que llegan los nuevos', async () => {
+    const { store, http } = setup();
+    const first = store.search('ico', null);
+    http
+      .expectOne((req) => req.url === SEARCH_URL)
+      .flush({ provider: 'igdb', items: [candidate('1002', 'Ico')] });
+    await first;
+
+    const second = store.search('shadow', null);
+    expect(store.status()).toBe('ready');
+    expect(store.refreshing()).toBe(true);
+    expect(store.results().map((game) => game.title)).toEqual(['Ico']);
+    http
+      .expectOne((req) => req.url === SEARCH_URL)
+      .flush({ provider: 'igdb', items: [candidate('1001', 'Shadow')] });
+    await second;
+    expect(store.refreshing()).toBe(false);
+    expect(store.results().map((game) => game.title)).toEqual(['Shadow']);
+  });
+
   it('con menos de dos letras vuelve al estado inicial sin llamar al servidor', async () => {
     const { store, http } = setup();
     await store.search(' s ', null);
