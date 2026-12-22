@@ -1,3 +1,4 @@
+import { RecordingAdminAudit } from '../../../shared-kernel/testing/recording-admin-audit.js';
 import { describe, expect, it } from 'vitest';
 import { FixedClock } from '../../../shared-kernel/testing/fixed-clock.js';
 import { SequentialIdGenerator } from '../../../shared-kernel/testing/sequential-id-generator.js';
@@ -28,17 +29,19 @@ const feed = (...titles: string[]) =>
 
 function fixture() {
   const news = new InMemoryNewsRepository();
+  const audit = new RecordingAdminAudit();
   const fetcher = new FakeFeedFetcher();
   const clock = new FixedClock(NOW);
   const ids = new SequentialIdGenerator('n');
   const refresh = new RefreshNewsSource(news, fetcher, ids, clock);
   return {
     news,
+    audit,
     fetcher,
     clock,
-    register: new RegisterNewsSource(news, ids, clock),
+    register: new RegisterNewsSource(news, ids, clock, audit),
     sources: new ListNewsSources(news),
-    remove: new DeleteNewsSource(news),
+    remove: new DeleteNewsSource(news, audit),
     refresh,
     refreshAll: new RefreshAllNewsSources(news, refresh, clock),
     list: new ListNews(news),
@@ -46,7 +49,7 @@ function fixture() {
 }
 
 async function registered(f: ReturnType<typeof fixture>, url = URL_A) {
-  const result = await f.register.execute({ name: 'Prensa', url });
+  const result = await f.register.execute({ actorId: 'admin-1', name: 'Prensa', url });
   if (!result.ok) throw new Error('setup');
   return result.value;
 }
@@ -55,14 +58,18 @@ describe('RegisterNewsSource', () => {
   it('registra y no permite repetir la URL', async () => {
     const f = fixture();
     await registered(f);
-    const again = await f.register.execute({ name: 'Otra', url: URL_A });
+    const again = await f.register.execute({ actorId: 'admin-1', name: 'Otra', url: URL_A });
     expect(!again.ok && again.error.code).toBe('news_source_already_exists');
     expect(await f.sources.execute()).toHaveLength(1);
   });
 
   it('rechaza URL no seguras sin guardar nada', async () => {
     const f = fixture();
-    const result = await f.register.execute({ name: 'X', url: 'http://10.0.0.1/rss' });
+    const result = await f.register.execute({
+      actorId: 'admin-1',
+      name: 'X',
+      url: 'http://10.0.0.1/rss',
+    });
     expect(result.ok).toBe(false);
     expect(await f.sources.execute()).toHaveLength(0);
   });
@@ -71,7 +78,11 @@ describe('RegisterNewsSource', () => {
     const f = fixture();
     for (let i = 0; i < MAX_NEWS_SOURCES; i += 1)
       await registered(f, `https://e${String(i)}.example.com/rss`);
-    const result = await f.register.execute({ name: 'X', url: 'https://extra.example.com/rss' });
+    const result = await f.register.execute({
+      actorId: 'admin-1',
+      name: 'X',
+      url: 'https://extra.example.com/rss',
+    });
     expect(!result.ok && result.error.code).toBe('news_source_limit_reached');
   });
 });
@@ -151,6 +162,17 @@ describe('RefreshAllNewsSources', () => {
 });
 
 describe('DeleteNewsSource y ListNews', () => {
+  it('anota en el diario el alta y la baja de una fuente', async () => {
+    const f = fixture();
+    const source = await registered(f);
+    await f.remove.execute({ actorId: 'admin-1', sourceId: source.id });
+
+    expect(f.audit.entries.map((e) => [e.action, e.detail])).toEqual([
+      ['news_source_added', URL_A],
+      ['news_source_removed', URL_A],
+    ]);
+  });
+
   it('borra la fuente con sus noticias y filtra por fuente', async () => {
     const f = fixture();
     const a = await registered(f);
@@ -161,9 +183,9 @@ describe('DeleteNewsSource y ListNews', () => {
     expect((await f.list.execute({ sourceId: b.id, limit: 10 })).items.map((i) => i.title)).toEqual(
       ['dos'],
     );
-    expect((await f.remove.execute({ sourceId: a.id })).ok).toBe(true);
+    expect((await f.remove.execute({ actorId: 'admin-1', sourceId: a.id })).ok).toBe(true);
     expect((await f.list.execute({ limit: 10 })).items.map((i) => i.title)).toEqual(['dos']);
-    const missing = await f.remove.execute({ sourceId: a.id });
+    const missing = await f.remove.execute({ actorId: 'admin-1', sourceId: a.id });
     expect(!missing.ok && missing.error.code).toBe('news_source_not_found');
   });
 });

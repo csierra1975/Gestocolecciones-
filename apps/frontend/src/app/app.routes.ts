@@ -1,5 +1,5 @@
 import type { Routes } from '@angular/router';
-import { authGuard, moderatorGuard } from './core/auth/auth.guards';
+import { authGuard, moderatorGuard, superAdminGuard } from './core/auth/auth.guards';
 
 /** Cada feature se carga de forma diferida. */
 export const routes: Routes = [
@@ -130,6 +130,12 @@ export const routes: Routes = [
     canActivate: [moderatorGuard],
     loadChildren: () =>
       import('./features/moderation/moderation.routes').then((m) => m.MODERATION_ROUTES),
+  },
+  {
+    path: 'admin/access',
+    title: 'titles.access',
+    canActivate: [superAdminGuard],
+    loadComponent: () => import('./features/access/access.page').then((m) => m.AccessPage),
   },
   {
     path: 'rules',

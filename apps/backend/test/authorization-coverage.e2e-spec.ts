@@ -19,8 +19,10 @@ type Key = `${HttpMethod} ${string}`;
 const keyOf = (op: ApiOperation): Key => `${op.method} ${op.path}`;
 
 /** Rutas restringidas por rol (`@Roles`) y los roles que las abren. */
-const ROLE_RESTRICTED: Readonly<Record<Key, readonly ('moderator' | 'admin')[]>> = {
-  'post /challenges': ['moderator', 'admin'],
+const ROLE_RESTRICTED: Readonly<Record<Key, readonly ('moderator' | 'admin' | 'superadmin')[]>> = {
+  'post /challenges': ['admin'],
+  'get /admin/access': ['superadmin'],
+  'put /admin/access/roles': ['superadmin'],
   'get /moderation/reports': ['moderator', 'admin'],
   'get /moderation/reports/{id}': ['moderator', 'admin'],
   'post /moderation/reports/{id}/resolve': ['moderator', 'admin'],
@@ -219,6 +221,11 @@ describe('Cobertura de autorización de toda la API (e2e)', () => {
 
   it('las operaciones con rol responden 403 a una persona normal y abren con el rol', async () => {
     const user = await signInAs(t, { id: ANY_ID, email: 'ada@example.com' });
+    const root = await signInAs(t, {
+      id: '00000000-0000-7000-8000-0000000000f0',
+      email: 'root@example.com',
+      role: 'superadmin',
+    });
     const admin = await signInAs(t, {
       id: '00000000-0000-7000-8000-0000000000fe',
       email: 'admin@example.com',
@@ -244,8 +251,14 @@ describe('Cobertura de autorización de toda la API (e2e)', () => {
       if (moderatorAllowed !== roles.includes('moderator')) {
         failing.push(`${keyOf(op)} como moderator -> ${String(asModerator.statusCode)}`);
       }
-      if ((await call(op, admin)).statusCode === 403)
-        failing.push(`${keyOf(op)} como admin -> 403`);
+      const asAdmin = await call(op, admin);
+      if ((asAdmin.statusCode !== 403) !== roles.includes('admin')) {
+        failing.push(`${keyOf(op)} como admin -> ${String(asAdmin.statusCode)}`);
+      }
+      // El súper administrador entra en todas.
+      if ((await call(op, root)).statusCode === 403) {
+        failing.push(`${keyOf(op)} como superadmin -> 403`);
+      }
     }
     expect(failing).toEqual([]);
   });

@@ -42,11 +42,9 @@ describe('ChallengesPage', () => {
     expect(await screen.findByText('Todavía no hay retos.')).toBeTruthy();
   });
 
-  it('moderación ve el enlace para crear un reto', async () => {
+  it('administración ve el enlace para crear un reto', async () => {
     const http = await setup();
-    TestBed.inject(SessionStore).start(
-      aSession({ user: { ...aSession().user, role: 'moderator' } }),
-    );
+    TestBed.inject(SessionStore).start(aSession({ user: { ...aSession().user, role: 'admin' } }));
     http.expectOne(`${API}/challenges`).flush({ items: [] });
     expect(await screen.findByRole('link', { name: 'Crear un reto' })).toBeTruthy();
   });

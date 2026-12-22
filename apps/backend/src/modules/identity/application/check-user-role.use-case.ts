@@ -1,3 +1,4 @@
+import { roleSatisfies } from '../domain/user.js';
 import type { UserRepository } from './ports/user-repository.js';
 
 /**
@@ -9,6 +10,6 @@ export class CheckUserRole {
 
   async execute(query: { userId: string; roles: readonly string[] }): Promise<boolean> {
     const user = await this.users.findById(query.userId);
-    return user?.isActive === true && query.roles.includes(user.role);
+    return user?.isActive === true && roleSatisfies(user.role, query.roles);
   }
 }

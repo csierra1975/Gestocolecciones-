@@ -136,6 +136,15 @@ import { NotificationsStore } from './data-access/notifications/notifications.st
             ariaCurrentWhenActive="page"
             >{{ 'app.trades' | transloco }}</a
           >
+          @if (session.isSuperAdmin()) {
+            <a
+              class="app-nav__link"
+              routerLink="/admin/access"
+              routerLinkActive="app-nav__link--active"
+              ariaCurrentWhenActive="page"
+              >{{ 'app.access' | transloco }}</a
+            >
+          }
           @if (session.isModerator()) {
             <a
               class="app-nav__link"

@@ -249,13 +249,13 @@ Las fotos de los ítems se guardan detrás de un puerto de almacenamiento ([ADR 
 
 Las fotos de ítems borrados se purgan en segundo plano (BullMQ sobre `REDIS_URL`, cada hora). La CSP de la web ya admite imágenes `https:`, así que las URLs del bucket se ven sin tocar nada.
 
-## Moderadores
+## Súper administrador y permisos
 
-Al principio los moderadores se asignan desde el servidor, sin ningún endpoint público (ADR 038). Con `DATABASE_URL` disponible:
+Nadie tiene permisos por registrarse, tampoco la primera cuenta. El súper administrador, que solo puede ser uno, se nombra desde el servidor, sin ningún endpoint público (ADR 038 y 090). La cuenta tiene que existir ya. Con `DATABASE_URL` disponible:
 
 ```
-npm run user:role -- <email> moderator                                   # desde el repositorio
-node dist/modules/identity/interface/cli/user-role.cli.js <email> moderator   # con la imagen de la API
+npm run user:role -w @gestocolecciones/backend -- <email> superadmin           # desde el repositorio
+node dist/modules/identity/interface/cli/user-role.cli.js <email> superadmin   # con la imagen de la API
 ```
 
-Los roles son `user`, `moderator` y `admin`; para quitar el permiso, usa `user`. El cambio se nota cuando la persona renueva su sesión.
+Después, esa persona vuelve a iniciar sesión, activa la verificación en dos pasos en «Seguridad» y reparte permisos desde «Permisos» (`/admin/access`). El comando admite también `user`, `moderator` y `admin`; para traspasar el súper administrador, pasa antes la cuenta actual a `admin`.

@@ -6,6 +6,7 @@ export {
 } from './application/find-account-contact.use-case.js';
 export { CheckUserRole } from './application/check-user-role.use-case.js';
 export { USER_ROLES, type UserRole, type Locale } from './domain/user.js';
+export { ADMIN_ACTION_REPOSITORY } from './application/ports/admin-action-repository.js';
 // Puertos que los tests de la aplicación completa sustituyen por fakes.
 export { ACCOUNT_MAILER } from './application/ports/account-mailer.js';
 export { ACCOUNT_TOKEN_REPOSITORY } from './application/ports/account-token-repository.js';

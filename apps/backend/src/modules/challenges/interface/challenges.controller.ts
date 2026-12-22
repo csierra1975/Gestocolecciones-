@@ -48,7 +48,7 @@ const toSummary = ({ challenge, phase, entryCount }: ChallengeSummaryView): Chal
   };
 };
 
-/** Retos y eventos: se ven sin cuenta; participar pide sesión y crearlos, moderación. */
+/** Retos y eventos: se ven sin cuenta; participar pide sesión y crearlos, administración. */
 @Controller('challenges')
 export class ChallengesController {
   constructor(
@@ -66,7 +66,7 @@ export class ChallengesController {
     return { items: (await this.list.execute()).map(toSummary) };
   }
 
-  @Roles('moderator', 'admin')
+  @Roles('admin')
   @Post()
   @HttpCode(HttpStatus.CREATED)
   async createChallenge(

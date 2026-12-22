@@ -13,6 +13,14 @@ interface SessionState {
   user: CurrentUser | null;
 }
 
+/** `true` si el rol es uno de los pedidos o el de súper administrador. */
+export function hasRole(
+  role: CurrentUser['role'] | undefined,
+  ...required: CurrentUser['role'][]
+): boolean {
+  return role !== undefined && (role === 'superadmin' || required.includes(role));
+}
+
 const initialState: SessionState = {
   status: 'unknown',
   accessToken: null,
@@ -27,8 +35,10 @@ export const SessionStore = signalStore(
   withComputed(({ status, user }) => ({
     isAuthenticated: computed(() => status() === 'authenticated'),
     email: computed(() => user()?.email ?? null),
-    isModerator: computed(() => user()?.role === 'moderator' || user()?.role === 'admin'),
-    isAdmin: computed(() => user()?.role === 'admin'),
+    // El súper administrador puede todo lo de los demás roles (ADR 090).
+    isModerator: computed(() => hasRole(user()?.role, 'moderator', 'admin')),
+    isAdmin: computed(() => hasRole(user()?.role, 'admin')),
+    isSuperAdmin: computed(() => user()?.role === 'superadmin'),
   })),
   withMethods((store) => ({
     start(session: SessionResponse): void {

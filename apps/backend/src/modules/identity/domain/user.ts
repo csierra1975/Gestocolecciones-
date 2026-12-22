@@ -1,7 +1,16 @@
 import type { Email } from './email.js';
 
-export const USER_ROLES = ['user', 'moderator', 'admin'] as const;
+export const USER_ROLES = ['user', 'moderator', 'admin', 'superadmin'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
+
+/** Roles que el súper administrador puede dar desde la web. `superadmin` solo con el comando. */
+export const DELEGABLE_ROLES = ['user', 'moderator', 'admin'] as const;
+export type DelegableRole = (typeof DELEGABLE_ROLES)[number];
+
+/** El súper administrador puede todo lo que pide cualquier rol (ADR 090). */
+export function roleSatisfies(role: UserRole, required: readonly string[]): boolean {
+  return role === 'superadmin' || required.includes(role);
+}
 
 export const USER_STATUSES = ['active', 'disabled'] as const;
 export type UserStatus = (typeof USER_STATUSES)[number];

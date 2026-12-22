@@ -1,6 +1,6 @@
 import type { UserRepository } from '../application/ports/user-repository.js';
 import type { Email } from '../domain/email.js';
-import { User } from '../domain/user.js';
+import { User, type UserRole } from '../domain/user.js';
 
 /** Fake en memoria del puerto UserRepository. Guarda copias para imitar a la base de datos. */
 export class InMemoryUserRepository implements UserRepository {
@@ -14,6 +14,14 @@ export class InMemoryUserRepository implements UserRepository {
   findByEmail(email: Email): Promise<User | null> {
     const user = [...this.users.values()].find((candidate) => candidate.email.equals(email));
     return Promise.resolve(user ? copy(user) : null);
+  }
+
+  listByRoles(roles: readonly UserRole[]): Promise<User[]> {
+    return Promise.resolve(
+      this.all()
+        .filter((user) => roles.includes(user.role))
+        .sort((a, b) => a.email.value.localeCompare(b.email.value)),
+    );
   }
 
   save(user: User): Promise<boolean> {

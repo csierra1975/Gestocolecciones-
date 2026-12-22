@@ -142,6 +142,16 @@ import { DrizzleOAuthIdentityRepository } from './infrastructure/persistence/dri
 import { RedisOAuthStateStore } from './infrastructure/redis-oauth-state-store.js';
 import { OAUTH_APP_URL, OAuthController } from './interface/oauth.controller.js';
 import { OAuthIdentitiesController } from './interface/oauth-identities.controller.js';
+import { AdminAuditModule } from './admin-audit.module.js';
+import { ChangeUserRole } from './application/change-user-role.use-case.js';
+import { GetAccessOverview } from './application/get-access-overview.use-case.js';
+import { GrantRole } from './application/grant-role.use-case.js';
+import {
+  ADMIN_ACTION_REPOSITORY,
+  type AdminActionRepository,
+} from './application/ports/admin-action-repository.js';
+import { AccessController } from './interface/access.controller.js';
+import { ADMIN_AUDIT, type AdminAudit } from '../../shared-kernel/application/ports/admin-audit.js';
 import { AccessTokenGuard, RolesGuard } from './interface/auth.guards.js';
 import { MeController } from './interface/me.controller.js';
 
@@ -200,9 +210,11 @@ async function createAccessTokens(config: AppConfig): Promise<JoseAccessTokens> 
 
 /** Composición del módulo identity: aquí (y solo aquí) se enchufan adaptadores a puertos. */
 @Module({
+  imports: [AdminAuditModule],
   controllers: [
     AuthController,
     MeController,
+    AccessController,
     TwoFactorController,
     PasskeysController,
     OAuthController,
@@ -675,6 +687,32 @@ async function createAccessTokens(config: AppConfig): Promise<JoseAccessTokens> 
       provide: CheckUserRole,
       inject: [USER_REPOSITORY],
       useFactory: (users: UserRepository) => new CheckUserRole(users),
+    },
+    {
+      provide: ChangeUserRole,
+      inject: [USER_REPOSITORY, REFRESH_SESSION_REPOSITORY, CLOCK, ADMIN_AUDIT],
+      useFactory: (
+        users: UserRepository,
+        sessions: RefreshSessionRepository,
+        clock: Clock,
+        audit: AdminAudit,
+      ) => new ChangeUserRole(users, sessions, clock, audit),
+    },
+    {
+      provide: GrantRole,
+      inject: [USER_REPOSITORY, TOTP_FACTOR_REPOSITORY, TwoFactorGuard, ChangeUserRole],
+      useFactory: (
+        users: UserRepository,
+        factors: TotpFactorRepository,
+        twoFactor: TwoFactorGuard,
+        changeRole: ChangeUserRole,
+      ) => new GrantRole(users, factors, twoFactor, changeRole),
+    },
+    {
+      provide: GetAccessOverview,
+      inject: [USER_REPOSITORY, ADMIN_ACTION_REPOSITORY],
+      useFactory: (users: UserRepository, actions: AdminActionRepository) =>
+        new GetAccessOverview(users, actions),
     },
     {
       provide: GetCurrentUser,

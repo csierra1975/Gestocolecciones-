@@ -1,3 +1,4 @@
+import { RecordingAdminAudit } from '../../../shared-kernel/testing/recording-admin-audit.js';
 import { FixedClock } from '../../../shared-kernel/testing/fixed-clock.js';
 import { InMemoryBlockChecker } from '../../../shared-kernel/testing/in-memory-block-checker.js';
 import { RecordingEventPublisher } from '../../../shared-kernel/testing/recording-event-publisher.js';
@@ -57,7 +58,7 @@ function fixture() {
     blocks,
     clock,
     events,
-    create: new CreateChallenge(challenges, ids, clock),
+    create: new CreateChallenge(challenges, ids, clock, new RecordingAdminAudit()),
     list: new ListChallenges(challenges, clock),
     get: new GetChallenge(challenges, targets, people, clock),
     mine: new GetMyParticipation(challenges),

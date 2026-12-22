@@ -11,6 +11,7 @@ import {
   primaryKey,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -31,7 +32,11 @@ export const users = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull(),
   },
   (table) => [
-    check('users_role_check', sql`${table.role} in ('user', 'moderator', 'admin')`),
+    check('users_role_check', sql`${table.role} in ('user', 'moderator', 'admin', 'superadmin')`),
+    // Como mucho un súper administrador, aunque dos comandos corran a la vez (ADR 090).
+    uniqueIndex('users_single_superadmin_idx')
+      .on(table.role)
+      .where(sql`${table.role} = 'superadmin'`),
     check('users_status_check', sql`${table.status} in ('active', 'disabled')`),
     check('users_locale_check', sql`${table.locale} in ('es', 'en')`),
   ],
@@ -165,3 +170,17 @@ export const userOAuthIdentities = pgTable(
 );
 
 export type UserOAuthIdentityRow = typeof userOAuthIdentities.$inferSelect;
+
+/** Diario de administración (ADR 090): cambios de rol, fuentes y retos. Solo se añade. */
+export const adminActions = pgTable(
+  'admin_actions',
+  {
+    id: uuid('id').primaryKey(),
+    actorId: uuid('actor_id').references(() => users.id, { onDelete: 'set null' }),
+    action: text('action').notNull(),
+    targetUserId: uuid('target_user_id').references(() => users.id, { onDelete: 'set null' }),
+    detail: text('detail').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [index('admin_actions_created_idx').on(table.createdAt, table.id)],
+);

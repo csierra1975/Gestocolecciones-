@@ -337,6 +337,13 @@
       "when": 1797944756617,
       "tag": "0047_news_author",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1797951802382,
+      "tag": "0048_superadmin",
+      "breakpoints": true
     }
   ]
 }

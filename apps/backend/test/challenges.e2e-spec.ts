@@ -88,7 +88,7 @@ describe('Retos y eventos (e2e)', () => {
     ada = await signInAs(t, { id: ADA_ID, email: 'ada@example.com' });
     bob = await signInAs(t, { id: BOB_ID, email: 'bob@example.com' });
     carol = await signInAs(t, { id: CAROL_ID, email: 'carol@example.com' });
-    mod = await signInAs(t, { id: MOD_ID, email: 'mod@example.com', role: 'moderator' });
+    mod = await signInAs(t, { id: MOD_ID, email: 'mod@example.com', role: 'admin' });
     for (const [headers, handle] of [
       [ada, 'ada'],
       [bob, 'bob'],

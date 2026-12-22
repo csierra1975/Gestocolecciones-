@@ -10,7 +10,7 @@ export const TEST_PASSPHRASE = 'caballo correcto pila grapa';
  */
 export async function signInAs(
   t: TestApp,
-  user: { id: string; email: string; role?: 'user' | 'moderator' | 'admin' },
+  user: { id: string; email: string; role?: 'user' | 'moderator' | 'admin' | 'superadmin' },
 ): Promise<{ authorization: string }> {
   await t.users.save(
     aUser()

@@ -1,3 +1,4 @@
+import type { AdminAudit } from '../../../shared-kernel/application/ports/admin-audit.js';
 import type { Clock } from '../../../shared-kernel/application/ports/clock.js';
 import type { IdGenerator } from '../../../shared-kernel/application/ports/id-generator.js';
 import {
@@ -29,9 +30,11 @@ export class RegisterNewsSource {
     private readonly news: NewsRepository,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
+    private readonly audit: AdminAudit,
   ) {}
 
   async execute(command: {
+    actorId: string;
     name: string;
     url: string;
   }): Promise<Result<NewsSource, ValidationError | ConflictError>> {
@@ -49,6 +52,11 @@ export class RegisterNewsSource {
       return err(new ConflictError('news_source_already_exists'));
     }
     await this.news.insertSource(created.value);
+    await this.audit.record({
+      actorId: command.actorId,
+      action: 'news_source_added',
+      detail: created.value.url,
+    });
     return ok(created.value);
   }
 }
@@ -62,10 +70,25 @@ export class ListNewsSources {
 }
 
 export class DeleteNewsSource {
-  constructor(private readonly news: NewsRepository) {}
+  constructor(
+    private readonly news: NewsRepository,
+    private readonly audit: AdminAudit,
+  ) {}
 
-  async execute(command: { sourceId: string }): Promise<Result<void, NotFoundError>> {
-    return (await this.news.deleteSource(command.sourceId)) ? ok(undefined) : err(sourceNotFound());
+  async execute(command: {
+    actorId: string;
+    sourceId: string;
+  }): Promise<Result<void, NotFoundError>> {
+    const source = await this.news.findSource(command.sourceId);
+    if (!source || !(await this.news.deleteSource(source.id))) {
+      return err(sourceNotFound());
+    }
+    await this.audit.record({
+      actorId: command.actorId,
+      action: 'news_source_removed',
+      detail: source.url,
+    });
+    return ok(undefined);
   }
 }
 

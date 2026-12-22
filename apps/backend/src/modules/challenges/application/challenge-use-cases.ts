@@ -1,5 +1,6 @@
 import type { ChallengeEntryKind, ChallengePhase } from '@gestocolecciones/contracts';
 import type { BlockChecker } from '../../../shared-kernel/application/ports/block-checker.js';
+import type { AdminAudit } from '../../../shared-kernel/application/ports/admin-audit.js';
 import type { Clock } from '../../../shared-kernel/application/ports/clock.js';
 import type { DomainEventPublisher } from '../../../shared-kernel/application/ports/domain-event-publisher.js';
 import type { IdGenerator } from '../../../shared-kernel/application/ports/id-generator.js';
@@ -46,12 +47,13 @@ export interface ChallengeDetailView extends ChallengeSummaryView {
   readonly entries: readonly ChallengeEntryView[];
 }
 
-/** Crea un reto. Solo moderación y administración (lo exige la ruta). */
+/** Crea un reto. Solo administración (lo exige la ruta, ADR 090). */
 export class CreateChallenge {
   constructor(
     private readonly challenges: ChallengeRepository,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
+    private readonly audit: AdminAudit,
   ) {}
 
   async execute(command: {
@@ -77,6 +79,11 @@ export class CreateChallenge {
     });
     if (!created.ok) return created;
     await this.challenges.insert(created.value);
+    await this.audit.record({
+      actorId: command.userId,
+      action: 'challenge_created',
+      detail: created.value.toProps().title,
+    });
     return ok({ challenge: created.value, phase: created.value.phaseAt(now), entryCount: 0 });
   }
 }
