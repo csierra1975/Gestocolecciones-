@@ -19,6 +19,18 @@ import {
   RAWG_PROVIDER_ID,
   RawgMetadataProvider,
 } from '../rawg/rawg-metadata-provider.js';
+import {
+  SCRYFALL_HOSTS,
+  SCRYFALL_IMAGE_HOSTS,
+  SCRYFALL_PROVIDER_ID,
+  ScryfallCardProvider,
+} from '../scryfall/scryfall-card-provider.js';
+import {
+  TCGDEX_HOSTS,
+  TCGDEX_IMAGE_HOSTS,
+  TCGDEX_PROVIDER_ID,
+  TcgdexCardProvider,
+} from '../tcgdex/tcgdex-card-provider.js';
 import { UnconfiguredMetadataProvider } from '../resilience/unconfigured-metadata-provider.js';
 import {
   TMDB_HOSTS,
@@ -94,6 +106,36 @@ export const WORK_PROVIDERS: readonly WorkProviderDescriptor[] = [
         ? new TmdbMovieProvider(http, {
             accessToken: config.TMDB_API_TOKEN,
             language: config.TMDB_LANGUAGE,
+            timeoutMs,
+          })
+        : null,
+  },
+  {
+    id: TCGDEX_PROVIDER_ID,
+    typeId: 'pokemon_cards',
+    apiHosts: TCGDEX_HOSTS,
+    imageHosts: TCGDEX_IMAGE_HOSTS,
+    // No publica un límite: pide moderación y caché.
+    limits: () => ({ limit: 4, windowMs: 1_000, maxConcurrent: 4, maxWaitMs: 3_000 }),
+    create: ({ config, http, timeoutMs }) =>
+      config.CARDS_SEARCH_ENABLED
+        ? new TcgdexCardProvider(http, { language: config.CARDS_LANGUAGE, timeoutMs })
+        : null,
+  },
+  {
+    id: SCRYFALL_PROVIDER_ID,
+    typeId: 'magic_cards',
+    apiHosts: SCRYFALL_HOSTS,
+    imageHosts: SCRYFALL_IMAGE_HOSTS,
+    // Dos búsquedas por segundo como mucho; todas nuestras peticiones lo son.
+    limits: () => ({ limit: 2, windowMs: 1_000, maxConcurrent: 2, maxWaitMs: 3_000 }),
+    // Pide guardar las respuestas al menos un día.
+    searchCacheSeconds: 24 * 3600,
+    create: ({ config, http, timeoutMs }) =>
+      config.CARDS_SEARCH_ENABLED
+        ? new ScryfallCardProvider(http, {
+            language: config.CARDS_LANGUAGE,
+            userAgent: config.CARDS_USER_AGENT,
             timeoutMs,
           })
         : null,

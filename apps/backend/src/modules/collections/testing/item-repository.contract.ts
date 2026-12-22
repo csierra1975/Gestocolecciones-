@@ -170,7 +170,7 @@ export function itemRepositoryContract(name: string, setup: () => Promise<ItemRe
       await repo.insert(item);
       const context = {
         platformId: item.platformId,
-        conditionCatalog: { components: [], defects: [] },
+        conditionCatalog: { grades: [], components: [], defects: [] },
       };
       const edited = item.edit({ ...item.details(), title: 'FFX' }, context, LATER);
       if (!edited.ok) throw new Error('setup');
@@ -271,7 +271,10 @@ export function itemReaderContract(
       if (!second) throw new Error('setup');
       const hidden = second.edit(
         { ...second.details(), hidden: true },
-        { conditionCatalog: { components: [], defects: [] }, platformId: second.platformId },
+        {
+          conditionCatalog: { grades: [], components: [], defects: [] },
+          platformId: second.platformId,
+        },
         LATER,
       );
       if (!hidden.ok) throw new Error('setup');

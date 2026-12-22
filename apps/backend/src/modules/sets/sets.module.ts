@@ -5,7 +5,8 @@ import {
   ID_GENERATOR,
   type IdGenerator,
 } from '../../shared-kernel/application/ports/id-generator.js';
-import { CollectionsModule, ListItems } from '../collections/index.js';
+import { BrowseItems, CollectionsModule, GetCollection } from '../collections/index.js';
+import { GetWorkDefinition, TypeSystemModule } from '../type-system/index.js';
 import {
   HOLDINGS,
   SET_REPOSITORY,
@@ -26,7 +27,7 @@ import { SetsController } from './interface/sets.controller.js';
 
 /** Sets por completar, con su progreso frente a la colección (ADR 052). */
 @Module({
-  imports: [CollectionsModule],
+  imports: [CollectionsModule, TypeSystemModule],
   controllers: [SetsController],
   exports: [HasCompletedSet],
   providers: [
@@ -37,8 +38,9 @@ import { SetsController } from './interface/sets.controller.js';
     },
     {
       provide: HOLDINGS,
-      inject: [ListItems],
-      useFactory: (list: ListItems) => new CollectionHoldings(list),
+      inject: [GetCollection, BrowseItems, GetWorkDefinition],
+      useFactory: (collections: GetCollection, items: BrowseItems, works: GetWorkDefinition) =>
+        new CollectionHoldings(collections, items, works),
     },
     {
       provide: CreateSet,

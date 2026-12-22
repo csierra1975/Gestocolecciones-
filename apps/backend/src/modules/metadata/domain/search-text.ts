@@ -4,7 +4,7 @@ import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
 export const SEARCH_TEXT_MIN_LENGTH = 2;
 export const SEARCH_TEXT_MAX_LENGTH = 100;
 export const SEARCH_DEFAULT_LIMIT = 10;
-export const SEARCH_MAX_LIMIT = 20;
+export const SEARCH_MAX_LIMIT = 60;
 
 export interface SearchTextInput {
   readonly text: string;

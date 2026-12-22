@@ -19,4 +19,14 @@ export const METADATA_PROVIDERS: Readonly<Record<string, MetadataProviderInfo>> 
     siteUrl: 'https://www.themoviedb.org',
     noticeKey: 'metadataProviders.tmdb.notice',
   },
+  tcgdex: {
+    name: 'TCGdex',
+    siteUrl: 'https://www.tcgdex.net',
+    noticeKey: 'metadataProviders.tcgdex.notice',
+  },
+  scryfall: {
+    name: 'Scryfall',
+    siteUrl: 'https://scryfall.com',
+    noticeKey: 'metadataProviders.scryfall.notice',
+  },
 };

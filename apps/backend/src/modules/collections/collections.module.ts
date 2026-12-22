@@ -357,6 +357,7 @@ import { CollectionsController } from './interface/collections.controller.js';
     AddItem,
     DeleteItem,
     ListItems,
+    BrowseItems,
     GetSharedCollection,
     ListPublicCollections,
     ListSharedItems,

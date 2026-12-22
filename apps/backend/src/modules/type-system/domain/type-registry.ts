@@ -64,6 +64,7 @@ function assertValidDefinition(type: CollectionTypeDefinition): void {
       kind.condition.defects.map((d) => d.value),
       fail,
     );
+    assertUnique(kind.condition.grades ?? [], fail);
     for (const field of kind.fields) assertValidField(field, fail);
   }
   if (type.work) assertValidWork(type.work, type, fail);
@@ -93,6 +94,7 @@ function assertValidWork(
   }
   const facts = new Set(work.facts.map((f) => f.key));
   for (const key of work.subtitleFacts) if (!facts.has(key)) fail(`subtítulo con ${key}`);
+  for (const key of work.groupings ?? []) if (!facts.has(key)) fail(`grupo por ${key}`);
 }
 
 function assertValidField(field: FieldDefinition, fail: (reason: string) => never): void {

@@ -1,6 +1,6 @@
-import { conditionGradeSchema, itemStatusSchema } from '@gestocolecciones/contracts';
+import { itemStatusSchema } from '@gestocolecciones/contracts';
 import type { Collection } from '../../collections/index.js';
-import type { CollectionTypeDefinition } from '../../type-system/index.js';
+import { STANDARD_GRADES, type CollectionTypeDefinition } from '../../type-system/index.js';
 import type { AttributeColumn, ImportSchema } from '../domain/import-schema.js';
 import { PlatformMatcher, type PlatformRef } from '../domain/platform-matcher.js';
 
@@ -46,7 +46,9 @@ export function schemaOf(
     })),
     currency: collection.currency,
     statuses: itemStatusSchema.options,
-    conditionGrades: conditionGradeSchema.options,
+    conditionGrades: [
+      ...new Set(type.kinds.flatMap((kind) => kind.condition.grades ?? STANDARD_GRADES)),
+    ],
     platforms: new PlatformMatcher(platforms),
   };
 }

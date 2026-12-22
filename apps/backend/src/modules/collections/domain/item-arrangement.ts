@@ -9,7 +9,7 @@ import {
 } from './item-specification.js';
 
 /** Datos por los que se puede agrupar una colección; también sirven para ordenarla. */
-export const ITEM_GROUPINGS = ['platform', 'releaseYear', 'status', 'value'] as const;
+export const ITEM_GROUPINGS = ['platform', 'releaseYear', 'setName', 'status', 'value'] as const;
 export type ItemGrouping = (typeof ITEM_GROUPINGS)[number];
 export type ItemArrangeField = ItemSortField | ItemGrouping;
 
@@ -19,8 +19,8 @@ export interface ItemArrangement {
 }
 
 /**
- * Lo justo de un ítem para colocarlo en el listado. El nombre de la plataforma, el año de la
- * obra y el precio en la moneda de la colección vienen de otros módulos; null si no se conocen.
+ * Lo justo de un ítem para colocarlo en el listado. El nombre de la plataforma, el año y la
+ * expansión de la obra y el precio en la moneda de la colección vienen de otros módulos; null si no se conocen.
  */
 export interface ArrangeableItem {
   readonly id: string;
@@ -30,6 +30,8 @@ export interface ArrangeableItem {
   readonly status: ItemStatus;
   readonly platform: { readonly id: string; readonly name: string } | null;
   readonly releaseYear: number | null;
+  /** Expansión de la obra (cartas). */
+  readonly setName: string | null;
   readonly valueMinor: number | null;
 }
 
@@ -55,6 +57,7 @@ const VALUE_BOUNDS = [0, 1_000, 2_500, 5_000, 10_000, 25_000] as const;
 const GROUP_DIRECTIONS: Readonly<Record<ItemGrouping, SortDirection>> = {
   platform: 'asc',
   releaseYear: 'desc',
+  setName: 'asc',
   status: 'asc',
   value: 'desc',
 };
@@ -155,6 +158,9 @@ function sortKey(item: ArrangeableItem, field: ItemArrangeField): Key {
       return item.platform ? `${searchable(item.platform.name)} ${item.platform.id}` : null;
     case 'releaseYear':
       return item.releaseYear;
+    case 'setName':
+      // Con el nombre exacto detrás, cada grupo es un solo nombre.
+      return item.setName ? `${searchable(item.setName)} ${item.setName}` : null;
     case 'status':
       return ITEM_STATUSES.indexOf(item.status);
     case 'value':
@@ -171,6 +177,8 @@ function groupKey(item: ArrangeableItem, groupBy: ItemGrouping): string {
       return item.platform?.id ?? NO_GROUP;
     case 'releaseYear':
       return item.releaseYear === null ? NO_GROUP : String(item.releaseYear);
+    case 'setName':
+      return item.setName ?? NO_GROUP;
     case 'status':
       return item.status;
     case 'value': {

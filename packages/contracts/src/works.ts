@@ -16,7 +16,8 @@ export const searchWorksQuerySchema = z.strictObject({
   filter: z
     .union([workFilterSchema, z.array(workFilterSchema).max(WORK_SEARCH_MAX_FILTERS)])
     .optional(),
-  limit: z.coerce.number().int().min(1).max(20).default(10),
+  /** Sin él, los que declare el tipo: hay muchas más cartas con el mismo nombre que películas. */
+  limit: z.coerce.number().int().min(1).max(60).optional(),
   skipCatalog: z.stringbool().default(false),
 });
 export type SearchWorksQuery = z.input<typeof searchWorksQuerySchema>;

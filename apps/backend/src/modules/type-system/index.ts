@@ -30,6 +30,7 @@ export {
   type ItemKindDefinition,
   type WorkDefinition,
 } from './domain/collection-type-definition.js';
+export { STANDARD_GRADES } from './domain/condition-scales.js';
 export {
   CUSTOM_FIELD_DATA_TYPES,
   isCustomFieldDataType,

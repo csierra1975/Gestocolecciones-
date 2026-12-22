@@ -125,6 +125,15 @@ export const envSchema = z
       .string()
       .regex(/^[a-z]{2}-[A-Z]{2}$/)
       .default('es-ES'),
+    // Buscadores de cartas (ADR 085): TCGdex para Pokémon y Scryfall para Magic, sin clave. Con
+    // `false` solo queda el alta manual. CARDS_LANGUAGE es el idioma preferido; si una carta no
+    // existe en él, sale en inglés. Scryfall exige un User-Agent que identifique a la aplicación.
+    CARDS_SEARCH_ENABLED: z.stringbool().default(true),
+    CARDS_LANGUAGE: z.enum(['es', 'en', 'fr', 'de', 'it', 'pt']).default('es'),
+    CARDS_USER_AGENT: z
+      .string()
+      .regex(/^[\x20-\x7e]{3,200}$/)
+      .default('collection-manager/1.0'),
     // Identificación por foto de la portada (ADR 065): OCR con Tesseract en el servidor.
     // Cada persona puede identificar COVER_SCANS_PER_DAY fotos al día; cada lectura tiene
     // como mucho COVER_OCR_TIMEOUT_MS.

@@ -39,11 +39,16 @@ export function toItemDto(item: Item): ItemDto {
 }
 
 /** Ítem del listado: con la portada y el año de su obra y la clave de su grupo. */
-export function toListedItemDto({ item, work, group }: BrowsedItem): ListedItemDto {
+export function toListedItemDto({ item, work, subtitle, group }: BrowsedItem): ListedItemDto {
   return {
     ...toItemDto(item),
     work: work
-      ? { coverUrl: work.coverUrl, releaseYear: work.releaseYear, provider: work.provider }
+      ? {
+          coverUrl: work.coverUrl,
+          releaseYear: work.releaseYear,
+          provider: work.provider,
+          subtitle,
+        }
       : null,
     group,
   };

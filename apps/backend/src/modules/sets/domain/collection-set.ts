@@ -29,6 +29,10 @@ export interface SaveSetProps {
 export interface Holding {
   readonly title: string;
   readonly catalogEntryId: string | null;
+  /** Lo que la distingue de otra con el mismo título: «151 · 025» en una carta. */
+  readonly subtitle?: string | null;
+  /** Hay obras distintas con el mismo título (cartas): el título solo no dice cuál es. */
+  readonly ambiguousTitle?: boolean;
 }
 
 export interface SetProgress {
@@ -141,18 +145,31 @@ export class CollectionSet {
     );
   }
 
-  /** Cada entrada, con si hay un ítem que encaje: misma ficha de catálogo o mismo título. */
+  /**
+   * Cada entrada, con si hay un ítem que encaje: misma ficha de catálogo o mismo título. Si el
+   * título no identifica la obra (cartas), una entrada con ficha solo encaja con su ficha; sin
+   * ella, «Pikachu» vale para cualquiera y «Pikachu 151 025», solo para esa.
+   */
   progressAgainst(holdings: readonly Holding[]): {
     entries: (SetEntryProps & { owned: boolean })[];
     progress: SetProgress;
   } {
     const cards = new Set(holdings.flatMap((h) => (h.catalogEntryId ? [h.catalogEntryId] : [])));
-    const titles = new Set(holdings.map((h) => normalizeTitle(h.title)));
+    const exactTitles = new Set(
+      holdings.flatMap((h) => (h.ambiguousTitle ? [] : [normalizeTitle(h.title)])),
+    );
+    const anyTitles = new Set(
+      holdings.flatMap((h) => [
+        normalizeTitle(h.title),
+        ...(h.subtitle ? [normalizeTitle(`${h.title} ${h.subtitle}`)] : []),
+      ]),
+    );
     const entries = this.props.entries.map((entry) => ({
       ...entry,
       owned:
-        (entry.catalogEntryId !== null && cards.has(entry.catalogEntryId)) ||
-        titles.has(normalizeTitle(entry.title)),
+        entry.catalogEntryId === null
+          ? anyTitles.has(normalizeTitle(entry.title))
+          : cards.has(entry.catalogEntryId) || exactTitles.has(normalizeTitle(entry.title)),
     }));
     const owned = entries.filter((e) => e.owned).length;
     const total = entries.length;

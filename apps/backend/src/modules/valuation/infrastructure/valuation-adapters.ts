@@ -8,6 +8,7 @@ import type {
   ListItems,
   ListPurchaseSamples,
 } from '../../collections/index.js';
+import type { GetCollectionType } from '../../type-system/index.js';
 import type { MarketPriceProvider, ValuationItems } from '../application/ports/valuation-ports.js';
 import type { PriceSample } from '../domain/market-estimate.js';
 import type { ValuedItem } from '../domain/value-history.js';
@@ -40,10 +41,11 @@ const PAGE_SIZE = 200;
 /** Tope de ítems que se valoran de una colección (se leen en memoria). */
 export const MAX_VALUED_ITEMS = 5000;
 
-const toValued = (item: Item): ValuedItem => {
+const toValued = (item: Item, estimable: boolean): ValuedItem => {
   const details = item.details();
   return {
-    catalogEntryId: item.catalogEntryId,
+    // Sin ficha no se estima: así se tratan los tipos cuya mediana no sería fiable (ADR 085).
+    catalogEntryId: estimable ? item.catalogEntryId : null,
     platformId: item.platformId,
     quantity: details.quantity,
     held: details.status === 'owned' || details.status === 'lent',
@@ -62,7 +64,13 @@ export class CollectionsValuationItems implements ValuationItems {
     private readonly getCollection: GetCollection,
     private readonly listItems: ListItems,
     private readonly getItem: GetItem,
+    private readonly getType: Pick<GetCollectionType, 'execute'>,
   ) {}
+
+  private estimable(typeId: string): boolean {
+    const type = this.getType.execute({ typeId });
+    return !type.ok || type.value.marketEstimate !== false;
+  }
 
   async collection(
     userId: string,
@@ -70,6 +78,7 @@ export class CollectionsValuationItems implements ValuationItems {
   ): Promise<Result<{ currency: string; items: readonly ValuedItem[] }, NotFoundError>> {
     const collection = await this.getCollection.execute({ userId, collectionId });
     if (!collection.ok) return collection;
+    const estimable = this.estimable(collection.value.typeId);
     const items: ValuedItem[] = [];
     let after: Parameters<ListItems['execute']>[0]['after'];
     do {
@@ -82,7 +91,7 @@ export class CollectionsValuationItems implements ValuationItems {
         ...(after ? { after } : {}),
       });
       if (!page.ok) break;
-      items.push(...page.value.items.map(toValued));
+      items.push(...page.value.items.map((item) => toValued(item, estimable)));
       after = page.value.next ?? undefined;
     } while (after && items.length < MAX_VALUED_ITEMS);
     return ok({ currency: collection.value.currency, items: items.slice(0, MAX_VALUED_ITEMS) });
@@ -97,6 +106,9 @@ export class CollectionsValuationItems implements ValuationItems {
     if (!collection.ok) return collection;
     const item = await this.getItem.execute({ userId, collectionId, itemId });
     if (!item.ok) return item;
-    return ok({ currency: collection.value.currency, item: toValued(item.value) });
+    return ok({
+      currency: collection.value.currency,
+      item: toValued(item.value, this.estimable(collection.value.typeId)),
+    });
   }
 }

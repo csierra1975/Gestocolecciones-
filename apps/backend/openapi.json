@@ -2951,6 +2951,7 @@
                 "title",
                 "platform",
                 "releaseYear",
+                "setName",
                 "status",
                 "value"
               ]
@@ -2972,7 +2973,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["platform", "releaseYear", "status", "value"]
+              "enum": ["platform", "releaseYear", "setName", "status", "value"]
             }
           },
           {
@@ -8348,10 +8349,9 @@
             "in": "query",
             "required": false,
             "schema": {
-              "default": 10,
               "type": "integer",
               "minimum": 1,
-              "maximum": 20
+              "maximum": 60
             }
           },
           {
@@ -12549,9 +12549,32 @@
                         "required": ["value", "labelKey"],
                         "additionalProperties": false
                       }
+                    },
+                    "grades": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "sealed",
+                          "like_new",
+                          "very_good",
+                          "good",
+                          "fair",
+                          "poor",
+                          "for_parts",
+                          "mint",
+                          "near_mint",
+                          "excellent",
+                          "light_played",
+                          "played"
+                        ]
+                      }
+                    },
+                    "professionalGrading": {
+                      "type": "boolean"
                     }
                   },
-                  "required": ["components", "defects"],
+                  "required": ["components", "defects", "grades", "professionalGrading"],
                   "additionalProperties": false
                 },
                 "fields": {
@@ -12834,6 +12857,12 @@
                       "additionalProperties": false
                     }
                   },
+                  "groupings": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
                   "cover": {
                     "type": "object",
                     "properties": {
@@ -12848,13 +12877,16 @@
                     "additionalProperties": false
                   }
                 },
-                "required": ["kind", "facts", "searchFilters", "cover"],
+                "required": ["kind", "facts", "searchFilters", "groupings", "cover"],
                 "additionalProperties": false
               },
               {
                 "type": "null"
               }
             ]
+          },
+          "marketEstimate": {
+            "type": "boolean"
           },
           "customFieldTemplates": {
             "type": "array",
@@ -12946,7 +12978,15 @@
             }
           }
         },
-        "required": ["id", "version", "labelKey", "kinds", "work", "customFieldTemplates"],
+        "required": [
+          "id",
+          "version",
+          "labelKey",
+          "kinds",
+          "work",
+          "marketEstimate",
+          "customFieldTemplates"
+        ],
         "additionalProperties": false
       },
       "CollectionTypeList": {
@@ -13440,7 +13480,20 @@
                 "properties": {
                   "grade": {
                     "type": "string",
-                    "enum": ["sealed", "like_new", "very_good", "good", "fair", "poor", "for_parts"]
+                    "enum": [
+                      "sealed",
+                      "like_new",
+                      "very_good",
+                      "good",
+                      "fair",
+                      "poor",
+                      "for_parts",
+                      "mint",
+                      "near_mint",
+                      "excellent",
+                      "light_played",
+                      "played"
+                    ]
                   },
                   "seal": {
                     "type": "string",
@@ -13467,7 +13520,12 @@
                                 "good",
                                 "fair",
                                 "poor",
-                                "for_parts"
+                                "for_parts",
+                                "mint",
+                                "near_mint",
+                                "excellent",
+                                "light_played",
+                                "played"
                               ]
                             },
                             {
@@ -14365,7 +14423,20 @@
                 "properties": {
                   "grade": {
                     "type": "string",
-                    "enum": ["sealed", "like_new", "very_good", "good", "fair", "poor", "for_parts"]
+                    "enum": [
+                      "sealed",
+                      "like_new",
+                      "very_good",
+                      "good",
+                      "fair",
+                      "poor",
+                      "for_parts",
+                      "mint",
+                      "near_mint",
+                      "excellent",
+                      "light_played",
+                      "played"
+                    ]
                   },
                   "seal": {
                     "type": "string",
@@ -14392,7 +14463,12 @@
                                 "good",
                                 "fair",
                                 "poor",
-                                "for_parts"
+                                "for_parts",
+                                "mint",
+                                "near_mint",
+                                "excellent",
+                                "light_played",
+                                "played"
                               ]
                             },
                             {
@@ -14733,7 +14809,12 @@
                             "good",
                             "fair",
                             "poor",
-                            "for_parts"
+                            "for_parts",
+                            "mint",
+                            "near_mint",
+                            "excellent",
+                            "light_played",
+                            "played"
                           ]
                         },
                         "seal": {
@@ -14761,7 +14842,12 @@
                                       "good",
                                       "fair",
                                       "poor",
-                                      "for_parts"
+                                      "for_parts",
+                                      "mint",
+                                      "near_mint",
+                                      "excellent",
+                                      "light_played",
+                                      "played"
                                     ]
                                   },
                                   {
@@ -14969,9 +15055,12 @@
                         },
                         "provider": {
                           "type": ["string", "null"]
+                        },
+                        "subtitle": {
+                          "type": ["string", "null"]
                         }
                       },
-                      "required": ["coverUrl", "releaseYear", "provider"],
+                      "required": ["coverUrl", "releaseYear", "provider", "subtitle"],
                       "additionalProperties": false
                     },
                     {
@@ -16618,7 +16707,20 @@
                 "properties": {
                   "grade": {
                     "type": "string",
-                    "enum": ["sealed", "like_new", "very_good", "good", "fair", "poor", "for_parts"]
+                    "enum": [
+                      "sealed",
+                      "like_new",
+                      "very_good",
+                      "good",
+                      "fair",
+                      "poor",
+                      "for_parts",
+                      "mint",
+                      "near_mint",
+                      "excellent",
+                      "light_played",
+                      "played"
+                    ]
                   },
                   "seal": {
                     "type": "string",
@@ -16645,7 +16747,12 @@
                                 "good",
                                 "fair",
                                 "poor",
-                                "for_parts"
+                                "for_parts",
+                                "mint",
+                                "near_mint",
+                                "excellent",
+                                "light_played",
+                                "played"
                               ]
                             },
                             {
@@ -17237,7 +17344,7 @@
             "maxLength": 160
           },
           "entries": {
-            "maxItems": 300,
+            "maxItems": 1000,
             "type": "array",
             "items": {
               "type": "object",
@@ -17946,7 +18053,20 @@
                 "properties": {
                   "grade": {
                     "type": "string",
-                    "enum": ["sealed", "like_new", "very_good", "good", "fair", "poor", "for_parts"]
+                    "enum": [
+                      "sealed",
+                      "like_new",
+                      "very_good",
+                      "good",
+                      "fair",
+                      "poor",
+                      "for_parts",
+                      "mint",
+                      "near_mint",
+                      "excellent",
+                      "light_played",
+                      "played"
+                    ]
                   },
                   "seal": {
                     "type": "string",
@@ -17973,7 +18093,12 @@
                                 "good",
                                 "fair",
                                 "poor",
-                                "for_parts"
+                                "for_parts",
+                                "mint",
+                                "near_mint",
+                                "excellent",
+                                "light_played",
+                                "played"
                               ]
                             },
                             {

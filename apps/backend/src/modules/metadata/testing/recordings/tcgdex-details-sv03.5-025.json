@@ -1,0 +1,45 @@
+{
+  "data": {
+    "local": {
+      "id": "sv03.5-025",
+      "localId": "025",
+      "name": "Pikachu",
+      "image": "https://assets.tcgdex.net/es/sv/sv03.5/025",
+      "set": {
+        "id": "sv03.5",
+        "name": "151"
+      },
+      "hp": 60,
+      "illustrator": "Naoyo Kimura",
+      "effect": null,
+      "rarity": "Común",
+      "category": "Pokémon",
+      "types": ["Rayo"],
+      "description": null
+    },
+    "fallback": {
+      "id": "sv03.5-025",
+      "localId": "025",
+      "name": "Pikachu",
+      "image": "https://assets.tcgdex.net/en/sv/sv03.5/025",
+      "set": {
+        "id": "sv03.5",
+        "name": "151"
+      },
+      "hp": 60,
+      "illustrator": "Naoyo Kimura",
+      "effect": null,
+      "rarity": "Common",
+      "category": "Pokemon",
+      "types": ["Lightning"],
+      "description": "When it is angered, it immediately discharges the energy stored in the pouches in its cheeks."
+    },
+    "set": {
+      "id": "sv03.5",
+      "releaseDate": "2023-09-22",
+      "serie": {
+        "id": "sv"
+      }
+    }
+  }
+}

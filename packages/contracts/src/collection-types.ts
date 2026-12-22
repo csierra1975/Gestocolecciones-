@@ -1,4 +1,5 @@
 import * as z from 'zod';
+import { conditionGradeSchema } from './items.js';
 
 /** Tipos de dato de los campos; el frontend elige el control del formulario según el tipo. */
 export const fieldDataTypeSchema = z.enum([
@@ -49,6 +50,10 @@ export type FieldDefinition = z.infer<typeof fieldDefinitionSchema>;
 export const conditionCatalogSchema = z.object({
   components: z.array(fieldOptionSchema),
   defects: z.array(fieldOptionSchema),
+  /** Notas que admite la clase, de mejor a peor. */
+  grades: z.array(conditionGradeSchema),
+  /** Si se apunta la empresa y la nota de una gradación profesional (PSA, BGS...). */
+  professionalGrading: z.boolean(),
 });
 export type ConditionCatalog = z.infer<typeof conditionCatalogSchema>;
 
@@ -71,6 +76,8 @@ export const workDefinitionSchema = z.object({
   facts: z.array(fieldDefinitionSchema),
   /** Filtros del buscador, además del texto. */
   searchFilters: z.array(fieldDefinitionSchema),
+  /** Datos de la ficha por los que se puede agrupar la colección (`setName`). */
+  groupings: z.array(z.string()),
   /** Proporción de la portada (CSS `aspect-ratio`) y si se puede recortar para llenarla. */
   cover: z.object({ ratio: z.string(), crop: z.boolean() }),
 });
@@ -84,6 +91,8 @@ export const collectionTypeSchema = z.object({
   kinds: z.array(itemKindDefinitionSchema),
   /** La obra, si el tipo tiene fichas de catálogo y alta asistida. */
   work: workDefinitionSchema.nullable(),
+  /** Si se estima el valor de mercado de sus ítems (ADR 062). */
+  marketEstimate: z.boolean(),
   /** Campos personalizados sugeridos para las colecciones de este tipo. */
   customFieldTemplates: z.array(fieldDefinitionSchema),
 });

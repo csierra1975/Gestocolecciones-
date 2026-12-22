@@ -19,7 +19,12 @@ const DESCRIPTORS = [...GAME_PROVIDERS, ...WORK_PROVIDERS];
 function deps(config: Partial<AppConfig> = {}) {
   const stored = new Map<string, string>();
   const mount: MountDeps = {
-    config: { TMDB_LANGUAGE: 'es-ES', RAWG_MONTHLY_BUDGET: 100, ...config } as AppConfig,
+    config: {
+      TMDB_LANGUAGE: 'es-ES',
+      RAWG_MONTHLY_BUDGET: 100,
+      CARDS_LANGUAGE: 'es',
+      ...config,
+    } as AppConfig,
     clock: { now: () => new Date('2026-12-21T12:00:00Z') },
     platforms: { toExternal: () => Promise.resolve(null), toInternal: () => Promise.resolve([]) },
     limiter: {
@@ -75,8 +80,9 @@ describe('proveedores registrados', () => {
         IGDB_CLIENT_SECRET: 'secret',
         RAWG_API_KEY: 'key',
         TMDB_API_TOKEN: 'token',
+        CARDS_SEARCH_ENABLED: true,
       }),
-    ).toEqual(['igdb', 'rawg', 'tmdb']);
+    ).toEqual(['igdb', 'rawg', 'tmdb', 'tcgdex', 'scryfall']);
     for (const { limits } of DESCRIPTORS) expect(limits(mount.config).limit).toBeGreaterThan(0);
   });
 });
@@ -87,7 +93,7 @@ describe('createWorkProviderRegistry', () => {
 
     const details = await registry.chain('movies')?.provider('none')?.getDetails('78');
 
-    expect(registry.typeIds).toEqual(['movies']);
+    expect(registry.typeIds).toEqual(['movies', 'pokemon_cards', 'magic_cards']);
     expect(details?.ok === false && details.error.code).toBe('metadata.not_configured');
     expect(registry.chain('videogames')).toBeUndefined();
   });

@@ -63,7 +63,11 @@ export class SearchWorks {
       path: 'filter',
     });
     if (!filters.ok) return filters;
-    const query = WorkQuery.create({ ...input, filters: filters.value });
+    const query = WorkQuery.create({
+      ...input,
+      limit: input.limit ?? definition.searchLimit,
+      filters: filters.value,
+    });
     if (!query.ok) return query;
 
     const describe = (work: ProviderWork) => this.describer.describe(typeId, work);

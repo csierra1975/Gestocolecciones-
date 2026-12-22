@@ -13,6 +13,7 @@ const item = (id: string, overrides: Partial<ArrangeableItem> = {}): Arrangeable
   status: 'owned',
   platform: null,
   releaseYear: null,
+  setName: null,
   valueMinor: null,
   ...overrides,
 });
@@ -91,6 +92,23 @@ describe('arrangeItems', () => {
     expect(keys(by('title', 'asc', 'releaseYear'))).toEqual(['2001', '1990', 'none']);
     expect(keys(by('releaseYear', 'asc', 'releaseYear'))).toEqual(['1990', '2001', 'none']);
     expect(keys(by('title', 'asc', 'status'))).toEqual(['owned', 'wishlist', 'sold']);
+  });
+
+  it('agrupa por expansión, en orden alfabético, sin mezclar nombres parecidos', () => {
+    const cards = ['Jungla', 'Base', null, 'base'].map((setName, i) => ({
+      id: String(i),
+      title: 'Pikachu',
+      createdAt: new Date(0),
+      updatedAt: new Date(0),
+      status: 'owned' as const,
+      platform: null,
+      releaseYear: null,
+      setName,
+      valueMinor: null,
+    }));
+    const page = arrangeItems(cards, by('title', 'asc', 'setName'), { limit: 10 });
+    expect(page?.groups.map((g) => g.key).toSorted()).toEqual(['Base', 'Jungla', 'base', 'none']);
+    expect(page?.groups.slice(2).map((g) => g.key)).toEqual(['Jungla', 'none']);
   });
 
   it('agrupa el valor por tramos, con cada límite en el tramo que empieza', () => {

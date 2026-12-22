@@ -1,5 +1,6 @@
 import type { CollectionType } from '@gestocolecciones/contracts';
 import type { CollectionTypeDefinition } from '../domain/collection-type-definition.js';
+import { STANDARD_GRADES } from '../domain/condition-scales.js';
 import type { FieldDefinition } from '../domain/field-definition.js';
 
 /** DTO explícito: solo lo que necesita el formulario dinámico. */
@@ -14,6 +15,8 @@ export function toCollectionTypeDto(type: CollectionTypeDefinition): CollectionT
       condition: {
         components: kind.condition.components.map(({ value, labelKey }) => ({ value, labelKey })),
         defects: kind.condition.defects.map(({ value, labelKey }) => ({ value, labelKey })),
+        grades: [...(kind.condition.grades ?? STANDARD_GRADES)],
+        professionalGrading: kind.condition.professionalGrading ?? false,
       },
       fields: kind.fields.map(toFieldDto),
     })),
@@ -22,9 +25,11 @@ export function toCollectionTypeDto(type: CollectionTypeDefinition): CollectionT
           kind: type.work.kind,
           facts: type.work.facts.map(toFieldDto),
           searchFilters: type.work.searchFilters.map(toFieldDto),
+          groupings: [...(type.work.groupings ?? [])],
           cover: { ratio: type.work.cover.ratio, crop: type.work.cover.crop },
         }
       : null,
+    marketEstimate: type.marketEstimate ?? true,
     customFieldTemplates: (type.customFieldTemplates ?? []).map(toFieldDto),
   };
 }

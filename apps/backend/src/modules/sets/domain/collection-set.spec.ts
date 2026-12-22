@@ -49,7 +49,7 @@ describe('CollectionSet', () => {
       { path: 'entries.2.title', code: 'links_not_allowed' },
       { path: 'entries.4.title', code: 'duplicate' },
     ]);
-    const many = Array.from({ length: 301 }, (_, i) => ({ title: `Juego ${String(i)}` }));
+    const many = Array.from({ length: 1001 }, (_, i) => ({ title: `Juego ${String(i)}` }));
     expect(issues({ name: 'S', entries: many })).toEqual([{ path: 'entries', code: 'too_many' }]);
   });
 
@@ -71,6 +71,24 @@ describe('CollectionSet', () => {
     ]);
     expect(entries.map((e) => e.owned)).toEqual([true, true, false, false]);
     expect(progress).toEqual({ total: 4, owned: 2, percent: 50 });
+  });
+
+  it('con cartas, el título solo no basta para una entrada con ficha', () => {
+    const r = make({
+      name: '151',
+      entries: [
+        { title: 'Pikachu (151)', catalogEntryId: CARD },
+        { title: 'Pikachu' },
+        { title: 'Pikachu 151 025' },
+        { title: 'Pikachu 151 173' },
+      ],
+    });
+    if (!r.ok) throw new Error('setup');
+    const { entries } = r.value.progressAgainst([
+      { title: 'Pikachu', catalogEntryId: null, subtitle: '151 · 025', ambiguousTitle: true },
+      { title: 'Pikachu (151)', catalogEntryId: null, ambiguousTitle: true },
+    ]);
+    expect(entries.map((e) => e.owned)).toEqual([false, true, true, false]);
   });
 
   it('un set vacío tiene progreso 0, y sustituir cambia la lista pero no la colección', () => {

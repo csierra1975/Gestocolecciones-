@@ -11,6 +11,7 @@ import {
   ListItems,
   ListPurchaseSamples,
 } from '../collections/index.js';
+import { GetCollectionType, TypeSystemModule } from '../type-system/index.js';
 import {
   MARKET_PRICE_PROVIDERS,
   MARKET_SNAPSHOT_REPOSITORY,
@@ -42,7 +43,7 @@ const FIRST_PASS_DELAY_MS = 60_000;
  * instantáneas semanales y la evolución de cada colección frente a lo pagado.
  */
 @Module({
-  imports: [CollectionsModule, BoardModule],
+  imports: [CollectionsModule, BoardModule, TypeSystemModule],
   controllers: [ValuationController],
   providers: [
     {
@@ -61,9 +62,13 @@ const FIRST_PASS_DELAY_MS = 60_000;
     },
     {
       provide: VALUATION_ITEMS,
-      inject: [GetCollection, ListItems, GetItem],
-      useFactory: (getCollection: GetCollection, listItems: ListItems, getItem: GetItem) =>
-        new CollectionsValuationItems(getCollection, listItems, getItem),
+      inject: [GetCollection, ListItems, GetItem, GetCollectionType],
+      useFactory: (
+        getCollection: GetCollection,
+        listItems: ListItems,
+        getItem: GetItem,
+        getType: GetCollectionType,
+      ) => new CollectionsValuationItems(getCollection, listItems, getItem, getType),
     },
     {
       provide: TakeMarketSnapshots,

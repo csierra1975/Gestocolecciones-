@@ -41,6 +41,7 @@ async function fixture(rates: Record<string, number> | null = { USD: 0.5 }) {
         coverUrl: 'https://images.igdb.com/ico.jpg',
         releaseYear: 2001,
         provider: 'igdb',
+        facts: {},
       },
     ],
   ]);
@@ -149,6 +150,70 @@ describe('BrowseItems', () => {
 
     const wishlist = await page({ groupBy: 'releaseYear', filters: { status: 'wishlist' } });
     expect(wishlist.groups).toEqual([{ key: 'none', count: 1 }]);
+  });
+
+  it('en las cartas da la expansión y el número, y agrupa por expansión', async () => {
+    const collections = new InMemoryCollectionRepository();
+    await collections.insert(
+      aCollection().withId(COLLECTION).ownedBy(ADA).ofType('magic_cards').build(),
+    );
+    const items = new InMemoryItemRepository();
+    for (const [i, catalogEntryId] of [ICO_WORK, null].entries()) {
+      await items.insert(
+        anItem()
+          .withId(`00000000-0000-7000-8000-0000000a000${String(i + 1)}`)
+          .inCollection(COLLECTION)
+          .ownedBy(ADA)
+          .with({ kind: 'card', catalogEntryId })
+          .build(),
+      );
+    }
+    const asked: (readonly string[] | undefined)[] = [];
+    const browse = new BrowseItems(
+      collections,
+      new GetCollectionType(createTypeRegistry()),
+      items,
+      { execute: () => Promise.resolve([]) },
+      {
+        execute: ({ facts }) => {
+          asked.push(facts);
+          return Promise.resolve(
+            new Map([
+              [
+                ICO_WORK,
+                {
+                  id: ICO_WORK,
+                  coverUrl: null,
+                  releaseYear: 2024,
+                  provider: 'scryfall',
+                  facts: { setName: 'Bloomburrow', collectorNumber: '1' },
+                },
+              ],
+            ]),
+          );
+        },
+      },
+      new FakeCurrencyConverter(null),
+    );
+
+    const page = await browse.execute({
+      userId: ADA,
+      collectionId: COLLECTION,
+      filters: {},
+      sort: { field: 'createdAt', direction: 'desc' },
+      groupBy: 'setName',
+      limit: 10,
+    });
+
+    expect(page.ok && page.value.groups).toEqual([
+      { key: 'Bloomburrow', count: 1 },
+      { key: 'none', count: 1 },
+    ]);
+    expect(page.ok && page.value.items.map(({ subtitle }) => subtitle)).toEqual([
+      'Bloomburrow · 1',
+      null,
+    ]);
+    expect(asked).toEqual([['setName'], ['setName', 'collectorNumber']]);
   });
 
   it('agrupa por año de la obra', async () => {
