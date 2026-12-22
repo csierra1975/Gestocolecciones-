@@ -17,12 +17,39 @@ export interface ItemKindDefinition {
   readonly condition: ConditionCatalog;
 }
 
+/**
+ * La obra de un tipo de colección (ADR 084): lo que comparten las copias idénticas y lo que
+ * hace falta para buscarla y mostrarla sin condiciones por tipo.
+ */
+export interface WorkDefinition {
+  /** Clase de ítem que tiene ficha: `game`, `movie`... */
+  readonly kind: string;
+  /** Datos propios de la ficha, en el orden en que se enseñan. Se guardan en `data`. */
+  readonly facts: readonly FieldDefinition[];
+  /** Claves de `facts` que distinguen dos obras con el mismo título; forman el subtítulo. */
+  readonly subtitleFacts: readonly string[];
+  /**
+   * Filtros del buscador, además del texto. `year` se compara con el año de la obra; el resto,
+   * con el dato de la ficha de la misma clave.
+   */
+  readonly searchFilters: readonly FieldDefinition[];
+  /**
+   * Cuándo basta con el catálogo propio: con un título parecido (`title`) o solo si coincide un
+   * identificador exacto (`identifier`). Con `identifier`, buscar por texto va al proveedor.
+   */
+  readonly catalogMatch: 'title' | 'identifier';
+  /** Proporción de la portada (CSS `aspect-ratio`) y si se puede recortar para llenarla. */
+  readonly cover: { readonly ratio: string; readonly crop: boolean };
+}
+
 /** Tipo de colección versionado: sus clases de ítem y los campos de cada una. */
 export interface CollectionTypeDefinition {
   readonly id: string;
   readonly version: number;
   readonly labelKey: string;
   readonly kinds: readonly ItemKindDefinition[];
+  /** La obra, si el tipo tiene fichas de catálogo y alta asistida. */
+  readonly work?: WorkDefinition;
   /**
    * Campos personalizados que se sugieren al configurar una colección de este tipo. Al
    * aplicarlos, la etiqueta traducida pasa a ser la del campo de la persona.

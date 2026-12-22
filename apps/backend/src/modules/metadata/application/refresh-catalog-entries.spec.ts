@@ -7,11 +7,12 @@ import type {
 } from './ports/refreshable-catalog.js';
 import {
   gameRefreshSource,
-  movieRefreshSource,
   RefreshCatalogEntries,
+  workRefreshSource,
 } from './refresh-catalog-entries.use-case.js';
-import { FakeMovieProvider } from '../testing/fake-movie-provider.js';
+import { FakeWorkProvider } from '../testing/fake-work-provider.js';
 import { BLADE_RUNNER } from '../testing/movie.fixtures.js';
+import { aWorkDescriber } from '../testing/work-describer.fixture.js';
 
 class FakeCatalog implements RefreshableCatalog {
   readonly refreshed = new Map<string, CatalogSnapshot | null>();
@@ -106,7 +107,7 @@ describe('RefreshCatalogEntries', () => {
 
   it('refresca las películas con su proveedor y los juegos con el suyo', async () => {
     const igdb = new FakeMetadataProvider(undefined, 'igdb');
-    const tmdb = new FakeMovieProvider(undefined, 'tmdb');
+    const tmdb = new FakeWorkProvider(undefined, 'tmdb');
     const catalog = new FakeCatalog([
       igdbEntry('e1', SHADOW_OF_THE_COLOSSUS.externalId),
       { id: 'e2', refs: [{ provider: 'tmdb', externalId: BLADE_RUNNER.externalId }] },
@@ -114,7 +115,7 @@ describe('RefreshCatalogEntries', () => {
 
     const summary = await new RefreshCatalogEntries(
       catalog,
-      [gameRefreshSource(igdb), movieRefreshSource(tmdb)],
+      [gameRefreshSource(igdb), workRefreshSource('movies', tmdb, aWorkDescriber())],
       options,
     ).execute();
 
@@ -123,7 +124,7 @@ describe('RefreshCatalogEntries', () => {
       provider: 'tmdb',
       title: BLADE_RUNNER.title,
       url: BLADE_RUNNER.sourceUrl,
-      data: { directors: BLADE_RUNNER.directors, coverUrl: BLADE_RUNNER.posterUrl },
+      data: { ...BLADE_RUNNER.facts, coverUrl: BLADE_RUNNER.coverUrl },
     });
   });
 });

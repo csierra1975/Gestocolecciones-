@@ -135,6 +135,7 @@ describe('ItemDetailPage', () => {
       runtimeMinutes: null,
       directors: [],
       cast: [],
+      facts: { genres: ['Aventura'], developers: ['Team Ico'], publishers: [] },
       sources: [{ provider: 'igdb', url: 'https://www.igdb.com/games/shadow-of-the-colossus' }],
       fetchedAt: '2026-12-14T10:00:00.000Z',
     });

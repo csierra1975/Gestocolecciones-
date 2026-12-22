@@ -32,6 +32,7 @@ export interface CollectionType {
       maxItems?: number;
     };
     private?: boolean;
+    numberFormat?: 'year' | 'minutes';
   }>;
   id: string;
   kinds: Array<{
@@ -77,8 +78,80 @@ export interface CollectionType {
         maxItems?: number;
       };
       private?: boolean;
+      numberFormat?: 'year' | 'minutes';
     }>;
   }>;
   labelKey: string;
   version: number;
+  work: {
+    kind: string;
+    facts: Array<{
+      key: string;
+      labelKey: string;
+      dataType:
+        | 'text'
+        | 'longText'
+        | 'number'
+        | 'money'
+        | 'date'
+        | 'boolean'
+        | 'select'
+        | 'multiselect'
+        | 'url'
+        | 'rating'
+        | 'platform'
+        | 'textList';
+      required: boolean;
+      options?: Array<{
+        value: string;
+        labelKey: string;
+      }>;
+      constraints?: {
+        minLength?: number;
+        maxLength?: number;
+        min?: number;
+        max?: number;
+        integer?: boolean;
+        maxItems?: number;
+      };
+      private?: boolean;
+      numberFormat?: 'year' | 'minutes';
+    }>;
+    searchFilters: Array<{
+      key: string;
+      labelKey: string;
+      dataType:
+        | 'text'
+        | 'longText'
+        | 'number'
+        | 'money'
+        | 'date'
+        | 'boolean'
+        | 'select'
+        | 'multiselect'
+        | 'url'
+        | 'rating'
+        | 'platform'
+        | 'textList';
+      required: boolean;
+      options?: Array<{
+        value: string;
+        labelKey: string;
+      }>;
+      constraints?: {
+        minLength?: number;
+        maxLength?: number;
+        min?: number;
+        max?: number;
+        integer?: boolean;
+        maxItems?: number;
+      };
+      private?: boolean;
+      numberFormat?: 'year' | 'minutes';
+    }>;
+    cover: {
+      ratio: string;
+      crop: boolean;
+    };
+  } | null;
 }

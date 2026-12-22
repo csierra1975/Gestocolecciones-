@@ -415,6 +415,15 @@
         "lentTo": {
           "label": "Prestado a"
         }
+      },
+      "about": "Sobre el juego",
+      "facts": {
+        "developers": "Desarrollo",
+        "publishers": "Distribución",
+        "genres": "Géneros"
+      },
+      "search": {
+        "picked": "Juego elegido: {{title}}."
       }
     },
     "movies": {
@@ -538,6 +547,27 @@
         "lentTo": {
           "label": "Prestada a"
         }
+      },
+      "about": "Sobre la película",
+      "search": {
+        "title": "Buscar la película",
+        "hint": "Busca la película y elige la tuya para rellenar el título. Formato, región y edición son de tu copia.",
+        "text": "Título de la película",
+        "year": "Año de estreno",
+        "use": "Usar esta película",
+        "picked": "Película elegida: {{title}}.",
+        "empty": "Ninguna película coincide. Prueba con otro título o rellena el formulario a mano.",
+        "fromCatalog": "Estas películas ya están en nuestro catálogo.",
+        "searchProvider": "¿No está la tuya? Buscar en {{provider}}",
+        "unavailable": "El buscador de películas no responde ahora mismo. Puedes rellenar el formulario a mano.",
+        "notConfigured": "El buscador de películas no está disponible en este servidor. Rellena el formulario a mano."
+      },
+      "facts": {
+        "originalTitle": "Título original",
+        "runtimeMinutes": "Duración",
+        "directors": "Dirección",
+        "cast": "Reparto",
+        "genres": "Géneros"
       }
     }
   },
@@ -730,7 +760,6 @@
         "label": "Etiquetas"
       },
       "searchOutside": "¿No es ninguno de estos? Buscar fuera de nuestro catálogo",
-      "picked": "Juego elegido: {{title}}.",
       "unlink": "Quitar",
       "unavailable": "El buscador de juegos no responde ahora mismo. Puedes rellenar el formulario a mano.",
       "notConfigured": "El buscador de juegos no está disponible en este servidor. Rellena el formulario a mano.",
@@ -772,34 +801,11 @@
       }
     },
     "catalog": {
-      "title": "Sobre el juego",
       "releaseDate": "Lanzamiento",
-      "developers": "Desarrollo",
-      "publishers": "Distribución",
-      "genres": "Géneros",
       "attribution": "Datos de {{provider}}",
-      "updated": "actualizados el {{date}}",
-      "movieTitle": "Sobre la película",
-      "originalTitle": "Título original",
-      "runtime": "Duración",
-      "directors": "Dirección",
-      "cast": "Reparto"
+      "updated": "actualizados el {{date}}"
     },
     "hiddenBadge": "Oculto al compartir",
-    "movieSearch": {
-      "title": "Buscar la película",
-      "hint": "Busca la película y elige la tuya para rellenar el título. Formato, región y edición son de tu copia.",
-      "text": "Título de la película",
-      "year": "Año de estreno",
-      "use": "Usar esta película",
-      "picked": "Película elegida: {{title}}.",
-      "empty": "Ninguna película coincide. Prueba con otro título o rellena el formulario a mano.",
-      "fromCatalog": "Estas películas ya están en nuestro catálogo.",
-      "searchProvider": "¿No está la tuya? Buscar en {{provider}}",
-      "tmdbNotice": "Este producto usa la API de TMDB, pero TMDB no lo respalda ni lo certifica.",
-      "unavailable": "El buscador de películas no responde ahora mismo. Puedes rellenar el formulario a mano.",
-      "notConfigured": "El buscador de películas no está disponible en este servidor. Rellena el formulario a mano."
-    },
     "view": {
       "label": "Vista",
       "list": "Lista",
@@ -1880,6 +1886,11 @@
       "noMicrophone": "No hemos encontrado un micrófono que funcione.",
       "tooShort": "La grabación es demasiado corta. Mantén la grabación mientras hablas y pulsa «Terminar» al acabar.",
       "tooLong": "La grabación es demasiado larga. Prueba a decir solo un juego."
+    }
+  },
+  "metadataProviders": {
+    "tmdb": {
+      "notice": "Este producto usa la API de TMDB, pero TMDB no lo respalda ni lo certifica."
     }
   }
 }

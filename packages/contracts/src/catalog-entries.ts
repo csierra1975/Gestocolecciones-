@@ -26,6 +26,8 @@ export const catalogEntrySchema = z.object({
   runtimeMinutes: z.number().int().positive().nullable(),
   directors: z.array(z.string()),
   cast: z.array(z.string()),
+  /** Datos propios del tipo, según su definición (`work.facts`). Sustituye a los fijos (ADR 084). */
+  facts: z.record(z.string(), z.unknown()),
   sources: z.array(catalogEntrySourceSchema),
   fetchedAt: z.iso.datetime().nullable(),
 });

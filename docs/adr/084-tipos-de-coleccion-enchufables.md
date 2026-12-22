@@ -156,6 +156,16 @@ Cada fase se entrega y se puede usar por separado. Cada tipo termina con su defi
 
 Las fases 2, 3 y 4 solo dependen de la primera. El 2026-12-21 la persona responsable del proyecto decidió empezar por las cartas Pokémon y Magic, que además son el caso más exigente y ponen a prueba el diseño.
 
+### Cómo ha quedado la fase 1
+
+La base común está implementada con las películas. Se aparta de lo descrito arriba en esto:
+
+- **La atribución** (nombre, página y aviso legal) está en `METADATA_PROVIDERS`, en `packages/contracts`, y no en el descriptor: la necesitan el backend y la interfaz. Una prueba comprueba que todo proveedor registrado la tiene.
+- **El subtítulo** no lo escribe cada proveedor: el tipo declara en `subtitleFacts` qué datos distinguen la obra y se compone en un solo sitio, también para las fichas del catálogo.
+- **`groupings`, `identifyBy`, `identifiers`** y los puntos en los identificadores no se han añadido: nadie los usaría todavía. Entran con la fase que los necesite.
+- **Los endpoints de películas** (`/metadata/movies/...`) se han retirado. Solo los usaba la web, que se despliega a la vez.
+- **Los videojuegos** se declaran y se montan como los demás proveedores, y comparten la lista de resultados y la ficha; su búsqueda y sus endpoints siguen siendo propios.
+
 ## Alternativas
 
 - **Tablas por tipo** (`card_items`, `book_items`…): dan columnas tipadas y restricciones en la base de datos, pero cada tipo exige migración, repositorio y uniones propias, y los módulos que hoy tratan cualquier ítem tendrían que conocerlos todos.

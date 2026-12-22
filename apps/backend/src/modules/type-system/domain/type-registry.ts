@@ -1,4 +1,4 @@
-import type { CollectionTypeDefinition } from './collection-type-definition.js';
+import type { CollectionTypeDefinition, WorkDefinition } from './collection-type-definition.js';
 import { isCustomFieldDataType, OPTION_TYPES, type FieldDefinition } from './field-definition.js';
 
 /**
@@ -66,6 +66,7 @@ function assertValidDefinition(type: CollectionTypeDefinition): void {
     );
     for (const field of kind.fields) assertValidField(field, fail);
   }
+  if (type.work) assertValidWork(type.work, type, fail);
   const templates = type.customFieldTemplates ?? [];
   assertUnique(
     templates.map((t) => t.key),
@@ -75,6 +76,23 @@ function assertValidDefinition(type: CollectionTypeDefinition): void {
     assertValidField(template, fail);
     if (!isCustomFieldDataType(template.dataType)) fail(`plantilla ${template.key}`);
   }
+}
+
+function assertValidWork(
+  work: WorkDefinition,
+  type: CollectionTypeDefinition,
+  fail: (reason: string) => never,
+): void {
+  if (!type.kinds.some((k) => k.kind === work.kind)) fail(`obra de la clase ${work.kind}`);
+  for (const fields of [work.facts, work.searchFilters]) {
+    assertUnique(
+      fields.map((f) => f.key),
+      fail,
+    );
+    for (const field of fields) assertValidField(field, fail);
+  }
+  const facts = new Set(work.facts.map((f) => f.key));
+  for (const key of work.subtitleFacts) if (!facts.has(key)) fail(`subtítulo con ${key}`);
 }
 
 function assertValidField(field: FieldDefinition, fail: (reason: string) => never): void {

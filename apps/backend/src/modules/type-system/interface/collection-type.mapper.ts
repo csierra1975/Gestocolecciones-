@@ -17,6 +17,14 @@ export function toCollectionTypeDto(type: CollectionTypeDefinition): CollectionT
       },
       fields: kind.fields.map(toFieldDto),
     })),
+    work: type.work
+      ? {
+          kind: type.work.kind,
+          facts: type.work.facts.map(toFieldDto),
+          searchFilters: type.work.searchFilters.map(toFieldDto),
+          cover: { ratio: type.work.cover.ratio, crop: type.work.cover.crop },
+        }
+      : null,
     customFieldTemplates: (type.customFieldTemplates ?? []).map(toFieldDto),
   };
 }
@@ -32,5 +40,6 @@ function toFieldDto(field: FieldDefinition): CollectionType['kinds'][number]['fi
       : {}),
     ...(field.constraints ? { constraints: { ...field.constraints } } : {}),
     ...(field.private ? { private: true } : {}),
+    ...(field.numberFormat ? { numberFormat: field.numberFormat } : {}),
   };
 }

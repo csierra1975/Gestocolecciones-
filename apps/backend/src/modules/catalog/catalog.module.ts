@@ -5,6 +5,7 @@ import {
   ID_GENERATOR,
   type IdGenerator,
 } from '../../shared-kernel/application/ports/id-generator.js';
+import { TypeSystemModule } from '../type-system/index.js';
 import { FindWorkSummaries } from './application/find-work-summaries.use-case.js';
 import { GetCatalogEntry } from './application/get-catalog-entry.use-case.js';
 import { ImportCatalogEntry } from './application/import-catalog-entry.use-case.js';
@@ -29,6 +30,7 @@ import { CatalogEntriesController } from './interface/catalog-entries.controller
 import { PlatformsController } from './interface/platforms.controller.js';
 
 @Module({
+  imports: [TypeSystemModule],
   controllers: [PlatformsController, CatalogEntriesController],
   providers: [
     {

@@ -7,25 +7,27 @@ import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
-import { MovieSearchResult } from '../../models/movie-search-result';
+import { WorkSearchResult } from '../../models/work-search-result';
 
-export interface SearchMovies$Params {
+export interface SearchWorks$Params {
+  typeId: string;
   text: string;
-  year?: number;
+  filter?: string | Array<string>;
   limit?: number;
-  skipCatalog?: 'true' | 'false';
+  skipCatalog?: string;
 }
 
-export function searchMovies(
+export function searchWorks(
   http: HttpClient,
   rootUrl: string,
-  params: SearchMovies$Params,
+  params: SearchWorks$Params,
   context?: HttpContext,
-): Observable<StrictHttpResponse<MovieSearchResult>> {
-  const rb = new RequestBuilder(rootUrl, searchMovies.PATH, 'get');
+): Observable<StrictHttpResponse<WorkSearchResult>> {
+  const rb = new RequestBuilder(rootUrl, searchWorks.PATH, 'get');
   if (params) {
+    rb.path('typeId', params.typeId, {});
     rb.query('text', params.text, {});
-    rb.query('year', params.year, {});
+    rb.query('filter', params.filter, {});
     rb.query('limit', params.limit, {});
     rb.query('skipCatalog', params.skipCatalog, {});
   }
@@ -33,9 +35,9 @@ export function searchMovies(
   return http.request(rb.build({ responseType: 'json', accept: 'application/json', context })).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
-      return r as StrictHttpResponse<MovieSearchResult>;
+      return r as StrictHttpResponse<WorkSearchResult>;
     }),
   );
 }
 
-searchMovies.PATH = '/metadata/movies/search';
+searchWorks.PATH = '/metadata/types/{typeId}/search';

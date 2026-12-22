@@ -3,8 +3,8 @@ import {
   collectionSchema,
   collectionTypeSchema,
   itemSchema,
-  movieDetailsSchema,
-  movieSearchResultSchema,
+  workDetailsSchema,
+  workSearchResultSchema,
   problemDetailsSchema,
 } from '@gestocolecciones/contracts';
 import { AMELIE, BLADE_RUNNER } from '../src/modules/metadata/testing/movie.fixtures.js';
@@ -65,29 +65,42 @@ describe('Colecciones de películas (e2e)', () => {
   });
 
   it('busca películas en TMDB y trae su ficha, con autenticación', async () => {
-    expect((await get('/metadata/movies/search?text=blade', {})).statusCode).toBe(401);
+    expect((await get('/metadata/types/movies/search?text=blade', {})).statusCode).toBe(401);
 
-    const search = await get('/metadata/movies/search?text=blade%20runner&year=1982');
-    const details = await get(`/metadata/movies/tmdb/${BLADE_RUNNER.externalId}`);
+    const search = await get('/metadata/types/movies/search?text=blade%20runner&filter=year:1982');
+    const details = await get(`/metadata/types/movies/works/tmdb/${BLADE_RUNNER.externalId}`);
 
     expect(search.statusCode).toBe(200);
-    expect(movieSearchResultSchema.parse(search.json())).toEqual({
+    expect(workSearchResultSchema.parse(search.json())).toEqual({
       provider: 'tmdb',
       source: 'provider',
       items: [expect.objectContaining({ externalId: '78', sourceUrl: BLADE_RUNNER.sourceUrl })],
     });
-    expect(movieDetailsSchema.parse(details.json())).toMatchObject({
-      directors: ['Ridley Scott'],
-      runtimeMinutes: 117,
+    expect(workDetailsSchema.parse(details.json())).toMatchObject({
+      releaseYear: 1982,
+      facts: { directors: ['Ridley Scott'], runtimeMinutes: 117 },
     });
   });
 
-  it.each(['text=a', 'text=dune&year=1500', 'text=dune&skipCatalog=si', 'text=dune&extra=1'])(
-    'rechaza parámetros no válidos (%s)',
-    async (query) => {
-      expect((await get(`/metadata/movies/search?${query}`)).statusCode).toBe(400);
-    },
-  );
+  it.each([
+    'text=a',
+    'text=dune&filter=year:1500',
+    'text=dune&filter=year:abc',
+    'text=dune&filter=author:x',
+    'text=dune&filter=1982',
+    'text=dune&skipCatalog=si',
+    'text=dune&extra=1',
+  ])('rechaza parámetros no válidos (%s)', async (query) => {
+    expect((await get(`/metadata/types/movies/search?${query}`)).statusCode).toBe(400);
+  });
+
+  it.each(['videogames', 'books'])('el tipo %s no usa el buscador común: 404', async (typeId) => {
+    for (const path of ['search?text=dune', 'works/tmdb/78']) {
+      const res = await get(`/metadata/types/${typeId}/${path}`);
+      expect(res.statusCode).toBe(404);
+      expect(problemDetailsSchema.parse(res.json()).code).toBe('metadata.type_unsupported');
+    }
+  });
 
   it('da de alta una película enlazada con su ficha y la muestra con dirección y reparto', async () => {
     const itemsUrl = await moviesCollection();
@@ -110,7 +123,8 @@ describe('Colecciones de películas (e2e)', () => {
       title: 'Blade Runner',
       runtimeMinutes: 117,
       directors: ['Ridley Scott'],
-      cast: BLADE_RUNNER.cast,
+      cast: BLADE_RUNNER.facts['cast'],
+      facts: { directors: ['Ridley Scott'], runtimeMinutes: 117 },
       sources: [{ provider: 'tmdb', url: BLADE_RUNNER.sourceUrl }],
     });
   });
@@ -124,18 +138,21 @@ describe('Colecciones de películas (e2e)', () => {
     });
     const callsAfterAdding = t.movies.calls.length;
 
-    const search = await get('/metadata/movies/search?text=Blade%20Runner', bob);
-    const details = await get(`/metadata/movies/tmdb/${BLADE_RUNNER.externalId}`, bob);
-    const forced = await get('/metadata/movies/search?text=Blade%20Runner&skipCatalog=true', bob);
+    const search = await get('/metadata/types/movies/search?text=Blade%20Runner', bob);
+    const details = await get(`/metadata/types/movies/works/tmdb/${BLADE_RUNNER.externalId}`, bob);
+    const forced = await get(
+      '/metadata/types/movies/search?text=Blade%20Runner&skipCatalog=true',
+      bob,
+    );
 
-    expect(movieSearchResultSchema.parse(search.json())).toMatchObject({
+    expect(workSearchResultSchema.parse(search.json())).toMatchObject({
       provider: 'tmdb',
       source: 'catalog',
       items: [{ externalId: BLADE_RUNNER.externalId }],
     });
     expect(details.statusCode).toBe(200);
-    expect(movieSearchResultSchema.parse(forced.json()).source).toBe('provider');
-    expect(t.movies.calls.slice(callsAfterAdding)).toEqual(['search:movie|blade runner|*|10']);
+    expect(workSearchResultSchema.parse(forced.json()).source).toBe('provider');
+    expect(t.movies.calls.slice(callsAfterAdding)).toEqual(['search:movies|blade runner|*|10']);
   });
 
   it('no mezcla tipos: una película no se enlaza en una colección de juegos', async () => {
@@ -179,7 +196,7 @@ describe('Colecciones de películas (e2e)', () => {
     t.movies.failing = true;
     const itemsUrl = await moviesCollection();
 
-    const search = await get('/metadata/movies/search?text=blade%20runner');
+    const search = await get('/metadata/types/movies/search?text=blade%20runner');
     const manual = await t.app.inject({
       method: 'POST',
       url: itemsUrl,

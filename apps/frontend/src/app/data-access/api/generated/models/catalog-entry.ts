@@ -6,6 +6,9 @@ export interface CatalogEntry {
   coverUrl: string | null;
   developers: Array<string>;
   directors: Array<string>;
+  facts: {
+    [key: string]: any;
+  };
   fetchedAt: string | null;
   genres: Array<string>;
   id: string;

@@ -1,10 +1,10 @@
 import type { ExternalServiceUnavailableError } from '../../../shared-kernel/domain/domain-error.js';
 import { ok, type Result } from '../../../shared-kernel/domain/result.js';
 import { catalogDataOf } from '../domain/game-metadata.js';
-import { movieCatalogDataOf } from '../domain/movie-metadata.js';
 import type { MetadataProvider } from './ports/metadata-provider.js';
-import type { MovieMetadataProvider } from './ports/movie-metadata-provider.js';
 import type { CatalogSnapshot, RefreshableCatalog } from './ports/refreshable-catalog.js';
+import type { WorkProvider } from './ports/work-provider.js';
+import type { WorkDescriber } from './work-describer.js';
 
 export interface RefreshCatalogEntriesOptions {
   /** Días tras los que una ficha se vuelve a pedir al proveedor. */
@@ -56,21 +56,25 @@ export function gameRefreshSource(provider: MetadataProvider): RefreshSource {
   };
 }
 
-/** Proveedor de películas (TMDB) como fuente del refresco. */
-export function movieRefreshSource(provider: MovieMetadataProvider): RefreshSource {
+/** Proveedor de obras de un tipo con el contrato común (ADR 084) como fuente del refresco. */
+export function workRefreshSource(
+  typeId: string,
+  provider: WorkProvider,
+  describer: Pick<WorkDescriber, 'catalogData'>,
+): RefreshSource {
   return {
     id: provider.id,
     snapshot: async (externalId) => {
       const found = await provider.getDetails(externalId);
       if (!found.ok) return found;
-      const movie = found.value;
+      const work = found.value;
       return ok(
-        movie
+        work
           ? {
-              provider: movie.provider,
-              title: movie.title,
-              url: movie.sourceUrl,
-              data: movieCatalogDataOf(movie),
+              provider: work.provider,
+              title: work.title,
+              url: work.sourceUrl,
+              data: describer.catalogData(typeId, work),
             }
           : null,
       );

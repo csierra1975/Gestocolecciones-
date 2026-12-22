@@ -15,19 +15,19 @@ import { GameDetails } from '../models/game-details';
 import { GameSearchResult } from '../models/game-search-result';
 import { getGameDetails } from '../fn/metadata/get-game-details';
 import { GetGameDetails$Params } from '../fn/metadata/get-game-details';
-import { getMovieDetails } from '../fn/metadata/get-movie-details';
-import { GetMovieDetails$Params } from '../fn/metadata/get-movie-details';
+import { getWorkDetails } from '../fn/metadata/get-work-details';
+import { GetWorkDetails$Params } from '../fn/metadata/get-work-details';
 import { identifyGameFromCover } from '../fn/metadata/identify-game-from-cover';
 import { IdentifyGameFromCover$Params } from '../fn/metadata/identify-game-from-cover';
 import { identifyGameFromVoice } from '../fn/metadata/identify-game-from-voice';
 import { IdentifyGameFromVoice$Params } from '../fn/metadata/identify-game-from-voice';
-import { MovieDetails } from '../models/movie-details';
-import { MovieSearchResult } from '../models/movie-search-result';
 import { searchGames } from '../fn/metadata/search-games';
 import { SearchGames$Params } from '../fn/metadata/search-games';
-import { searchMovies } from '../fn/metadata/search-movies';
-import { SearchMovies$Params } from '../fn/metadata/search-movies';
+import { searchWorks } from '../fn/metadata/search-works';
+import { SearchWorks$Params } from '../fn/metadata/search-works';
 import { VoiceIdentification } from '../models/voice-identification';
+import { WorkDetails } from '../models/work-details';
+import { WorkSearchResult } from '../models/work-search-result';
 
 @Injectable({ providedIn: 'root' })
 export class MetadataService extends BaseService {
@@ -112,78 +112,6 @@ export class MetadataService extends BaseService {
     return resp.pipe(map((r: StrictHttpResponse<GameDetails>): GameDetails => r.body));
   }
 
-  /** Path part for operation `getMovieDetails()` */
-  static readonly GetMovieDetailsPath = '/metadata/movies/{provider}/{externalId}';
-
-  /**
-   * Ficha de una película en un proveedor para precargar el alta.
-   *
-   *
-   *
-   * This method provides access to the full `HttpResponse`, allowing access to response headers.
-   * To access only the response body, use `getMovieDetails()` instead.
-   *
-   * This method doesn't expect any request body.
-   */
-  getMovieDetails$Response(
-    params: GetMovieDetails$Params,
-    context?: HttpContext,
-  ): Observable<StrictHttpResponse<MovieDetails>> {
-    const obs = getMovieDetails(this.http, this.rootUrl, params, context);
-    return obs;
-  }
-
-  /**
-   * Ficha de una película en un proveedor para precargar el alta.
-   *
-   *
-   *
-   * This method provides access only to the response body.
-   * To access the full response (for headers, for example), `getMovieDetails$Response()` instead.
-   *
-   * This method doesn't expect any request body.
-   */
-  getMovieDetails(params: GetMovieDetails$Params, context?: HttpContext): Observable<MovieDetails> {
-    const resp = this.getMovieDetails$Response(params, context);
-    return resp.pipe(map((r: StrictHttpResponse<MovieDetails>): MovieDetails => r.body));
-  }
-
-  /** Path part for operation `searchMovies()` */
-  static readonly SearchMoviesPath = '/metadata/movies/search';
-
-  /**
-   * Busca películas para el alta asistida: primero en el catálogo compartido y luego en TMDB.
-   *
-   *
-   *
-   * This method provides access to the full `HttpResponse`, allowing access to response headers.
-   * To access only the response body, use `searchMovies()` instead.
-   *
-   * This method doesn't expect any request body.
-   */
-  searchMovies$Response(
-    params: SearchMovies$Params,
-    context?: HttpContext,
-  ): Observable<StrictHttpResponse<MovieSearchResult>> {
-    const obs = searchMovies(this.http, this.rootUrl, params, context);
-    return obs;
-  }
-
-  /**
-   * Busca películas para el alta asistida: primero en el catálogo compartido y luego en TMDB.
-   *
-   *
-   *
-   * This method provides access only to the response body.
-   * To access the full response (for headers, for example), `searchMovies$Response()` instead.
-   *
-   * This method doesn't expect any request body.
-   */
-  searchMovies(params: SearchMovies$Params, context?: HttpContext): Observable<MovieSearchResult> {
-    const resp = this.searchMovies$Response(params, context);
-    return resp.pipe(map((r: StrictHttpResponse<MovieSearchResult>): MovieSearchResult => r.body));
-  }
-
   /** Path part for operation `searchGames()` */
   static readonly SearchGamesPath = '/metadata/search';
 
@@ -218,6 +146,78 @@ export class MetadataService extends BaseService {
   searchGames(params: SearchGames$Params, context?: HttpContext): Observable<GameSearchResult> {
     const resp = this.searchGames$Response(params, context);
     return resp.pipe(map((r: StrictHttpResponse<GameSearchResult>): GameSearchResult => r.body));
+  }
+
+  /** Path part for operation `searchWorks()` */
+  static readonly SearchWorksPath = '/metadata/types/{typeId}/search';
+
+  /**
+   * Busca obras de un tipo de colección para el alta asistida: primero en el catálogo compartido y luego en su proveedor.
+   *
+   * `filter` se puede repetir y lleva `clave:valor` con los filtros que declara el tipo en `work.searchFilters` (por ejemplo, `year:1982`).
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `searchWorks()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  searchWorks$Response(
+    params: SearchWorks$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<WorkSearchResult>> {
+    const obs = searchWorks(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Busca obras de un tipo de colección para el alta asistida: primero en el catálogo compartido y luego en su proveedor.
+   *
+   * `filter` se puede repetir y lleva `clave:valor` con los filtros que declara el tipo en `work.searchFilters` (por ejemplo, `year:1982`).
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `searchWorks$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  searchWorks(params: SearchWorks$Params, context?: HttpContext): Observable<WorkSearchResult> {
+    const resp = this.searchWorks$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<WorkSearchResult>): WorkSearchResult => r.body));
+  }
+
+  /** Path part for operation `getWorkDetails()` */
+  static readonly GetWorkDetailsPath = '/metadata/types/{typeId}/works/{provider}/{externalId}';
+
+  /**
+   * Ficha de una obra en un proveedor para precargar el alta.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `getWorkDetails()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getWorkDetails$Response(
+    params: GetWorkDetails$Params,
+    context?: HttpContext,
+  ): Observable<StrictHttpResponse<WorkDetails>> {
+    const obs = getWorkDetails(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Ficha de una obra en un proveedor para precargar el alta.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `getWorkDetails$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getWorkDetails(params: GetWorkDetails$Params, context?: HttpContext): Observable<WorkDetails> {
+    const resp = this.getWorkDetails$Response(params, context);
+    return resp.pipe(map((r: StrictHttpResponse<WorkDetails>): WorkDetails => r.body));
   }
 
   /** Path part for operation `identifyGameFromVoice()` */

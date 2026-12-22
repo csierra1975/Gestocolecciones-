@@ -42,7 +42,7 @@ export interface Item {
     currency: string;
   } | null;
   quantity: number;
-  source: 'manual' | 'igdb' | 'rawg' | 'tmdb';
+  source: string;
   status: 'owned' | 'wishlist' | 'sold' | 'lent' | 'ordered';
   tags: Array<string>;
   title: string;

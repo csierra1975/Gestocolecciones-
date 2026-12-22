@@ -4,7 +4,7 @@ import type {
 } from '../../../shared-kernel/domain/domain-error.js';
 import { ok, type Result } from '../../../shared-kernel/domain/result.js';
 import type { ImportCatalogEntry } from '../../catalog/index.js';
-import type { GetWorkSnapshot } from '../../metadata/index.js';
+import { PROVIDER_IDS, type GetWorkSnapshot } from '../../metadata/index.js';
 import type { CatalogLinker, CatalogLinkRequest } from '../application/ports/catalog-linker.js';
 
 /**
@@ -17,6 +17,10 @@ export class MetadataCatalogLinker implements CatalogLinker {
     private readonly snapshots: Pick<GetWorkSnapshot, 'execute'>,
     private readonly importEntry: Pick<ImportCatalogEntry, 'execute'>,
   ) {}
+
+  knows(provider: string): boolean {
+    return PROVIDER_IDS.has(provider);
+  }
 
   async link(
     request: CatalogLinkRequest,

@@ -19,6 +19,7 @@ import type { TwitchAppToken } from './twitch-app-token.js';
 export const IGDB_PROVIDER_ID = 'igdb';
 export const IGDB_API_URL = 'https://api.igdb.com/v4';
 export const IGDB_HOSTS = ['api.igdb.com', 'id.twitch.tv'] as const;
+export const IGDB_IMAGE_HOSTS = ['images.igdb.com'] as const;
 const IMAGE_URL = 'https://images.igdb.com/igdb/image/upload/t_cover_big';
 const SITE_URL = 'https://www.igdb.com/games';
 

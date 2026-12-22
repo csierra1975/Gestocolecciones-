@@ -258,20 +258,6 @@ export const GameSearchStore = signalStore(
   }),
 );
 
-/** Nombre visible del proveedor para la atribución («Datos de IGDB»). */
-export function providerName(provider: string | null): string {
-  switch (provider) {
-    case 'igdb':
-      return 'IGDB';
-    case 'rawg':
-      return 'RAWG';
-    case 'tmdb':
-      return 'TMDB';
-    default:
-      return provider ?? '';
-  }
-}
-
 /** Clave del aviso cuando el buscador no puede responder. */
 export function searchErrorKey(code: string | null): string {
   if (code === 'metadata.not_configured') return 'items.search.notConfigured';

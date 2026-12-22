@@ -644,15 +644,16 @@ describe('ItemFormPage', () => {
   });
 
   describe('alta asistida de películas', () => {
-    const MOVIE_SEARCH_URL = `${API}/metadata/movies/search`;
+    const MOVIE_SEARCH_URL = `${API}/metadata/types/movies/search`;
     const BLADE_RUNNER = {
       provider: 'tmdb',
       externalId: '78',
       title: 'Blade Runner',
-      originalTitle: null,
+      subtitle: null,
       releaseYear: 1982,
-      posterUrl: null,
+      coverUrl: null,
       sourceUrl: 'https://www.themoviedb.org/movie/78',
+      facts: {},
     };
     const movies = () => setup(undefined, aCollection({ typeId: 'movies', name: 'Videoteca' }));
 
@@ -673,14 +674,11 @@ describe('ItemFormPage', () => {
       ).toBeTruthy();
 
       await user.click(screen.getByRole('button', { name: 'Usar esta película: Blade Runner' }));
-      http.expectOne(`${API}/metadata/movies/tmdb/78`).flush({
+      http.expectOne(`${API}/metadata/types/movies/works/tmdb/78`).flush({
         ...BLADE_RUNNER,
         summary: null,
         releaseDate: '1982-06-25',
-        runtimeMinutes: 117,
-        genres: [],
-        directors: ['Ridley Scott'],
-        cast: [],
+        facts: { runtimeMinutes: 117, directors: ['Ridley Scott'] },
       });
 
       expect(await screen.findByText('Película elegida: Blade Runner.')).toBeTruthy();
@@ -697,6 +695,33 @@ describe('ItemFormPage', () => {
         attributes: { format: 'bluray' },
         metadata: { provider: 'tmdb', externalId: '78' },
       });
+    });
+
+    it('al cambiar el año repite la búsqueda con ese filtro', async () => {
+      const user = userEvent.setup();
+      const { http } = await movies();
+
+      await user.type(
+        await screen.findByRole('searchbox', { name: 'Título de la película' }),
+        'dune',
+      );
+      (await vi.waitFor(() => http.expectOne((req) => req.url === MOVIE_SEARCH_URL))).flush({
+        provider: 'tmdb',
+        source: 'provider',
+        items: [],
+      });
+      const year = screen.getByRole('spinbutton', { name: 'Año de estreno' });
+      await user.click(year);
+      await user.paste('1984');
+      await user.tab();
+
+      const requests = await vi.waitFor(() => {
+        const found = http.match((req) => req.url === MOVIE_SEARCH_URL);
+        expect(found.length).toBeGreaterThan(0);
+        return found;
+      });
+      expect(requests.at(-1)?.request.params.getAll('filter')).toEqual(['year:1984']);
+      expect((year as HTMLInputElement).value).toBe('1984');
     });
 
     it('si el catálogo no tiene la suya, busca directamente en TMDB', async () => {

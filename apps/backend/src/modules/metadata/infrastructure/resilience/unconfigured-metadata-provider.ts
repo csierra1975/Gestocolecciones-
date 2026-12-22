@@ -8,6 +8,8 @@ import type {
 import type { GameCandidate, GameDetails } from '../../domain/game-metadata.js';
 import type { GameQuery } from '../../domain/game-query.js';
 
+export const UNCONFIGURED_PROVIDER_ID = 'none';
+
 /**
  * Proveedor cuando no hay credenciales (ADR 028): responde siempre `metadata.not_configured`
  * para que la interfaz ofrezca solo el alta manual.
@@ -17,7 +19,7 @@ export class UnconfiguredMetadataProvider<
   C extends ProviderCandidate = GameCandidate,
   D extends ProviderCandidate = GameDetails,
 > implements MetadataProvider<Q, C, D> {
-  readonly id = 'none';
+  readonly id = UNCONFIGURED_PROVIDER_ID;
 
   search(): Promise<Result<readonly C[], ExternalServiceUnavailableError>> {
     return Promise.resolve(err(this.error()));

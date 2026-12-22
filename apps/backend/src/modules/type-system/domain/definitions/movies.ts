@@ -3,7 +3,8 @@ import { fieldBuilders } from './field-builders.js';
 
 const PREFIX = 'collectionTypes.movies';
 
-const { field, choice, template, shortText, conditionOptions } = fieldBuilders(PREFIX);
+const { fact, factList, field, choice, template, shortText, conditionOptions } =
+  fieldBuilders(PREFIX);
 
 const LANGUAGES = ['es', 'en', 'fr', 'de', 'it', 'pt', 'ja', 'zh', 'ko', 'other'];
 
@@ -87,6 +88,32 @@ export const MOVIES_TYPE: CollectionTypeDefinition = {
       ],
     },
   ],
+  work: {
+    kind: 'movie',
+    facts: [
+      fact('originalTitle', 'text', { constraints: { maxLength: 500 } }),
+      fact('runtimeMinutes', 'number', {
+        constraints: { integer: true, min: 1 },
+        numberFormat: 'minutes',
+      }),
+      factList('directors'),
+      factList('cast'),
+      factList('genres'),
+    ],
+    subtitleFacts: ['originalTitle'],
+    searchFilters: [
+      {
+        key: 'year',
+        labelKey: `${PREFIX}.search.year`,
+        dataType: 'number',
+        required: false,
+        constraints: { integer: true, min: 1870, max: 2200 },
+        numberFormat: 'year',
+      },
+    ],
+    catalogMatch: 'title',
+    cover: { ratio: '2 / 3', crop: true },
+  },
   customFieldTemplates: [
     template('timesWatched', 'number', { constraints: { integer: true, min: 0, max: 10_000 } }),
     template('favorite', 'boolean'),

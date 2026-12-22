@@ -101,6 +101,11 @@ describe('TypeRegistry', () => {
         ],
       }),
     ],
+    ['obra de la clase game', minimal({ work: { ...MOVIES_TYPE.work!, kind: 'game' } })],
+    [
+      'subtítulo con setName',
+      minimal({ work: { ...MOVIES_TYPE.work!, kind: 'book', subtitleFacts: ['setName'] } }),
+    ],
     ['id', minimal({ id: 'Videojuegos' })],
     ['id', minimal({ id: 'video-juegos' })],
     [

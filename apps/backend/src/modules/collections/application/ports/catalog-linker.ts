@@ -16,6 +16,8 @@ export interface CatalogLinkRequest {
  * el alta asistida: trae la ficha del proveedor y la importa al catálogo si aún no está.
  */
 export interface CatalogLinker {
+  /** Si es un proveedor de metadatos registrado, esté configurado o no. */
+  knows(provider: string): boolean;
   link(
     request: CatalogLinkRequest,
   ): Promise<

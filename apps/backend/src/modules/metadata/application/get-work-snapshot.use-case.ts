@@ -4,9 +4,9 @@ import {
 } from '../../../shared-kernel/domain/domain-error.js';
 import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
 import { catalogDataOf } from '../domain/game-metadata.js';
-import { MOVIES_TYPE_ID, movieCatalogDataOf } from '../domain/movie-metadata.js';
 import type { GetGameDetails } from './get-game-details.use-case.js';
-import type { GetMovieDetails } from './get-movie-details.use-case.js';
+import type { GetWorkDetails } from './get-work-details.use-case.js';
+import type { WorkDescriber } from './work-describer.js';
 
 /** Una obra tal como la da un proveedor, lista para la ficha compartida (ADR 005). */
 export interface WorkSnapshot {
@@ -34,8 +34,8 @@ export interface GetWorkSnapshotInput {
 
 /**
  * Ficha de una obra elegida en el alta asistida, sea del tipo que sea: cada tipo de colección
- * registra su fuente (juegos con IGDB/RAWG, películas con TMDB). Un tipo sin fuente no tiene
- * alta asistida.
+ * registra su fuente (los juegos, la suya; los demás, `workSnapshotSource`). Un tipo sin fuente no
+ * tiene alta asistida.
  */
 export class GetWorkSnapshot {
   private readonly sources: ReadonlyMap<string, WorkSnapshotSource>;
@@ -73,23 +73,23 @@ export function gameSnapshotSource(
   };
 }
 
-/** Fuente de las películas. */
-export function movieSnapshotSource(
-  details: Pick<GetMovieDetails, 'execute'>,
-  typeId = MOVIES_TYPE_ID,
+/** Fuente de un tipo con el contrato común de obra (ADR 084). */
+export function workSnapshotSource(
+  typeId: string,
+  details: Pick<GetWorkDetails, 'execute'>,
+  describer: Pick<WorkDescriber, 'catalogData'>,
 ): WorkSnapshotSource {
   return {
     typeId,
     fetch: async (provider, externalId) => {
-      const movie = await details.execute({ provider, externalId });
-      if (!movie.ok) return movie;
-      const { title, sourceUrl } = movie.value;
+      const work = await details.execute({ typeId, provider, externalId });
+      if (!work.ok) return work;
       return ok({
-        provider: movie.value.provider,
-        externalId: movie.value.externalId,
-        title,
-        url: sourceUrl,
-        data: movieCatalogDataOf(movie.value),
+        provider: work.value.provider,
+        externalId: work.value.externalId,
+        title: work.value.title,
+        url: work.value.sourceUrl,
+        data: describer.catalogData(typeId, work.value),
       });
     },
   };

@@ -40,6 +40,8 @@ export const fieldDefinitionSchema = z.object({
   constraints: fieldConstraintsSchema.optional(),
   /** Dato sensible (números de serie): nunca sale en las vistas públicas. */
   private: z.boolean().optional(),
+  /** Cómo se muestra un número: un año va sin separador de miles; una duración, con su unidad. */
+  numberFormat: z.enum(['year', 'minutes']).optional(),
 });
 export type FieldDefinition = z.infer<typeof fieldDefinitionSchema>;
 
@@ -58,12 +60,30 @@ export const itemKindDefinitionSchema = z.object({
 });
 export type ItemKindDefinition = z.infer<typeof itemKindDefinitionSchema>;
 
+/**
+ * La obra de un tipo de colección (ADR 084): con esto la interfaz pinta el buscador y la ficha
+ * sin conocer cada tipo.
+ */
+export const workDefinitionSchema = z.object({
+  /** Clase de ítem que tiene ficha. */
+  kind: z.string(),
+  /** Datos propios de la ficha, en el orden en que se enseñan. */
+  facts: z.array(fieldDefinitionSchema),
+  /** Filtros del buscador, además del texto. */
+  searchFilters: z.array(fieldDefinitionSchema),
+  /** Proporción de la portada (CSS `aspect-ratio`) y si se puede recortar para llenarla. */
+  cover: z.object({ ratio: z.string(), crop: z.boolean() }),
+});
+export type WorkDefinition = z.infer<typeof workDefinitionSchema>;
+
 /** GET /collection-types/{typeId}: un tipo de colección con sus clases y campos. */
 export const collectionTypeSchema = z.object({
   id: z.string(),
   version: z.number().int(),
   labelKey: z.string(),
   kinds: z.array(itemKindDefinitionSchema),
+  /** La obra, si el tipo tiene fichas de catálogo y alta asistida. */
+  work: workDefinitionSchema.nullable(),
   /** Campos personalizados sugeridos para las colecciones de este tipo. */
   customFieldTemplates: z.array(fieldDefinitionSchema),
 });

@@ -15,6 +15,7 @@ import { DynamicFieldBase } from './dynamic-field-base';
     [formControl]="control()"
     [min]="field().constraints?.min ?? null"
     [max]="field().constraints?.max ?? null"
+    [useGrouping]="field().numberFormat !== 'year'"
     [maxFractionDigits]="field().constraints?.integer ? 0 : 2"
     [ariaLabelledBy]="inputId() + '-label'"
     [invalid]="invalid()"

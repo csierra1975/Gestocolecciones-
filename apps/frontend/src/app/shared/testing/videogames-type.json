@@ -674,6 +674,46 @@
       ]
     }
   ],
+  "work": {
+    "kind": "game",
+    "facts": [
+      {
+        "key": "developers",
+        "labelKey": "collectionTypes.videogames.facts.developers",
+        "dataType": "textList",
+        "required": false,
+        "constraints": {
+          "maxItems": 200,
+          "maxLength": 500
+        }
+      },
+      {
+        "key": "publishers",
+        "labelKey": "collectionTypes.videogames.facts.publishers",
+        "dataType": "textList",
+        "required": false,
+        "constraints": {
+          "maxItems": 200,
+          "maxLength": 500
+        }
+      },
+      {
+        "key": "genres",
+        "labelKey": "collectionTypes.videogames.facts.genres",
+        "dataType": "textList",
+        "required": false,
+        "constraints": {
+          "maxItems": 200,
+          "maxLength": 500
+        }
+      }
+    ],
+    "searchFilters": [],
+    "cover": {
+      "ratio": "3 / 4",
+      "crop": true
+    }
+  },
   "customFieldTemplates": [
     {
       "key": "hoursPlayed",

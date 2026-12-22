@@ -45,7 +45,8 @@ import { GAME_BOY, PS2, SWITCH } from '../../src/modules/catalog/testing/platfor
 import {
   METADATA_PROVIDER_CHAIN,
   MetadataProviderChain,
-  MOVIE_METADATA_PROVIDER,
+  WORK_PROVIDER_REGISTRY,
+  WorkProviderRegistry,
   SPEECH_TRANSCRIBER,
   TEXT_RECOGNIZER,
 } from '../../src/modules/metadata/index.js';
@@ -139,7 +140,7 @@ import type { PhotoStorage } from '../../src/modules/media/application/ports/pho
 import { InMemoryPhotoRepository } from '../../src/modules/media/testing/in-memory-photo-repository.js';
 import { InMemoryPhotoStorage } from '../../src/modules/media/testing/in-memory-photo-storage.js';
 import { FakeMetadataProvider } from '../../src/modules/metadata/testing/fake-metadata-provider.js';
-import { FakeMovieProvider } from '../../src/modules/metadata/testing/fake-movie-provider.js';
+import { FakeWorkProvider } from '../../src/modules/metadata/testing/fake-work-provider.js';
 import { FakeSpeechTranscriber } from '../../src/modules/metadata/testing/fake-speech-transcriber.js';
 import { FakeTextRecognizer } from '../../src/modules/metadata/testing/fake-text-recognizer.js';
 import { FakeHealthIndicator } from '../../src/modules/health/testing/fake-health-indicator.js';
@@ -201,7 +202,7 @@ export interface TestApp {
   readonly metadata: FakeMetadataProvider;
   readonly rawg: FakeMetadataProvider;
   /** Proveedor de películas (TMDB). */
-  readonly movies: FakeMovieProvider;
+  readonly movies: FakeWorkProvider;
   /** OCR de la identificación por portada: «lee» las líneas que se le configuren. */
   readonly ocr: FakeTextRecognizer;
   readonly speech: FakeSpeechTranscriber;
@@ -270,7 +271,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   // Se presenta como IGDB para que el alta asistida guarde un origen válido.
   const metadata = new FakeMetadataProvider(undefined, 'igdb');
   const rawg = new FakeMetadataProvider(undefined, 'rawg');
-  const movies = new FakeMovieProvider(undefined, 'tmdb');
+  const movies = new FakeWorkProvider(undefined, 'tmdb');
   const ocr = new FakeTextRecognizer();
   const speech = new FakeSpeechTranscriber();
   const catalogEntries = new InMemoryCatalogEntryRepository();
@@ -342,8 +343,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue(catalogEntries)
     .overrideProvider(METADATA_PROVIDER_CHAIN)
     .useValue(new MetadataProviderChain([metadata, rawg]))
-    .overrideProvider(MOVIE_METADATA_PROVIDER)
-    .useValue(movies)
+    .overrideProvider(WORK_PROVIDER_REGISTRY)
+    .useValue(new WorkProviderRegistry([{ typeId: 'movies', providers: [movies] }]))
     .overrideProvider(TEXT_RECOGNIZER)
     .useValue(ocr)
     .overrideProvider(SPEECH_TRANSCRIBER)

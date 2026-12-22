@@ -48,7 +48,8 @@ export type Money = z.infer<typeof moneySchema>;
 export const itemStatusSchema = z.enum(['owned', 'wishlist', 'sold', 'lent', 'ordered']);
 export type ItemStatus = z.infer<typeof itemStatusSchema>;
 
-export const itemSourceSchema = z.enum(['manual', 'igdb', 'rawg', 'tmdb']);
+/** Origen de los datos: `manual` o el id de un proveedor de metadatos registrado (ADR 084). */
+export const itemSourceSchema = z.string().regex(/^[a-z][a-z0-9_-]{0,39}$/);
 export type ItemSource = z.infer<typeof itemSourceSchema>;
 
 // Límites de transporte; las reglas de negocio las aplica el backend con códigos por campo.

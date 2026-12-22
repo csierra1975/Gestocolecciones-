@@ -18,20 +18,16 @@ import { SelectModule } from 'primeng/select';
 import { SkeletonModule } from 'primeng/skeleton';
 import { debounceTime, firstValueFrom, Subject } from 'rxjs';
 import type { Platform } from '../../data-access/collections/collections-api.service';
-import type {
-  GameCandidate,
-  GameDetails,
-  VoiceCopyHints,
-} from '../../data-access/metadata/metadata-api.service';
+import type { GameDetails, VoiceCopyHints } from '../../data-access/metadata/metadata-api.service';
 import {
   coverErrorKey,
   GAME_SEARCH_MAX_TAGS,
   GAME_SEARCH_MIN_LENGTH,
   GameSearchStore,
-  providerName,
   searchErrorKey,
   voiceErrorKey,
 } from './game-search.store';
+import { providerName } from './metadata-providers';
 import { BarcodesApi } from '../../data-access/barcodes/barcodes-api.service';
 import { MetadataApi } from '../../data-access/metadata/metadata-api.service';
 import { BarcodeScannerComponent } from '../../shared/ui/barcode-scanner.component';
@@ -39,6 +35,10 @@ import { CoverPhotoPickerComponent } from '../../shared/ui/cover-photo-picker.co
 import { VoiceRecorderComponent } from '../../shared/ui/voice-recorder.component';
 import { toApiError } from './feedback';
 import { SEARCH_DEBOUNCE_MS } from './ui/item-filters.component';
+import { WorkCandidatesComponent, type CandidateView } from './ui/work-candidates.component';
+
+/** Etiquetas que se ven en cada candidato: las primeras (géneros y temas) bastan para distinguir. */
+const CANDIDATE_TAGS = 5;
 
 /** Juego elegido en el buscador, con la plataforma con la que se buscó. */
 export interface PickedGame {
@@ -68,6 +68,7 @@ export interface PickedGame {
     SelectModule,
     SkeletonModule,
     VoiceRecorderComponent,
+    WorkCandidatesComponent,
   ],
   providers: [GameSearchStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -281,61 +282,13 @@ export interface PickedGame {
               @if (store.fromCatalog()) {
                 <p class="game-search__hint">{{ 'items.search.fromCatalog' | transloco }}</p>
               }
-              <ul class="game-search__list">
-                @for (game of store.results(); track game.externalId) {
-                  <li class="candidate">
-                    @if (game.coverUrl) {
-                      <img
-                        class="candidate__cover"
-                        [src]="game.coverUrl"
-                        alt=""
-                        loading="lazy"
-                        width="56"
-                        height="75"
-                      />
-                    } @else {
-                      <span
-                        class="candidate__cover candidate__cover--empty"
-                        aria-hidden="true"
-                      ></span>
-                    }
-                    <div class="candidate__body">
-                      <span class="candidate__title">{{ game.title }}</span>
-                      <span class="candidate__meta">
-                        @if (game.releaseYear) {
-                          <span>{{ game.releaseYear }}</span>
-                        }
-                        @if (platformNames(game); as names) {
-                          <span>{{ names }}</span>
-                        }
-                      </span>
-                      @if (game.tags.length > 0) {
-                        <span class="candidate__tags">
-                          <span class="visually-hidden"
-                            >{{ 'items.search.tags.label' | transloco }}:</span
-                          >
-                          {{ game.tags.slice(0, candidateTags).join(' · ') }}
-                        </span>
-                      }
-                      <a
-                        class="candidate__source"
-                        [href]="game.sourceUrl"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {{ 'items.search.viewAt' | transloco: { provider: provider() } }}
-                      </a>
-                    </div>
-                    <p-button
-                      [label]="'items.search.use' | transloco"
-                      [ariaLabel]="('items.search.use' | transloco) + ': ' + game.title"
-                      [loading]="store.picking() === game.externalId"
-                      [disabled]="store.picking() !== null"
-                      (onClick)="pick(game)"
-                    />
-                  </li>
-                }
-              </ul>
+              <app-work-candidates
+                [candidates]="candidates()"
+                [provider]="provider()"
+                useKey="items.search.use"
+                [picking]="store.picking()"
+                (use)="pick($event)"
+              />
               @if (store.errorCode(); as code) {
                 <p-message severity="warn">{{ pickErrorKey(code) | transloco }}</p-message>
               }
@@ -407,16 +360,10 @@ export interface PickedGame {
       gap: 0.375rem;
       min-width: 0;
     }
-    .game-search__skeleton,
-    .game-search__list {
+    .game-search__skeleton {
       display: flex;
       flex-direction: column;
       gap: 0.75rem;
-    }
-    .game-search__list {
-      margin: 0;
-      padding: 0;
-      list-style: none;
     }
     .game-search__empty,
     .game-search__attribution {
@@ -426,43 +373,6 @@ export interface PickedGame {
     .game-search__attribution {
       margin-top: 0.75rem;
       font-size: 0.875rem;
-    }
-    .candidate {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 1rem;
-      padding: 0.75rem;
-      border: var(--gc-outline);
-      border-radius: var(--p-content-border-radius);
-      background: var(--gc-paper);
-    }
-    .candidate__cover {
-      display: block;
-      width: 3.5rem;
-      aspect-ratio: 3 / 4;
-      border: var(--gc-outline);
-      border-radius: var(--p-border-radius-sm);
-      object-fit: cover;
-      background: var(--gc-grape-tint);
-    }
-    .candidate__body {
-      display: flex;
-      flex-direction: column;
-      gap: 0.125rem;
-      min-width: 0;
-    }
-    .candidate__title {
-      font-family: var(--gc-font-display);
-      font-size: 1.125rem;
-      font-weight: 800;
-      overflow-wrap: break-word;
-    }
-    .candidate__meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      color: var(--p-text-muted-color);
     }
     .game-search__tags {
       display: flex;
@@ -474,24 +384,9 @@ export interface PickedGame {
       flex-wrap: wrap;
       gap: 0.5rem;
     }
-    .candidate__tags {
-      font-size: 0.875rem;
-      color: var(--p-text-muted-color);
-      overflow-wrap: anywhere;
-    }
-    .candidate__source {
-      align-self: flex-start;
-      font-size: 0.875rem;
-    }
     @media (max-width: 599px) {
       .game-search__form {
         grid-template-columns: minmax(0, 1fr);
-      }
-      .candidate {
-        grid-template-columns: auto minmax(0, 1fr);
-      }
-      .candidate p-button {
-        grid-column: 1 / -1;
       }
     }
   `,
@@ -509,8 +404,6 @@ export class GameSearchComponent {
   protected readonly pickErrorKey = searchErrorKey;
   protected readonly coverErrorKey = coverErrorKey;
   protected readonly maxTags = GAME_SEARCH_MAX_TAGS;
-  /** Etiquetas que se ven en cada candidato: las primeras (géneros y temas) bastan para distinguir. */
-  protected readonly candidateTags = 5;
   protected readonly voiceErrorKey = voiceErrorKey;
   private readonly transloco = inject(TranslocoService);
   /**
@@ -542,6 +435,20 @@ export class GameSearchComponent {
   private readonly platformNamesById = computed(
     () => new Map(this.platforms().map((platform) => [platform.id, platform.name])),
   );
+  protected readonly candidates = computed<CandidateView[]>(() => {
+    const names = this.platformNamesById();
+    return this.store.results().map((game) => {
+      const platforms = game.platformIds.flatMap((id) => names.get(id) ?? []).join(', ');
+      return {
+        externalId: game.externalId,
+        title: game.title,
+        meta: [game.releaseYear ? String(game.releaseYear) : '', platforms].filter(Boolean),
+        tags: game.tags.slice(0, CANDIDATE_TAGS),
+        coverUrl: game.coverUrl,
+        sourceUrl: game.sourceUrl,
+      };
+    });
+  });
   private readonly typed = new Subject<string>();
   private readonly barcodes = inject(BarcodesApi);
   private readonly metadata = inject(MetadataApi);
@@ -575,12 +482,9 @@ export class GameSearchComponent {
     void this.store.search(this.text(), platformId);
   }
 
-  protected platformNames(game: GameCandidate): string {
-    const names = this.platformNamesById();
-    return game.platformIds.flatMap((id) => names.get(id) ?? []).join(', ');
-  }
-
-  protected async pick(game: GameCandidate): Promise<void> {
+  protected async pick(externalId: string): Promise<void> {
+    const game = this.store.results().find((candidate) => candidate.externalId === externalId);
+    if (!game) return;
     const details = await this.store.pick(game);
     if (!details) return;
     this.picked.emit({

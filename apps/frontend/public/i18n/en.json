@@ -415,6 +415,15 @@
         "lentTo": {
           "label": "Lent to"
         }
+      },
+      "about": "About the game",
+      "facts": {
+        "developers": "Developer",
+        "publishers": "Publisher",
+        "genres": "Genres"
+      },
+      "search": {
+        "picked": "Picked game: {{title}}."
       }
     },
     "movies": {
@@ -538,6 +547,27 @@
         "lentTo": {
           "label": "Lent to"
         }
+      },
+      "about": "About the movie",
+      "search": {
+        "title": "Find the movie",
+        "hint": "Search for the movie and pick yours to fill in the title. Format, region and edition are about your copy.",
+        "text": "Movie title",
+        "year": "Release year",
+        "use": "Use this movie",
+        "picked": "Movie selected: {{title}}.",
+        "empty": "No movie matches. Try another title or fill in the form by hand.",
+        "fromCatalog": "These movies are already in our catalog.",
+        "searchProvider": "Not yours? Search {{provider}}",
+        "unavailable": "The movie search isn't responding right now. You can fill in the form by hand.",
+        "notConfigured": "Movie search isn't available on this server. Fill in the form by hand."
+      },
+      "facts": {
+        "originalTitle": "Original title",
+        "runtimeMinutes": "Running time",
+        "directors": "Directed by",
+        "cast": "Cast",
+        "genres": "Genres"
       }
     }
   },
@@ -730,7 +760,6 @@
         "label": "Tags"
       },
       "searchOutside": "Not one of these? Search beyond our catalog",
-      "picked": "Picked game: {{title}}.",
       "unlink": "Remove",
       "unavailable": "The game search isn't responding right now. You can fill in the form by hand.",
       "notConfigured": "Game search isn't available on this server. Fill in the form by hand.",
@@ -772,34 +801,11 @@
       }
     },
     "catalog": {
-      "title": "About the game",
       "releaseDate": "Released",
-      "developers": "Developer",
-      "publishers": "Publisher",
-      "genres": "Genres",
       "attribution": "Data from {{provider}}",
-      "updated": "updated on {{date}}",
-      "movieTitle": "About the movie",
-      "originalTitle": "Original title",
-      "runtime": "Running time",
-      "directors": "Directed by",
-      "cast": "Cast"
+      "updated": "updated on {{date}}"
     },
     "hiddenBadge": "Hidden when shared",
-    "movieSearch": {
-      "title": "Find the movie",
-      "hint": "Search for the movie and pick yours to fill in the title. Format, region and edition are about your copy.",
-      "text": "Movie title",
-      "year": "Release year",
-      "use": "Use this movie",
-      "picked": "Movie selected: {{title}}.",
-      "empty": "No movie matches. Try another title or fill in the form by hand.",
-      "fromCatalog": "These movies are already in our catalog.",
-      "searchProvider": "Not yours? Search {{provider}}",
-      "tmdbNotice": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
-      "unavailable": "The movie search isn't responding right now. You can fill in the form by hand.",
-      "notConfigured": "Movie search isn't available on this server. Fill in the form by hand."
-    },
     "view": {
       "label": "View",
       "list": "List",
@@ -1880,6 +1886,11 @@
       "noMicrophone": "We couldn't find a working microphone.",
       "tooShort": "The recording is too short. Keep recording while you speak and press “Done” when you finish.",
       "tooLong": "The recording is too long. Try saying just one game."
+    }
+  },
+  "metadataProviders": {
+    "tmdb": {
+      "notice": "This product uses the TMDB API but is not endorsed or certified by TMDB."
     }
   }
 }

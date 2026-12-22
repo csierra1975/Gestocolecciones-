@@ -8178,204 +8178,6 @@
         }
       }
     },
-    "/metadata/movies/{provider}/{externalId}": {
-      "get": {
-        "operationId": "getMovieDetails",
-        "tags": ["Metadata"],
-        "summary": "Ficha de una película en un proveedor para precargar el alta",
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "provider",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "externalId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Ficha de la película",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MovieDetails"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Entrada no válida",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Sin autenticación válida",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No encontrado",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Demasiadas peticiones (ver Retry-After)",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Servicio externo no disponible",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/metadata/movies/search": {
-      "get": {
-        "operationId": "searchMovies",
-        "tags": ["Metadata"],
-        "summary": "Busca películas para el alta asistida: primero en el catálogo compartido y luego en TMDB",
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "text",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 2,
-              "maxLength": 100
-            }
-          },
-          {
-            "name": "year",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "minimum": 1870,
-              "maximum": 2200
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "default": 10,
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 20
-            }
-          },
-          {
-            "name": "skipCatalog",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": ["true", "false"]
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Candidatos, de dónde salen y proveedor que se cita",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MovieSearchResult"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Entrada no válida",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Sin autenticación válida",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Demasiadas peticiones (ver Retry-After)",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Servicio externo no disponible",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/metadata/search": {
       "get": {
         "operationId": "searchGames",
@@ -8459,6 +8261,241 @@
           },
           "401": {
             "description": "Sin autenticación válida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones (ver Retry-After)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio externo no disponible",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/metadata/types/{typeId}/search": {
+      "get": {
+        "operationId": "searchWorks",
+        "tags": ["Metadata"],
+        "summary": "Busca obras de un tipo de colección para el alta asistida: primero en el catálogo compartido y luego en su proveedor",
+        "description": "`filter` se puede repetir y lleva `clave:valor` con los filtros que declara el tipo en `work.searchFilters` (por ejemplo, `year:1982`).",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "typeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "text",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-z]\\w{0,39}:.{1,100}$"
+                },
+                {
+                  "maxItems": 10,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z]\\w{0,39}:.{1,100}$"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            }
+          },
+          {
+            "name": "skipCatalog",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Candidatos, de dónde salen y proveedor que se cita",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkSearchResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada no válida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin autenticación válida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas peticiones (ver Retry-After)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio externo no disponible",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/metadata/types/{typeId}/works/{provider}/{externalId}": {
+      "get": {
+        "operationId": "getWorkDetails",
+        "tags": ["Metadata"],
+        "summary": "Ficha de una obra en un proveedor para precargar el alta",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "typeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "externalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ficha de la obra",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada no válida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin autenticación válida",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -11735,6 +11772,13 @@
               "type": "string"
             }
           },
+          "facts": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
           "sources": {
             "type": "array",
             "items": {
@@ -11786,6 +11830,7 @@
           "runtimeMinutes",
           "directors",
           "cast",
+          "facts",
           "sources",
           "fetchedAt"
         ],
@@ -12588,6 +12633,10 @@
                       },
                       "private": {
                         "type": "boolean"
+                      },
+                      "numberFormat": {
+                        "type": "string",
+                        "enum": ["year", "minutes"]
                       }
                     },
                     "required": ["key", "labelKey", "dataType", "required"],
@@ -12598,6 +12647,214 @@
               "required": ["kind", "labelKey", "condition", "fields"],
               "additionalProperties": false
             }
+          },
+          "work": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string"
+                  },
+                  "facts": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string"
+                        },
+                        "labelKey": {
+                          "type": "string"
+                        },
+                        "dataType": {
+                          "type": "string",
+                          "enum": [
+                            "text",
+                            "longText",
+                            "number",
+                            "money",
+                            "date",
+                            "boolean",
+                            "select",
+                            "multiselect",
+                            "url",
+                            "rating",
+                            "platform",
+                            "textList"
+                          ]
+                        },
+                        "required": {
+                          "type": "boolean"
+                        },
+                        "options": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "type": "string"
+                              },
+                              "labelKey": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["value", "labelKey"],
+                            "additionalProperties": false
+                          }
+                        },
+                        "constraints": {
+                          "type": "object",
+                          "properties": {
+                            "minLength": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "maxLength": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "min": {
+                              "type": "number"
+                            },
+                            "max": {
+                              "type": "number"
+                            },
+                            "integer": {
+                              "type": "boolean"
+                            },
+                            "maxItems": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "private": {
+                          "type": "boolean"
+                        },
+                        "numberFormat": {
+                          "type": "string",
+                          "enum": ["year", "minutes"]
+                        }
+                      },
+                      "required": ["key", "labelKey", "dataType", "required"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "searchFilters": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string"
+                        },
+                        "labelKey": {
+                          "type": "string"
+                        },
+                        "dataType": {
+                          "type": "string",
+                          "enum": [
+                            "text",
+                            "longText",
+                            "number",
+                            "money",
+                            "date",
+                            "boolean",
+                            "select",
+                            "multiselect",
+                            "url",
+                            "rating",
+                            "platform",
+                            "textList"
+                          ]
+                        },
+                        "required": {
+                          "type": "boolean"
+                        },
+                        "options": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "type": "string"
+                              },
+                              "labelKey": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["value", "labelKey"],
+                            "additionalProperties": false
+                          }
+                        },
+                        "constraints": {
+                          "type": "object",
+                          "properties": {
+                            "minLength": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "maxLength": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "min": {
+                              "type": "number"
+                            },
+                            "max": {
+                              "type": "number"
+                            },
+                            "integer": {
+                              "type": "boolean"
+                            },
+                            "maxItems": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "private": {
+                          "type": "boolean"
+                        },
+                        "numberFormat": {
+                          "type": "string",
+                          "enum": ["year", "minutes"]
+                        }
+                      },
+                      "required": ["key", "labelKey", "dataType", "required"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "cover": {
+                    "type": "object",
+                    "properties": {
+                      "ratio": {
+                        "type": "string"
+                      },
+                      "crop": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": ["ratio", "crop"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["kind", "facts", "searchFilters", "cover"],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "customFieldTemplates": {
             "type": "array",
@@ -12678,6 +12935,10 @@
                 },
                 "private": {
                   "type": "boolean"
+                },
+                "numberFormat": {
+                  "type": "string",
+                  "enum": ["year", "minutes"]
                 }
               },
               "required": ["key", "labelKey", "dataType", "required"],
@@ -12685,7 +12946,7 @@
             }
           }
         },
-        "required": ["id", "version", "labelKey", "kinds", "customFieldTemplates"],
+        "required": ["id", "version", "labelKey", "kinds", "work", "customFieldTemplates"],
         "additionalProperties": false
       },
       "CollectionTypeList": {
@@ -14277,7 +14538,7 @@
           },
           "source": {
             "type": "string",
-            "enum": ["manual", "igdb", "rawg", "tmdb"]
+            "pattern": "^[a-z][a-z0-9_-]{0,39}$"
           },
           "hidden": {
             "type": "boolean"
@@ -14646,7 +14907,7 @@
                 },
                 "source": {
                   "type": "string",
-                  "enum": ["manual", "igdb", "rawg", "tmdb"]
+                  "pattern": "^[a-z][a-z0-9_-]{0,39}$"
                 },
                 "hidden": {
                   "type": "boolean"
@@ -15020,182 +15281,6 @@
           }
         },
         "required": ["mfaToken", "code"],
-        "additionalProperties": false
-      },
-      "MovieDetails": {
-        "type": "object",
-        "properties": {
-          "provider": {
-            "type": "string"
-          },
-          "externalId": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "originalTitle": {
-            "type": ["string", "null"]
-          },
-          "releaseYear": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "posterUrl": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uri"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "sourceUrl": {
-            "type": "string",
-            "format": "uri"
-          },
-          "summary": {
-            "type": ["string", "null"]
-          },
-          "releaseDate": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "runtimeMinutes": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "exclusiveMinimum": 0,
-                "maximum": 9007199254740991
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "genres": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "directors": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "cast": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "provider",
-          "externalId",
-          "title",
-          "originalTitle",
-          "releaseYear",
-          "posterUrl",
-          "sourceUrl",
-          "summary",
-          "releaseDate",
-          "runtimeMinutes",
-          "genres",
-          "directors",
-          "cast"
-        ],
-        "additionalProperties": false
-      },
-      "MovieSearchResult": {
-        "type": "object",
-        "properties": {
-          "provider": {
-            "type": "string"
-          },
-          "source": {
-            "type": "string",
-            "enum": ["catalog", "provider"]
-          },
-          "items": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "provider": {
-                  "type": "string"
-                },
-                "externalId": {
-                  "type": "string"
-                },
-                "title": {
-                  "type": "string"
-                },
-                "originalTitle": {
-                  "type": ["string", "null"]
-                },
-                "releaseYear": {
-                  "anyOf": [
-                    {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "posterUrl": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "format": "uri"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "sourceUrl": {
-                  "type": "string",
-                  "format": "uri"
-                }
-              },
-              "required": [
-                "provider",
-                "externalId",
-                "title",
-                "originalTitle",
-                "releaseYear",
-                "posterUrl",
-                "sourceUrl"
-              ],
-              "additionalProperties": false
-            }
-          }
-        },
-        "required": ["provider", "source", "items"],
         "additionalProperties": false
       },
       "MyAchievement": {
@@ -18337,6 +18422,164 @@
           }
         },
         "required": ["items"],
+        "additionalProperties": false
+      },
+      "WorkDetails": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "externalId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": ["string", "null"]
+          },
+          "releaseYear": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverUrl": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "facts": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "summary": {
+            "type": ["string", "null"]
+          },
+          "releaseDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "provider",
+          "externalId",
+          "title",
+          "subtitle",
+          "releaseYear",
+          "coverUrl",
+          "sourceUrl",
+          "facts",
+          "summary",
+          "releaseDate"
+        ],
+        "additionalProperties": false
+      },
+      "WorkSearchResult": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": ["catalog", "provider"]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "provider": {
+                  "type": "string"
+                },
+                "externalId": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "subtitle": {
+                  "type": ["string", "null"]
+                },
+                "releaseYear": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "coverUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "sourceUrl": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "facts": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                }
+              },
+              "required": [
+                "provider",
+                "externalId",
+                "title",
+                "subtitle",
+                "releaseYear",
+                "coverUrl",
+                "sourceUrl",
+                "facts"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["provider", "source", "items"],
         "additionalProperties": false
       }
     },

@@ -32,7 +32,7 @@ import {
 } from './collection-view-model';
 import { CollectionViewPreferencesService } from './collection-view.preferences';
 import { errorKey, isNotFound } from './feedback';
-import { providerName } from './game-search.store';
+import { providerName } from './metadata-providers';
 import { customFieldDefinitions } from './item-form-model';
 import { CollectionViewBarComponent } from './ui/collection-view-bar.component';
 import { ItemCardsComponent } from './ui/item-cards.component';
