@@ -80,19 +80,21 @@ export interface ListedItem {
       justify-content: space-between;
       align-items: center;
       gap: 0.5rem 1rem;
-      padding: 0.5rem 1rem 0.75rem 1.75rem;
+      padding: 0.5rem 1rem 0.75rem 2.25rem;
       border: var(--gc-outline);
       border-radius: var(--gc-radius-panel);
-      /* El lomo es parte del fondo: así respeta las esquinas sin recortar la fila. */
-      background: linear-gradient(
-          to right,
-          var(--tone) 0.625rem,
-          var(--gc-ink) 0.625rem calc(0.625rem + 2px),
-          transparent 0
-        )
-        padding-box var(--gc-card);
+      background: var(--gc-card);
       box-shadow: var(--gc-shadow-pop);
       transition: translate 180ms var(--gc-ease-pop);
+    }
+    .item-row::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 1.625rem;
+      border-radius: calc(var(--gc-radius-panel) - 2px) 0 0 calc(var(--gc-radius-panel) - 2px);
+      background: var(--tone);
+      mask: url('/brush/spine.svg') left / 100% 100% no-repeat;
     }
     .item-row:hover,
     .item-row:focus-within {

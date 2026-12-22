@@ -6,7 +6,7 @@ Estado: **en uso** desde la fase 2 (pantallas de colecciones e ítems).
 
 ## Carácter
 
-Una app de coleccionista para disfrutar, no una herramienta de oficina ni una plantilla: **álbum de pegatinas**. Colores vivos y saturados rellenando tarjetas y cabeceras, siempre con texto de tinta oscura encima (vivos, pero sin choques de color ni blanco y negro puros en grandes superficies). Contorno de tinta de 2 px y **sombra sólida desplazada**, como una pegatina sobre papel; tarjetas de colección con otra carta asomando detrás; papel cálido con una trama de puntos. Minimalismo moderado: orden y aire, con detalles con personalidad. Las protagonistas siguen siendo las colecciones, las portadas y las fotos de los ítems.
+Una app de coleccionista para disfrutar, no una herramienta de oficina ni una plantilla: **álbum de pegatinas**. Colores vivos y saturados rellenando tarjetas y cabeceras, siempre con texto de tinta oscura encima (vivos, pero sin choques de color ni blanco y negro puros en grandes superficies). Contorno de tinta de 2 px y **sombra sólida desplazada**, como una pegatina sobre papel; tarjetas de colección con otra carta asomando detrás; papel washi con una trama de puntos. Minimalismo moderado: orden y aire, con detalles con personalidad. Las protagonistas siguen siendo las colecciones, las portadas y las fotos de los ítems.
 
 ## Base técnica
 
@@ -15,16 +15,18 @@ Una app de coleccionista para disfrutar, no una herramienta de oficina ni una pl
 
 ## Color
 
-| Rol     | Valor                                                                                        | Uso                                                           |
-| ------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Primary | paleta **grape** (600 `#6934F0` en claro, 300 `#B69AFF` en oscuro)                           | Acción principal, enlaces, foco, navegación activa            |
-| Surface | paleta **paper**, crema cálido (50 `#FFFAF2` papel) hasta tinta 900 `#1F1633`                | Fondo de página; paneles blancos; texto y contornos tinta     |
-| Tonos   | **grape, mint, coral, sky, sun, bubblegum**: relleno vivo (`--gc-x`) y tinte (`--gc-x-tint`) | Tarjetas de colección, cabeceras, lomos y etiquetas de estado |
-| Error   | paleta **red** del preset                                                                    | Errores                                                       |
+| Rol     | Valor                                                                                                                                      | Uso                                                           |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| Primary | paleta **vermilion**, bermellón (600 `#C92410` en claro, 300 `#FF9A87` en oscuro)                                                          | Acción principal, enlaces y foco                              |
+| Surface | paleta **paper**, papel washi (50 `#FBF1DC` página, 0 `#FFFCF4` paneles) hasta tinta sumi 900 `#1C1620`                                    | Fondo de página, paneles, texto y contornos                   |
+| Tonos   | **grape** (glicina), **mint** (verde brote), **coral** (bermellón), **sky** (azul), **sun** (amarillo) y **bubblegum** (cerezo), con tinte | Tarjetas de colección, cabeceras, lomos y etiquetas de estado |
+| Error   | paleta **red** del preset                                                                                                                  | Errores                                                       |
 
+- La paleta se inspira en Ōkami. La navegación activa va en amarillo sol.
+- **Trazo de pincel** (`public/brush/`): brochazo bajo los títulos, lomo pintado en las filas de la lista y, en cabeceras, tarjetas de colección y portadas sin imagen, la figura de su tono (`--brush-figure`: espiral en glicina, hojas en verde, sol en bermellón, ola en azul, ensō en amarillo y flor en cerezo) con una pasada ancha de otro color (`--brush-sweep`). Los títulos de panel llevan un subrayado corto de color. Es decorativo y no ocupa sitio en la maquetación. Las fotos y portadas reales no se tocan.
 - Cada colección tiene un tono estable calculado a partir de su id (`shared/ui/tone.ts`). Su tarjeta y la cabecera de sus páginas (`.tone-hero`) usan ese tono.
 - Estados de un ítem: en la colección = mint, lo quiero = bubblegum, pedido = grape, prestado = sky, vendido = sun (`statusTone()`). En la lista, el estado colorea también el lomo de la fila. El color siempre acompaña al texto, nunca lo sustituye.
-- Sobre un relleno vivo el texto es siempre tinta (`--gc-on-color`, ≥ 7:1). Texto normal ≥ 4,5:1; controles y contornos ≥ 3:1.
+- Sobre un relleno vivo el texto es siempre tinta (`--gc-on-color`, ≥ 5:1). Texto normal ≥ 4,5:1; controles y contornos ≥ 3:1.
 - Sin degradados (la trama de puntos del papel es la única textura).
 
 ## Tipografía

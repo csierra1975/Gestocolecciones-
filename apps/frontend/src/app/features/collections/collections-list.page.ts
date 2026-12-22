@@ -172,6 +172,22 @@ import { errorKey } from './feedback';
       transform: rotate(3deg) translate(6px, 2px);
       transition: transform 260ms var(--gc-ease-pop);
     }
+    /* Cara delantera en el color de la colección, por encima de la carta de detrás. */
+    .collection-card::after {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      z-index: -1;
+      border: var(--gc-outline);
+      border-radius: inherit;
+      background:
+        var(--brush-figure) right -1.5rem top 1.25rem / 9.5rem 9.5rem no-repeat,
+        var(--brush-sweep) right -4.5rem bottom -1rem / 15rem 5.5rem no-repeat,
+        var(--tone);
+    }
+    .collection-card--placeholder::after {
+      background: var(--gc-card);
+    }
     /* translate y rotate son independientes de transform: no chocan con la entrada. */
     .collection-card {
       transition:
@@ -184,11 +200,8 @@ import { errorKey } from './feedback';
       rotate: -0.75deg;
     }
     /* Al levantarse, el borde se saldría de debajo del ratón y el hover parpadearía. */
-    .collection-card:hover::after {
-      content: '';
-      position: absolute;
+    .collection-card:hover .collection-card__title a::after {
       inset: -10px;
-      z-index: -1;
     }
     .collection-card:hover::before,
     .collection-card:focus-within::before {
@@ -241,6 +254,7 @@ import { errorKey } from './feedback';
       min-height: 44px;
       color: inherit;
       text-decoration: none;
+      background: url('/brush/swash-ink.svg') left bottom / 100% 0.65rem no-repeat;
     }
     /* Toda la tarjeta es el enlace a la colección; las acciones quedan por encima. */
     .collection-card__title a::after {
@@ -264,6 +278,9 @@ import { errorKey } from './feedback';
       padding-top: 0.5rem;
     }
     .empty-state {
+      background:
+        url('/brush/swash-sun.svg') right -2rem bottom 1rem / 16rem 2.5rem no-repeat,
+        var(--gc-card);
       display: flex;
       flex-direction: column;
       align-items: flex-start;

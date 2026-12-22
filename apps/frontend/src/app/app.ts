@@ -277,11 +277,11 @@ import { NotificationsStore } from './data-access/notifications/notifications.st
     }
     .app-nav__link--active {
       border-color: var(--gc-ink);
-      background: var(--gc-grape);
+      background: var(--gc-sun);
       color: var(--gc-on-color);
     }
     .app-nav__link--active:hover {
-      background: var(--gc-grape);
+      background: var(--gc-sun);
     }
     .app-nav__bell {
       position: relative;

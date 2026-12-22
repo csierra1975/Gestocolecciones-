@@ -29,41 +29,41 @@ import virtualscroller from '@primeuix/themes/aura/virtualscroller';
 
 /*
  * Tema de Gestocolecciones (DESIGN.md): estilo «pegatina de coleccionista».
- * - Primario uva intenso; los colores de colecciones y estados viven en styles.scss.
- * - Neutros cálidos de papel (crema) y tinta violeta muy oscura en lugar de negro.
+ * - Primario bermellón; los colores de colecciones y estados viven en styles.scss.
+ * - Neutros cálidos de papel (washi) y tinta sumi, un negro cálido.
  * - Formas redondeadas; botones y etiquetas en píldora.
  * Cada valor cumple AA (4,5:1 texto, 3:1 controles) en claro y oscuro.
  */
 
-/** Uva: primario saturado con buena lectura en blanco desde el 600. */
-const grape = {
-  50: '#f4efff',
-  100: '#e9dfff',
-  200: '#d4c2ff',
-  300: '#b69aff',
-  400: '#9670ff',
-  500: '#7c4dff',
-  600: '#6934f0',
-  700: '#5724d1',
-  800: '#461ea8',
-  900: '#391c85',
-  950: '#22104f',
+/** Bermellón: primario, el rojo de las marcas de Amaterasu. */
+const vermilion = {
+  50: '#fff1ee',
+  100: '#ffe0da',
+  200: '#ffc2b6',
+  300: '#ff9a87',
+  400: '#f76a52',
+  500: '#e53b22',
+  600: '#c92410',
+  700: '#a81c0b',
+  800: '#891a0d',
+  900: '#6f1a11',
+  950: '#3d0904',
 };
 
-/** Neutros de papel cálido, de la página a la tinta. */
+/** Neutros de papel washi, de la página a la tinta sumi. */
 const paper = {
-  0: '#ffffff',
-  50: '#fffaf2',
-  100: '#fbf2e4',
-  200: '#f1e4d0',
-  300: '#e0cfb6',
-  400: '#b3a28c',
-  500: '#857565',
-  600: '#64584d',
-  700: '#4a3f48',
-  800: '#2f2540',
-  900: '#1f1633',
-  950: '#140d24',
+  0: '#fffcf4',
+  50: '#fbf1dc',
+  100: '#f5e7ca',
+  200: '#ebd9b4',
+  300: '#d8c196',
+  400: '#a89472',
+  500: '#7d6c53',
+  600: '#5c4f42',
+  700: '#433a36',
+  800: '#2b232c',
+  900: '#1c1620',
+  950: '#100c13',
 };
 
 /**
@@ -109,7 +109,7 @@ export const GestoPreset = definePreset(aura, {
   },
   semantic: {
     primary: {
-      ...grape,
+      ...vermilion,
       color: 'light-dark({primary.600}, {primary.300})',
       contrastColor: 'light-dark(#ffffff, {surface.950})',
       hoverColor: 'light-dark({primary.700}, {primary.200})',
