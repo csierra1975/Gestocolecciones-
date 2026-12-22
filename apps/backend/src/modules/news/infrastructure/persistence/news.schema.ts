@@ -27,6 +27,7 @@ export const newsItems = pgTable(
     title: text('title').notNull(),
     summary: text('summary'),
     url: text('url').notNull(),
+    author: text('author'),
     publishedAt: timestamp('published_at', { withTimezone: true }).notNull(),
     fetchedAt: timestamp('fetched_at', { withTimezone: true }).notNull(),
   },

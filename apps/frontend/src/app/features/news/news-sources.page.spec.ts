@@ -50,6 +50,18 @@ describe('NewsSourcesPage', () => {
     expect(screen.getByText(/feed_timeout/)).toBeTruthy();
   });
 
+  it('da de alta con un clic una recomendada que aún no está', async () => {
+    const http = await setup([source({ url: 'https://www.espinof.com/feedburner.xml' })]);
+    await userEvent.click(await screen.findByRole('button', { name: 'Añadir Vandal' }));
+    expect(screen.queryByRole('button', { name: 'Añadir Espinof' })).toBeNull();
+    const req = http.expectOne({ method: 'POST', url: `${API}/admin/news/sources` });
+    expect(req.request.body).toEqual({
+      name: 'Vandal',
+      url: 'https://vandal.elespanol.com/xml.cgi',
+    });
+    req.flush(source({ id: 'v', name: 'Vandal', url: 'https://vandal.elespanol.com/xml.cgi' }));
+  });
+
   it('da de alta una fuente y vacía el formulario', async () => {
     const http = await setup([]);
     await userEvent.type(await screen.findByLabelText('Nombre'), 'Vandal');

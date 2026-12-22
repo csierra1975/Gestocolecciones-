@@ -71,6 +71,7 @@ export class NewsController {
         title: i.title,
         summary: i.summary,
         url: i.url,
+        author: i.author,
         source: { id: i.sourceId, name: i.sourceName },
         publishedAt: i.publishedAt.toISOString(),
       })),

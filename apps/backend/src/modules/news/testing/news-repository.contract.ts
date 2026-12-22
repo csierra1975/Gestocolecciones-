@@ -26,6 +26,7 @@ export const anItem = (
   title: 'Noticia',
   summary: 'Resumen',
   url: 'https://example.com/n',
+  author: 'Ana',
   publishedAt: T0,
   fetchedAt: T0,
   ...overrides,

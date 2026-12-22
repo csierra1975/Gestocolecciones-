@@ -4,7 +4,9 @@ import { FeedError } from './feed-errors.js';
 import { safeLink } from './feed-url.js';
 
 export const NEWS_TITLE_MAX_LENGTH = 200;
-export const NEWS_SUMMARY_MAX_LENGTH = 400;
+/** Extracto muy breve, no el artículo (ADR 089). */
+export const NEWS_SUMMARY_MAX_LENGTH = 150;
+export const NEWS_AUTHOR_MAX_LENGTH = 80;
 export const MAX_ENTRIES_PER_FETCH = 50;
 
 export interface FeedEntry {
@@ -13,6 +15,7 @@ export interface FeedEntry {
   readonly title: string;
   readonly summary: string | null;
   readonly url: string;
+  readonly author: string | null;
   readonly publishedAt: Date | null;
 }
 
@@ -86,6 +89,17 @@ function linkOf(value: unknown): string | null {
   return fallback;
 }
 
+/**
+ * Autor de la entrada: `dc:creator` o el `name` de Atom. El `author` de RSS es un email con el
+ * nombre entre paréntesis: se guarda solo el nombre, nunca la dirección.
+ */
+function authorOf(item: Node): string | null {
+  const author = item['author'];
+  const raw = textOf(item['creator']) || textOf(isNode(author) ? author['name'] : author);
+  const name = raw.includes('@') ? (/\(([^)]+)\)/.exec(raw)?.[1] ?? '') : raw;
+  return toPlainText(name, NEWS_AUTHOR_MAX_LENGTH) || null;
+}
+
 function dateOf(value: unknown, now: Date): Date | null {
   const raw = textOf(value).trim();
   if (raw === '') return null;
@@ -152,6 +166,7 @@ export function parseFeed(xml: string, now: Date): FeedEntry[] {
       title,
       summary: summary === '' ? null : summary,
       url,
+      author: authorOf(item),
       publishedAt: dateOf(
         item['pubDate'] ?? item['published'] ?? item['updated'] ?? item['date'],
         now,

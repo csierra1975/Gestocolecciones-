@@ -138,6 +138,7 @@ describe('RefreshAllNewsSources', () => {
         guid: 'old',
         title: 'Vieja',
         summary: null,
+        author: null,
         url: 'https://example.com/vieja',
         publishedAt: old,
         fetchedAt: old,

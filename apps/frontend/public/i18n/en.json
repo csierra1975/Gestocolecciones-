@@ -24,16 +24,21 @@
     "skipToContent": "Skip to content"
   },
   "home": {
-    "title": "Welcome",
-    "intro": "Manage your video game collections and much more.",
-    "backend": "Server status:",
-    "retry": "Check again"
-  },
-  "status": {
-    "idle": "Not checked",
-    "loading": "Checking…",
-    "up": "Connected",
-    "down": "Offline"
+    "title": "The community for collectors",
+    "intro": "News, challenges and what other collectors have just added. No account needed to look around.",
+    "start": "Start your collection",
+    "mine": "Open my shelf",
+    "explore": "Browse public collections",
+    "news": "News",
+    "allNews": "All news",
+    "recent": "Just added by the community",
+    "allRecent": "See latest activity",
+    "challenge": "Current challenge",
+    "allChallenges": "All challenges",
+    "board": "Board",
+    "allAds": "Open the board",
+    "empty": "Nothing to show yet. Be the first!",
+    "loadFailed": "Part of the home page could not be loaded."
   },
   "errors": {
     "network_error": "The server cannot be reached.",
@@ -1831,7 +1836,9 @@
       "never": "Not downloaded yet.",
       "lastFetched": "Last download: {{ when }}",
       "failing": "Last error: {{ code }} ({{ count }} in a row)",
-      "added": "Downloaded: {{ count }} new stories."
+      "added": "Downloaded: {{ count }} new stories.",
+      "suggested": "Suggested sources",
+      "addSuggested": "Add {{name}}"
     }
   },
   "wishlist": {

@@ -2,6 +2,7 @@ import dns from 'node:dns';
 import http from 'node:http';
 import https from 'node:https';
 import type { LookupFunction } from 'node:net';
+import { gunzipSync } from 'node:zlib';
 import type { FeedFetcher } from '../application/ports/feed-fetcher.js';
 import { FeedError } from '../domain/feed-errors.js';
 import { parseFeedUrl } from '../domain/feed-url.js';
@@ -18,8 +19,8 @@ export interface HttpsFeedFetcherOptions {
 /**
  * Descarga un feed con las defensas de ADR 047: solo HTTPS al puerto 443, comprobación de las
  * IP a las que resuelve el nombre en el momento de conectar (evita SSRF y rebinding), sin
- * redirecciones, tiempo total máximo, tamaño máximo (se corta en cuanto se supera) y cuerpo
- * sin comprimir para no exponerse a bombas de descompresión.
+ * redirecciones, tiempo total máximo y tamaño máximo (se corta en cuanto se supera). Se pide
+ * sin comprimir; si aun así llega en gzip, se descomprime con el mismo tope de tamaño (ADR 089).
  */
 export class HttpsFeedFetcher implements FeedFetcher {
   constructor(private readonly options: HttpsFeedFetcherOptions) {}
@@ -92,7 +93,12 @@ export class HttpsFeedFetcher implements FeedFetcher {
             chunks.push(chunk);
           });
           response.on('end', () => {
-            finish(() => resolve(Buffer.concat(chunks).toString('utf8')));
+            try {
+              const body = decodeBody(response, Buffer.concat(chunks), maxBytes);
+              finish(() => resolve(body));
+            } catch (error) {
+              fail(codeOf(error));
+            }
           });
           response.on('error', () => {
             fail('feed_network_error');
@@ -118,10 +124,32 @@ function rejectionOf(response: http.IncomingMessage, maxBytes: number): string |
   const type = response.headers['content-type'] ?? '';
   if (!/xml/i.test(type)) return 'feed_content_type';
   const encoding = response.headers['content-encoding'];
-  if (encoding && encoding !== 'identity') return 'feed_content_encoding';
+  if (encoding && encoding !== 'identity' && encoding !== 'gzip') return 'feed_content_encoding';
   const declared = Number(response.headers['content-length']);
   if (Number.isFinite(declared) && declared > maxBytes) return 'feed_too_large';
   return null;
+}
+
+/** Descomprime (si hace falta) sin pasar del tope y lee el texto con su codificación. */
+function decodeBody(response: http.IncomingMessage, raw: Buffer, maxBytes: number): string {
+  let body = raw;
+  if (response.headers['content-encoding'] === 'gzip') {
+    try {
+      body = gunzipSync(raw, { maxOutputLength: maxBytes });
+    } catch (error) {
+      const tooLarge = (error as NodeJS.ErrnoException).code === 'ERR_BUFFER_TOO_LARGE';
+      throw new FeedError(tooLarge ? 'feed_too_large' : 'feed_content_encoding');
+    }
+  }
+  const declared =
+    /charset="?([\w-]+)/i.exec(response.headers['content-type'] ?? '')?.[1] ??
+    /^<\?xml[^>]*encoding=["']([\w-]+)/.exec(body.subarray(0, 200).toString('latin1'))?.[1];
+  try {
+    return new TextDecoder(declared ?? 'utf-8').decode(body);
+  } catch {
+    // Codificación desconocida: se prueba como UTF-8.
+    return new TextDecoder().decode(body);
+  }
 }
 
 const codeOf = (error: unknown): string => {

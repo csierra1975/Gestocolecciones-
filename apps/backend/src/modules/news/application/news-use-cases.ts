@@ -99,6 +99,7 @@ export class RefreshNewsSource {
         title: entry.title,
         summary: entry.summary,
         url: entry.url,
+        author: entry.author,
         publishedAt: entry.publishedAt ?? now,
         fetchedAt: now,
       }));

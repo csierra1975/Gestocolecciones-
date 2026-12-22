@@ -7,6 +7,7 @@ export interface NewsPage {
     title: string;
     summary: string | null;
     url: string;
+    author: string | null;
     source: {
       id: string;
       name: string;

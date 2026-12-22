@@ -36,15 +36,16 @@ import { relativeTime } from '../../shared/format/relative-time';
           @for (item of list; track item.id) {
             <li class="entry">
               <h2 class="entry__title">
-                <a [href]="item.url" target="_blank" rel="noopener noreferrer nofollow ugc">{{
-                  item.title
-                }}</a>
+                <a [href]="item.url" target="_blank" rel="noopener noreferrer">{{ item.title }}</a>
               </h2>
               @if (item.summary) {
                 <p class="entry__summary">{{ item.summary }}</p>
               }
               <p class="entry__meta">
                 {{ item.source.name }} ·
+                @if (item.author) {
+                  {{ item.author }} ·
+                }
                 <time [attr.datetime]="item.publishedAt">{{ when(item.publishedAt) }}</time>
               </p>
             </li>

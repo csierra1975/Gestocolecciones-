@@ -24,16 +24,21 @@
     "skipToContent": "Saltar al contenido"
   },
   "home": {
-    "title": "Bienvenido",
-    "intro": "Gestiona tus colecciones de videojuegos y mucho más.",
-    "backend": "Estado del servidor:",
-    "retry": "Comprobar de nuevo"
-  },
-  "status": {
-    "idle": "Sin comprobar",
-    "loading": "Comprobando…",
-    "up": "Conectado",
-    "down": "Sin conexión"
+    "title": "La comunidad de quienes coleccionan",
+    "intro": "Noticias, retos y lo que otros coleccionistas acaban de añadir. Puedes mirar sin cuenta.",
+    "start": "Empieza tu colección",
+    "mine": "Abrir mi estantería",
+    "explore": "Ver colecciones públicas",
+    "news": "Noticias",
+    "allNews": "Ver todas las noticias",
+    "recent": "Recién añadido por la comunidad",
+    "allRecent": "Ver novedades",
+    "challenge": "Reto en curso",
+    "allChallenges": "Ver retos",
+    "board": "Tablón",
+    "allAds": "Ver tablón",
+    "empty": "Todavía no hay nada que enseñar. ¡Estrena la comunidad!",
+    "loadFailed": "No se ha podido cargar parte de la portada."
   },
   "errors": {
     "network_error": "No se puede contactar con el servidor.",
@@ -1831,7 +1836,9 @@
       "never": "Todavía no se ha descargado.",
       "lastFetched": "Última descarga: {{ when }}",
       "failing": "Último error: {{ code }} ({{ count }} seguidos)",
-      "added": "Descargado: {{ count }} noticias nuevas."
+      "added": "Descargado: {{ count }} noticias nuevas.",
+      "suggested": "Fuentes recomendadas",
+      "addSuggested": "Añadir {{name}}"
     }
   },
   "wishlist": {

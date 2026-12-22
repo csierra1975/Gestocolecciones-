@@ -1,5 +1,6 @@
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { gzipSync } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { FeedError } from '../domain/feed-errors.js';
 import { HttpsFeedFetcher } from './https-feed-fetcher.js';
@@ -76,7 +77,41 @@ describe('HttpsFeedFetcher', () => {
     expect(await failure(local().fetch(`${base}/feed`))).toBe('feed_content_type');
   });
 
-  it('rechaza un cuerpo comprimido', async () => {
+  const gzipped = (res: http.ServerResponse, body: string) => {
+    res.writeHead(200, { 'content-type': 'application/xml', 'content-encoding': 'gzip' });
+    res.end(gzipSync(body));
+  };
+
+  it('descomprime gzip aunque se haya pedido sin comprimir', async () => {
+    handler = (_req, res) => gzipped(res, '<rss/>');
+    await expect(local().fetch(`${base}/feed`)).resolves.toBe('<rss/>');
+  });
+
+  it('corta un gzip que al descomprimirse supera el máximo', async () => {
+    handler = (_req, res) => gzipped(res, 'x'.repeat(100_000));
+    expect(await failure(local().fetch(`${base}/feed`))).toBe('feed_too_large');
+  });
+
+  it.each([
+    ['en la cabecera', 'text/xml; charset=ISO-8859-1', '<rss>información</rss>'],
+    ['en el XML', 'text/xml', '<?xml version="1.0" encoding="iso-8859-1"?><rss>información</rss>'],
+  ])('respeta la codificación declarada %s', async (_where, type, body) => {
+    handler = (_req, res) => {
+      res.writeHead(200, { 'content-type': type });
+      res.end(Buffer.from(body, 'latin1'));
+    };
+    await expect(local().fetch(`${base}/feed`)).resolves.toBe(body);
+  });
+
+  it('rechaza otra compresión o un gzip roto', async () => {
+    handler = (_req, res) => {
+      res.writeHead(200, { 'content-type': 'application/xml', 'content-encoding': 'br' });
+      res.end('zz');
+    };
+    expect(await failure(local().fetch(`${base}/feed`))).toBe('feed_content_encoding');
+  });
+
+  it('rechaza un cuerpo que dice ser gzip y no lo es', async () => {
     handler = (_req, res) => {
       res.writeHead(200, { 'content-type': 'application/xml', 'content-encoding': 'gzip' });
       res.end('zz');

@@ -13,6 +13,7 @@ export interface NewsItemRecord {
   readonly title: string;
   readonly summary: string | null;
   readonly url: string;
+  readonly author: string | null;
   readonly publishedAt: Date;
   readonly fetchedAt: Date;
 }

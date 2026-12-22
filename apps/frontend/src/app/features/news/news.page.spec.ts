@@ -20,6 +20,7 @@ const story = (over: Record<string, unknown> = {}) => ({
   summary: 'Resumen en texto plano',
   url: 'https://example.com/zelda',
   source: { id: '01940000-0000-7000-8000-0000000b0001', name: 'Prensa retro' },
+  author: 'Ana Pérez',
   publishedAt: stamp,
   ...over,
 });
@@ -38,15 +39,15 @@ async function setup() {
 }
 
 describe('NewsPage', () => {
-  it('enseña título, resumen y fuente, y enlaza al original sin referrer ni seguimiento', async () => {
+  it('enseña título, resumen y fuente, y enlaza al original sin referrer y sin nofollow', async () => {
     const http = await setup();
     http.expectOne((r) => r.url === `${API}/news`).flush({ items: [story()], nextCursor: null });
     const link = await screen.findByRole('link', { name: 'Nuevo Zelda anunciado' });
     expect(link.getAttribute('href')).toBe('https://example.com/zelda');
     expect(link.getAttribute('target')).toBe('_blank');
-    expect(link.getAttribute('rel')).toBe('noopener noreferrer nofollow ugc');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
     expect(screen.getByText('Resumen en texto plano')).toBeTruthy();
-    expect(screen.getByText(/Prensa retro/)).toBeTruthy();
+    expect(screen.getByText(/Prensa retro · Ana Pérez/)).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Gestionar fuentes' })).toBeNull();
   });
 

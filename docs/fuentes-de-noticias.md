@@ -2,17 +2,19 @@
 
 El agregador (ADR 047) no trae fuentes de serie: las registra un administrador en `/news/sources` o con `POST /api/v1/admin/news/sources` (`{ "name": "...", "url": "https://..." }`). Solo se admiten feeds RSS 2.0 o Atom por `https`.
 
-## Candidatas (#51)
+## Recomendadas (#51)
 
-La comunidad eligió prensa de videojuegos y retro. Las direcciones se localizaron el 2026-12-15 en las propias webs de los medios y se abrieron con una herramienta de lectura web, que las ve como RSS 2.0. **Todavía no se han descargado con el servidor de la aplicación**: el botón «Descargar ahora» de `/news/sources` es la comprobación definitiva. Tampoco se han revisado las condiciones de uso de cada medio.
+Aparecen en `/news/sources` para añadirlas con un clic. Las direcciones se descargaron y analizaron el 2026-12-22 (con `curl` y el lector de feeds de la aplicación, no con su descargador, que no sale a través del proxy del entorno de pruebas): «Descargar ahora» es la comprobación definitiva.
 
-| Medio          | Tema                | Dirección del feed                         | Estado                                                    |
-| -------------- | ------------------- | ------------------------------------------ | --------------------------------------------------------- |
-| 3DJuegos       | Videojuegos         | `https://www.3djuegos.com/index.xml`       | Enlazada desde su web; evitar la de FeedBurner (redirige) |
-| Vandal         | Videojuegos         | `https://vandal.elespanol.com/xml.cgi`     | Encontrada en un agregador; la copia leída era antigua    |
-| VidaExtra      | Videojuegos y retro | `https://www.vidaextra.com/index.xml`      | La anuncia su propia web                                  |
-| Espinof        | Cine y series       | `https://www.espinof.com/index.xml`        | Misma estructura que VidaExtra; la web no la anuncia      |
-| Time Extension | Retro (en inglés)   | `https://www.timeextension.com/feeds/news` | Listada como feed de noticias retro                       |
+| Medio     | Tema                | Dirección del feed                         | Condiciones                                                   |
+| --------- | ------------------- | ------------------------------------------ | ------------------------------------------------------------- |
+| VidaExtra | Videojuegos y retro | `https://www.vidaextra.com/feedburner.xml` | CC BY-NC (Webedia)                                            |
+| 3DJuegos  | Videojuegos         | `https://www.3djuegos.com/feedburner.xml`  | Sin licencia declarada en el feed; aviso legal sin revisar    |
+| Vandal    | Videojuegos         | `https://vandal.elespanol.com/xml.cgi`     | Se opone a las recopilaciones y exige permiso si es comercial |
+| Espinof   | Cine y series       | `https://www.espinof.com/feedburner.xml`   | CC BY-NC (Webedia)                                            |
+| Xataka    | Tecnología          | `https://www.xataka.com/feedburner.xml`    | CC BY-NC (Webedia)                                            |
+
+Las direcciones `/index.xml` de estos medios redirigen y la aplicación no sigue redirecciones. Time Extension se descartó: prohíbe redistribuir su contenido sin permiso escrito.
 
 ## Antes de registrar una fuente
 
