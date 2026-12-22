@@ -14,6 +14,7 @@ export interface ListedItem {
   readonly quantity: number;
   readonly platformId: string | null;
   readonly condition: { readonly grade: ConditionGrade } | null;
+  readonly work?: { readonly subtitle: string | null } | null;
 }
 
 /** Lista de ítems de una colección: título, clase, plataforma, estado y conservación. */
@@ -32,7 +33,11 @@ export interface ListedItem {
               >{{ item.title }}</a
             >
             <span class="item-row__meta">
-              {{ kindLabelKey(item.kind) | transloco }}
+              @if (subtitles() && item.work?.subtitle; as subtitle) {
+                <span>{{ subtitle }}</span>
+              } @else {
+                <span>{{ kindLabelKey(item.kind) | transloco }}</span>
+              }
               @if (item.platformId && platformNames().get(item.platformId); as platform) {
                 <span>{{ platform }}</span>
               }
@@ -148,6 +153,8 @@ export class ItemListComponent {
   /** Ruta base de la ficha: la propia (`/collections`) o la pública (`/c`). */
   readonly linkBase = input('/collections');
   readonly kinds = input.required<readonly ItemKindDefinition[]>();
+  /** Enseña lo que distingue a ítems del mismo nombre (expansión y número) en vez de la clase. */
+  readonly subtitles = input(false);
   readonly platformNames = input.required<ReadonlyMap<string, string>>();
 
   protected readonly statusClass = statusToneClass;

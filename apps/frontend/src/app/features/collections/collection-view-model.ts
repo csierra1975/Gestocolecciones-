@@ -13,6 +13,7 @@ export type CollectionView = (typeof COLLECTION_VIEWS)[number];
 
 /** Datos que se pueden enseñar junto a cada portada, en el orden en que salen. */
 export const CARD_FIELDS = [
+  'setName',
   'platform',
   'releaseYear',
   'edition',
@@ -22,9 +23,21 @@ export const CARD_FIELDS = [
   'quantity',
 ] as const;
 export type CardField = (typeof CARD_FIELDS)[number];
-export const DEFAULT_CARD_FIELDS: readonly CardField[] = ['platform', 'edition', 'status', 'value'];
+export const DEFAULT_CARD_FIELDS: readonly CardField[] = [
+  'setName',
+  'platform',
+  'edition',
+  'status',
+  'value',
+];
 
-export const GROUPINGS: readonly ItemGrouping[] = ['platform', 'releaseYear', 'status', 'value'];
+export const GROUPINGS: readonly ItemGrouping[] = [
+  'setName',
+  'platform',
+  'releaseYear',
+  'status',
+  'value',
+];
 
 export interface SortOption {
   readonly value: string;
@@ -58,16 +71,32 @@ export const arrangementOf = ({ sort, order, group }: ItemQuery): ItemArrangemen
 export const hasPlatforms = (type: CollectionType | null): boolean =>
   type?.kinds.some((kind) => kind.fields.some((field) => field.dataType === 'platform')) ?? false;
 
+/** Los tipos cuyas fichas son de una expansión (cartas) se agrupan por ella y la enseñan. */
+export const hasSets = (type: CollectionType | null): boolean =>
+  type?.work?.groupings.includes('setName') ?? false;
+
+/** Lo que tiene un tipo de colección y otros no: decide qué opciones de vista se ofrecen. */
+export interface TypeTraits {
+  readonly platforms: boolean;
+  readonly sets: boolean;
+}
+
+/** Si un orden, grupo o dato (`platform`, `setName`...) existe en el tipo de colección. */
+export const offeredBy =
+  ({ platforms, sets }: TypeTraits) =>
+  (option: string): boolean =>
+    option === 'platform' ? platforms : option !== 'setName' || sets;
+
 /** Quita del orden recordado lo que este tipo de colección no tiene. */
 export function arrangementFor(
   arrangement: ItemArrangement,
   type: CollectionType | null,
 ): ItemArrangement {
-  if (hasPlatforms(type)) return arrangement;
+  const offered = offeredBy({ platforms: hasPlatforms(type), sets: hasSets(type) });
   const { sort, order, group } = arrangement;
   return arrangementOf({
-    ...(sort === 'platform' ? {} : { sort, order }),
-    group: group === 'platform' ? undefined : group,
+    ...(sort && !offered(sort) ? {} : { sort, order }),
+    group: group && offered(group) ? group : undefined,
   });
 }
 
@@ -88,7 +117,7 @@ export function sectionsOf(
     .filter((section) => section.items.length > 0);
 }
 
-/** Texto de un grupo: literal (plataforma, año) o una clave de traducción con sus parámetros. */
+/** Texto de un grupo: literal (plataforma, expansión, año) o una clave de traducción con sus parámetros. */
 export type GroupLabel =
   | { readonly text: string }
   | { readonly key: string; readonly params?: Readonly<Record<string, string>> };
@@ -108,6 +137,7 @@ export function groupLabel(
   switch (groupBy) {
     case 'platform':
       return { text: platformNames.get(key) ?? key };
+    case 'setName':
     case 'releaseYear':
       return { text: key };
     case 'status':
@@ -129,6 +159,8 @@ export function groupLabel(
 
 /** Datos de un ítem para su tarjeta: solo los elegidos y que tenga. */
 export interface CardFacts {
+  /** Expansión y número de la carta. */
+  readonly setName: string | null;
   readonly platform: string | null;
   readonly releaseYear: number | null;
   readonly edition: string | null;
@@ -147,6 +179,7 @@ export function cardFacts(
     fields.includes(field) ? (value ?? null) : null;
   const edition: unknown = item.attributes['edition'];
   return {
+    setName: pick('setName', item.work?.subtitle),
     platform: pick('platform', item.platformId ? platformNames.get(item.platformId) : null),
     releaseYear: pick('releaseYear', item.work?.releaseYear),
     edition: pick('edition', typeof edition === 'string' && edition ? edition : null),

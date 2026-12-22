@@ -569,6 +569,146 @@
         "cast": "Cast",
         "genres": "Genres"
       }
+    },
+    "cards": {
+      "kinds": {
+        "card": "Card"
+      },
+      "fields": {
+        "language": "Language",
+        "finish": "Finish",
+        "signed": "Signed",
+        "altered": "Altered or hand-painted",
+        "certificateNumber": "Certificate number"
+      },
+      "options": {
+        "language": {
+          "es": "Spanish",
+          "en": "English",
+          "fr": "French",
+          "de": "German",
+          "it": "Italian",
+          "pt": "Portuguese",
+          "ja": "Japanese",
+          "ko": "Korean",
+          "zh": "Chinese",
+          "ru": "Russian",
+          "other": "Other"
+        },
+        "finish": {
+          "normal": "Normal",
+          "holo": "Holo",
+          "reverse": "Reverse holo",
+          "nonfoil": "Nonfoil",
+          "foil": "Foil",
+          "etched": "Etched foil"
+        }
+      },
+      "condition": {
+        "defects": {
+          "corner_wear": "Worn corners",
+          "edge_wear": "Worn edges",
+          "scratches": "Scratches",
+          "crease": "Crease",
+          "bent": "Bent",
+          "stain": "Stain",
+          "handwriting": "Handwriting",
+          "water_damage": "Water damage",
+          "tear": "Tear",
+          "off_center": "Off-center",
+          "print_error": "Print error"
+        }
+      },
+      "facts": {
+        "setName": "Set",
+        "setCode": "Set code",
+        "collectorNumber": "Number",
+        "originalTitle": "English name",
+        "artist": "Artist"
+      },
+      "search": {
+        "set": "Set",
+        "collectorNumber": "Card number"
+      },
+      "templates": {
+        "favorite": {
+          "label": "Favorite"
+        },
+        "estimatedValue": {
+          "label": "Estimated value"
+        },
+        "storage": {
+          "label": "Where I keep it"
+        },
+        "deck": {
+          "label": "Deck"
+        }
+      }
+    },
+    "pokemon_cards": {
+      "label": "Pokémon cards",
+      "fields": {
+        "firstEdition": "First edition",
+        "stamp": "Special stamp"
+      },
+      "about": "About the card",
+      "search": {
+        "title": "Find the card",
+        "hint": "Search for the card and pick yours by set and number, usually printed in a corner. Language, finish and condition are about your copy.",
+        "text": "Card name",
+        "use": "Use this card",
+        "picked": "Card selected: {{title}}.",
+        "empty": "No card matches. Try another name, clear the set or fill in the form by hand.",
+        "fromCatalog": "These cards are already in our catalog.",
+        "searchProvider": "Not yours? Search {{provider}}",
+        "unavailable": "The Pokémon card search isn't responding right now. You can fill in the form by hand.",
+        "notConfigured": "Pokémon card search isn't available on this server. Fill in the form by hand."
+      },
+      "facts": {
+        "rarity": "Rarity",
+        "cardCategory": "Card category",
+        "pokemonTypes": "Type",
+        "hp": "HP"
+      }
+    },
+    "magic_cards": {
+      "label": "Magic cards",
+      "about": "About the card",
+      "search": {
+        "title": "Find the card",
+        "hint": "Search for the card and pick yours by set and number, usually printed in a corner. Language, finish and condition are about your copy.",
+        "text": "Card name",
+        "use": "Use this card",
+        "picked": "Card selected: {{title}}.",
+        "empty": "No card matches. Try another name, clear the set or fill in the form by hand.",
+        "fromCatalog": "These cards are already in our catalog.",
+        "searchProvider": "Not yours? Search {{provider}}",
+        "unavailable": "The Magic card search isn't responding right now. You can fill in the form by hand.",
+        "notConfigured": "Magic card search isn't available on this server. Fill in the form by hand."
+      },
+      "facts": {
+        "rarity": "Rarity",
+        "manaCost": "Mana cost",
+        "typeLine": "Type",
+        "colors": "Colors"
+      },
+      "options": {
+        "rarity": {
+          "common": "Common",
+          "uncommon": "Uncommon",
+          "rare": "Rare",
+          "mythic": "Mythic",
+          "special": "Special",
+          "bonus": "Bonus"
+        },
+        "color": {
+          "W": "White",
+          "U": "Blue",
+          "B": "Black",
+          "R": "Red",
+          "G": "Green"
+        }
+      }
     }
   },
   "dynamicForm": {
@@ -688,6 +828,11 @@
       "fair": "Fair",
       "poor": "Poor",
       "for_parts": "For parts",
+      "mint": "Mint",
+      "near_mint": "Near Mint",
+      "excellent": "Excellent",
+      "light_played": "Light Played",
+      "played": "Played",
       "missing": "Missing"
     },
     "seals": {
@@ -700,7 +845,9 @@
       "seal": "Seal",
       "defects": "Defects",
       "notes": "Condition notes",
-      "professionalGrading": "Professional grading"
+      "professionalGrading": "Professional grading",
+      "gradingCompany": "Grading company",
+      "gradingGrade": "Grade given"
     },
     "form": {
       "createTitle": "Add item",
@@ -814,6 +961,7 @@
       "fields": "Details on each item",
       "onlyTitle": "Title only",
       "field": {
+        "setName": "Set and number",
         "platform": "Platform",
         "releaseYear": "Year",
         "edition": "Edition",
@@ -828,12 +976,14 @@
       "ungrouped": "No grouping",
       "count": "{{count}} in total",
       "by": {
+        "setName": "Set",
         "platform": "Platform",
         "releaseYear": "Release year",
         "status": "Status",
         "value": "Purchase price"
       },
       "none": {
+        "setName": "No set",
         "platform": "No platform",
         "releaseYear": "No year",
         "value": "No price or no exchange rate"
@@ -1662,7 +1812,8 @@
       "collection": "Collection",
       "entries": "What it includes (one title per line, up to {{ max }})",
       "create": "Create set",
-      "saveChanges": "Save changes"
+      "saveChanges": "Save changes",
+      "entriesHint": "In a card collection, add the set and number to ask for a specific one: “Pikachu 151 025”."
     },
     "empty": "You have no sets yet.",
     "progress": "{{ owned }} of {{ total }}",
@@ -1891,6 +2042,12 @@
   "metadataProviders": {
     "tmdb": {
       "notice": "This product uses the TMDB API but is not endorsed or certified by TMDB."
+    },
+    "tcgdex": {
+      "notice": "Pokémon and its names are trademarks of Nintendo, Creatures and GAME FREAK, who do not endorse this site."
+    },
+    "scryfall": {
+      "notice": "Unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy. Not endorsed by Wizards or Scryfall."
     }
   }
 }

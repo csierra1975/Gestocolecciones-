@@ -9,7 +9,9 @@ import type { Collection } from '../../data-access/api/generated/models/collecti
 import type { Item } from '../../data-access/api/generated/models/item';
 import type { Platform } from '../../data-access/collections/collections-api.service';
 import type { ListedItem } from './collection-view-model';
+import magicCards from '../../shared/testing/magic-cards-type.json';
 import movies from '../../shared/testing/movies-type.json';
+import pokemonCards from '../../shared/testing/pokemon-cards-type.json';
 import videogames from '../../shared/testing/videogames-type.json';
 
 export const API = '/api/v1';
@@ -20,6 +22,9 @@ export const SWITCH = '01940000-0000-7000-8000-000000000307';
 
 export const VIDEOGAMES = videogames as CollectionType;
 export const MOVIES = movies as CollectionType;
+export const POKEMON_CARDS = pokemonCards as CollectionType;
+export const MAGIC_CARDS = magicCards as CollectionType;
+const TYPES = [VIDEOGAMES, MOVIES, POKEMON_CARDS, MAGIC_CARDS];
 
 export const PLATFORMS: Platform[] = [
   {
@@ -138,7 +143,7 @@ export async function flushCollectionContext(
   const type = await vi.waitFor(() =>
     http.expectOne(`${API}/collection-types/${collection.typeId}`),
   );
-  type.flush(collection.typeId === 'movies' ? MOVIES : VIDEOGAMES);
+  type.flush(TYPES.find(({ id }) => id === collection.typeId) ?? VIDEOGAMES);
 }
 
 export const problem = (

@@ -569,6 +569,146 @@
         "cast": "Reparto",
         "genres": "Géneros"
       }
+    },
+    "cards": {
+      "kinds": {
+        "card": "Carta"
+      },
+      "fields": {
+        "language": "Idioma",
+        "finish": "Acabado",
+        "signed": "Firmada",
+        "altered": "Alterada o pintada a mano",
+        "certificateNumber": "Número de certificado"
+      },
+      "options": {
+        "language": {
+          "es": "Español",
+          "en": "Inglés",
+          "fr": "Francés",
+          "de": "Alemán",
+          "it": "Italiano",
+          "pt": "Portugués",
+          "ja": "Japonés",
+          "ko": "Coreano",
+          "zh": "Chino",
+          "ru": "Ruso",
+          "other": "Otro"
+        },
+        "finish": {
+          "normal": "Normal",
+          "holo": "Holo",
+          "reverse": "Reverse holo",
+          "nonfoil": "Normal",
+          "foil": "Foil",
+          "etched": "Foil grabado"
+        }
+      },
+      "condition": {
+        "defects": {
+          "corner_wear": "Esquinas gastadas",
+          "edge_wear": "Bordes gastados",
+          "scratches": "Arañazos",
+          "crease": "Pliegue marcado",
+          "bent": "Doblada",
+          "stain": "Mancha",
+          "handwriting": "Escritura a mano",
+          "water_damage": "Daños por agua",
+          "tear": "Rotura",
+          "off_center": "Descentrada",
+          "print_error": "Error de impresión"
+        }
+      },
+      "facts": {
+        "setName": "Expansión",
+        "setCode": "Código de la expansión",
+        "collectorNumber": "Número",
+        "originalTitle": "Nombre en inglés",
+        "artist": "Ilustración"
+      },
+      "search": {
+        "set": "Expansión",
+        "collectorNumber": "Número de la carta"
+      },
+      "templates": {
+        "favorite": {
+          "label": "Favorita"
+        },
+        "estimatedValue": {
+          "label": "Valor estimado"
+        },
+        "storage": {
+          "label": "Dónde la guardo"
+        },
+        "deck": {
+          "label": "Mazo"
+        }
+      }
+    },
+    "pokemon_cards": {
+      "label": "Cartas Pokémon",
+      "fields": {
+        "firstEdition": "Primera edición",
+        "stamp": "Sello especial"
+      },
+      "about": "Sobre la carta",
+      "search": {
+        "title": "Buscar la carta",
+        "hint": "Busca la carta y elige la tuya por la expansión y el número, que suelen venir en una esquina. Idioma, acabado y estado son de tu copia.",
+        "text": "Nombre de la carta",
+        "use": "Usar esta carta",
+        "picked": "Carta elegida: {{title}}.",
+        "empty": "Ninguna carta coincide. Prueba con otro nombre, quita la expansión o rellena el formulario a mano.",
+        "fromCatalog": "Estas cartas ya están en nuestro catálogo.",
+        "searchProvider": "¿No está la tuya? Buscar en {{provider}}",
+        "unavailable": "El buscador de cartas Pokémon no responde ahora mismo. Puedes rellenar el formulario a mano.",
+        "notConfigured": "El buscador de cartas Pokémon no está disponible en este servidor. Rellena el formulario a mano."
+      },
+      "facts": {
+        "rarity": "Rareza",
+        "cardCategory": "Clase de carta",
+        "pokemonTypes": "Tipo",
+        "hp": "PS"
+      }
+    },
+    "magic_cards": {
+      "label": "Cartas Magic",
+      "about": "Sobre la carta",
+      "search": {
+        "title": "Buscar la carta",
+        "hint": "Busca la carta y elige la tuya por la expansión y el número, que suelen venir en una esquina. Idioma, acabado y estado son de tu copia.",
+        "text": "Nombre de la carta",
+        "use": "Usar esta carta",
+        "picked": "Carta elegida: {{title}}.",
+        "empty": "Ninguna carta coincide. Prueba con otro nombre, quita la expansión o rellena el formulario a mano.",
+        "fromCatalog": "Estas cartas ya están en nuestro catálogo.",
+        "searchProvider": "¿No está la tuya? Buscar en {{provider}}",
+        "unavailable": "El buscador de cartas Magic no responde ahora mismo. Puedes rellenar el formulario a mano.",
+        "notConfigured": "El buscador de cartas Magic no está disponible en este servidor. Rellena el formulario a mano."
+      },
+      "facts": {
+        "rarity": "Rareza",
+        "manaCost": "Coste de maná",
+        "typeLine": "Tipo",
+        "colors": "Colores"
+      },
+      "options": {
+        "rarity": {
+          "common": "Común",
+          "uncommon": "Infrecuente",
+          "rare": "Rara",
+          "mythic": "Mítica",
+          "special": "Especial",
+          "bonus": "Extra"
+        },
+        "color": {
+          "W": "Blanco",
+          "U": "Azul",
+          "B": "Negro",
+          "R": "Rojo",
+          "G": "Verde"
+        }
+      }
     }
   },
   "dynamicForm": {
@@ -688,6 +828,11 @@
       "fair": "Aceptable",
       "poor": "Malo",
       "for_parts": "Para piezas",
+      "mint": "Perfecta (Mint)",
+      "near_mint": "Casi perfecta (Near Mint)",
+      "excellent": "Excelente (Excellent)",
+      "light_played": "Poco jugada (Light Played)",
+      "played": "Jugada (Played)",
       "missing": "Falta"
     },
     "seals": {
@@ -700,7 +845,9 @@
       "seal": "Precinto",
       "defects": "Defectos",
       "notes": "Notas sobre el estado",
-      "professionalGrading": "Gradación profesional"
+      "professionalGrading": "Gradación profesional",
+      "gradingCompany": "Empresa que la ha gradado",
+      "gradingGrade": "Nota de la gradación"
     },
     "form": {
       "createTitle": "Añadir ítem",
@@ -814,6 +961,7 @@
       "fields": "Datos de cada ítem",
       "onlyTitle": "Solo el título",
       "field": {
+        "setName": "Expansión y número",
         "platform": "Plataforma",
         "releaseYear": "Año",
         "edition": "Edición",
@@ -828,12 +976,14 @@
       "ungrouped": "Sin agrupar",
       "count": "{{count}} en total",
       "by": {
+        "setName": "Expansión",
         "platform": "Plataforma",
         "releaseYear": "Año de lanzamiento",
         "status": "Estado",
         "value": "Precio de compra"
       },
       "none": {
+        "setName": "Sin expansión",
         "platform": "Sin plataforma",
         "releaseYear": "Sin año",
         "value": "Sin precio o sin tipo de cambio"
@@ -1662,7 +1812,8 @@
       "collection": "Colección",
       "entries": "Qué incluye (un título por línea, hasta {{ max }})",
       "create": "Crear set",
-      "saveChanges": "Guardar cambios"
+      "saveChanges": "Guardar cambios",
+      "entriesHint": "En una colección de cartas, añade la expansión y el número para pedir una en concreto: «Pikachu 151 025»."
     },
     "empty": "Todavía no tienes ningún set.",
     "progress": "{{ owned }} de {{ total }}",
@@ -1891,6 +2042,12 @@
   "metadataProviders": {
     "tmdb": {
       "notice": "Este producto usa la API de TMDB, pero TMDB no lo respalda ni lo certifica."
+    },
+    "tcgdex": {
+      "notice": "Pokémon y sus nombres son marcas de Nintendo, Creatures y GAME FREAK, que no avalan este sitio."
+    },
+    "scryfall": {
+      "notice": "Contenido de fans no oficial, permitido por la política de contenido de fans de Wizards of the Coast. Ni Wizards ni Scryfall lo avalan."
     }
   }
 }

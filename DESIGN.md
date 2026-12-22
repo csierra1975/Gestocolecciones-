@@ -56,7 +56,7 @@ Sutil y con un pequeño rebote, nunca decorativo en bucle. Solo se animan `trans
 
 ## Imágenes
 
-- Portadas en proporción del soporte (caja de videojuego aprox. 3:4), recortadas con `object-fit: cover`, con placeholder neutro mientras cargan.
+- Portadas en proporción del soporte (caja de videojuego aprox. 3:4), recortadas con `object-fit: cover`, con placeholder neutro mientras cargan. Las cartas van en 63:88 y enteras (`object-fit: contain`): no se recortan.
 - Fotos del usuario sin filtros; atribución visible del proveedor de metadatos cuando se muestren sus datos.
 
 ## Iconos

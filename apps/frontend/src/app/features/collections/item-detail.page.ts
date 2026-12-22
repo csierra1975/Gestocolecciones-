@@ -172,11 +172,13 @@ import { DetailSectionsComponent } from '../../shared/ui/detail-sections.compone
 
             <app-detail-sections [sections]="sections()" />
 
-            <app-market-value-panel
-              [collectionId]="item.collectionId"
-              [itemId]="item.id"
-              [paid]="item.purchasePrice"
-            />
+            @if (store.type()?.marketEstimate) {
+              <app-market-value-panel
+                [collectionId]="item.collectionId"
+                [itemId]="item.id"
+                [paid]="item.purchasePrice"
+              />
+            }
           }
         }
       }

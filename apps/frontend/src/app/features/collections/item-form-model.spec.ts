@@ -1,8 +1,16 @@
-import { VIDEOGAMES } from './collections.testing';
-import { conditionFields, conditionFromForm, conditionToForm } from './item-form-model';
+import { FormControl, FormGroup } from '@angular/forms';
+import { MAGIC_CARDS, VIDEOGAMES } from './collections.testing';
+import {
+  conditionFields,
+  conditionFromForm,
+  conditionToForm,
+  recheckGrading,
+  requireCompleteGrading,
+} from './item-form-model';
 
 const game = VIDEOGAMES.kinds.find((k) => k.kind === 'game');
-if (!game) throw new Error('Falta la clase game');
+const card = MAGIC_CARDS.kinds.find((k) => k.kind === 'card');
+if (!game || !card) throw new Error('Faltan clases');
 
 describe('estado de conservación en el formulario', () => {
   it('ofrece la nota general, el precinto, un campo por componente, los defectos y las notas', () => {
@@ -48,5 +56,58 @@ describe('estado de conservación en el formulario', () => {
       notes: 'Caja con algo de desgaste',
     };
     expect(conditionFromForm(conditionToForm(report), report)).toEqual(report);
+  });
+
+  it('en las cartas usa su escala, sin precinto, y pide la gradación profesional', () => {
+    const fields = conditionFields(card);
+    expect(fields.map((f) => f.key)).toEqual([
+      'grade',
+      'defects',
+      'gradingCompany',
+      'gradingGrade',
+      'notes',
+    ]);
+    expect(fields[0]?.options?.map(({ value }) => value)).toEqual([
+      'mint',
+      'near_mint',
+      'excellent',
+      'good',
+      'light_played',
+      'played',
+      'poor',
+    ]);
+  });
+
+  it('guarda, cambia y quita la gradación desde el formulario', () => {
+    const previous = {
+      grade: 'near_mint' as const,
+      professionalGrading: { company: 'PSA', grade: '9' },
+    };
+    const form = conditionToForm(previous);
+    expect(conditionFromForm({ ...form, gradingGrade: ' 10 ' }, previous)).toEqual({
+      grade: 'near_mint',
+      professionalGrading: { company: 'PSA', grade: '10' },
+    });
+    expect(
+      conditionFromForm({ ...form, gradingCompany: null, gradingGrade: null }, previous),
+    ).toEqual({ grade: 'near_mint' });
+  });
+
+  it('no deja enviar una gradación a medias ni sin nota general', () => {
+    const form = new FormGroup({
+      grade: new FormControl<string | null>(null),
+      gradingCompany: new FormControl('PSA'),
+      gradingGrade: new FormControl(''),
+    });
+    requireCompleteGrading(form);
+    const invalid = () => {
+      recheckGrading(form);
+      return Object.entries(form.controls).flatMap(([key, c]) => (c.invalid ? [key] : []));
+    };
+    expect(invalid()).toEqual(['grade', 'gradingGrade']);
+    form.patchValue({ grade: 'mint', gradingGrade: '10' });
+    expect(invalid()).toEqual([]);
+    form.patchValue({ grade: null, gradingCompany: '', gradingGrade: '' });
+    expect(invalid()).toEqual([]);
   });
 });

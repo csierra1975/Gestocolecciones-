@@ -79,25 +79,27 @@ const RATINGS = ['1', '2', '3', '4', '5'];
           <ng-template #item let-option>{{ option.labelKey | transloco }}</ng-template>
         </p-select>
       </div>
-      <div class="filter">
-        <label id="filter-platform-label" for="filter-platform">{{
-          'items.fields.platform' | transloco
-        }}</label>
-        <p-select
-          inputId="filter-platform"
-          name="platform"
-          [options]="platforms()"
-          optionValue="id"
-          optionLabel="name"
-          [filter]="true"
-          [ngModel]="query().platform ?? null"
-          (ngModelChange)="patch({ platform: $event ?? undefined })"
-          [showClear]="true"
-          [placeholder]="'items.filters.all' | transloco"
-          ariaLabelledBy="filter-platform-label"
-          [fluid]="true"
-        />
-      </div>
+      @if (platforms().length > 0) {
+        <div class="filter">
+          <label id="filter-platform-label" for="filter-platform">{{
+            'items.fields.platform' | transloco
+          }}</label>
+          <p-select
+            inputId="filter-platform"
+            name="platform"
+            [options]="platforms()"
+            optionValue="id"
+            optionLabel="name"
+            [filter]="true"
+            [ngModel]="query().platform ?? null"
+            (ngModelChange)="patch({ platform: $event ?? undefined })"
+            [showClear]="true"
+            [placeholder]="'items.filters.all' | transloco"
+            ariaLabelledBy="filter-platform-label"
+            [fluid]="true"
+          />
+        </div>
+      }
       <div class="filter">
         <label id="filter-status-label" for="filter-status">{{
           'items.fields.status' | transloco

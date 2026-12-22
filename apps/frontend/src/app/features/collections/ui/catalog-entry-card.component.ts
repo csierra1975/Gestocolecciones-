@@ -4,10 +4,13 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { injectActiveLang } from '../../../core/i18n/active-lang';
 import type { CatalogEntry } from '../../../data-access/catalog/catalog-api.service';
 import { providerName } from '../metadata-providers';
+import { DEFAULT_COVER } from './item-cover.component';
 
 interface Fact {
   readonly labelKey: string;
-  readonly text: string;
+  /** Textos ya escritos o claves de las opciones del campo (`rarity`, `color`). */
+  readonly text?: string;
+  readonly keys?: readonly string[];
 }
 
 /**
@@ -29,7 +32,8 @@ interface Fact {
           alt=""
           loading="lazy"
           width="132"
-          height="176"
+          [style.aspect-ratio]="cover().ratio"
+          [style.object-fit]="cover().crop ? 'cover' : 'contain'"
         />
       }
       <div class="work__body">
@@ -39,7 +43,13 @@ interface Fact {
             @for (fact of facts(); track fact.labelKey) {
               <div>
                 <dt>{{ fact.labelKey | transloco }}</dt>
-                <dd>{{ fact.text }}</dd>
+                <dd>
+                  @for (key of fact.keys ?? []; track key; let last = $last) {
+                    {{ key | transloco }}{{ last ? '' : ', ' }}
+                  } @empty {
+                    {{ fact.text }}
+                  }
+                </dd>
               </div>
             }
           </dl>
@@ -77,8 +87,6 @@ interface Fact {
     .work__cover {
       width: 8.25rem;
       height: auto;
-      aspect-ratio: 3 / 4;
-      object-fit: cover;
       border-radius: 12px;
       border: var(--gc-outline);
       box-shadow: var(--gc-shadow-pop);
@@ -144,6 +152,8 @@ export class CatalogEntryCardComponent {
   /** Definición de la obra del tipo: qué datos se enseñan y con qué etiqueta. */
   readonly work = input<WorkDefinition | null>(null);
 
+  protected readonly cover = computed(() => this.work()?.cover ?? DEFAULT_COVER);
+
   private readonly lang = injectActiveLang();
   protected readonly nameOf = providerName;
   /** «Sobre el juego», «Sobre la película»... */
@@ -163,7 +173,14 @@ export class CatalogEntryCardComponent {
           },
         ]
       : [];
-    const own = (this.work()?.facts ?? []).flatMap((field) => {
+    const own = (this.work()?.facts ?? []).flatMap((field): Fact[] => {
+      if (field.options) {
+        const keys = [facts[field.key]].flat().flatMap((value) => {
+          const option = field.options?.find((o) => o.value === value);
+          return option ? [option.labelKey] : [];
+        });
+        return keys.length > 0 ? [{ labelKey: field.labelKey, keys }] : [];
+      }
       const text = this.textOf(field, facts[field.key]);
       return text === '' ? [] : [{ labelKey: field.labelKey, text }];
     });

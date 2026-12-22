@@ -195,10 +195,7 @@ describe('estado de conservación', () => {
   });
 
   it('rechaza nota global y precinto desconocidos', () => {
-    const issues = conditionReportIssues(
-      { grade: 'mint' as 'good', seal: 'glued' as 'factory' },
-      catalog,
-    );
+    const issues = conditionReportIssues({ grade: 'mint', seal: 'glued' as 'factory' }, catalog);
     expect(issues.map((i) => i.path)).toEqual(['condition.grade', 'condition.seal']);
   });
 

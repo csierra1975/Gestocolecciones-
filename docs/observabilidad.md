@@ -27,7 +27,7 @@ Métricas propias de la app:
 | `gesto.domain_events`                 | Eventos de dominio publicados: ítems añadidos, comentarios, acuerdos, logros... | `event.type`                      |
 | `gesto.domain_event.handler_failures` | Oyentes de eventos que han fallado                                              | `event.type`                      |
 | `gesto.job.duration`                  | Duración de cada tarea en segundo plano; su cuenta es el número de ejecuciones  | `job.name`, `job.outcome`         |
-| `gesto.metadata.cache.lookups`        | Consultas a la caché de IGDB, RAWG y TMDB                                       | `provider`, `operation`, `result` |
+| `gesto.metadata.cache.lookups`        | Consultas a la caché de IGDB, RAWG, TMDB y las cartas                           | `provider`, `operation`, `result` |
 
 En Prometheus los puntos pasan a guiones bajos y se añade la unidad: `gesto_domain_events_total`, `gesto_job_duration_seconds_count`.
 

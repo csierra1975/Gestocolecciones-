@@ -65,6 +65,15 @@ describe('ItemDetailPage', () => {
     );
   });
 
+  it('en una carta no pide ni enseña su valor de mercado', async () => {
+    const { http } = await setup();
+    http.expectOne(ITEM_URL).flush(anItem({ kind: 'card', attributes: {}, platformId: null }));
+    await flushCollectionContext(http, aCollection({ typeId: 'magic_cards' }));
+
+    expect(await screen.findByText('Carta')).toBeTruthy();
+    expect(http.match((request) => request.url.endsWith('/market-value'))).toEqual([]);
+  });
+
   it('muestra los campos propios que la colección define, con etiquetas literales', async () => {
     const { http } = await setup();
     http.expectOne(ITEM_URL).flush(

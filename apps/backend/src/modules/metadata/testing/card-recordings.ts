@@ -3,7 +3,8 @@ import type { HttpFetch } from '../infrastructure/http/allowlisted-fetch.js';
 
 /**
  * Respuestas de los proveedores de cartas: ninguna prueba llama a los servicios. Las de Scryfall
- * están grabadas (y recortadas a los campos que se usan); las de TCGdex siguen su esquema público.
+ * están grabadas (y recortadas a los campos que se usan); las de TCGdex siguen su esquema público,
+ * comprobado contra el servicio el 2026-12-22.
  */
 function recording(name: string): unknown {
   return JSON.parse(readFileSync(new URL(`./recordings/${name}`, import.meta.url), 'utf8'));

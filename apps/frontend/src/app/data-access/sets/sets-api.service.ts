@@ -9,7 +9,7 @@ export type SetSummary = SetList['items'][number];
 export type { SaveSetRequest, SetDetail };
 export const SET_NAME_MAX_LENGTH = 80;
 export const SET_ENTRY_TITLE_MAX_LENGTH = 120;
-export const MAX_SET_ENTRIES = 300;
+export const MAX_SET_ENTRIES = 1000;
 
 /** Sets por completar sobre el cliente generado. */
 @Injectable({ providedIn: 'root' })

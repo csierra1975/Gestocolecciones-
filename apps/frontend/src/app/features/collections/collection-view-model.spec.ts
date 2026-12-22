@@ -6,14 +6,21 @@ import {
   groupLabel,
   sectionsOf,
 } from './collection-view-model';
-import { aListedItem, MOVIES, PLATFORMS, PS2, VIDEOGAMES } from './collections.testing';
+import {
+  aListedItem,
+  MAGIC_CARDS,
+  MOVIES,
+  PLATFORMS,
+  PS2,
+  VIDEOGAMES,
+} from './collections.testing';
 
 const context = {
   locale: 'es',
   currency: 'EUR',
   platformNames: new Map(PLATFORMS.map((p) => [p.id, p.name])),
 };
-const work = { coverUrl: null, releaseYear: 2005, provider: 'igdb' };
+const work = { coverUrl: null, releaseYear: 2005, provider: 'igdb', subtitle: null };
 
 describe('modelo de las vistas de colección', () => {
   it('reparte los ítems en grupos, sin los que aún no tienen ninguno cargado', () => {
@@ -50,6 +57,16 @@ describe('modelo de las vistas de colección', () => {
       order: 'asc',
       group: 'status',
     });
+  });
+
+  it('solo las cartas se agrupan por expansión', () => {
+    const remembered = { sort: 'title', order: 'asc', group: 'setName' } as const;
+    expect(arrangementFor(remembered, MAGIC_CARDS)).toEqual(remembered);
+    expect(arrangementFor(remembered, VIDEOGAMES)).toEqual({ sort: 'title', order: 'asc' });
+    expect(groupLabel('setName', 'Bloomburrow', context)).toEqual({ text: 'Bloomburrow' });
+    expect(groupLabel('setName', 'none', context)).toEqual({ key: 'items.groups.none.setName' });
+    const item = aListedItem({ work: { ...work, subtitle: 'Bloomburrow · 1' } });
+    expect(cardFacts(item, ['setName'], context).setName).toBe('Bloomburrow · 1');
   });
 
   it('enseña solo los datos elegidos y que el ítem tiene', () => {

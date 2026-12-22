@@ -1,17 +1,26 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
+import type { WorkDefinition } from '@gestocolecciones/contracts';
 import { toneClass, toneFor } from '../../../shared/ui/tone';
 
+export const DEFAULT_COVER: WorkDefinition['cover'] = { ratio: '3 / 4', crop: true };
+
 /**
- * Portada de un ítem en la proporción de una caja (3:4). Si no tiene o la CDN del proveedor
+ * Portada de un ítem en la proporción que diga su tipo (3:4 en las cajas de juego). Si no tiene o la CDN del proveedor
  * falla, una cubierta de color con el título. Es decorativa: el título va siempre en el enlace.
  */
 @Component({
   selector: 'app-item-cover',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { 'aria-hidden': 'true' },
+  host: { 'aria-hidden': 'true', '[style.aspect-ratio]': 'cover().ratio' },
   template: `
     @if (shownUrl(); as url) {
-      <img [src]="url" alt="" loading="lazy" width="264" height="352" (error)="failed.set(true)" />
+      <img
+        [src]="url"
+        [style.object-fit]="cover().crop ? 'cover' : 'contain'"
+        alt=""
+        loading="lazy"
+        (error)="failed.set(true)"
+      />
     } @else {
       <span [class]="'blank ' + tone()"
         ><span class="blank__title">{{ title() }}</span></span
@@ -21,7 +30,6 @@ import { toneClass, toneFor } from '../../../shared/ui/tone';
   styles: `
     :host {
       display: block;
-      aspect-ratio: 3 / 4;
       overflow: hidden;
       background: var(--gc-ink-soft);
     }
@@ -29,7 +37,6 @@ import { toneClass, toneFor } from '../../../shared/ui/tone';
       display: block;
       width: 100%;
       height: 100%;
-      object-fit: cover;
     }
     .blank {
       display: flex;
@@ -58,6 +65,8 @@ export class ItemCoverComponent {
   readonly itemId = input.required<string>();
   readonly title = input.required<string>();
   readonly url = input.required<string | null>();
+  /** Las cartas no se recortan: lo piden las condiciones de Scryfall. */
+  readonly cover = input<WorkDefinition['cover']>(DEFAULT_COVER);
 
   protected readonly failed = linkedSignal({ source: this.url, computation: () => false });
   protected readonly shownUrl = computed(() => (this.failed() ? null : this.url()));

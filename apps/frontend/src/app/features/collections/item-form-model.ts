@@ -6,6 +6,7 @@ import {
   type FieldDefinition,
   type ItemKindDefinition,
 } from '@gestocolecciones/contracts';
+import type { AbstractControl, ValidatorFn } from '@angular/forms';
 import type { Collection } from '../../data-access/api/generated/models/collection';
 import type { Item } from '../../data-access/api/generated/models/item';
 
@@ -21,7 +22,7 @@ const option = (prefix: string) => (value: string) => ({
 });
 
 export const ITEM_STATUSES = itemStatusSchema.options;
-export const CONDITION_GRADES = conditionGradeSchema.options;
+const CONDITION_GRADES = conditionGradeSchema.options;
 
 export const GENERAL_FIELDS: readonly FieldDefinition[] = [
   {
@@ -99,24 +100,49 @@ export function kindField(kinds: readonly ItemKindDefinition[]): FieldDefinition
 
 const COMPONENT_PREFIX = 'component_';
 
-/** Estado de conservación de una clase: nota general, precinto, componentes y defectos. */
+const GRADING_FIELDS: readonly FieldDefinition[] = [
+  {
+    key: 'gradingCompany',
+    labelKey: 'items.condition.gradingCompany',
+    dataType: 'text',
+    required: false,
+    constraints: { maxLength: 100 },
+  },
+  {
+    key: 'gradingGrade',
+    labelKey: 'items.condition.gradingGrade',
+    dataType: 'text',
+    required: false,
+    constraints: { maxLength: 100 },
+  },
+];
+
+/**
+ * Estado de conservación de una clase, con su escala: nota general, precinto (si la escala lo
+ * tiene), componentes, defectos y gradación profesional (si la clase la admite).
+ */
 export function conditionFields(kind: ItemKindDefinition): FieldDefinition[] {
-  const componentGrades = [...CONDITION_GRADES, 'missing'].map(option('items.grades'));
+  const { grades, professionalGrading } = kind.condition;
+  const componentGrades = [...grades, 'missing'].map(option('items.grades'));
   return [
     {
       key: 'grade',
       labelKey: 'items.condition.grade',
       dataType: 'select',
       required: false,
-      options: CONDITION_GRADES.map(option('items.grades')),
+      options: grades.map(option('items.grades')),
     },
-    {
-      key: 'seal',
-      labelKey: 'items.condition.seal',
-      dataType: 'select',
-      required: false,
-      options: sealTypeSchema.options.map(option('items.seals')),
-    },
+    ...(grades.includes('sealed')
+      ? [
+          {
+            key: 'seal',
+            labelKey: 'items.condition.seal',
+            dataType: 'select' as const,
+            required: false,
+            options: sealTypeSchema.options.map(option('items.seals')),
+          },
+        ]
+      : []),
     ...kind.condition.components.map((component): FieldDefinition => ({
       key: `${COMPONENT_PREFIX}${component.value}`,
       labelKey: component.labelKey,
@@ -131,6 +157,7 @@ export function conditionFields(kind: ItemKindDefinition): FieldDefinition[] {
       required: false,
       options: kind.condition.defects,
     },
+    ...(professionalGrading ? GRADING_FIELDS : []),
     {
       key: 'notes',
       labelKey: 'items.condition.notes',
@@ -141,6 +168,32 @@ export function conditionFields(kind: ItemKindDefinition): FieldDefinition[] {
   ];
 }
 
+const textOf = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
+
+const requiredWith =
+  (...keys: readonly string[]): ValidatorFn =>
+  (control: AbstractControl<unknown>) =>
+    textOf(control.value) === '' && keys.some((key) => textOf(control.parent?.get(key)?.value))
+      ? { required: true }
+      : null;
+
+/**
+ * La gradación va completa y con la nota general, que es la que lleva el informe: sin esto, lo
+ * escrito se perdería al guardar sin avisar. Las reglas miran otros campos del bloque, así que
+ * se vuelven a comprobar con `recheckGrading` antes de enviar.
+ */
+export function requireCompleteGrading(form: AbstractControl): void {
+  form.get('grade')?.addValidators(requiredWith('gradingCompany', 'gradingGrade'));
+  form.get('gradingCompany')?.addValidators(requiredWith('gradingGrade'));
+  form.get('gradingGrade')?.addValidators(requiredWith('gradingCompany'));
+}
+
+export function recheckGrading(form: AbstractControl): void {
+  for (const key of ['grade', 'gradingCompany', 'gradingGrade']) {
+    form.get(key)?.updateValueAndValidity();
+  }
+}
+
 export function conditionToForm(condition: Item['condition']): Record<string, unknown> {
   if (!condition) return {};
   return {
@@ -148,6 +201,8 @@ export function conditionToForm(condition: Item['condition']): Record<string, un
     seal: condition.seal,
     defects: condition.defects?.map(({ defect }) => defect),
     notes: condition.notes,
+    gradingCompany: condition.professionalGrading?.company,
+    gradingGrade: condition.professionalGrading?.grade,
     ...Object.fromEntries(
       (condition.components ?? []).map(({ component, grade }) => [
         `${COMPONENT_PREFIX}${component}`,
@@ -159,8 +214,8 @@ export function conditionToForm(condition: Item['condition']): Record<string, un
 
 /**
  * Informe de conservación a partir del bloque del formulario; null si no hay nota general.
- * Conserva el componente de los defectos que ya lo tenían y la gradación profesional, que
- * esta pantalla no edita.
+ * Conserva el componente de los defectos que ya lo tenían y la gradación profesional de las
+ * clases cuyo formulario no la pide.
  */
 export function conditionFromForm(
   value: Readonly<Record<string, unknown>>,
@@ -185,13 +240,21 @@ export function conditionFromForm(
     },
   );
   const seal = sealTypeSchema.options.find((s) => s === value['seal']);
+  const company = textOf(value['gradingCompany']);
+  const gradingGrade = textOf(value['gradingGrade']);
+  const grading =
+    'gradingCompany' in value
+      ? company && gradingGrade
+        ? { company, grade: gradingGrade }
+        : undefined
+      : previous?.professionalGrading;
   const notes = typeof value['notes'] === 'string' ? value['notes'] : undefined;
   return {
     grade,
     ...(seal && grade === 'sealed' ? { seal } : {}),
     ...(components.length > 0 ? { components } : {}),
     ...(defects.length > 0 ? { defects } : {}),
-    ...(previous?.professionalGrading ? { professionalGrading: previous.professionalGrading } : {}),
+    ...(grading ? { professionalGrading: grading } : {}),
     ...(notes ? { notes } : {}),
   };
 }

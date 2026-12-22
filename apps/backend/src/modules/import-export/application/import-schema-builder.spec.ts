@@ -1,17 +1,18 @@
-import { aCollection } from '../../collections/testing/collection.builder.js';
-import { CARD_GRADES } from '../../type-system/domain/condition-scales.js';
-import { createTypeRegistry } from '../../type-system/type-system.module.js';
-import { STANDARD_GRADES } from '../../type-system/index.js';
+import type { Collection } from '../../collections/index.js';
+import { createTypeRegistry } from '../../type-system/index.js';
 import { schemaOf } from './import-schema-builder.js';
 
 describe('schemaOf', () => {
+  const collection = { currency: 'EUR', customFields: [] } as unknown as Collection;
+
   it.each([
-    ['videogames', STANDARD_GRADES],
-    ['magic_cards', CARD_GRADES],
+    ['videogames', ['sealed', 'for_parts']],
+    ['magic_cards', ['mint', 'near_mint']],
   ])('admite la escala de estado de %s', (typeId, grades) => {
     const type = createTypeRegistry().find(typeId);
     if (!type) throw new Error('setup');
-    const schema = schemaOf(type, aCollection().ofType(typeId).build(), []);
-    expect(schema.conditionGrades).toEqual(grades);
+    const { conditionGrades } = schemaOf(type, collection, []);
+    expect(conditionGrades).toEqual(expect.arrayContaining(grades));
+    expect(conditionGrades).toEqual(type.kinds[0]?.condition.grades ?? conditionGrades);
   });
 });

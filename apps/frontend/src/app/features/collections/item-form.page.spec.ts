@@ -745,4 +745,51 @@ describe('ItemFormPage', () => {
       expect(direct.request.params.get('skipCatalog')).toBe('true');
     });
   });
+
+  it('elige una carta por expansión, con la escala y la gradación de las cartas', async () => {
+    const user = userEvent.setup();
+    const { http } = await setup(
+      undefined,
+      aCollection({ typeId: 'magic_cards', name: 'Mis cartas' }),
+    );
+    await user.type(await screen.findByRole('searchbox', { name: 'Nombre de la carta' }), 'rayo');
+    await user.type(screen.getByRole('textbox', { name: 'Expansión' }), 'm10');
+    const search = await vi.waitFor(() =>
+      http.expectOne((req) => req.url === `${API}/metadata/types/magic_cards/search`),
+    );
+    // Una sola búsqueda con todo lo escrito, no una por letra.
+    expect(search.request.params.getAll('filter')).toEqual(['set:m10']);
+    const card = {
+      provider: 'scryfall',
+      externalId: 'm10-146',
+      title: 'Relámpago',
+      subtitle: 'Magic 2010 · 146',
+      releaseYear: 2009,
+      coverUrl: null,
+      sourceUrl: 'https://scryfall.com/card/m10/146',
+      facts: {},
+    };
+    search.flush({ provider: 'scryfall', source: 'provider', items: [card] });
+    expect(await screen.findByText('Magic 2010 · 146')).toBeTruthy();
+    expect(screen.getByText(/Contenido de fans no oficial/)).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Usar esta carta: Relámpago' }));
+    http
+      .expectOne(`${API}/metadata/types/magic_cards/works/scryfall/m10-146`)
+      .flush({ ...card, summary: null, releaseDate: '2009-07-17' });
+    await screen.findByText('Carta elegida: Relámpago.');
+
+    await user.type(screen.getByRole('textbox', { name: /Empresa que la ha gradado/ }), 'PSA');
+    await user.type(screen.getByRole('textbox', { name: /Nota de la gradación/ }), '9');
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    expect(await screen.findByText('Este campo es obligatorio.')).toBeTruthy();
+
+    await choose(/Estado general/, 'Casi perfecta (Near Mint)');
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    const request = http.expectOne(`${API}/collections/${COLLECTION_ID}/items`);
+    expect(request.request.body).toMatchObject({
+      kind: 'card',
+      condition: { grade: 'near_mint', professionalGrading: { company: 'PSA', grade: '9' } },
+      metadata: { provider: 'scryfall', externalId: 'm10-146' },
+    });
+  });
 });

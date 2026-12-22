@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import type { WorkDefinition } from '@gestocolecciones/contracts';
 import { cardFacts, type CardField, type ListedItem } from '../collection-view-model';
 import { ItemCoverComponent } from './item-cover.component';
 import { ItemFactsComponent } from './item-facts.component';
@@ -18,6 +19,7 @@ import { ItemFactsComponent } from './item-facts.component';
             [itemId]="card.item.id"
             [title]="card.item.title"
             [url]="card.item.work?.coverUrl ?? null"
+            [cover]="cover()"
           />
           <div class="card__body">
             <a
@@ -109,6 +111,7 @@ export class ItemCardsComponent {
   readonly fields = input.required<readonly CardField[]>();
   readonly platformNames = input.required<ReadonlyMap<string, string>>();
   readonly locale = input.required<string>();
+  readonly cover = input.required<WorkDefinition['cover']>();
 
   protected readonly cards = computed(() =>
     this.items().map((item) => ({

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import type { WorkDefinition } from '@gestocolecciones/contracts';
 import { cardFacts, type CardField, type ListedItem } from '../collection-view-model';
 import { ItemCoverComponent } from './item-cover.component';
 import { ItemFactsComponent } from './item-facts.component';
@@ -30,6 +31,7 @@ import { ItemFactsComponent } from './item-facts.component';
               [itemId]="cover.item.id"
               [title]="cover.item.title"
               [url]="cover.item.work?.coverUrl ?? null"
+              [cover]="this.cover()"
             />
           </button>
           <div class="cover__info" [id]="'cover-' + cover.item.id">
@@ -141,6 +143,7 @@ export class ItemCoversComponent {
   readonly fields = input.required<readonly CardField[]>();
   readonly platformNames = input.required<ReadonlyMap<string, string>>();
   readonly locale = input.required<string>();
+  readonly cover = input.required<WorkDefinition['cover']>();
 
   /** Portada con los datos a la vista; solo una a la vez. */
   protected readonly openId = signal<string | null>(null);
