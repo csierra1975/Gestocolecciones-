@@ -821,6 +821,93 @@
           "label": "Lent to"
         }
       }
+    },
+    "boardgames": {
+      "label": "Board games",
+      "kinds": {
+        "boardgame": "Board game"
+      },
+      "fields": {
+        "minPlayers": "Players (minimum)",
+        "maxPlayers": "Players (maximum)",
+        "playingTime": "Playing time (minutes)",
+        "minAge": "Minimum age (years)",
+        "publisher": "Publisher",
+        "edition": "Edition",
+        "languages": "Languages",
+        "completeness": "Completeness",
+        "sleeved": "Sleeved cards",
+        "ownedExpansions": "Expansions I own (one per line)",
+        "barcode": "Barcode",
+        "playStatus": "Have you played it?"
+      },
+      "options": {
+        "language": {
+          "independent": "Language independent",
+          "es": "Spanish",
+          "en": "English",
+          "fr": "French",
+          "de": "German",
+          "it": "Italian",
+          "pt": "Portuguese",
+          "ja": "Japanese",
+          "zh": "Chinese",
+          "ko": "Korean",
+          "other": "Other"
+        },
+        "completeness": {
+          "complete": "Complete",
+          "missing_pieces": "Missing pieces",
+          "unchecked": "Not checked"
+        },
+        "playStatus": {
+          "not_played": "Not played",
+          "learning": "Learning",
+          "played": "Played"
+        }
+      },
+      "condition": {
+        "components": {
+          "box": "Box",
+          "board": "Board",
+          "rulebook": "Rulebook",
+          "cards": "Cards",
+          "pieces": "Tokens and pieces",
+          "insert": "Box insert"
+        },
+        "defects": {
+          "box_damaged": "Broken or crushed box",
+          "corner_wear": "Worn corners",
+          "sun_fade": "Sun fading",
+          "missing_parts": "Missing parts",
+          "worn_cards": "Worn cards",
+          "warped_board": "Warped board",
+          "handwriting": "Handwriting",
+          "price_sticker": "Price sticker",
+          "water_damage": "Water damage",
+          "smoke_odor": "Smoke odor"
+        }
+      },
+      "templates": {
+        "timesPlayed": {
+          "label": "Times played"
+        },
+        "favorite": {
+          "label": "Favorite"
+        },
+        "personalRating": {
+          "label": "My rating"
+        },
+        "estimatedValue": {
+          "label": "Estimated value"
+        },
+        "shelfLocation": {
+          "label": "Where I keep it"
+        },
+        "lentTo": {
+          "label": "Lent to"
+        }
+      }
     }
   },
   "dynamicForm": {

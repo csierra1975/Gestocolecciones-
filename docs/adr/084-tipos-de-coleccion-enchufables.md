@@ -166,7 +166,7 @@ La base común está implementada con las películas. Se aparta de lo descrito a
 - **Los endpoints de películas** (`/metadata/movies/...`) se han retirado. Solo los usaba la web, que se despliega a la vez.
 - **Los videojuegos** se declaran y se montan como los demás proveedores, y comparten la lista de resultados y la ficha; su búsqueda y sus endpoints siguen siendo propios.
 
-La fase 2 (cartas) se describe en la [ADR 085](085-cartas-pokemon-y-magic.md) y la fase 3 (libros), en la [ADR 086](086-libros-con-open-library.md).
+La fase 2 (cartas) se describe en la [ADR 085](085-cartas-pokemon-y-magic.md); la fase 3 (libros), en la [ADR 086](086-libros-con-open-library.md), y la fase 4 (juegos de mesa), en la [ADR 087](087-juegos-de-mesa-con-alta-manual.md), que de momento solo tiene alta manual.
 
 ## Alternativas
 

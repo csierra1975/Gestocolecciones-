@@ -70,7 +70,7 @@ export interface CollectionTypeDefinition {
   readonly kinds: readonly ItemKindDefinition[];
   /** La obra, si el tipo tiene fichas de catálogo y alta asistida. */
   readonly work?: WorkDefinition;
-  /** `false` si la mediana de precios mezclaría copias que no son comparables (ADR 085). */
+  /** `false` si la mediana mezclaría copias no comparables (ADR 085) o no hay ficha (ADR 087). */
   readonly marketEstimate?: boolean;
   /**
    * Campos personalizados que se sugieren al configurar una colección de este tipo. Al

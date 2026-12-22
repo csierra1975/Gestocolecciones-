@@ -793,6 +793,43 @@ describe('ItemFormPage', () => {
     });
   });
 
+  it('un juego de mesa se da de alta a mano, sin buscador', async () => {
+    const user = userEvent.setup();
+    const { http } = await setup(
+      undefined,
+      aCollection({ typeId: 'boardgames', name: 'Ludoteca' }),
+    );
+    await user.type(await screen.findByRole('textbox', { name: /Título/ }), 'Catan');
+    expect(screen.queryByRole('searchbox')).toBeNull();
+    const numbers: [RegExp, string][] = [
+      [/Jugadores \(mínimo\)/, '3'],
+      [/Jugadores \(máximo\)/, '4'],
+      [/Duración/, '75'],
+      [/Edad mínima/, '10'],
+    ];
+    for (const [name, value] of numbers) {
+      await user.click(screen.getByRole('spinbutton', { name }));
+      await user.paste(value);
+      await user.tab();
+    }
+    await user.type(screen.getByRole('textbox', { name: /Editorial/ }), 'Devir');
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    const request = http.expectOne(`${API}/collections/${COLLECTION_ID}/items`);
+    expect(request.request.body).toMatchObject({
+      kind: 'boardgame',
+      title: 'Catan',
+      attributes: {
+        minPlayers: 3,
+        maxPlayers: 4,
+        playingTime: 75,
+        minAge: 10,
+        publisher: 'Devir',
+      },
+    });
+    expect(request.request.body).not.toHaveProperty('metadata');
+  });
+
   describe('alta asistida de libros', () => {
     const BOOK_SEARCH_URL = `${API}/metadata/types/books/search`;
     const SOMBRA = {

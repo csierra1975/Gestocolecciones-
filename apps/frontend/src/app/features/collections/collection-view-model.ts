@@ -80,22 +80,26 @@ const WORK_GROUPINGS: readonly string[] = ['setName', 'authors'];
 /** Lo que tiene un tipo de colección y otros no: decide qué opciones de vista se ofrecen. */
 export interface TypeTraits {
   readonly platforms: boolean;
+  /** Si hay fichas de obra: de ellas sale el año. */
+  readonly works: boolean;
   /** Datos de la ficha por los que se agrupa: la expansión en las cartas, el autor en los libros. */
   readonly groupings: readonly string[];
 }
 
 export const traitsOf = (type: CollectionType | null): TypeTraits => ({
   platforms: hasPlatforms(type),
+  works: Boolean(type?.work),
   groupings: type?.work?.groupings ?? [],
 });
 
 /** Si un orden, grupo o dato (`platform`, `setName`...) existe en el tipo de colección. */
 export const offeredBy =
-  ({ platforms, groupings }: TypeTraits) =>
-  (option: string): boolean =>
-    option === 'platform'
-      ? platforms
-      : !WORK_GROUPINGS.includes(option) || groupings.includes(option);
+  ({ platforms, works, groupings }: TypeTraits) =>
+  (option: string): boolean => {
+    if (option === 'platform') return platforms;
+    if (option === 'releaseYear') return works;
+    return !WORK_GROUPINGS.includes(option) || groupings.includes(option);
+  };
 
 /** Quita del orden recordado lo que este tipo de colección no tiene. */
 export function arrangementFor(
