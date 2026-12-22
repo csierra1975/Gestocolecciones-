@@ -355,10 +355,14 @@ p-button:not([icon]) > .p-button-loading > .p-button-loading-icon {
 .panel h2::after {
   content: '';
   display: block;
-  width: 4.5rem;
+  /* Línea propia también cuando el título es flexible. */
+  flex: 0 0 100%;
   height: 0.4rem;
   margin: 0.15rem 0 -0.55rem;
-  background: var(--panel-swash, url('/brush/swash-red.svg')) center / 100% 100% no-repeat;
+  background: var(--panel-swash, url('/brush/swash-red.svg')) left center / 4.5rem 100% no-repeat;
+}
+.panel h2 {
+  flex-wrap: wrap;
 }
 .panel:nth-of-type(3n + 2) h2 {
   --panel-swash: url('/brush/swash-blue.svg');
