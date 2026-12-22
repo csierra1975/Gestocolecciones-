@@ -26,7 +26,7 @@ export type VerifyEmailRequest = z.infer<typeof verifyEmailRequestSchema>;
 export const resendVerificationRequestSchema = z.strictObject({ email });
 export type ResendVerificationRequest = z.infer<typeof resendVerificationRequestSchema>;
 
-export const userRoleSchema = z.enum(['user', 'moderator', 'admin']);
+export const userRoleSchema = z.enum(['user', 'moderator', 'admin', 'superadmin']);
 export type UserRole = z.infer<typeof userRoleSchema>;
 
 /** POST /auth/login. */
@@ -71,7 +71,7 @@ export const loginResponseSchema = z.union([sessionResponseSchema, mfaChallengeR
 export type LoginResponse = z.infer<typeof loginResponseSchema>;
 
 /** Código TOTP (6 dígitos) o de recuperación (`ABCD-EFGH-JKMN`); se admiten espacios. */
-const secondFactorCode = z.string().trim().min(6).max(32);
+export const secondFactorCode = z.string().trim().min(6).max(32);
 
 /** POST /auth/login/mfa: 200 con la sesión, 400 `invalid_code` o 401 `mfa_challenge_expired`. */
 export const mfaLoginRequestSchema = z.strictObject({ mfaToken: token, code: secondFactorCode });

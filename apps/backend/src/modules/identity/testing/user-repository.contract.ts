@@ -85,6 +85,20 @@ export function userRepositoryContract(name: string, make: () => Promise<UserRep
       expect(found?.emailVerifiedAt).toEqual(new Date('2026-03-01T00:00:01.000Z'));
     });
 
+    it('lista por rol, ordenado por email', async () => {
+      await repository.save(
+        aUser().withId(ID_A).withEmail('zoe@example.com').withRole('admin').build(),
+      );
+      await repository.save(aUser().withId(ID_B).withEmail('ada@example.com').build());
+
+      expect((await repository.listByRoles(['admin'])).map((u) => u.id)).toEqual([ID_A]);
+      expect((await repository.listByRoles(['admin', 'user'])).map((u) => u.id)).toEqual([
+        ID_B,
+        ID_A,
+      ]);
+      expect(await repository.listByRoles(['superadmin'])).toEqual([]);
+    });
+
     it('no permite dos cuentas con el mismo email', async () => {
       await repository.save(aUser().withId(ID_A).withEmail('ada@example.com').build());
 

@@ -1,6 +1,7 @@
 import { Inject, Logger, Module, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { APP_CONFIG, type AppConfig } from '../../config/env.schema.js';
 import { DRIZZLE, type Database } from '../../infrastructure/database/database.module.js';
+import { ADMIN_AUDIT, type AdminAudit } from '../../shared-kernel/application/ports/admin-audit.js';
 import { CLOCK, type Clock } from '../../shared-kernel/application/ports/clock.js';
 import {
   ID_GENERATOR,
@@ -44,9 +45,9 @@ const FIRST_PASS_DELAY_MS = 10_000;
     },
     {
       provide: RegisterNewsSource,
-      inject: [NEWS_REPOSITORY, ID_GENERATOR, CLOCK],
-      useFactory: (news: NewsRepository, ids: IdGenerator, clock: Clock) =>
-        new RegisterNewsSource(news, ids, clock),
+      inject: [NEWS_REPOSITORY, ID_GENERATOR, CLOCK, ADMIN_AUDIT],
+      useFactory: (news: NewsRepository, ids: IdGenerator, clock: Clock, audit: AdminAudit) =>
+        new RegisterNewsSource(news, ids, clock, audit),
     },
     {
       provide: ListNewsSources,
@@ -55,8 +56,8 @@ const FIRST_PASS_DELAY_MS = 10_000;
     },
     {
       provide: DeleteNewsSource,
-      inject: [NEWS_REPOSITORY],
-      useFactory: (news: NewsRepository) => new DeleteNewsSource(news),
+      inject: [NEWS_REPOSITORY, ADMIN_AUDIT],
+      useFactory: (news: NewsRepository, audit: AdminAudit) => new DeleteNewsSource(news, audit),
     },
     {
       provide: RefreshNewsSource,

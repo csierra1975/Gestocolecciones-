@@ -1,7 +1,7 @@
 import type { Routes } from '@angular/router';
-import { moderatorGuard } from '../../core/auth/auth.guards';
+import { adminGuard } from '../../core/auth/auth.guards';
 
-/** Retos: se ven sin cuenta; crearlos es cosa de moderación. */
+/** Retos: se ven sin cuenta; crearlos es cosa de administración. */
 export const CHALLENGES_ROUTES: Routes = [
   {
     path: '',
@@ -12,7 +12,7 @@ export const CHALLENGES_ROUTES: Routes = [
   {
     path: 'new',
     title: 'titles.newChallenge',
-    canActivate: [moderatorGuard],
+    canActivate: [adminGuard],
     loadComponent: () => import('./new-challenge.page').then((m) => m.NewChallengePage),
   },
   {

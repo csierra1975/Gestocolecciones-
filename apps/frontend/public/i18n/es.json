@@ -21,7 +21,8 @@
     "sets": "Sets",
     "achievements": "Logros",
     "challenges": "Retos",
-    "skipToContent": "Saltar al contenido"
+    "skipToContent": "Saltar al contenido",
+    "access": "Permisos"
   },
   "home": {
     "title": "La comunidad de quienes coleccionan",
@@ -2311,7 +2312,8 @@
     "feed": "Tu feed",
     "notificationPreferences": "Preferencias de avisos",
     "notifications": "Avisos",
-    "rules": "Normas de la comunidad"
+    "rules": "Normas de la comunidad",
+    "access": "Permisos"
   },
   "agent": {
     "title": "Agentes de IA (experimental)",
@@ -2320,5 +2322,52 @@
     "screenWarning": "Un agente que además vea tu pantalla puede leer lo que haya en ella.",
     "unsupported": "Este navegador todavía no admite estas herramientas (WebMCP).",
     "filled": "Un agente ha rellenado el formulario. Revísalo y decide si guardarlo."
+  },
+  "access": {
+    "title": "Permisos",
+    "intro": "Decide quién te ayuda a llevar la aplicación. Solo tú puedes ver esta página.",
+    "loadFailed": "No se han podido cargar los permisos.",
+    "needsTwoFactor": "Para dar o quitar permisos, activa antes la verificación en dos pasos de tu cuenta.",
+    "enableTwoFactor": "Activar la verificación en dos pasos",
+    "email": "Correo de la persona",
+    "role": "Permiso",
+    "code": "Código de verificación en dos pasos",
+    "apply": "Aplicar",
+    "done": "Permiso actualizado para {{ email }}.",
+    "members": "Quién tiene permisos",
+    "change": "Cambiar",
+    "changeFor": "Cambiar el permiso de {{ email }}",
+    "history": "Últimos cambios",
+    "historyEmpty": "Todavía no hay cambios.",
+    "server": "Servidor",
+    "roles": {
+      "superadmin": "Súper administrador",
+      "admin": "Administrador",
+      "moderator": "Moderador",
+      "user": "Sin permisos"
+    },
+    "roleHint": {
+      "admin": "Gestiona las fuentes de noticias y los retos, y modera.",
+      "moderator": "Solo modera la comunidad.",
+      "user": "Se le quitan los permisos."
+    },
+    "actions": {
+      "role_changed": "Cambio de permiso",
+      "news_source_added": "Fuente añadida",
+      "news_source_removed": "Fuente borrada",
+      "challenge_created": "Reto creado"
+    },
+    "errors": {
+      "invalid_code": "El código no es válido.",
+      "totp_not_enabled": "Activa antes la verificación en dos pasos.",
+      "user_not_found": "No hay ninguna cuenta con ese correo.",
+      "account_not_eligible": "La cuenta tiene que estar activa y con el correo confirmado.",
+      "superadmin_protected": "El súper administrador no se puede cambiar desde aquí.",
+      "invalid_email": "El correo no es válido.",
+      "invalid_format": "El correo no es válido.",
+      "login_locked": "Demasiados intentos. Espera un rato.",
+      "too_many_requests": "Demasiados intentos. Espera un rato.",
+      "forbidden": "No tienes permiso."
+    }
   }
 }

@@ -19,7 +19,12 @@ import {
   type NewsSourceList,
   type RefreshNewsSourceResponse,
 } from '@gestocolecciones/contracts';
-import { Public, Roles } from '../../../shared-kernel/interface/http/auth-context.js';
+import {
+  CurrentUser,
+  Public,
+  Roles,
+  type AuthenticatedUser,
+} from '../../../shared-kernel/interface/http/auth-context.js';
 import { unwrapOrThrow } from '../../../shared-kernel/interface/http/domain-exception.js';
 import { UuidParamPipe } from '../../../shared-kernel/interface/http/uuid-param.pipe.js';
 import { ZodValidationPipe } from '../../../shared-kernel/interface/http/zod-validation.pipe.js';
@@ -98,8 +103,13 @@ export class NewsSourcesController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  async create(@Body(createPipe) body: CreateNewsSourceRequest): Promise<NewsSourceDto> {
-    return toSourceDto(unwrapOrThrow(await this.register.execute(body)));
+  async create(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body(createPipe) body: CreateNewsSourceRequest,
+  ): Promise<NewsSourceDto> {
+    return toSourceDto(
+      unwrapOrThrow(await this.register.execute({ ...body, actorId: user.userId })),
+    );
   }
 
   @Post(':id/refresh')
@@ -111,7 +121,10 @@ export class NewsSourcesController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async delete(@Param('id', sourceIdPipe) id: string): Promise<void> {
-    unwrapOrThrow(await this.remove.execute({ sourceId: id }));
+  async delete(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', sourceIdPipe) id: string,
+  ): Promise<void> {
+    unwrapOrThrow(await this.remove.execute({ actorId: user.userId, sourceId: id }));
   }
 }

@@ -29,23 +29,32 @@ export const guestGuard: CanActivateFn = async (): Promise<boolean | UrlTree> =>
   return !(await isAuthenticated()) || router.createUrlTree(['/']);
 };
 
-/** Cola de moderación: solo `moderator` y `admin`. El servidor lo vuelve a comprobar en cada petición. */
+/** Cola de moderación: moderación y administración. El servidor lo vuelve a comprobar en cada petición. */
 export const moderatorGuard: CanActivateFn = async (_route, state): Promise<boolean | UrlTree> => {
   const router = inject(Router);
   const session = inject(SessionStore);
   if (!(await isAuthenticated())) {
     return router.createUrlTree(['/auth/login'], { queryParams: { returnUrl: state.url } });
   }
-  const role = session.user()?.role;
-  return role === 'moderator' || role === 'admin' || router.createUrlTree(['/']);
+  return session.isModerator() || router.createUrlTree(['/']);
 };
 
-/** Gestión de fuentes de noticias: solo `admin`. El servidor lo vuelve a comprobar en cada petición. */
+/** Gestión de fuentes de noticias: administración. El servidor lo vuelve a comprobar en cada petición. */
 export const adminGuard: CanActivateFn = async (_route, state): Promise<boolean | UrlTree> => {
   const router = inject(Router);
   const session = inject(SessionStore);
   if (!(await isAuthenticated())) {
     return router.createUrlTree(['/auth/login'], { queryParams: { returnUrl: state.url } });
   }
-  return session.user()?.role === 'admin' || router.createUrlTree(['/']);
+  return session.isAdmin() || router.createUrlTree(['/']);
+};
+
+/** Permisos: solo el súper administrador. El servidor lo vuelve a comprobar en cada petición. */
+export const superAdminGuard: CanActivateFn = async (_route, state): Promise<boolean | UrlTree> => {
+  const router = inject(Router);
+  const session = inject(SessionStore);
+  if (!(await isAuthenticated())) {
+    return router.createUrlTree(['/auth/login'], { queryParams: { returnUrl: state.url } });
+  }
+  return session.isSuperAdmin() || router.createUrlTree(['/']);
 };

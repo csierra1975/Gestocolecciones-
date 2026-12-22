@@ -21,7 +21,8 @@
     "sets": "Sets",
     "achievements": "Achievements",
     "challenges": "Challenges",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "access": "Permissions"
   },
   "home": {
     "title": "The community for collectors",
@@ -2311,7 +2312,8 @@
     "feed": "Your feed",
     "notificationPreferences": "Notification preferences",
     "notifications": "Notifications",
-    "rules": "Community rules"
+    "rules": "Community rules",
+    "access": "Permissions"
   },
   "agent": {
     "title": "AI agents (experimental)",
@@ -2320,5 +2322,52 @@
     "screenWarning": "An agent that can also see your screen can read whatever is on it.",
     "unsupported": "This browser does not support these tools (WebMCP) yet.",
     "filled": "An agent filled in the form. Review it and decide whether to save."
+  },
+  "access": {
+    "title": "Permissions",
+    "intro": "Decide who helps you run the app. Only you can see this page.",
+    "loadFailed": "Permissions could not be loaded.",
+    "needsTwoFactor": "To grant or remove permissions, first turn on two-step verification for your account.",
+    "enableTwoFactor": "Turn on two-step verification",
+    "email": "Person's email",
+    "role": "Permission",
+    "code": "Two-step verification code",
+    "apply": "Apply",
+    "done": "Permission updated for {{ email }}.",
+    "members": "Who has permissions",
+    "change": "Change",
+    "changeFor": "Change permission for {{ email }}",
+    "history": "Latest changes",
+    "historyEmpty": "No changes yet.",
+    "server": "Server",
+    "roles": {
+      "superadmin": "Super administrator",
+      "admin": "Administrator",
+      "moderator": "Moderator",
+      "user": "No permissions"
+    },
+    "roleHint": {
+      "admin": "Manages news sources and challenges, and moderates.",
+      "moderator": "Only moderates the community.",
+      "user": "Permissions are removed."
+    },
+    "actions": {
+      "role_changed": "Permission change",
+      "news_source_added": "Source added",
+      "news_source_removed": "Source deleted",
+      "challenge_created": "Challenge created"
+    },
+    "errors": {
+      "invalid_code": "The code is not valid.",
+      "totp_not_enabled": "Turn on two-step verification first.",
+      "user_not_found": "There is no account with that email.",
+      "account_not_eligible": "The account must be active with a confirmed email.",
+      "superadmin_protected": "The super administrator cannot be changed here.",
+      "invalid_email": "The email is not valid.",
+      "invalid_format": "The email is not valid.",
+      "login_locked": "Too many attempts. Wait a while.",
+      "too_many_requests": "Too many attempts. Wait a while.",
+      "forbidden": "You do not have permission."
+    }
   }
 }

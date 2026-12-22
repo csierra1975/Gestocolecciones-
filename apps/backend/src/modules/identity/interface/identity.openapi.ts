@@ -1,4 +1,7 @@
 import {
+  accessMemberSchema,
+  accessOverviewSchema,
+  grantRoleRequestSchema,
   currentUserSchema,
   forgotPasswordRequestSchema,
   loginRequestSchema,
@@ -51,6 +54,37 @@ const RECOVERY_CODES = {
 
 /** Contrato OpenAPI de AuthController y MeController. */
 export const IDENTITY_OPERATIONS: readonly ApiOperation[] = [
+  {
+    method: 'get',
+    path: '/admin/access',
+    operationId: 'getAccessOverview',
+    tag: 'Access',
+    summary: 'Quién tiene permisos y el diario de administración (súper administrador)',
+    auth: 'bearer',
+    responses: {
+      200: {
+        description: 'Personas con permisos e historial',
+        body: { name: 'AccessOverview', schema: accessOverviewSchema },
+      },
+    },
+    errors: [401, 403],
+  },
+  {
+    method: 'put',
+    path: '/admin/access/roles',
+    operationId: 'grantRole',
+    tag: 'Access',
+    summary: 'Da o quita un rol; pide el segundo factor de quien concede',
+    auth: 'bearer',
+    requestBody: { name: 'GrantRoleRequest', schema: grantRoleRequestSchema },
+    responses: {
+      200: {
+        description: 'Rol aplicado',
+        body: { name: 'AccessMember', schema: accessMemberSchema },
+      },
+    },
+    errors: [400, 401, 403, 404, 409, 429],
+  },
   {
     method: 'post',
     path: '/auth/register',

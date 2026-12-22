@@ -53,7 +53,7 @@ describe('JoseAccessTokens', () => {
     const issued = await foreign.issue({ userId: 'u1', role: 'user' }, new Date());
     expect(await tokens.verify(issued.token)).toBeNull();
 
-    const forged = await new SignJWT({ role: 'superadmin' })
+    const forged = await new SignJWT({ role: 'owner' })
       .setProtectedHeader({ alg: 'EdDSA', typ: 'at+jwt' })
       .setSubject('u1')
       .setIssuer('gesto-test')

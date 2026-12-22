@@ -14,7 +14,7 @@ import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
 import { TextareaModule } from 'primeng/textarea';
 import { firstValueFrom } from 'rxjs';
-import { SessionStore } from '../../../core/auth/session.store';
+import { hasRole, SessionStore } from '../../../core/auth/session.store';
 import { ApiError } from '../../../core/http/api-error';
 import {
   COMMENT_MAX_LENGTH,
@@ -325,7 +325,7 @@ export class SocialPanelComponent {
   protected readonly profileChecked = signal(false);
   private readonly isModerator = computed(() => {
     const role = this.session.user()?.role;
-    return role === 'moderator' || role === 'admin';
+    return hasRole(role, 'moderator', 'admin');
   });
 
   constructor() {

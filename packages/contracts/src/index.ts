@@ -37,3 +37,4 @@ export * from './appraisal.js';
 export * from './barcodes.js';
 export * from './valuation.js';
 export * from './agreements.js';
+export * from './access.js';

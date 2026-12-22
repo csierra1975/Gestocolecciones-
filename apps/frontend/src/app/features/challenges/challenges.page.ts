@@ -23,7 +23,7 @@ import { PHASE_SEVERITY, phaseDate } from './challenge-dates';
       <header>
         <h1 class="page-title">{{ 'challenges.title' | transloco }}</h1>
         <p class="page-intro">{{ 'challenges.intro' | transloco }}</p>
-        @if (session.isModerator()) {
+        @if (session.isAdmin()) {
           <a routerLink="/challenges/new">{{ 'challenges.create' | transloco }}</a>
         }
       </header>

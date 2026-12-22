@@ -8,6 +8,7 @@ import { PG_POOL } from '../../src/infrastructure/database/database.module.js';
 import { REDIS } from '../../src/infrastructure/redis/redis.module.js';
 import { RATE_LIMITER } from '../../src/shared-kernel/application/ports/rate-limiter.js';
 import { FixedClock } from '../../src/shared-kernel/testing/fixed-clock.js';
+import { InMemoryAdminActionRepository } from '../../src/modules/identity/testing/in-memory-admin-action-repository.js';
 import { FakeOAuthProvider } from '../../src/modules/identity/testing/fake-oauth-provider.js';
 import { InMemoryOAuthIdentityRepository } from '../../src/modules/identity/testing/in-memory-oauth-identity-repository.js';
 import { InMemoryOAuthStateStore } from '../../src/modules/identity/testing/in-memory-oauth-state-store.js';
@@ -16,6 +17,7 @@ import { HEALTH_INDICATORS, type HealthIndicator } from '../../src/modules/healt
 import {
   ACCOUNT_MAILER,
   ACCOUNT_TOKEN_REPOSITORY,
+  ADMIN_ACTION_REPOSITORY,
   BREACHED_PASSWORD_CHECKER,
   LOGIN_ATTEMPT_STORE,
   OAUTH_IDENTITY_REPOSITORY,
@@ -309,6 +311,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .useValue({ disconnect: () => undefined })
     .overrideProvider(HEALTH_INDICATORS)
     .useValue(options.indicators ?? [new FakeHealthIndicator('database')])
+    .overrideProvider(ADMIN_ACTION_REPOSITORY)
+    .useValue(new InMemoryAdminActionRepository())
     .overrideProvider(USER_REPOSITORY)
     .useValue(users)
     .overrideProvider(ACCOUNT_TOKEN_REPOSITORY)

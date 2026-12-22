@@ -1,10 +1,10 @@
-import { eq, sql } from 'drizzle-orm';
+import { eq, inArray, sql } from 'drizzle-orm';
 import type { PgUpdateSetSource } from 'drizzle-orm/pg-core';
 import type { Database } from '../../../../infrastructure/database/database.types.js';
 import { isUniqueViolation } from '../../../../infrastructure/database/pg-errors.js';
 import type { UserRepository } from '../../application/ports/user-repository.js';
 import type { Email } from '../../domain/email.js';
-import type { User } from '../../domain/user.js';
+import type { User, UserRole } from '../../domain/user.js';
 import { users } from './identity.schema.js';
 import { toDomainUser, toUserRow } from './user.mapper.js';
 
@@ -20,6 +20,15 @@ export class DrizzleUserRepository implements UserRepository {
     // La columna es citext: la comparación ya es insensible a mayúsculas.
     const [row] = await this.db.select().from(users).where(eq(users.email, email.value)).limit(1);
     return row ? toDomainUser(row) : null;
+  }
+
+  async listByRoles(roles: readonly UserRole[]): Promise<User[]> {
+    const rows = await this.db
+      .select()
+      .from(users)
+      .where(inArray(users.role, [...roles]))
+      .orderBy(users.email);
+    return rows.map(toDomainUser);
   }
 
   async save(user: User): Promise<boolean> {

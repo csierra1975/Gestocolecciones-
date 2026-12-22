@@ -5,6 +5,7 @@ import {
   BLOCK_CHECKER,
   type BlockChecker,
 } from '../../shared-kernel/application/ports/block-checker.js';
+import { ADMIN_AUDIT, type AdminAudit } from '../../shared-kernel/application/ports/admin-audit.js';
 import { CLOCK, type Clock } from '../../shared-kernel/application/ports/clock.js';
 import {
   DOMAIN_EVENT_PUBLISHER,
@@ -69,9 +70,13 @@ const MINUTE_MS = 60_000;
     },
     {
       provide: CreateChallenge,
-      inject: [CHALLENGE_REPOSITORY, ID_GENERATOR, CLOCK],
-      useFactory: (challenges: ChallengeRepository, ids: IdGenerator, clock: Clock) =>
-        new CreateChallenge(challenges, ids, clock),
+      inject: [CHALLENGE_REPOSITORY, ID_GENERATOR, CLOCK, ADMIN_AUDIT],
+      useFactory: (
+        challenges: ChallengeRepository,
+        ids: IdGenerator,
+        clock: Clock,
+        audit: AdminAudit,
+      ) => new CreateChallenge(challenges, ids, clock, audit),
     },
     {
       provide: ListChallenges,

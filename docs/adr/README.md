@@ -85,3 +85,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [087](087-juegos-de-mesa-con-alta-manual.md)                             | Juegos de mesa solo con alta manual, a la espera de una fuente de búsqueda              | Propuesta |
 | [088](088-herramientas-para-agentes-webmcp.md)                           | Herramientas para agentes con WebMCP, apagadas por defecto y sin datos privados         | Aceptada  |
 | [089](089-feeds-comprimidos-autor-y-extracto-breve.md)                   | Feeds comprimidos y en otras codificaciones, autor y extracto breve                     | Aceptada  |
+| [090](090-super-administrador.md)                                        | Súper administrador, permisos delegados y diario de administración                      | Aceptada  |
