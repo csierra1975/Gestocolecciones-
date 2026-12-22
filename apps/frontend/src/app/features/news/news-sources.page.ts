@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -8,6 +8,7 @@ import { firstValueFrom } from 'rxjs';
 import { ApiError } from '../../core/http/api-error';
 import { NewsApi, type NewsSource } from '../../data-access/news/news-api.service';
 import { relativeTime } from '../../shared/format/relative-time';
+import { SUGGESTED_SOURCES } from './suggested-sources';
 
 /** Fuentes de noticias (`/news/sources`): alta, descarga manual y baja. Solo administración. */
 @Component({
@@ -25,6 +26,23 @@ import { relativeTime } from '../../shared/format/relative-time';
       }
       @if (notice(); as text) {
         <p-message severity="success" role="status">{{ text }}</p-message>
+      }
+
+      @if (suggestions().length > 0) {
+        <section class="panel suggested" aria-labelledby="suggested-title">
+          <h2 id="suggested-title">{{ 'news.sources.suggested' | transloco }}</h2>
+          <div class="actions">
+            @for (s of suggestions(); track s.url) {
+              <p-button
+                icon="pi pi-plus"
+                [outlined]="true"
+                [label]="'news.sources.addSuggested' | transloco: { name: s.name }"
+                [disabled]="sending()"
+                (onClick)="addSource(s.name, s.url)"
+              />
+            }
+          </div>
+        </section>
       }
 
       <form class="form" (ngSubmit)="add()">
@@ -110,6 +128,10 @@ import { relativeTime } from '../../shared/format/relative-time';
       margin: 0;
       color: var(--p-text-muted-color);
     }
+    .suggested h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.125rem;
+    }
     .form {
       display: flex;
       flex-direction: column;
@@ -155,6 +177,14 @@ export class NewsSourcesPage {
   protected readonly errorKey = signal<string | null>(null);
   protected readonly notice = signal<string | null>(null);
 
+  /** Las recomendadas que todavía no están dadas de alta. */
+  protected readonly suggestions = computed(() => {
+    const list = this.sources();
+    if (!list) return [];
+    const taken = new Set(list.map((s) => s.url));
+    return SUGGESTED_SOURCES.filter((s) => !taken.has(s.url));
+  });
+
   constructor() {
     void this.load();
   }
@@ -173,16 +203,23 @@ export class NewsSourcesPage {
   }
 
   protected async add(): Promise<void> {
+    if (await this.addSource(this.name(), this.url())) {
+      this.name.set('');
+      this.url.set('');
+    }
+  }
+
+  protected async addSource(name: string, url: string): Promise<boolean> {
     this.sending.set(true);
     this.errorKey.set(null);
     this.notice.set(null);
     try {
-      const created = await firstValueFrom(this.api.createSource(this.name(), this.url()));
+      const created = await firstValueFrom(this.api.createSource(name, url));
       this.sources.update((list) => [...(list ?? []), created]);
-      this.name.set('');
-      this.url.set('');
+      return true;
     } catch (error) {
       this.errorKey.set(errorKeyOf(error));
+      return false;
     } finally {
       this.sending.set(false);
     }

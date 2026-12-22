@@ -330,6 +330,13 @@
       "when": 1797928687721,
       "tag": "0046_catalog_identifiers",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1797944756617,
+      "tag": "0047_news_author",
+      "breakpoints": true
     }
   ]
 }

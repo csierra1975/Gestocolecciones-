@@ -38,6 +38,8 @@ export const newsItemSchema = z.object({
   summary: z.string().nullable(),
   /** Enlace a la noticia original (`http` o `https`): se abre fuera, sin vista previa. */
   url: z.string(),
+  /** Quién firma la noticia, si el feed lo dice. */
+  author: z.string().nullable(),
   source: z.object({ id: z.uuid(), name: z.string() }),
   publishedAt: z.iso.datetime(),
 });

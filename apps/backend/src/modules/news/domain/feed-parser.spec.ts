@@ -45,6 +45,7 @@ describe('parseFeed', () => {
         title: 'Nuevo Zelda',
         summary: 'Resumen largo',
         url: 'https://example.com/zelda',
+        author: null,
         publishedAt: new Date('2026-06-01T08:00:00.000Z'),
       },
     ]);
@@ -78,6 +79,15 @@ describe('parseFeed', () => {
       NOW,
     );
     expect(entry).toMatchObject({ guid: 'https://example.com/a', publishedAt: null });
+  });
+
+  it('guarda quién firma, sin la dirección de correo', () => {
+    const item = (extra: string) =>
+      `<item><title>A</title><link>https://example.com/a</link>${extra}</item>`;
+    const authorOf = (extra: string) => parseFeed(rss(item(extra)), NOW)[0]?.author;
+    expect(authorOf('<dc:creator>Ana Pérez</dc:creator>')).toBe('Ana Pérez');
+    expect(authorOf('<author>ana@example.com (Ana Pérez)</author>')).toBe('Ana Pérez');
+    expect(authorOf('<author>ana@example.com</author>')).toBeNull();
   });
 
   it('recorta las fechas futuras a ahora', () => {

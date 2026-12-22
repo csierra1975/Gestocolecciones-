@@ -25,6 +25,8 @@ const logger = new Logger('News');
 const MINUTE_MS = 60_000;
 const FETCH_TIMEOUT_MS = 10_000;
 const FETCH_MAX_BYTES = 1_000_000;
+/** La primera pasada no espera un intervalo entero, pero deja arrancar al servidor. */
+const FIRST_PASS_DELAY_MS = 10_000;
 
 /** Agregador de noticias: fuentes RSS/Atom de un administrador, descarga segura (ADR 047). */
 @Module({
@@ -77,6 +79,7 @@ const FETCH_MAX_BYTES = 1_000_000;
 })
 export class NewsModule implements OnModuleInit, OnModuleDestroy {
   private timer: NodeJS.Timeout | null = null;
+  private firstPass: NodeJS.Timeout | null = null;
   private running = false;
 
   constructor(
@@ -84,7 +87,7 @@ export class NewsModule implements OnModuleInit, OnModuleDestroy {
     @Inject(RefreshAllNewsSources) private readonly refreshAll: RefreshAllNewsSources,
   ) {}
 
-  /** Pasada periódica (si está activada): una a la vez, y un fallo nunca tumba el servidor. */
+  /** Pasada al arrancar y periódica (si está activada): una a la vez, y un fallo nunca tumba el servidor. */
   onModuleInit(): void {
     if (!this.config.NEWS_REFRESH_ENABLED) return;
     this.timer = setInterval(
@@ -92,11 +95,15 @@ export class NewsModule implements OnModuleInit, OnModuleDestroy {
       this.config.NEWS_REFRESH_INTERVAL_MINUTES * MINUTE_MS,
     );
     this.timer.unref();
+    this.firstPass = setTimeout(() => void this.pass(), FIRST_PASS_DELAY_MS);
+    this.firstPass.unref();
   }
 
   onModuleDestroy(): void {
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
+    if (this.firstPass) clearTimeout(this.firstPass);
+    this.firstPass = null;
   }
 
   private async pass(): Promise<void> {
