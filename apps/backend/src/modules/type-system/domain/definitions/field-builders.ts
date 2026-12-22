@@ -84,5 +84,40 @@ export function fieldBuilders(prefix: string) {
   const factList = (key: string): FieldDefinition =>
     fact(key, 'textList', { constraints: { maxItems: 200, maxLength: 500 } });
 
-  return { fact, factList, field, choice, template, shortText, privateText, conditionOptions };
+  /** Dato de la ficha con valores conocidos, que se traducen con `options.<lista>.<valor>`. */
+  const factChoice = (
+    key: string,
+    list: string,
+    values: readonly string[],
+    extra: { multiple?: boolean } = {},
+  ): FieldDefinition => ({
+    ...fact(key, extra.multiple ? 'multiselect' : 'select'),
+    options: values.map((value) => ({ value, labelKey: `${prefix}.options.${list}.${value}` })),
+  });
+
+  /** Filtro del buscador (etiqueta en `search.<clave>`). */
+  const searchFilter = (
+    key: string,
+    dataType: DataType,
+    extra: Pick<FieldDefinition, 'constraints' | 'numberFormat'> = {},
+  ): FieldDefinition => ({
+    key,
+    labelKey: `${prefix}.search.${key}`,
+    dataType,
+    required: false,
+    ...extra,
+  });
+
+  return {
+    searchFilter,
+    factChoice,
+    fact,
+    factList,
+    field,
+    choice,
+    template,
+    shortText,
+    privateText,
+    conditionOptions,
+  };
 }

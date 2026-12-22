@@ -1,0 +1,127 @@
+{
+  "object": "list",
+  "total_cards": 6,
+  "has_more": false,
+  "data": [
+    {
+      "object": "card",
+      "id": "25a06f82-ebdb-4dd6-bfe8-958018ce557c",
+      "lang": "en",
+      "name": "Banishing Light",
+      "released_at": "2024-08-02",
+      "set": "blb",
+      "set_name": "Bloomburrow",
+      "collector_number": "1",
+      "rarity": "common",
+      "mana_cost": "{2}{W}",
+      "type_line": "Enchantment",
+      "colors": ["W"],
+      "artist": "Zoltan Boros",
+      "image_status": "highres_scan",
+      "image_uris": {
+        "normal": "https://cards.scryfall.io/normal/front/2/5/25a06f82-ebdb-4dd6-bfe8-958018ce557c.jpg?1783910866"
+      }
+    },
+    {
+      "object": "card",
+      "id": "d5675f43-2b20-4fa5-9836-eda3cf08226e",
+      "lang": "es",
+      "name": "Banishing Light",
+      "printed_name": "Luz de destierro",
+      "released_at": "2024-08-02",
+      "set": "blb",
+      "set_name": "Bloomburrow",
+      "collector_number": "1",
+      "rarity": "common",
+      "mana_cost": "{2}{W}",
+      "type_line": "Enchantment",
+      "printed_type_line": "Encantamiento",
+      "colors": ["W"],
+      "artist": "Zoltan Boros",
+      "image_status": "lowres",
+      "image_uris": {
+        "normal": "https://cards.scryfall.io/normal/front/d/5/d5675f43-2b20-4fa5-9836-eda3cf08226e.jpg?1782790025"
+      }
+    },
+    {
+      "object": "card",
+      "id": "a1ddd113-140f-49c9-b45c-cf1b0d1dffd8",
+      "lang": "en",
+      "name": "Banishing Light",
+      "released_at": "2020-01-24",
+      "set": "thb",
+      "set_name": "Theros Beyond Death",
+      "collector_number": "4",
+      "rarity": "uncommon",
+      "mana_cost": "{2}{W}",
+      "type_line": "Enchantment",
+      "colors": ["W"],
+      "artist": "Willian Murai",
+      "image_status": "highres_scan",
+      "image_uris": {
+        "normal": "https://cards.scryfall.io/normal/front/a/1/a1ddd113-140f-49c9-b45c-cf1b0d1dffd8.jpg?1783931605"
+      }
+    },
+    {
+      "object": "card",
+      "id": "b86056aa-ccba-4271-9229-f0944edd1d9e",
+      "lang": "es",
+      "name": "Banishing Light",
+      "printed_name": "Luz de destierro",
+      "released_at": "2020-01-24",
+      "set": "thb",
+      "set_name": "Theros Beyond Death",
+      "collector_number": "4",
+      "rarity": "uncommon",
+      "mana_cost": "{2}{W}",
+      "type_line": "Enchantment",
+      "printed_type_line": "Encantamiento",
+      "colors": ["W"],
+      "artist": "Willian Murai",
+      "image_status": "lowres",
+      "image_uris": {
+        "normal": "https://cards.scryfall.io/normal/front/b/8/b86056aa-ccba-4271-9229-f0944edd1d9e.jpg?1782912115"
+      }
+    },
+    {
+      "object": "card",
+      "id": "fbaa4800-30cc-4a80-a6cc-9a24ada9eb40",
+      "lang": "en",
+      "name": "Banishing Light",
+      "released_at": "2014-05-02",
+      "set": "jou",
+      "set_name": "Journey into Nyx",
+      "collector_number": "5",
+      "rarity": "uncommon",
+      "mana_cost": "{2}{W}",
+      "type_line": "Enchantment",
+      "colors": ["W"],
+      "artist": "Willian Murai",
+      "image_status": "highres_scan",
+      "image_uris": {
+        "normal": "https://cards.scryfall.io/normal/front/f/b/fbaa4800-30cc-4a80-a6cc-9a24ada9eb40.jpg?1783939462"
+      }
+    },
+    {
+      "object": "card",
+      "id": "a12abcae-5f95-4932-906f-581b7ed3572c",
+      "lang": "es",
+      "name": "Banishing Light",
+      "printed_name": "Luz de destierro",
+      "released_at": "2014-05-02",
+      "set": "jou",
+      "set_name": "Journey into Nyx",
+      "collector_number": "5",
+      "rarity": "uncommon",
+      "mana_cost": "{2}{W}",
+      "type_line": "Enchantment",
+      "printed_type_line": "Encantamiento",
+      "colors": ["W"],
+      "artist": "Willian Murai",
+      "image_status": "lowres",
+      "image_uris": {
+        "normal": "https://cards.scryfall.io/normal/front/a/1/a12abcae-5f95-4932-906f-581b7ed3572c.jpg?1782971930"
+      }
+    }
+  ]
+}

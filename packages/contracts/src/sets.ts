@@ -2,8 +2,8 @@ import * as z from 'zod';
 
 export const SET_NAME_MAX_LENGTH = 80;
 export const SET_ENTRY_TITLE_MAX_LENGTH = 120;
-/** Entradas por set y sets por persona. */
-export const MAX_SET_ENTRIES = 300;
+/** Entradas por set (caben las expansiones de cartas más grandes) y sets por persona. */
+export const MAX_SET_ENTRIES = 1000;
 export const MAX_SETS = 50;
 
 const entryInputSchema = z.strictObject({

@@ -1,6 +1,6 @@
 import type { FieldIssue } from '../../../shared-kernel/domain/domain-error.js';
 
-/** Nota global y por componente, de mejor a peor. */
+/** Todas las notas que existen; cada clase de ítem admite las de su escala. */
 export const CONDITION_GRADES = [
   'sealed',
   'like_new',
@@ -9,6 +9,11 @@ export const CONDITION_GRADES = [
   'fair',
   'poor',
   'for_parts',
+  'mint',
+  'near_mint',
+  'excellent',
+  'light_played',
+  'played',
 ] as const;
 export type ConditionGrade = (typeof CONDITION_GRADES)[number];
 
@@ -32,8 +37,9 @@ export interface ConditionReport {
   readonly notes?: string;
 }
 
-/** Componentes y defectos admitidos por la clase del ítem. */
+/** Notas, componentes y defectos admitidos por la clase del ítem. */
 export interface ConditionCatalogValues {
+  readonly grades: readonly string[];
   readonly components: readonly string[];
   readonly defects: readonly string[];
 }
@@ -51,7 +57,7 @@ export function conditionReportIssues(
   const issues: FieldIssue[] = [];
   const issue = (path: string, code: string) => issues.push({ path: `condition.${path}`, code });
 
-  if (!is(CONDITION_GRADES, report.grade)) issue('grade', 'invalid_value');
+  if (!catalog.grades.includes(report.grade)) issue('grade', 'invalid_value');
   if (report.seal !== undefined) {
     if (!is(SEAL_TYPES, report.seal)) issue('seal', 'invalid_value');
     else if (report.grade !== 'sealed') issue('seal', 'only_when_sealed');
@@ -62,7 +68,7 @@ export function conditionReportIssues(
       issue(`components.${String(i)}.component`, 'invalid_value');
     else if (seen.has(component)) issue(`components.${String(i)}.component`, 'duplicate');
     seen.add(component);
-    if (grade !== 'missing' && !is(CONDITION_GRADES, grade)) {
+    if (grade !== 'missing' && !catalog.grades.includes(grade)) {
       issue(`components.${String(i)}.grade`, 'invalid_value');
     }
   });

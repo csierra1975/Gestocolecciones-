@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/angular';
 import type { CatalogEntry } from '../../../data-access/catalog/catalog-api.service';
 import { provideTestingI18n } from '../../../shared/testing/i18n.testing';
-import { MOVIES } from '../collections.testing';
+import { MAGIC_CARDS, MOVIES } from '../collections.testing';
 import { CatalogEntryCardComponent } from './catalog-entry-card.component';
 
 const BLADE_RUNNER: CatalogEntry = {
@@ -44,5 +44,29 @@ describe('CatalogEntryCardComponent', () => {
     expect(within(work).getByRole('link', { name: 'Datos de TMDB' }).getAttribute('href')).toBe(
       'https://www.themoviedb.org/movie/78',
     );
+  });
+
+  it('traduce los datos con opciones de una carta y no recorta su imagen', async () => {
+    await render(CatalogEntryCardComponent, {
+      imports: [provideTestingI18n()],
+      inputs: {
+        entry: {
+          ...BLADE_RUNNER,
+          kind: 'card',
+          title: 'Relámpago',
+          coverUrl: 'https://cards.scryfall.io/normal/front/a.jpg',
+          facts: { setName: 'Magic 2010', rarity: 'uncommon', colors: ['R', 'G', 'otro'] },
+          sources: [{ provider: 'scryfall', url: 'https://scryfall.com/card/m10/146' }],
+        },
+        typeId: 'magic_cards',
+        work: MAGIC_CARDS.work,
+      },
+    });
+
+    const work = screen.getByRole('region', { name: 'Sobre la carta' });
+    expect(within(work).getByText('Magic 2010')).toBeTruthy();
+    expect(within(work).getByText('Infrecuente')).toBeTruthy();
+    expect(within(work).getByText(/^\s*Rojo,\s+Verde\s*$/)).toBeTruthy();
+    expect(work.querySelector('img')?.style.objectFit).toBe('contain');
   });
 });

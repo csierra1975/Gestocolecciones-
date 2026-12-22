@@ -191,7 +191,9 @@ import { ValueHistoryPanelComponent } from './ui/value-history-panel.component';
                 </details>
               </section>
 
-              <app-value-history-panel [collectionId]="collectionId()" />
+              @if (store.context()?.type?.marketEstimate) {
+                <app-value-history-panel [collectionId]="collectionId()" />
+              }
             }
           }
         }

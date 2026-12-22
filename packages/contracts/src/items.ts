@@ -8,6 +8,12 @@ export const conditionGradeSchema = z.enum([
   'fair',
   'poor',
   'for_parts',
+  // Escala de las cartas coleccionables (ADR 085), que comparte 'good' y 'poor' con la general.
+  'mint',
+  'near_mint',
+  'excellent',
+  'light_played',
+  'played',
 ]);
 export type ConditionGrade = z.infer<typeof conditionGradeSchema>;
 
@@ -140,7 +146,7 @@ export const itemSortFieldSchema = z.enum(['createdAt', 'updatedAt', 'title']);
 export type ItemSortField = z.infer<typeof itemSortFieldSchema>;
 
 /** Datos por los que se puede agrupar el listado de una colección propia (ADR 076). */
-export const itemGroupingSchema = z.enum(['platform', 'releaseYear', 'status', 'value']);
+export const itemGroupingSchema = z.enum(['platform', 'releaseYear', 'setName', 'status', 'value']);
 export type ItemGrouping = z.infer<typeof itemGroupingSchema>;
 
 /** Orden del listado de una colección propia: el de las vistas públicas y el de los grupos. */
@@ -182,6 +188,8 @@ export const itemWorkSchema = z.object({
   coverUrl: z.url().nullable(),
   releaseYear: z.number().int().nullable(),
   provider: z.string().nullable(),
+  /** Lo que la distingue de otra con el mismo título: «151 · 025», el título original... */
+  subtitle: z.string().nullable(),
 });
 export type ItemWork = z.infer<typeof itemWorkSchema>;
 
@@ -196,7 +204,7 @@ export type ListedItem = z.infer<typeof listedItemSchema>;
 /**
  * Página de ítems. `nextCursor` es opaco; null si no hay más. `groups` son todos los grupos del
  * listado en su orden, no solo los de esta página, y está vacío sin `group`. La clave es el id
- * de la plataforma, el año, el estado, el tramo de precio `desde-hasta` en unidades mínimas de la
+ * de la plataforma, el año, la expansión, el estado, el tramo de precio `desde-hasta` en unidades mínimas de la
  * moneda de la colección (`1000-2500`; el último, `25000-`) o `none`.
  */
 export const itemPageSchema = z.object({

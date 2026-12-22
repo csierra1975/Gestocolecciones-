@@ -1,7 +1,7 @@
 import { ValidationError, type NotFoundError } from '../../../shared-kernel/domain/domain-error.js';
 import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
 import type { FindWorkSummaries, ListPlatforms, WorkSummary } from '../../catalog/index.js';
-import type { GetCollectionType } from '../../type-system/index.js';
+import type { CollectionTypeDefinition, GetCollectionType } from '../../type-system/index.js';
 import type { Item } from '../domain/item.js';
 import {
   arrangeItems,
@@ -29,6 +29,8 @@ export interface BrowseItemsQuery extends ItemArrangement {
 export interface BrowsedItem {
   readonly item: Item;
   readonly work: WorkSummary | null;
+  /** Lo que distingue su obra de otra con el mismo título; lo decide el tipo de colección. */
+  readonly subtitle: string | null;
   readonly group: string | null;
 }
 
@@ -43,7 +45,7 @@ const invalidCursor = () => new ValidationError([{ path: 'cursor', code: 'invali
 /**
  * La pantalla de una colección propia (ADR 076): los ítems con la portada y el año de su obra,
  * ordenados y, si se pide, agrupados. Por fecha o título pagina la base de datos. Por plataforma,
- * año, estado o valor el orden depende de otros módulos: se coloca un esquema ligero de la
+ * año, expansión, estado o valor el orden depende de otros módulos: se coloca un esquema ligero de la
  * colección en el dominio y solo se traen completos los ítems de la página.
  */
 export class BrowseItems {
@@ -72,7 +74,10 @@ export class BrowseItems {
       if (after && !isStoredCursor(after, sort.field)) return err(invalidCursor());
       const page = await this.reader.list(spec.value, { sort, ...request });
       return ok({
-        items: await this.withWorks(page.items.map((item) => ({ item, group: null }))),
+        items: await this.withWorks(
+          type.value,
+          page.items.map((item) => ({ item, group: null })),
+        ),
         groups: [],
         next: page.next,
       });
@@ -86,7 +91,7 @@ export class BrowseItems {
     );
     if (!arranged) return err(invalidCursor());
     return ok({
-      items: await this.withWorks(await this.load(spec.value, arranged.entries)),
+      items: await this.withWorks(type.value, await this.load(spec.value, arranged.entries)),
       groups: arranged.groups,
       next: arranged.next,
     });
@@ -109,16 +114,19 @@ export class BrowseItems {
   }
 
   private async withWorks(
+    type: CollectionTypeDefinition,
     entries: readonly { item: Item; group: string | null }[],
   ): Promise<BrowsedItem[]> {
+    const keys = type.work?.subtitleFacts ?? [];
     const works = await this.works.execute({
       ids: entries.flatMap(({ item }) => item.catalogEntryId ?? []),
+      facts: keys,
     });
-    return entries.map(({ item, group }) => ({
-      item,
-      group,
-      work: works.get(item.catalogEntryId ?? '') ?? null,
-    }));
+    return entries.map(({ item, group }) => {
+      const work = works.get(item.catalogEntryId ?? '') ?? null;
+      const subtitle = keys.flatMap((key) => work?.facts[key] ?? []).join(' · ') || null;
+      return { item, group, work, subtitle };
+    });
   }
 
   /** Completa cada ítem solo con los datos de otros módulos que este orden necesita. */
@@ -130,8 +138,11 @@ export class BrowseItems {
     const uses = (field: ItemArrangement['groupBy']) => sort.field === field || groupBy === field;
     const [platforms, works, values] = await Promise.all([
       uses('platform') ? this.platforms.execute() : [],
-      uses('releaseYear')
-        ? this.works.execute({ ids: outlines.flatMap((o) => o.catalogEntryId ?? []) })
+      uses('releaseYear') || uses('setName')
+        ? this.works.execute({
+            ids: outlines.flatMap((o) => o.catalogEntryId ?? []),
+            facts: ['setName'],
+          })
         : new Map<string, WorkSummary>(),
       uses('value') ? this.valuesIn(currency, outlines) : new Map<string, number>(),
     ]);
@@ -146,6 +157,7 @@ export class BrowseItems {
         status: outline.status,
         platform: outline.platformId && name ? { id: outline.platformId, name } : null,
         releaseYear: works.get(outline.catalogEntryId ?? '')?.releaseYear ?? null,
+        setName: works.get(outline.catalogEntryId ?? '')?.facts['setName'] ?? null,
         valueMinor: values.get(outline.id) ?? null,
       };
     });

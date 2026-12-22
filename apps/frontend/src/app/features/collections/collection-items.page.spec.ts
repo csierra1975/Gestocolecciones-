@@ -254,6 +254,7 @@ describe('CollectionItemsPage', () => {
         coverUrl: 'https://images.igdb.com/co1.jpg',
         releaseYear: 2005,
         provider: 'igdb',
+        subtitle: null,
       },
     });
 
@@ -285,7 +286,44 @@ describe('CollectionItemsPage', () => {
       expect(await screen.findByText('2005')).toBeTruthy();
       expect(JSON.parse(localStorage.getItem(VIEW_PREFERENCES_KEY) ?? '{}')).toEqual({
         view: 'cards',
-        fields: ['platform', 'releaseYear', 'edition', 'status', 'value'],
+        fields: ['setName', 'platform', 'releaseYear', 'edition', 'status', 'value'],
+      });
+    });
+
+    it('las cartas dicen su expansión en la lista y se agrupan por ella', async () => {
+      const user = userEvent.setup();
+      const card = aListedItem({
+        kind: 'card',
+        title: 'Relámpago',
+        platformId: null,
+        attributes: {},
+        condition: { grade: 'near_mint' },
+        work: {
+          coverUrl: 'https://cards.scryfall.io/normal/front/a.jpg',
+          releaseYear: 2009,
+          provider: 'scryfall',
+          subtitle: 'Magic 2010 · 146',
+        },
+      });
+      const { nextItems } = await setup(aCollection({ typeId: 'magic_cards' }));
+      (await nextItems()).flush(page([card]));
+      expect(await screen.findByText('Magic 2010 · 146')).toBeTruthy();
+      expect(screen.getByText('Casi perfecta (Near Mint)')).toBeTruthy();
+      expect(screen.getByRole('link', { name: 'Datos de Scryfall' })).toBeTruthy();
+
+      screen.getByRole('combobox', { name: 'Agrupar por' }).focus();
+      await user.keyboard('{ArrowDown}');
+      expect(screen.queryByRole('option', { name: 'Plataforma' })).toBeNull();
+      expect(screen.queryByRole('combobox', { name: 'Plataforma' })).toBeNull();
+      await user.click(await screen.findByRole('option', { name: 'Expansión' }));
+      const grouped = await nextItems();
+      expect(grouped.request.params.get('group')).toBe('setName');
+      grouped.flush(page([{ ...card, group: 'Magic 2010' }], [{ key: 'Magic 2010', count: 1 }]));
+      expect(await screen.findByRole('region', { name: /Magic 2010/ })).toBeTruthy();
+
+      await user.click(screen.getByRole('button', { name: 'Tarjetas' }));
+      await vi.waitFor(() => {
+        expect(document.querySelector('img')?.style.objectFit).toBe('contain');
       });
     });
 

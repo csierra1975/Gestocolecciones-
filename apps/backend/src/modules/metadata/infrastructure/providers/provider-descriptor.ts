@@ -52,6 +52,8 @@ export interface ProviderDescriptor<
   limits(config: AppConfig): OutboundRateLimit;
   /** Prefijo de sus claves de caché; cambia si cambia la forma de lo que se guarda. */
   readonly cacheNamespace?: string;
+  /** Cuánto se guardan sus búsquedas, si sus condiciones piden más que lo habitual (6 h). */
+  readonly searchCacheSeconds?: number;
   /** El adaptador sin decorar; `null` si falta su configuración. */
   create(deps: ProviderFactoryDeps): MetadataProvider<Q, C, D> | null;
 }
@@ -98,7 +100,7 @@ export function mountProvider<
   return new CachedMetadataProvider(
     breaker,
     cache,
-    { searchSeconds: 6 * 3600, detailsSeconds: 24 * 3600 },
+    { searchSeconds: descriptor.searchCacheSeconds ?? 6 * 3600, detailsSeconds: 24 * 3600 },
     descriptor.cacheNamespace,
   );
 }

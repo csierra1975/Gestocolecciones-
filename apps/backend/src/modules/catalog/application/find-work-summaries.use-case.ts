@@ -5,9 +5,14 @@ import type { CatalogEntryRepository } from './ports/catalog-entry-repository.js
 export class FindWorkSummaries {
   constructor(private readonly entries: CatalogEntryRepository) {}
 
-  async execute(query: { ids: readonly string[] }): Promise<ReadonlyMap<string, WorkSummary>> {
+  async execute(query: {
+    ids: readonly string[];
+    /** Datos propios del tipo que se quieren, por clave (`setName`). */
+    facts?: readonly string[];
+  }): Promise<ReadonlyMap<string, WorkSummary>> {
     const ids = [...new Set(query.ids)];
     if (ids.length === 0) return new Map();
-    return new Map((await this.entries.findSummaries(ids)).map((work) => [work.id, work]));
+    const works = await this.entries.findSummaries(ids, query.facts ?? []);
+    return new Map(works.map((work) => [work.id, work]));
   }
 }

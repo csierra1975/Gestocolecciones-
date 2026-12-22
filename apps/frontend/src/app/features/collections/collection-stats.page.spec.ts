@@ -4,6 +4,7 @@ import type { CollectionStats } from '../../data-access/api/generated/models/col
 import { provideTestingI18n } from '../../shared/testing/i18n.testing';
 import { CollectionStatsPage } from './collection-stats.page';
 import {
+  aCollection,
   API,
   backend,
   COLLECTION_ID,
@@ -116,6 +117,15 @@ describe('CollectionStatsPage', () => {
       cataloguedItems: 0,
       points: [],
     });
+    http.verify();
+  });
+
+  it('en una colección de cartas no hay histórico de valor', async () => {
+    const http = await setup();
+    http.expectOne(STATS_URL).flush(STATS);
+    await flushCollectionContext(http, aCollection({ typeId: 'pokemon_cards' }));
+
+    expect(await screen.findByRole('list', { name: 'Resumen' })).toBeTruthy();
     http.verify();
   });
 

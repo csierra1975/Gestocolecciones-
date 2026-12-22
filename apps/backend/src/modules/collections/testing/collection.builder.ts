@@ -38,6 +38,11 @@ export class CollectionBuilder {
     return this;
   }
 
+  ofType(typeId: string): this {
+    this.props = { ...this.props, typeId };
+    return this;
+  }
+
   withCustomFields(customFields: CollectionProps['customFields']): this {
     this.props = { ...this.props, customFields };
     return this;

@@ -1,0 +1,47 @@
+{
+  "object": "list",
+  "total_cards": 2,
+  "has_more": false,
+  "data": [
+    {
+      "object": "card",
+      "id": "25a06f82-ebdb-4dd6-bfe8-958018ce557c",
+      "lang": "en",
+      "name": "Banishing Light",
+      "released_at": "2024-08-02",
+      "set": "blb",
+      "set_name": "Bloomburrow",
+      "collector_number": "1",
+      "rarity": "common",
+      "mana_cost": "{2}{W}",
+      "type_line": "Enchantment",
+      "colors": ["W"],
+      "artist": "Zoltan Boros",
+      "image_status": "highres_scan",
+      "image_uris": {
+        "normal": "https://cards.scryfall.io/normal/front/2/5/25a06f82-ebdb-4dd6-bfe8-958018ce557c.jpg?1783910866"
+      }
+    },
+    {
+      "object": "card",
+      "id": "d5675f43-2b20-4fa5-9836-eda3cf08226e",
+      "lang": "es",
+      "name": "Banishing Light",
+      "printed_name": "Luz de destierro",
+      "released_at": "2024-08-02",
+      "set": "blb",
+      "set_name": "Bloomburrow",
+      "collector_number": "1",
+      "rarity": "common",
+      "mana_cost": "{2}{W}",
+      "type_line": "Enchantment",
+      "printed_type_line": "Encantamiento",
+      "colors": ["W"],
+      "artist": "Zoltan Boros",
+      "image_status": "lowres",
+      "image_uris": {
+        "normal": "https://cards.scryfall.io/normal/front/d/5/d5675f43-2b20-4fa5-9836-eda3cf08226e.jpg?1782790025"
+      }
+    }
+  ]
+}

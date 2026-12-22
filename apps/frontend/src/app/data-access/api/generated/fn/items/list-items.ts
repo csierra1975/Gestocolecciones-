@@ -15,9 +15,17 @@ export interface ListItems$Params {
   platform?: string;
   status?: 'owned' | 'wishlist' | 'sold' | 'lent' | 'ordered';
   q?: string;
-  sort?: 'createdAt' | 'updatedAt' | 'title' | 'platform' | 'releaseYear' | 'status' | 'value';
+  sort?:
+    | 'createdAt'
+    | 'updatedAt'
+    | 'title'
+    | 'platform'
+    | 'releaseYear'
+    | 'setName'
+    | 'status'
+    | 'value';
   order?: 'asc' | 'desc';
-  group?: 'platform' | 'releaseYear' | 'status' | 'value';
+  group?: 'platform' | 'releaseYear' | 'setName' | 'status' | 'value';
   limit?: number;
   cursor?: string;
 }

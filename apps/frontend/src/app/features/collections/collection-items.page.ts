@@ -35,6 +35,7 @@ import { errorKey, isNotFound } from './feedback';
 import { providerName } from './metadata-providers';
 import { customFieldDefinitions } from './item-form-model';
 import { CollectionViewBarComponent } from './ui/collection-view-bar.component';
+import { DEFAULT_COVER } from './ui/item-cover.component';
 import { ItemCardsComponent } from './ui/item-cards.component';
 import { ItemCoversComponent } from './ui/item-covers.component';
 import { ItemFiltersComponent } from './ui/item-filters.component';
@@ -186,7 +187,7 @@ import { ShareButtonComponent } from '../../shared/ui/share-button.component';
               class="panel"
               [kinds]="store.type()?.kinds ?? []"
               [customFields]="customFields()"
-              [platforms]="store.platforms()"
+              [platforms]="store.traits().platforms ? store.platforms() : []"
               [query]="store.query()"
               (queryChange)="search($event)"
             />
@@ -195,7 +196,7 @@ import { ShareButtonComponent } from '../../shared/ui/share-button.component';
               [view]="view()"
               [fields]="fields()"
               [arrangement]="store.query()"
-              [platforms]="store.hasPlatforms()"
+              [traits]="store.traits()"
               (viewChange)="changeView($event)"
               (fieldsChange)="changeFields($event)"
               (arrangementChange)="arrange($event)"
@@ -266,6 +267,7 @@ import { ShareButtonComponent } from '../../shared/ui/share-button.component';
                             [items]="section.items"
                             [kinds]="store.type()?.kinds ?? []"
                             [platformNames]="store.platformNames()"
+                            [subtitles]="store.traits().sets"
                           />
                         }
                         @case ('cards') {
@@ -273,6 +275,7 @@ import { ShareButtonComponent } from '../../shared/ui/share-button.component';
                             [items]="section.items"
                             [fields]="fields()"
                             [platformNames]="store.platformNames()"
+                            [cover]="cover()"
                             [locale]="lang()"
                           />
                         }
@@ -281,6 +284,7 @@ import { ShareButtonComponent } from '../../shared/ui/share-button.component';
                             [items]="section.items"
                             [fields]="fields()"
                             [platformNames]="store.platformNames()"
+                            [cover]="cover()"
                             [locale]="lang()"
                           />
                         }
@@ -459,18 +463,23 @@ export class CollectionItemsPage implements OnInit {
       currency: this.store.collection()?.currency ?? 'EUR',
       platformNames: this.store.platformNames(),
     };
-    return this.store.sections().map(({ group, items }) => ({
+    return this.store.sections().map(({ group, items }, i) => ({
       key: group?.key ?? '',
-      headingId: group ? `group-${group.key}` : null,
+      headingId: group ? `group-${String(i)}` : null,
       label: group && groupBy ? groupLabel(groupBy, group.key, context) : null,
       count: group?.count ?? items.length,
       items,
     }));
   });
 
-  /** La lista solo enseña datos del proveedor si agrupa por el año de la obra. */
+  /** Proporción de las portadas del tipo; las cajas de juego si no la dice. */
+  protected readonly cover = computed(() => this.store.type()?.work?.cover ?? DEFAULT_COVER);
+
+  /** La lista solo enseña datos del proveedor si agrupa por el año o dice la expansión. */
   protected readonly credits = computed(() =>
-    this.view() === 'list' && this.store.query().group !== 'releaseYear'
+    this.view() === 'list' &&
+    this.store.query().group !== 'releaseYear' &&
+    !this.store.traits().sets
       ? []
       : creditsOf(this.store.items()),
   );

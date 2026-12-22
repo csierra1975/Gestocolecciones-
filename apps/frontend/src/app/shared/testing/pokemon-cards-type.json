@@ -1,0 +1,319 @@
+{
+  "id": "pokemon_cards",
+  "version": 1,
+  "labelKey": "collectionTypes.pokemon_cards.label",
+  "kinds": [
+    {
+      "kind": "card",
+      "labelKey": "collectionTypes.cards.kinds.card",
+      "condition": {
+        "components": [],
+        "defects": [
+          {
+            "value": "corner_wear",
+            "labelKey": "collectionTypes.cards.condition.defects.corner_wear"
+          },
+          {
+            "value": "edge_wear",
+            "labelKey": "collectionTypes.cards.condition.defects.edge_wear"
+          },
+          {
+            "value": "scratches",
+            "labelKey": "collectionTypes.cards.condition.defects.scratches"
+          },
+          {
+            "value": "crease",
+            "labelKey": "collectionTypes.cards.condition.defects.crease"
+          },
+          {
+            "value": "bent",
+            "labelKey": "collectionTypes.cards.condition.defects.bent"
+          },
+          {
+            "value": "stain",
+            "labelKey": "collectionTypes.cards.condition.defects.stain"
+          },
+          {
+            "value": "handwriting",
+            "labelKey": "collectionTypes.cards.condition.defects.handwriting"
+          },
+          {
+            "value": "water_damage",
+            "labelKey": "collectionTypes.cards.condition.defects.water_damage"
+          },
+          {
+            "value": "tear",
+            "labelKey": "collectionTypes.cards.condition.defects.tear"
+          },
+          {
+            "value": "off_center",
+            "labelKey": "collectionTypes.cards.condition.defects.off_center"
+          },
+          {
+            "value": "print_error",
+            "labelKey": "collectionTypes.cards.condition.defects.print_error"
+          }
+        ],
+        "grades": ["mint", "near_mint", "excellent", "good", "light_played", "played", "poor"],
+        "professionalGrading": true
+      },
+      "fields": [
+        {
+          "key": "language",
+          "labelKey": "collectionTypes.cards.fields.language",
+          "dataType": "select",
+          "required": false,
+          "options": [
+            {
+              "value": "es",
+              "labelKey": "collectionTypes.cards.options.language.es"
+            },
+            {
+              "value": "en",
+              "labelKey": "collectionTypes.cards.options.language.en"
+            },
+            {
+              "value": "fr",
+              "labelKey": "collectionTypes.cards.options.language.fr"
+            },
+            {
+              "value": "de",
+              "labelKey": "collectionTypes.cards.options.language.de"
+            },
+            {
+              "value": "it",
+              "labelKey": "collectionTypes.cards.options.language.it"
+            },
+            {
+              "value": "pt",
+              "labelKey": "collectionTypes.cards.options.language.pt"
+            },
+            {
+              "value": "ja",
+              "labelKey": "collectionTypes.cards.options.language.ja"
+            },
+            {
+              "value": "ko",
+              "labelKey": "collectionTypes.cards.options.language.ko"
+            },
+            {
+              "value": "zh",
+              "labelKey": "collectionTypes.cards.options.language.zh"
+            },
+            {
+              "value": "ru",
+              "labelKey": "collectionTypes.cards.options.language.ru"
+            },
+            {
+              "value": "other",
+              "labelKey": "collectionTypes.cards.options.language.other"
+            }
+          ]
+        },
+        {
+          "key": "finish",
+          "labelKey": "collectionTypes.cards.fields.finish",
+          "dataType": "select",
+          "required": false,
+          "options": [
+            {
+              "value": "normal",
+              "labelKey": "collectionTypes.cards.options.finish.normal"
+            },
+            {
+              "value": "holo",
+              "labelKey": "collectionTypes.cards.options.finish.holo"
+            },
+            {
+              "value": "reverse",
+              "labelKey": "collectionTypes.cards.options.finish.reverse"
+            }
+          ]
+        },
+        {
+          "key": "firstEdition",
+          "labelKey": "collectionTypes.pokemon_cards.fields.firstEdition",
+          "dataType": "boolean",
+          "required": false
+        },
+        {
+          "key": "stamp",
+          "labelKey": "collectionTypes.pokemon_cards.fields.stamp",
+          "dataType": "text",
+          "required": false,
+          "constraints": {
+            "maxLength": 100
+          }
+        },
+        {
+          "key": "signed",
+          "labelKey": "collectionTypes.cards.fields.signed",
+          "dataType": "boolean",
+          "required": false
+        },
+        {
+          "key": "altered",
+          "labelKey": "collectionTypes.cards.fields.altered",
+          "dataType": "boolean",
+          "required": false
+        },
+        {
+          "key": "certificateNumber",
+          "labelKey": "collectionTypes.cards.fields.certificateNumber",
+          "dataType": "text",
+          "required": false,
+          "constraints": {
+            "maxLength": 50
+          },
+          "private": true
+        }
+      ]
+    }
+  ],
+  "work": {
+    "kind": "card",
+    "facts": [
+      {
+        "key": "setName",
+        "labelKey": "collectionTypes.cards.facts.setName",
+        "dataType": "text",
+        "required": false,
+        "constraints": {
+          "maxLength": 200
+        }
+      },
+      {
+        "key": "setCode",
+        "labelKey": "collectionTypes.cards.facts.setCode",
+        "dataType": "text",
+        "required": false,
+        "constraints": {
+          "maxLength": 40
+        }
+      },
+      {
+        "key": "collectorNumber",
+        "labelKey": "collectionTypes.cards.facts.collectorNumber",
+        "dataType": "text",
+        "required": false,
+        "constraints": {
+          "maxLength": 40
+        }
+      },
+      {
+        "key": "originalTitle",
+        "labelKey": "collectionTypes.cards.facts.originalTitle",
+        "dataType": "text",
+        "required": false,
+        "constraints": {
+          "maxLength": 500
+        }
+      },
+      {
+        "key": "rarity",
+        "labelKey": "collectionTypes.pokemon_cards.facts.rarity",
+        "dataType": "text",
+        "required": false,
+        "constraints": {
+          "maxLength": 100
+        }
+      },
+      {
+        "key": "cardCategory",
+        "labelKey": "collectionTypes.pokemon_cards.facts.cardCategory",
+        "dataType": "text",
+        "required": false,
+        "constraints": {
+          "maxLength": 100
+        }
+      },
+      {
+        "key": "pokemonTypes",
+        "labelKey": "collectionTypes.pokemon_cards.facts.pokemonTypes",
+        "dataType": "textList",
+        "required": false,
+        "constraints": {
+          "maxItems": 200,
+          "maxLength": 500
+        }
+      },
+      {
+        "key": "hp",
+        "labelKey": "collectionTypes.pokemon_cards.facts.hp",
+        "dataType": "number",
+        "required": false,
+        "constraints": {
+          "integer": true,
+          "min": 1
+        }
+      },
+      {
+        "key": "artist",
+        "labelKey": "collectionTypes.cards.facts.artist",
+        "dataType": "text",
+        "required": false,
+        "constraints": {
+          "maxLength": 200
+        }
+      }
+    ],
+    "searchFilters": [
+      {
+        "key": "set",
+        "labelKey": "collectionTypes.cards.search.set",
+        "dataType": "text",
+        "required": false,
+        "constraints": {
+          "maxLength": 60
+        }
+      },
+      {
+        "key": "collectorNumber",
+        "labelKey": "collectionTypes.cards.search.collectorNumber",
+        "dataType": "text",
+        "required": false,
+        "constraints": {
+          "maxLength": 20
+        }
+      }
+    ],
+    "groupings": ["setName"],
+    "cover": {
+      "ratio": "63 / 88",
+      "crop": false
+    }
+  },
+  "marketEstimate": false,
+  "customFieldTemplates": [
+    {
+      "key": "favorite",
+      "labelKey": "collectionTypes.cards.templates.favorite.label",
+      "dataType": "boolean",
+      "required": false
+    },
+    {
+      "key": "estimatedValue",
+      "labelKey": "collectionTypes.cards.templates.estimatedValue.label",
+      "dataType": "money",
+      "required": false
+    },
+    {
+      "key": "storage",
+      "labelKey": "collectionTypes.cards.templates.storage.label",
+      "dataType": "text",
+      "required": false,
+      "constraints": {
+        "maxLength": 100
+      }
+    },
+    {
+      "key": "deck",
+      "labelKey": "collectionTypes.cards.templates.deck.label",
+      "dataType": "text",
+      "required": false,
+      "constraints": {
+        "maxLength": 100
+      }
+    }
+  ]
+}

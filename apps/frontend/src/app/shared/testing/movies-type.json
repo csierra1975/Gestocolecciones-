@@ -70,7 +70,9 @@
             "value": "rental_copy",
             "labelKey": "collectionTypes.movies.condition.defects.rental_copy"
           }
-        ]
+        ],
+        "grades": ["sealed", "like_new", "very_good", "good", "fair", "poor", "for_parts"],
+        "professionalGrading": false
       },
       "fields": [
         {
@@ -465,11 +467,13 @@
         "numberFormat": "year"
       }
     ],
+    "groupings": [],
     "cover": {
       "ratio": "2 / 3",
       "crop": true
     }
   },
+  "marketEstimate": true,
   "customFieldTemplates": [
     {
       "key": "timesWatched",

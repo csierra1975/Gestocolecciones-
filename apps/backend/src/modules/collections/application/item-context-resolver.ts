@@ -1,9 +1,10 @@
 import { ValidationError, type NotFoundError } from '../../../shared-kernel/domain/domain-error.js';
 import { err, ok, type Result } from '../../../shared-kernel/domain/result.js';
-import type {
-  FieldValues,
-  ValidateFieldValues,
-  ValidateItemAttributes,
+import {
+  STANDARD_GRADES,
+  type FieldValues,
+  type ValidateFieldValues,
+  type ValidateItemAttributes,
 } from '../../type-system/index.js';
 import type { Collection } from '../domain/collection.js';
 import type { ItemContext } from '../domain/item.js';
@@ -73,13 +74,14 @@ export class ItemContextResolver {
       }
       platformId = platform.value.id;
     }
-    const { components, defects } = validated.value.kind.condition;
+    const { grades, components, defects } = validated.value.kind.condition;
     return ok({
       attributes: validated.value.attributes,
       customValues: custom.value,
       context: {
         platformId,
         conditionCatalog: {
+          grades: grades ?? STANDARD_GRADES,
           components: components.map((c) => c.value),
           defects: defects.map((d) => d.value),
         },

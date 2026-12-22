@@ -1,3 +1,4 @@
+import type { ConditionScaleGrade } from './condition-scales.js';
 import type { FieldDefinition, FieldOption } from './field-definition.js';
 
 /**
@@ -7,6 +8,10 @@ import type { FieldDefinition, FieldOption } from './field-definition.js';
 export interface ConditionCatalog {
   readonly components: readonly FieldOption[];
   readonly defects: readonly FieldOption[];
+  /** Notas admitidas, de mejor a peor. Sin ellas, la escala general. */
+  readonly grades?: readonly ConditionScaleGrade[];
+  /** Si se apunta la empresa y la nota de una gradación profesional. */
+  readonly professionalGrading?: boolean;
 }
 
 /** Clase de ítem de un tipo de colección (Juego, Consola, Accesorio...). */
@@ -38,6 +43,10 @@ export interface WorkDefinition {
    * identificador exacto (`identifier`). Con `identifier`, buscar por texto va al proveedor.
    */
   readonly catalogMatch: 'title' | 'identifier';
+  /** Claves de `facts` por las que se puede agrupar la colección. */
+  readonly groupings?: readonly string[];
+  /** Resultados de una búsqueda si no se pide otra cosa. */
+  readonly searchLimit?: number;
   /** Proporción de la portada (CSS `aspect-ratio`) y si se puede recortar para llenarla. */
   readonly cover: { readonly ratio: string; readonly crop: boolean };
 }
@@ -50,6 +59,8 @@ export interface CollectionTypeDefinition {
   readonly kinds: readonly ItemKindDefinition[];
   /** La obra, si el tipo tiene fichas de catálogo y alta asistida. */
   readonly work?: WorkDefinition;
+  /** `false` si la mediana de precios mezclaría copias que no son comparables (ADR 085). */
+  readonly marketEstimate?: boolean;
   /**
    * Campos personalizados que se sugieren al configurar una colección de este tipo. Al
    * aplicarlos, la etiqueta traducida pasa a ser la del campo de la persona.

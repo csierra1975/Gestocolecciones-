@@ -47,6 +47,21 @@ export interface CollectionType {
         value: string;
         labelKey: string;
       }>;
+      grades: Array<
+        | 'sealed'
+        | 'like_new'
+        | 'very_good'
+        | 'good'
+        | 'fair'
+        | 'poor'
+        | 'for_parts'
+        | 'mint'
+        | 'near_mint'
+        | 'excellent'
+        | 'light_played'
+        | 'played'
+      >;
+      professionalGrading: boolean;
     };
     fields: Array<{
       key: string;
@@ -82,6 +97,7 @@ export interface CollectionType {
     }>;
   }>;
   labelKey: string;
+  marketEstimate: boolean;
   version: number;
   work: {
     kind: string;
@@ -149,6 +165,7 @@ export interface CollectionType {
       private?: boolean;
       numberFormat?: 'year' | 'minutes';
     }>;
+    groupings: Array<string>;
     cover: {
       ratio: string;
       crop: boolean;

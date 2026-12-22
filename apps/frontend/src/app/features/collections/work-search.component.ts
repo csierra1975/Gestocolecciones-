@@ -65,7 +65,7 @@ export function workSearchErrorKey(typeId: string, code: string | null): string 
       <p class="work-search__hint">{{ key('hint') | transloco }}</p>
       <form
         class="work-search__form"
-        [class.work-search__form--filtered]="work().searchFilters.length > 0"
+        [class.work-search__form--filtered]="work().searchFilters.length === 1"
         role="search"
         (submit)="$event.preventDefault()"
       >
@@ -227,16 +227,19 @@ export class WorkSearchComponent {
 
   private readonly builder = inject(DynamicFormBuilder);
   protected readonly filterForm = computed(() => this.builder.build(this.work().searchFilters));
-  private readonly typed = new Subject<string>();
+  /** Cambió el texto o un filtro. */
+  private readonly changed = new Subject<void>();
 
   constructor() {
-    this.typed
+    this.changed
       .pipe(debounceTime(SEARCH_DEBOUNCE_MS), takeUntilDestroyed(inject(DestroyRef)))
-      .subscribe((text) => void this.store.search(this.query(text)));
+      .subscribe(() => {
+        if (this.filterForm().valid) void this.store.search(this.query(this.text()));
+      });
     effect((onCleanup) => {
       const form = this.filterForm();
       const changes = form.valueChanges.subscribe(() => {
-        if (form.valid) void this.store.search(this.query(this.text()));
+        this.changed.next();
       });
       onCleanup(() => {
         changes.unsubscribe();
@@ -255,7 +258,7 @@ export class WorkSearchComponent {
   protected changeText(text: string): void {
     this.text.set(text);
     if (text.trim().length < WORK_SEARCH_MIN_LENGTH) this.store.clear();
-    this.typed.next(text);
+    this.changed.next();
   }
 
   protected searchProvider(): void {

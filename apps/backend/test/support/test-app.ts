@@ -140,6 +140,7 @@ import type { PhotoStorage } from '../../src/modules/media/application/ports/pho
 import { InMemoryPhotoRepository } from '../../src/modules/media/testing/in-memory-photo-repository.js';
 import { InMemoryPhotoStorage } from '../../src/modules/media/testing/in-memory-photo-storage.js';
 import { FakeMetadataProvider } from '../../src/modules/metadata/testing/fake-metadata-provider.js';
+import { CARD_FIXTURES } from '../../src/modules/metadata/testing/card.fixtures.js';
 import { FakeWorkProvider } from '../../src/modules/metadata/testing/fake-work-provider.js';
 import { FakeSpeechTranscriber } from '../../src/modules/metadata/testing/fake-speech-transcriber.js';
 import { FakeTextRecognizer } from '../../src/modules/metadata/testing/fake-text-recognizer.js';
@@ -203,6 +204,8 @@ export interface TestApp {
   readonly rawg: FakeMetadataProvider;
   /** Proveedor de películas (TMDB). */
   readonly movies: FakeWorkProvider;
+  /** Proveedor de cartas Magic (Scryfall). */
+  readonly cards: FakeWorkProvider;
   /** OCR de la identificación por portada: «lee» las líneas que se le configuren. */
   readonly ocr: FakeTextRecognizer;
   readonly speech: FakeSpeechTranscriber;
@@ -272,6 +275,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   const metadata = new FakeMetadataProvider(undefined, 'igdb');
   const rawg = new FakeMetadataProvider(undefined, 'rawg');
   const movies = new FakeWorkProvider(undefined, 'tmdb');
+  const cards = new FakeWorkProvider(CARD_FIXTURES, 'scryfall');
   const ocr = new FakeTextRecognizer();
   const speech = new FakeSpeechTranscriber();
   const catalogEntries = new InMemoryCatalogEntryRepository();
@@ -344,7 +348,12 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     .overrideProvider(METADATA_PROVIDER_CHAIN)
     .useValue(new MetadataProviderChain([metadata, rawg]))
     .overrideProvider(WORK_PROVIDER_REGISTRY)
-    .useValue(new WorkProviderRegistry([{ typeId: 'movies', providers: [movies] }]))
+    .useValue(
+      new WorkProviderRegistry([
+        { typeId: 'movies', providers: [movies] },
+        { typeId: 'magic_cards', providers: [cards] },
+      ]),
+    )
     .overrideProvider(TEXT_RECOGNIZER)
     .useValue(ocr)
     .overrideProvider(SPEECH_TRANSCRIBER)
@@ -463,6 +472,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     metadata,
     rawg,
     movies,
+    cards,
     ocr,
     speech,
     catalogEntries,

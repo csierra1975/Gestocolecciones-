@@ -15,12 +15,36 @@ export interface ItemPage {
     status: 'owned' | 'wishlist' | 'sold' | 'lent' | 'ordered';
     quantity: number;
     condition: {
-      grade: 'sealed' | 'like_new' | 'very_good' | 'good' | 'fair' | 'poor' | 'for_parts';
+      grade:
+        | 'sealed'
+        | 'like_new'
+        | 'very_good'
+        | 'good'
+        | 'fair'
+        | 'poor'
+        | 'for_parts'
+        | 'mint'
+        | 'near_mint'
+        | 'excellent'
+        | 'light_played'
+        | 'played';
       seal?: 'factory' | 'resealed' | 'unknown';
       components?: Array<{
         component: string;
         grade:
-          'sealed' | 'like_new' | 'very_good' | 'good' | 'fair' | 'poor' | 'for_parts' | 'missing';
+          | 'sealed'
+          | 'like_new'
+          | 'very_good'
+          | 'good'
+          | 'fair'
+          | 'poor'
+          | 'for_parts'
+          | 'mint'
+          | 'near_mint'
+          | 'excellent'
+          | 'light_played'
+          | 'played'
+          | 'missing';
       }>;
       defects?: Array<{
         defect: string;
@@ -57,6 +81,7 @@ export interface ItemPage {
       coverUrl: string | null;
       releaseYear: number | null;
       provider: string | null;
+      subtitle: string | null;
     } | null;
     group: string | null;
   }>;

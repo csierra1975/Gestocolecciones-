@@ -1,0 +1,166 @@
+{
+  "data": {
+    "local": [
+      {
+        "id": "sv03.5-025",
+        "localId": "025",
+        "name": "Pikachu",
+        "image": "https://assets.tcgdex.net/es/sv/sv03.5/025",
+        "set": {
+          "id": "sv03.5",
+          "name": "151"
+        }
+      },
+      {
+        "id": "sv03.5-173",
+        "localId": "173",
+        "name": "Pikachu",
+        "image": "https://assets.tcgdex.net/es/sv/sv03.5/173",
+        "set": {
+          "id": "sv03.5",
+          "name": "151"
+        }
+      },
+      {
+        "id": "A1-094",
+        "localId": "094",
+        "name": "Pikachu",
+        "image": "https://assets.tcgdex.net/es/tcgp/A1/094",
+        "set": {
+          "id": "A1",
+          "name": "Genes Formidables"
+        }
+      },
+      {
+        "id": "swsh1-065",
+        "localId": "065",
+        "name": "Pikachu",
+        "image": "https://assets.tcgdex.net/es/swsh/swsh1/065",
+        "set": {
+          "id": "swsh1",
+          "name": "Espada y Escudo"
+        }
+      },
+      {
+        "id": "sv08-057",
+        "localId": "057",
+        "name": "Pikachu ex",
+        "image": "https://assets.tcgdex.net/es/sv/sv08/057",
+        "set": {
+          "id": "sv08",
+          "name": "Chispas Fulgurantes"
+        }
+      }
+    ],
+    "fallback": [
+      {
+        "id": "base1-58",
+        "localId": "58",
+        "name": "Pikachu",
+        "image": "https://assets.tcgdex.net/en/base/base1/58",
+        "set": {
+          "id": "base1",
+          "name": "Base Set"
+        }
+      },
+      {
+        "id": "sv03.5-025",
+        "localId": "025",
+        "name": "Pikachu",
+        "image": "https://assets.tcgdex.net/en/sv/sv03.5/025",
+        "set": {
+          "id": "sv03.5",
+          "name": "151"
+        }
+      },
+      {
+        "id": "sv03.5-173",
+        "localId": "173",
+        "name": "Pikachu",
+        "image": "https://assets.tcgdex.net/en/sv/sv03.5/173",
+        "set": {
+          "id": "sv03.5",
+          "name": "151"
+        }
+      },
+      {
+        "id": "sv08-057",
+        "localId": "057",
+        "name": "Pikachu ex",
+        "image": "https://assets.tcgdex.net/en/sv/sv08/057",
+        "set": {
+          "id": "sv08",
+          "name": "Surging Sparks"
+        }
+      },
+      {
+        "id": "swsh1-065",
+        "localId": "065",
+        "name": "Pikachu",
+        "image": "https://assets.tcgdex.net/en/swsh/swsh1/065",
+        "set": {
+          "id": "swsh1",
+          "name": "Sword & Shield"
+        }
+      },
+      {
+        "id": "A1-094",
+        "localId": "094",
+        "name": "Pikachu",
+        "image": "https://assets.tcgdex.net/en/tcgp/A1/094",
+        "set": {
+          "id": "A1",
+          "name": "Genetic Apex"
+        }
+      },
+      {
+        "id": "exu-%3F",
+        "localId": "%3F",
+        "name": "Unown",
+        "image": null,
+        "set": {
+          "id": "exu",
+          "name": "Unseen Forces Unown Collection"
+        }
+      },
+      null
+    ],
+    "sets": [
+      {
+        "id": "base1",
+        "releaseDate": "1999-01-09",
+        "serie": {
+          "id": "base"
+        }
+      },
+      {
+        "id": "swsh1",
+        "releaseDate": "2020-02-07",
+        "serie": {
+          "id": "swsh"
+        }
+      },
+      {
+        "id": "sv03.5",
+        "releaseDate": "2023-09-22",
+        "serie": {
+          "id": "sv"
+        }
+      },
+      {
+        "id": "sv08",
+        "releaseDate": "2024-11-08",
+        "serie": {
+          "id": "sv"
+        }
+      },
+      {
+        "id": "A1",
+        "releaseDate": "2024-10-30",
+        "serie": {
+          "id": "tcgp"
+        }
+      }
+    ]
+  }
+}

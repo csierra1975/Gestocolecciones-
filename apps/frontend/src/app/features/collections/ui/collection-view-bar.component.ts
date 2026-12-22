@@ -7,10 +7,12 @@ import { SelectButtonModule } from 'primeng/selectbutton';
 import {
   CARD_FIELDS,
   GROUPINGS,
+  offeredBy,
   SORT_OPTIONS,
   type CardField,
   type CollectionView,
   type ItemArrangement,
+  type TypeTraits,
 } from '../collection-view-model';
 
 /** Cómo se ve la colección: vista, orden, grupo y qué datos acompañan a cada portada. */
@@ -86,7 +88,7 @@ import {
           [options]="cardFields()"
           optionValue="value"
           optionLabel="label"
-          [ngModel]="fields()"
+          [ngModel]="shownFields()"
           (ngModelChange)="changeFields($event)"
           [showHeader]="false"
           [maxSelectedLabels]="cardFields().length"
@@ -130,27 +132,27 @@ export class CollectionViewBarComponent {
   readonly view = input.required<CollectionView>();
   readonly fields = input.required<readonly CardField[]>();
   readonly arrangement = input.required<ItemArrangement>();
-  /** Si el tipo de colección tiene plataformas por las que ordenar y agrupar. */
-  readonly platforms = input.required<boolean>();
+  /** Si el tipo de colección tiene plataformas o expansiones por las que agrupar. */
+  readonly traits = input.required<TypeTraits>();
   readonly viewChange = output<CollectionView>();
   readonly fieldsChange = output<CardField[]>();
   readonly arrangementChange = output<ItemArrangement>();
 
+  private readonly offered = computed(() => offeredBy(this.traits()));
   protected readonly sortOptions = computed(() =>
-    SORT_OPTIONS.filter((o) => this.platforms() || o.sort !== 'platform'),
+    SORT_OPTIONS.filter((o) => this.offered()(o.sort)),
   );
-  protected readonly groupings = computed(() =>
-    GROUPINGS.filter((g) => this.platforms() || g !== 'platform'),
-  );
+  protected readonly groupings = computed(() => GROUPINGS.filter(this.offered()));
   protected readonly fieldLabels = translateObjectSignal('items.view.field');
   protected readonly labelOf = (field: CardField): string =>
     (this.fieldLabels() as Partial<Record<string, string>>)[field] ?? field;
   protected readonly cardFields = computed(() =>
-    CARD_FIELDS.filter((f) => this.platforms() || f !== 'platform').map((value) => ({
+    CARD_FIELDS.filter(this.offered()).map((value) => ({
       value,
       label: this.labelOf(value),
     })),
   );
+  protected readonly shownFields = computed(() => this.fields().filter(this.offered()));
   protected readonly sortValue = computed(() => {
     const { sort = 'createdAt', order = 'desc' } = this.arrangement();
     return SORT_OPTIONS.find((o) => o.sort === sort && o.order === order)?.value ?? 'newest';
@@ -170,8 +172,13 @@ export class CollectionViewBarComponent {
     this.arrangementChange.emit({ ...this.arrangement(), group: group ?? undefined });
   }
 
-  /** Siempre en el orden de la tarjeta, se elijan en el que se elijan. */
+  /**
+   * Siempre en el orden de la tarjeta, se elijan en el que se elijan. Los datos que este tipo no
+   * tiene se conservan: la elección vale para todas las colecciones.
+   */
   protected changeFields(chosen: readonly CardField[]): void {
-    this.fieldsChange.emit(CARD_FIELDS.filter((f) => chosen.includes(f)));
+    this.fieldsChange.emit(
+      CARD_FIELDS.filter((f) => (this.offered()(f) ? chosen : this.fields()).includes(f)),
+    );
   }
 }

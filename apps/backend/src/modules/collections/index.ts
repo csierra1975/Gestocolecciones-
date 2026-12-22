@@ -32,6 +32,7 @@ export { CountCataloguedItems } from './application/count-catalogued-items.use-c
 export { ListPurchaseSamples } from './application/list-purchase-samples.use-case.js';
 export type { PurchaseSample } from './application/ports/item-reader.js';
 // Caso de uso que import-export usa para leer los ítems al exportar.
+export { BrowseItems } from './application/browse-items.use-case.js';
 export { ListItems } from './application/list-items.use-case.js';
 // Lecturas de las vistas públicas que usa showcase.
 export {

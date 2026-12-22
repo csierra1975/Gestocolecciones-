@@ -21,13 +21,17 @@ export class DrizzleCatalogEntryRepository implements CatalogEntryRepository {
     return entry ?? null;
   }
 
-  async findSummaries(ids: readonly string[]): Promise<WorkSummary[]> {
+  async findSummaries(ids: readonly string[], facts: readonly string[]): Promise<WorkSummary[]> {
     const rows = await this.db
       .select({
         id: catalogEntries.id,
         coverUrl: sql<unknown>`${catalogEntries.data} -> 'coverUrl'`,
         releaseDate: sql<unknown>`${catalogEntries.data} -> 'releaseDate'`,
         provider: catalogEntries.providerPrimary,
+        facts: sql<Record<string, unknown>>`(
+          select coalesce(jsonb_object_agg(key, ${catalogEntries.data} -> key), '{}'::jsonb)
+          from unnest(${sql.param([...facts])}::text[]) as key
+        )`,
       })
       .from(catalogEntries)
       .where(sql`${catalogEntries.id} = any(${sql.param([...ids])}::uuid[])`);

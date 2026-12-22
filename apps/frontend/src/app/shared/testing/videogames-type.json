@@ -74,7 +74,9 @@
             "value": "label_damaged",
             "labelKey": "collectionTypes.videogames.condition.defects.label_damaged"
           }
-        ]
+        ],
+        "grades": ["sealed", "like_new", "very_good", "good", "fair", "poor", "for_parts"],
+        "professionalGrading": false
       },
       "fields": [
         {
@@ -380,7 +382,9 @@
             "value": "label_damaged",
             "labelKey": "collectionTypes.videogames.condition.defects.label_damaged"
           }
-        ]
+        ],
+        "grades": ["sealed", "like_new", "very_good", "good", "fair", "poor", "for_parts"],
+        "professionalGrading": false
       },
       "fields": [
         {
@@ -568,7 +572,9 @@
             "value": "label_damaged",
             "labelKey": "collectionTypes.videogames.condition.defects.label_damaged"
           }
-        ]
+        ],
+        "grades": ["sealed", "like_new", "very_good", "good", "fair", "poor", "for_parts"],
+        "professionalGrading": false
       },
       "fields": [
         {
@@ -709,11 +715,13 @@
       }
     ],
     "searchFilters": [],
+    "groupings": [],
     "cover": {
       "ratio": "3 / 4",
       "crop": true
     }
   },
+  "marketEstimate": true,
   "customFieldTemplates": [
     {
       "key": "hoursPlayed",

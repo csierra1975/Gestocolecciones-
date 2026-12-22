@@ -1,3 +1,4 @@
+import { STANDARD_GRADES } from '../../type-system/index.js';
 import { conditionReportIssues } from './condition-report.js';
 import { Item, type ItemContext, type ItemDetailsInput } from './item.js';
 
@@ -5,7 +6,11 @@ const now = new Date('2026-05-01T10:00:00.000Z');
 const later = new Date('2026-05-02T10:00:00.000Z');
 const PS2 = '01940000-0000-7000-8000-000000000202';
 const context: ItemContext = {
-  conditionCatalog: { components: ['box', 'manual', 'media'], defects: ['sun_fade', 'scratches'] },
+  conditionCatalog: {
+    grades: STANDARD_GRADES,
+    components: ['box', 'manual', 'media'],
+    defects: ['sun_fade', 'scratches'],
+  },
   platformId: PS2,
 };
 const details: ItemDetailsInput = {
@@ -190,10 +195,7 @@ describe('estado de conservación', () => {
   });
 
   it('rechaza nota global y precinto desconocidos', () => {
-    const issues = conditionReportIssues(
-      { grade: 'mint' as 'good', seal: 'glued' as 'factory' },
-      catalog,
-    );
+    const issues = conditionReportIssues({ grade: 'mint', seal: 'glued' as 'factory' }, catalog);
     expect(issues.map((i) => i.path)).toEqual(['condition.grade', 'condition.seal']);
   });
 

@@ -37,6 +37,8 @@ import {
   conditionFields,
   conditionFromForm,
   conditionToForm,
+  recheckGrading,
+  requireCompleteGrading,
   customFieldDefinitions,
   definedCustomValues,
   GENERAL_FIELDS,
@@ -413,10 +415,12 @@ export class ItemFormPage implements OnInit {
     const kind = this.store.type()?.kinds.find((k) => k.kind === this.selectedKind());
     if (!kind) return null;
     const item = this.loadedItem() ?? null;
+    const condition = this.section(conditionFields(kind), conditionToForm(item?.condition ?? null));
+    requireCompleteGrading(condition.form);
     return {
       kind,
       attributes: this.section(kind.fields, item?.attributes ?? {}),
-      condition: this.section(conditionFields(kind), conditionToForm(item?.condition ?? null)),
+      condition,
     };
   });
 
@@ -555,6 +559,7 @@ export class ItemFormPage implements OnInit {
     if (!general) return;
     this.submitted.set(true);
     const kindSections = this.kindSections();
+    if (kindSections) recheckGrading(kindSections.condition.form);
     const sections = [
       this.kindPicker(),
       general,

@@ -13,7 +13,7 @@ export class InMemoryCatalogEntryRepository implements CatalogEntryRepository {
     return Promise.resolve(this.entries.get(id) ?? null);
   }
 
-  findSummaries(ids: readonly string[]): Promise<WorkSummary[]> {
+  findSummaries(ids: readonly string[], facts: readonly string[]): Promise<WorkSummary[]> {
     return Promise.resolve(
       [...this.entries.values()]
         .filter((entry) => ids.includes(entry.id))
@@ -23,6 +23,7 @@ export class InMemoryCatalogEntryRepository implements CatalogEntryRepository {
             coverUrl: entry.data['coverUrl'],
             releaseDate: entry.data['releaseDate'],
             provider: entry.externalRefs[0]?.provider ?? null,
+            facts: Object.fromEntries(facts.map((key) => [key, entry.data[key]])),
           }),
         ),
     );

@@ -30,7 +30,7 @@ describe('contracts', () => {
   it('lee skipCatalog de la query como booleano y los filtros, uno o varios, como clave:valor', () => {
     expect(
       searchWorksQuerySchema.parse({ text: 'dune', filter: 'year:1984', skipCatalog: 'true' }),
-    ).toEqual({ text: 'dune', filter: 'year:1984', limit: 10, skipCatalog: true });
+    ).toEqual({ text: 'dune', filter: 'year:1984', skipCatalog: true });
     expect(
       searchWorksQuerySchema.parse({
         text: 'dune',

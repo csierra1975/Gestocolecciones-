@@ -8,12 +8,36 @@ export interface PublicItem {
   catalogEntryId: string | null;
   collectionId: string;
   condition: {
-    grade: 'sealed' | 'like_new' | 'very_good' | 'good' | 'fair' | 'poor' | 'for_parts';
+    grade:
+      | 'sealed'
+      | 'like_new'
+      | 'very_good'
+      | 'good'
+      | 'fair'
+      | 'poor'
+      | 'for_parts'
+      | 'mint'
+      | 'near_mint'
+      | 'excellent'
+      | 'light_played'
+      | 'played';
     seal?: 'factory' | 'resealed' | 'unknown';
     components?: Array<{
       component: string;
       grade:
-        'sealed' | 'like_new' | 'very_good' | 'good' | 'fair' | 'poor' | 'for_parts' | 'missing';
+        | 'sealed'
+        | 'like_new'
+        | 'very_good'
+        | 'good'
+        | 'fair'
+        | 'poor'
+        | 'for_parts'
+        | 'mint'
+        | 'near_mint'
+        | 'excellent'
+        | 'light_played'
+        | 'played'
+        | 'missing';
     }>;
     defects?: Array<{
       defect: string;

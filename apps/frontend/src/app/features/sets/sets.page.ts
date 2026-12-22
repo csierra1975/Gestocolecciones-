@@ -77,9 +77,11 @@ interface CollectionOption {
           id="set-entries"
           name="entries"
           rows="8"
+          aria-describedby="set-entries-hint"
           [ngModel]="entriesText()"
           (ngModelChange)="entriesText.set($event)"
         ></textarea>
+        <p id="set-entries-hint" class="form__hint">{{ 'sets.form.entriesHint' | transloco }}</p>
         <div class="actions">
           <p-button
             type="submit"
@@ -183,6 +185,10 @@ interface CollectionOption {
     .form input,
     .form select {
       min-height: 44px;
+    }
+    .form__hint {
+      margin: 0;
+      color: var(--p-text-muted-color);
     }
     .form textarea {
       font: inherit;

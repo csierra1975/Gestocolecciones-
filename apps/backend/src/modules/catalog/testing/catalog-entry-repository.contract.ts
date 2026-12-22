@@ -60,7 +60,7 @@ export function catalogEntryRepositoryContract(
       expect(await repo.findById('01940000-0000-7000-8000-00000000e002')).toBeNull();
     });
 
-    it('resume varias fichas a la vez: portada, año y proveedor', async () => {
+    it('resume varias fichas a la vez: portada, año, proveedor y los datos pedidos', async () => {
       const id = '01940000-0000-7000-8000-00000000e001';
       const bare = '01940000-0000-7000-8000-00000000e002';
       await repo.insertOrGetExisting(
@@ -69,21 +69,30 @@ export function catalogEntryRepositoryContract(
           typeId: 'videogames',
           kind: 'game',
           title: 'Ico',
-          data: { coverUrl: 'https://images.igdb.com/ico.jpg', releaseDate: '2001-09-24' },
+          data: {
+            coverUrl: 'https://images.igdb.com/ico.jpg',
+            releaseDate: '2001-09-24',
+            setName: 'Team Ico',
+            hp: 60,
+          },
           externalRefs: [{ provider: 'igdb', externalId: '7', url: null }],
           fetchedAt: null,
         }),
       );
       await repo.insertOrGetExisting(anEntry(bare, '8'));
-      const found = await repo.findSummaries([bare, id, '01940000-0000-7000-8000-00000000efff']);
+      const found = await repo.findSummaries(
+        [bare, id, '01940000-0000-7000-8000-00000000efff'],
+        ['setName', 'hp', 'missing'],
+      );
       expect(found.toSorted((a, b) => a.id.localeCompare(b.id))).toEqual([
         {
           id,
           coverUrl: 'https://images.igdb.com/ico.jpg',
           releaseYear: 2001,
           provider: 'igdb',
+          facts: { setName: 'Team Ico' },
         },
-        { id: bare, coverUrl: null, releaseYear: null, provider: 'igdb' },
+        { id: bare, coverUrl: null, releaseYear: null, provider: 'igdb', facts: {} },
       ]);
     });
 
