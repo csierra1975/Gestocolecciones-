@@ -37,6 +37,9 @@ const call = async (page: Page, name: string, input: object = {}) =>
     ),
   ) as Record<string, unknown>;
 
+// El registro admite 5 altas cada 15 minutos por IP y las demás pruebas ya las usan.
+test.use({ extraHTTPHeaders: { 'X-Forwarded-For': '198.51.100.88' } });
+
 test('un agente rellena formularios sin guardar y no lee datos privados', async ({ page }) => {
   await stubModelContext(page);
   await registerAndLogIn(page, 'agente');

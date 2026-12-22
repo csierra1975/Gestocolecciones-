@@ -21,6 +21,9 @@ const backendEnv = {
   SMTP_URL: process.env['E2E_SMTP_URL'] ?? 'smtp://localhost:1025',
   // Sin llamadas a servicios externos en los e2e.
   HIBP_ENABLED: 'false',
+  // Un salto de confianza (el proxy de `ng serve`): permite que una prueba se presente con otra
+  // IP y no gaste el cupo de registros de las demás.
+  TRUST_PROXY: '1',
 };
 
 export default defineConfig({
