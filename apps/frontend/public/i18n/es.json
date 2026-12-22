@@ -172,7 +172,9 @@
     "locale": "Idioma",
     "roles": {
       "user": "Usuario",
-      "admin": "Administración"
+      "admin": "Administración",
+      "moderator": "Moderación",
+      "superadmin": "Súper administrador"
     },
     "locales": {
       "es": "Español",

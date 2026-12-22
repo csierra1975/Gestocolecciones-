@@ -33,6 +33,17 @@ describe('AccountPage', () => {
     expect(screen.getByText('Español')).toBeTruthy();
   });
 
+  it.each([
+    ['moderator', 'Moderación'],
+    ['superadmin', 'Súper administrador'],
+  ] as const)('muestra el nombre del rol %s', async (role, name) => {
+    const backend = await setup();
+
+    backend.expectOne('/api/v1/me').flush({ ...aSession().user, role });
+
+    expect(await screen.findByText(name)).toBeTruthy();
+  });
+
   it('si falla, permite reintentar', async () => {
     const user = userEvent.setup();
     const backend = await setup();
