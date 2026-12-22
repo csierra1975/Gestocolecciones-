@@ -215,7 +215,11 @@ export interface PickedGame {
         </div>
       </div>
 
-      <div aria-live="polite" class="game-search__results">
+      <div
+        aria-live="polite"
+        class="game-search__results gc-refreshable"
+        [attr.aria-busy]="store.refreshing()"
+      >
         @switch (store.status()) {
           @case ('loading') {
             <div

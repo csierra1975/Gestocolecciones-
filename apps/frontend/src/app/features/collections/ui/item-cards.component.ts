@@ -51,7 +51,6 @@ import { ItemFactsComponent } from './item-facts.component';
       border-radius: var(--gc-radius-panel);
       background: var(--gc-card);
       box-shadow: var(--gc-shadow-pop);
-      overflow: hidden;
       transition: translate 180ms var(--gc-ease-pop);
     }
     .card:hover,
@@ -64,6 +63,7 @@ import { ItemFactsComponent } from './item-facts.component';
       outline-offset: 2px;
     }
     .card__cover {
+      border-radius: calc(var(--gc-radius-panel) - 2px) calc(var(--gc-radius-panel) - 2px) 0 0;
       border-bottom: var(--gc-outline);
     }
     .card__body {
@@ -88,6 +88,10 @@ import { ItemFactsComponent } from './item-facts.component';
       content: '';
       position: absolute;
       inset: 0;
+    }
+    /* Al levantarse, el borde se saldría de debajo del ratón y el hover parpadearía. */
+    .card:hover .card__title::after {
+      inset: -6px;
     }
     @media (min-width: 600px) {
       .cards {

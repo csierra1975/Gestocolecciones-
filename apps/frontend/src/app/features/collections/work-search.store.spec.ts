@@ -67,6 +67,26 @@ describe('WorkSearchStore', () => {
     expect(store.results().map((movie) => movie.title)).toEqual(['Amélie']);
   });
 
+  it('al buscar otra vez conserva los resultados hasta que llegan los nuevos', async () => {
+    const { store, http } = setup();
+    const first = store.search(movies('dune'));
+    http
+      .expectOne((req) => req.url === SEARCH_URL)
+      .flush({ provider: 'tmdb', source: 'provider', items: [candidate('841', 'Dune')] });
+    await first;
+
+    const second = store.search(movies('amelie'));
+    expect(store.status()).toBe('ready');
+    expect(store.refreshing()).toBe(true);
+    expect(store.results().map((movie) => movie.title)).toEqual(['Dune']);
+    http
+      .expectOne((req) => req.url === SEARCH_URL)
+      .flush({ provider: 'tmdb', source: 'provider', items: [candidate('194', 'Amélie')] });
+    await second;
+    expect(store.refreshing()).toBe(false);
+    expect(store.results().map((movie) => movie.title)).toEqual(['Amélie']);
+  });
+
   it('guarda el código del error si TMDB no está configurado', async () => {
     const { store, http } = setup();
     const search = store.search(movies('dune'));

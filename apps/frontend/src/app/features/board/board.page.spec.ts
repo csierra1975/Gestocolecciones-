@@ -81,6 +81,19 @@ describe('BoardPage', () => {
     req.flush({ items: [], nextCursor: null });
   });
 
+  it('al buscar de nuevo conserva los anuncios hasta que llegan los nuevos', async () => {
+    const http = await setup();
+    http.expectOne((r) => r.url === `${API}/board/ads`).flush({ items: [ad()], nextCursor: null });
+    await screen.findByText('Chrono Trigger');
+    await userEvent.click(screen.getByRole('button', { name: 'Buscar' }));
+    expect(screen.getByText('Chrono Trigger')).toBeTruthy();
+    expect(screen.getByRole('list').getAttribute('aria-busy')).toBe('true');
+
+    http.expectOne((r) => r.url === `${API}/board/ads`).flush({ items: [], nextCursor: null });
+    expect(await screen.findByText('No hay anuncios con esos filtros.')).toBeTruthy();
+    expect(screen.queryByText('Chrono Trigger')).toBeNull();
+  });
+
   it('en mis anuncios se pueden cerrar y borrar', async () => {
     const http = await setup({ mine: true }, true);
     http

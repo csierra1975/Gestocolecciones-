@@ -74,7 +74,7 @@ const SEVERITY = {
             <a routerLink="/agreements/new">{{ 'agreements.new.link' | transloco }}</a>
           </div>
         }
-        <ol class="entries">
+        <ol class="entries gc-refreshable" [attr.aria-busy]="store.refreshing()">
           @for (a of list; track a.id) {
             <li class="entry">
               <p class="entry__head">
@@ -353,6 +353,6 @@ export class AgreementsPage {
   }
 
   protected filter(f: AgreementStatus | 'all'): void {
-    void this.store.load(f === 'all' ? null : f);
+    void this.store.refresh(f === 'all' ? null : f);
   }
 }

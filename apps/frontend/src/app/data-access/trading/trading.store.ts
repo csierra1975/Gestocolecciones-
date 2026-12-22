@@ -11,6 +11,8 @@ interface TradingState {
   /** Filtro por estado; `null` los enseña todos. */
   status: TradeStatus | null;
   loadingMore: boolean;
+  /** Se cambia de filtro con la lista anterior todavía a la vista. */
+  refreshing: boolean;
   /** Intercambio con una acción en curso. */
   busyId: string | null;
   /** Clave de error de la última acción, ya lista para traducir. */
@@ -22,6 +24,7 @@ const initialState: TradingState = {
   cursor: null,
   status: null,
   loadingMore: false,
+  refreshing: false,
   busyId: null,
   errorKey: null,
 };
@@ -40,31 +43,53 @@ export const TradingStore = signalStore(
   withMethods((store) => {
     const api = inject(TradingApi);
 
+    let request = 0;
+
+    async function refresh(status: TradeStatus | null = store.status()): Promise<void> {
+      const current = ++request;
+      patchState(store, { status, refreshing: true, loadingMore: false, errorKey: null });
+      try {
+        const page = await firstValueFrom(api.list(status ?? undefined));
+        if (current !== request) return;
+        patchState(store, { trades: page.items, cursor: page.nextCursor, refreshing: false });
+      } catch (error) {
+        if (current !== request) return;
+        patchState(store, {
+          trades: [],
+          cursor: null,
+          refreshing: false,
+          errorKey: errorKeyOf(error),
+        });
+      }
+    }
+
     return {
+      /** Primera carga de la pantalla: empieza de cero. */
       async load(status: TradeStatus | null = store.status()): Promise<void> {
-        patchState(store, { status, trades: null, cursor: null, errorKey: null });
-        try {
-          const page = await firstValueFrom(api.list(status ?? undefined));
-          patchState(store, { trades: page.items, cursor: page.nextCursor });
-        } catch (error) {
-          patchState(store, { trades: [], errorKey: errorKeyOf(error) });
-        }
+        patchState(store, { trades: null, cursor: null });
+        await refresh(status);
       },
+
+      /** Cambia el filtro sin quitar la lista anterior hasta que llega la nueva. */
+      refresh,
 
       async loadMore(): Promise<void> {
         const cursor = store.cursor();
-        if (!cursor || store.loadingMore()) return;
+        if (!cursor || store.loadingMore() || store.refreshing()) return;
+        const current = request;
         patchState(store, { loadingMore: true });
         try {
           const page = await firstValueFrom(api.list(store.status() ?? undefined, cursor));
+          if (current !== request) return;
           patchState(store, {
             trades: [...(store.trades() ?? []), ...page.items],
             cursor: page.nextCursor,
           });
         } catch (error) {
+          if (current !== request) return;
           patchState(store, { errorKey: errorKeyOf(error) });
         } finally {
-          patchState(store, { loadingMore: false });
+          if (current === request) patchState(store, { loadingMore: false });
         }
       },
 
@@ -97,7 +122,7 @@ export const TradingStore = signalStore(
         } catch (error) {
           const errorKey = errorKeyOf(error);
           // Si otra persona se adelantó, se recarga para enseñar el estado real y se conserva el aviso.
-          if (error instanceof ApiError && error.status === 409) await this.load();
+          if (error instanceof ApiError && error.status === 409) await refresh();
           patchState(store, { errorKey });
           return false;
         } finally {

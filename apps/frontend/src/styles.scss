@@ -98,15 +98,71 @@ a[pButton] {
  * hacer clic (se mueve el botón, la sombra no se anima).
  */
 .p-button:not(.p-button-text):not(.p-button-link) {
-  border: var(--gc-outline);
   box-shadow: 3px 3px 0 var(--gc-ink);
   transition: transform 120ms var(--gc-ease-out);
+}
+/*
+ * PrimeNG pone `border: 1px` al pasar por encima y al pulsar; el botón encogía 2 px y con él su
+ * contenedor. `:root` y la clase repetida ganan a todas sus variantes, en cualquier estado.
+ */
+:root .p-button.p-button:not(.p-button-text):not(.p-button-link) {
+  border: var(--gc-outline);
 }
 .p-button:not(.p-button-text):not(.p-button-link):hover {
   transform: translate(-1px, -1px);
 }
 .p-button:not(.p-button-text):not(.p-button-link):active {
   transform: translate(2px, 2px);
+}
+/*
+ * Al moverse, el botón se saldría de debajo del ratón en sus bordes y entraría y saldría del
+ * hover sin parar: mientras dura, su zona sensible sobresale un poco.
+ */
+.p-button:not(.p-button-text):not(.p-button-link):hover {
+  overflow: visible;
+}
+.p-button:not(.p-button-text):not(.p-button-link):hover::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: inherit;
+}
+
+/*
+ * Botón cargando: no cambia de tamaño. Con icono, el spinner ocupa su sitio; sin icono, va
+ * centrado sobre el texto, que se oculta solo a la vista. Todo espera 150 ms: si la respuesta
+ * llega antes, no se nota nada.
+ */
+.p-button.p-button-loading.p-button-loading {
+  transition:
+    transform 120ms var(--gc-ease-out),
+    opacity 120ms 150ms;
+}
+p-button:not([icon]) > .p-button-loading > .p-button-label {
+  color: transparent;
+  transition: color 120ms 150ms;
+}
+p-button:not([icon]) > .p-button-loading > .p-button-loading-icon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  transition: opacity 120ms 150ms;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+/*
+ * Contenido que se vuelve a pedir (filtros, pestañas): lo anterior sigue en su sitio hasta que
+ * llega lo nuevo y solo se atenúa si tarda.
+ */
+.gc-refreshable {
+  transition: opacity 150ms;
+}
+.gc-refreshable[aria-busy='true'] {
+  opacity: 0.6;
+  transition-delay: 250ms;
 }
 
 /*
@@ -127,6 +183,10 @@ a[pButton] {
 .gc-rise {
   animation: gc-rise 420ms var(--gc-ease-pop) backwards;
   animation-delay: calc(min(var(--i, 0), 12) * 45ms);
+}
+/* Lo que sustituye a contenido que ya estaba a la vista no vuelve a hacer la entrada. */
+.gc-still .gc-rise {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

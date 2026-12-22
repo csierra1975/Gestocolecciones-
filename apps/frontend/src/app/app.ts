@@ -23,6 +23,7 @@ import { NotificationsStore } from './data-access/notifications/notifications.st
     FormsModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.app-restoring]': "session.status() === 'unknown'" },
   template: `
     <header class="app-header">
       <a class="app-brand" routerLink="/">
@@ -176,6 +177,21 @@ import { NotificationsStore } from './data-access/notifications/notifications.st
     </main>
   `,
   styles: `
+    /*
+     * Mientras se restaura la sesión no se sabe qué menú toca: se espera para pintarlo una sola
+     * vez, sin que crezca y empuje la página. Si tarda más de un segundo, se enseña lo que haya.
+     */
+    :host(.app-restoring) {
+      animation: app-restoring 1s step-end;
+    }
+    @keyframes app-restoring {
+      from {
+        visibility: hidden;
+      }
+      to {
+        visibility: visible;
+      }
+    }
     .app-header {
       display: flex;
       flex-wrap: wrap;

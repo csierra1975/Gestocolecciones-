@@ -82,7 +82,7 @@ const TABS: readonly Tab[] = ['open', 'dismissed', 'actioned'];
           @if (list.length === 0) {
             <p class="panel">{{ 'moderation.empty' | transloco }}</p>
           }
-          <ol class="entries">
+          <ol class="entries gc-refreshable" [attr.aria-busy]="refreshing()">
             @for (r of list; track r.id) {
               <li class="entry report">
                 <p class="report__head">
@@ -266,6 +266,8 @@ export class ModerationPage {
   protected readonly nextCursor = signal<string | null>(null);
   protected readonly audit = signal<AuditPage | null>(null);
   protected readonly failed = signal(false);
+  /** Se cambia de pestaña con la lista anterior todavía a la vista. */
+  protected readonly refreshing = signal(false);
   protected readonly busy = signal<string | null>(null);
   protected readonly notes = signal<Record<string, string>>({});
 
@@ -292,24 +294,30 @@ export class ModerationPage {
 
   private async load(tab: Tab): Promise<void> {
     this.failed.set(false);
-    this.reports.set(null);
-    this.audit.set(null);
+    this.refreshing.set(true);
     try {
       if (tab === 'audit') {
-        this.audit.set(await firstValueFrom(this.api.audit()));
+        const page = await firstValueFrom(this.api.audit());
+        if (tab !== this.tab()) return;
+        this.audit.set(page);
       } else {
         const page = await firstValueFrom(this.api.queue(tab));
+        if (tab !== this.tab()) return;
         this.reports.set(page.items);
         this.nextCursor.set(page.nextCursor);
       }
     } catch {
+      if (tab !== this.tab()) return;
+      this.reports.set(null);
+      this.audit.set(null);
       this.failed.set(true);
     }
+    this.refreshing.set(false);
   }
 
   protected async more(cursor: string): Promise<void> {
     const tab = this.tab();
-    if (tab === 'audit') return;
+    if (tab === 'audit' || this.refreshing()) return;
     try {
       const page = await firstValueFrom(this.api.queue(tab, cursor));
       this.reports.update((current) => [...(current ?? []), ...page.items]);

@@ -87,6 +87,16 @@ describe('LoansPage', () => {
     expect(screen.queryByRole('button', { name: 'Marcar como devuelto' })).toBeNull();
   });
 
+  it('al cambiar de pestaña conserva la lista anterior hasta que llega la nueva', async () => {
+    const http = await setup({}, [loan()]);
+    await userEvent.click(await screen.findByRole('button', { name: 'Historial' }));
+    expect(screen.getByText('Ico')).toBeTruthy();
+    expect(screen.getByRole('list').getAttribute('aria-busy')).toBe('true');
+
+    http.expectOne({ method: 'GET', url: `${URL}?status=returned` }).flush({ items: [] });
+    await vi.waitFor(() => expect(screen.queryByText('Ico')).toBeNull());
+  });
+
   it('enseña el motivo si el servidor rechaza el préstamo', async () => {
     const http = await setup({ item: ITEM, title: 'Ico' });
     await userEvent.type(await screen.findByLabelText('A quién se lo prestas'), 'Marta');

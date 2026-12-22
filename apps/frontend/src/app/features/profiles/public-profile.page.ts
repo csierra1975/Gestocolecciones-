@@ -335,6 +335,10 @@ import { profileErrorKey, toApiError } from './profile-feedback';
       position: absolute;
       inset: 0;
     }
+    /* Al levantarse, el borde se saldría de debajo del ratón y el hover parpadearía. */
+    .collection-card:hover .collection-card__link::after {
+      inset: -5px;
+    }
     .collection-card__description {
       margin: 0;
       overflow: hidden;
