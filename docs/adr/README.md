@@ -86,3 +86,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [088](088-herramientas-para-agentes-webmcp.md)                           | Herramientas para agentes con WebMCP, apagadas por defecto y sin datos privados         | Aceptada  |
 | [089](089-feeds-comprimidos-autor-y-extracto-breve.md)                   | Feeds comprimidos y en otras codificaciones, autor y extracto breve                     | Aceptada  |
 | [090](090-super-administrador.md)                                        | Súper administrador, permisos delegados y diario de administración                      | Aceptada  |
+| [091](091-migraciones-automaticas-en-desarrollo.md)                      | Migraciones automáticas al arrancar en desarrollo                                       | Aceptada  |

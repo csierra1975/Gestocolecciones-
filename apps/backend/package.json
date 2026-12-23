@@ -18,6 +18,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "migrate": "node dist/migrate.js",
+    "migrate:dev": "tsx src/migrate.ts",
     "user:role": "node dist/modules/identity/interface/cli/user-role.cli.js",
     "openapi:generate": "tsx scripts/generate-openapi.ts && prettier --write openapi.json"
   },

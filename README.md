@@ -63,7 +63,9 @@ npm run dev:backend                        # http://localhost:3000/api/v1/health
 npm run dev:frontend                       # http://localhost:4200
 ```
 
-La primera vez, `infra:up` tarda varios minutos: construye la imagen de Whisper para el alta por voz, con el modelo dentro ([ADR 077](docs/adr/077-whisper-incluido-en-el-compose.md)). Si no la necesitas, pon `WHISPER_REPLICAS=0` en `.env`. Si ya tenías un `apps/backend/.env`, añádele `SPEECH_API_URL` y `SPEECH_MODEL` de `.env.example`.
+Las migraciones pendientes se aplican solas: `infra:up` (o `docker compose up`) las ejecuta en el servicio `migrate`, que termina al acabar, y `dev:backend` lo repite antes de arrancar la API ([ADR 091](docs/adr/091-migraciones-automaticas-en-desarrollo.md)). Tras un `git pull` con migraciones nuevas, vuelve a lanzar cualquiera de los dos; el modo watch de `dev:backend` recarga el código, pero no migra. Si algo falla, el motivo sale en `docker compose logs migrate`.
+
+La primera vez, `infra:up` tarda varios minutos: construye la imagen que migra y la imagen de Whisper para el alta por voz, con el modelo dentro ([ADR 077](docs/adr/077-whisper-incluido-en-el-compose.md)). Si no la necesitas, pon `WHISPER_REPLICAS=0` en `.env`. Si ya tenías un `apps/backend/.env`, añádele `SPEECH_API_URL` y `SPEECH_MODEL` de `.env.example`.
 
 Si «Dictar el juego» avisa de que el servicio de voz no responde, la API tiene `SPEECH_API_URL`, pero la transcripción ha fallado. El log de `dev:backend` dice el motivo; el estado de Whisper se ve así:
 
@@ -106,7 +108,7 @@ La configuración del backend se valida con Zod al arrancar: si falta una variab
 | `npm run test:cov`                                 | Unitarios e integración con umbrales: dominio y aplicación ≥ 90 %, global ≥ 80 % |
 | `npm run build`                                    | Compila contratos, backend y frontend                                            |
 | `npm run db:generate -w @gestocolecciones/backend` | Genera migraciones de Drizzle                                                    |
-| `npm run db:migrate -w @gestocolecciones/backend`  | Aplica migraciones                                                               |
+| `npm run db:migrate -w @gestocolecciones/backend`  | Aplica migraciones a mano (`infra:up` y `dev:backend` ya lo hacen)               |
 
 ## Tests
 
