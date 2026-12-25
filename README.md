@@ -81,7 +81,12 @@ Tras cambiar `apps/backend/.env`, reinicia `dev:backend`.
 
 `dev:backend` y `dev:frontend` compilan `packages/contracts` antes de arrancar y lo recompilan cada vez que cambia: backend y frontend leen su versión compilada (`dist`, que no está en git), no `src`. Si tras un `git pull` ves `'@gestocolecciones/contracts' has no exported member…` al usar otro comando (por ejemplo, `start:dev` dentro de `apps/backend`), ejecuta `npm run build:contracts` en la raíz. Si el `pull` trae dependencias nuevas, ejecuta antes `npm install`.
 
-El frontend redirige `/api` al backend con el proxy de `ng serve` (`apps/frontend/proxy.conf.json`).
+El frontend redirige `/api` al backend con el proxy de `ng serve` (`apps/frontend/proxy.conf.json`). Usa `127.0.0.1:3000` y no `localhost`: en Windows, `localhost` puede ser también la dirección IPv6 `::1`, y si otro programa escucha ahí en el 3000, contesta él en lugar de la API. Tras cambiar ese fichero hay que reiniciar `dev:frontend`.
+
+Si todas las llamadas a `/api/v1` fallan en el navegador:
+
+- **502:** no hay nada en el puerto 3000; arranca `npm run dev:backend`.
+- **404:** contesta otro programa. En PowerShell, `Get-NetTCPConnection -LocalPort 3000 -State Listen | Select-Object LocalAddress, OwningProcess` dice cuáles escuchan, y `Get-Process -Id <OwningProcess>`, qué son.
 
 La configuración del backend se valida con Zod al arrancar: si falta una variable obligatoria, la app no arranca y dice cuál. Todas las variables están documentadas en [`apps/backend/.env.example`](apps/backend/.env.example).
 
