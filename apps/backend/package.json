@@ -54,7 +54,7 @@
     "@simplewebauthn/server": "^14.2.1",
     "@tesseract.js-data/eng": "^1.0.0",
     "@tesseract.js-data/spa": "^1.0.0",
-    "bullmq": "^6.7.14",
+    "bullmq": "^6.9.0",
     "csv-parse": "^7.0.3",
     "csv-stringify": "^6.9.0",
     "drizzle-orm": "^0.45.4",
