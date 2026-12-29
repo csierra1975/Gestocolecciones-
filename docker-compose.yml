@@ -18,6 +18,29 @@ services:
       timeout: 3s
       retries: 10
 
+  # Aplica las migraciones pendientes en cada `docker compose up` y termina (ADR 091). El código que
+  # migra va en la imagen de la API; los SQL se leen del repositorio, así que tras un `git pull` no
+  # hace falta reconstruirla. Resultado: `docker compose logs migrate`.
+  migrate:
+    image: gestocolecciones-migrate:dev
+    # Esta imagen solo existe en local: si falta, se construye, sin intentar descargarla antes.
+    pull_policy: never
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    command: ['node', 'dist/migrate.js']
+    healthcheck:
+      disable: true
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-gesto}:${POSTGRES_PASSWORD:-gesto_dev_password}@postgres:5432/${POSTGRES_DB:-gestocolecciones}
+    volumes:
+      - ./apps/backend/drizzle:/app/apps/backend/drizzle:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # La primera vez, PostgreSQL puede dar «healthy» un instante antes de aceptar conexiones.
+    restart: on-failure:5
+
   redis:
     image: redis:8-alpine
     restart: unless-stopped
