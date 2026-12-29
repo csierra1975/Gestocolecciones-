@@ -101,7 +101,7 @@ export class TemplatedAccountMailer implements AccountMailer {
   }
 
   /**
-   * Un fallo del envío no cambia la respuesta (ADR 091): si no, «he olvidado mi contraseña»
+   * Un fallo del envío no cambia la respuesta (ADR 092): si no, «he olvidado mi contraseña»
    * daría error solo cuando la cuenta existe. En el log va la causa, sin el destinatario.
    */
   private async deliver(to: AccountEmailRecipient, content: AccountEmailContent): Promise<void> {

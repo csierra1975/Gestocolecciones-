@@ -63,7 +63,9 @@ npm run dev:backend                        # http://localhost:3000/api/v1/health
 npm run dev:frontend                       # http://localhost:4200
 ```
 
-La primera vez, `infra:up` tarda varios minutos: construye la imagen de Whisper para el alta por voz, con el modelo dentro ([ADR 077](docs/adr/077-whisper-incluido-en-el-compose.md)). Si no la necesitas, pon `WHISPER_REPLICAS=0` en `.env`. Si ya tenías un `apps/backend/.env`, añádele `SPEECH_API_URL` y `SPEECH_MODEL` de `.env.example`.
+Las migraciones pendientes se aplican solas: `infra:up` (o `docker compose up`) las ejecuta en el servicio `migrate`, que termina al acabar, y `dev:backend` lo repite antes de arrancar la API ([ADR 091](docs/adr/091-migraciones-automaticas-en-desarrollo.md)). Tras un `git pull` con migraciones nuevas, vuelve a lanzar cualquiera de los dos; el modo watch de `dev:backend` recarga el código, pero no migra. Si algo falla, el motivo sale en `docker compose logs migrate`.
+
+La primera vez, `infra:up` tarda varios minutos: construye la imagen que migra y la imagen de Whisper para el alta por voz, con el modelo dentro ([ADR 077](docs/adr/077-whisper-incluido-en-el-compose.md)). Si no la necesitas, pon `WHISPER_REPLICAS=0` en `.env`. Si ya tenías un `apps/backend/.env`, añádele `SPEECH_API_URL` y `SPEECH_MODEL` de `.env.example`.
 
 Si «Dictar el juego» avisa de que el servicio de voz no responde, la API tiene `SPEECH_API_URL`, pero la transcripción ha fallado. El log de `dev:backend` dice el motivo; el estado de Whisper se ve así:
 
@@ -81,7 +83,12 @@ Tras cambiar `apps/backend/.env`, reinicia `dev:backend`.
 
 `dev:backend` y `dev:frontend` compilan `packages/contracts` antes de arrancar y lo recompilan cada vez que cambia: backend y frontend leen su versión compilada (`dist`, que no está en git), no `src`. Si tras un `git pull` ves `'@gestocolecciones/contracts' has no exported member…` al usar otro comando (por ejemplo, `start:dev` dentro de `apps/backend`), ejecuta `npm run build:contracts` en la raíz. Si el `pull` trae dependencias nuevas, ejecuta antes `npm install`.
 
-El frontend redirige `/api` al backend con el proxy de `ng serve` (`apps/frontend/proxy.conf.json`).
+El frontend redirige `/api` al backend con el proxy de `ng serve` (`apps/frontend/proxy.conf.json`). Usa `127.0.0.1:3000` y no `localhost`: en Windows, `localhost` puede ser también la dirección IPv6 `::1`, y si otro programa escucha ahí en el 3000, contesta él en lugar de la API. Tras cambiar ese fichero hay que reiniciar `dev:frontend`.
+
+Si todas las llamadas a `/api/v1` fallan en el navegador:
+
+- **502:** no hay nada en el puerto 3000; arranca `npm run dev:backend`.
+- **404:** contesta otro programa. En PowerShell, `Get-NetTCPConnection -LocalPort 3000 -State Listen | Select-Object LocalAddress, OwningProcess` dice cuáles escuchan, y `Get-Process -Id <OwningProcess>`, qué son.
 
 La configuración del backend se valida con Zod al arrancar: si falta una variable obligatoria, la app no arranca y dice cuál. Todas las variables están documentadas en [`apps/backend/.env.example`](apps/backend/.env.example).
 
@@ -106,7 +113,7 @@ La configuración del backend se valida con Zod al arrancar: si falta una variab
 | `npm run test:cov`                                 | Unitarios e integración con umbrales: dominio y aplicación ≥ 90 %, global ≥ 80 % |
 | `npm run build`                                    | Compila contratos, backend y frontend                                            |
 | `npm run db:generate -w @gestocolecciones/backend` | Genera migraciones de Drizzle                                                    |
-| `npm run db:migrate -w @gestocolecciones/backend`  | Aplica migraciones                                                               |
+| `npm run db:migrate -w @gestocolecciones/backend`  | Aplica migraciones a mano (`infra:up` y `dev:backend` ya lo hacen)               |
 
 ## Tests
 

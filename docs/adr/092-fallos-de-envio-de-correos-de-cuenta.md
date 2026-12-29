@@ -1,4 +1,4 @@
-# 091. Un fallo al enviar un correo de cuenta no cambia la respuesta
+# 092. Un fallo al enviar un correo de cuenta no cambia la respuesta
 
 - Estado: Aceptada
 - Fecha: 2026-12-29
