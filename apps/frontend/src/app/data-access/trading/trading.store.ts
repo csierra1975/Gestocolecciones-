@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { firstValueFrom } from 'rxjs';
 import { ApiError } from '../../core/http/api-error';
+import { featureErrorKey } from '../../core/http/feature-error-key';
 import { type Trade, type TradeAction, type TradeStatus, TradingApi } from './trading-api.service';
 
 interface TradingState {
@@ -31,9 +32,7 @@ const initialState: TradingState = {
 
 /** Un error de campo da su motivo concreto; si no, el código del problema. */
 export function errorKeyOf(error: unknown): string {
-  if (!(error instanceof ApiError)) return 'errors.unexpected_error';
-  const reason = error.problem?.errors?.[0]?.code ?? error.code;
-  return `trading.errors.${reason}`;
+  return featureErrorKey('trading', error);
 }
 
 /** Intercambios de la sesión: la lista y las transiciones. */

@@ -18,6 +18,9 @@ export class FakeInventory implements Inventory {
   readonly discarded: CopiedItem[] = [];
   /** Si se rellena, la copia de ese ítem falla (para probar la marcha atrás). */
   failCopyOf: string | null = null;
+  /** Igual, pero con una excepción inesperada en la copia o en la entrega de ese ítem. */
+  throwOnCopyOf: string | null = null;
+  throwOnReleaseOf: string | null = null;
   private next = 0;
 
   addCollection(id: string, ownerId: string, typeId = 'videogames'): void {
@@ -50,6 +53,7 @@ export class FakeInventory implements Inventory {
     targetUserId: string,
     targetCollectionId: string,
   ): ReturnType<Inventory['copy']> {
+    if (this.throwOnCopyOf === sourceItemId) return Promise.reject(new Error('copy boom'));
     if (this.failCopyOf === sourceItemId) {
       return Promise.resolve(err(new NotFoundError('collection_not_found')));
     }
@@ -63,6 +67,7 @@ export class FakeInventory implements Inventory {
   }
 
   release(itemId: string, ownerId: string): ReturnType<Inventory['release']> {
+    if (this.throwOnReleaseOf === itemId) return Promise.reject(new Error('release boom'));
     const item = this.items.get(itemId);
     if (item?.ownerId !== ownerId || item.status !== 'owned') {
       return Promise.resolve(err(new NotFoundError('item_not_found')));

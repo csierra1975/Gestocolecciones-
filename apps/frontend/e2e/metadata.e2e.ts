@@ -40,7 +40,7 @@ test('sin proveedor configurado, el buscador lo avisa y el alta manual sigue fun
 
   await page.getByRole('searchbox', { name: 'Título del juego' }).fill('shadow');
   await expect(
-    page.getByText('El buscador de juegos no está disponible en este servidor.', { exact: false }),
+    page.getByText('Ahora mismo no podemos buscar juegos.', { exact: false }),
   ).toBeVisible();
 
   await choose(page, /Clase/, 'Juego');

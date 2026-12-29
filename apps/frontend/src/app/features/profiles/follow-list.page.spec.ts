@@ -54,7 +54,11 @@ describe('FollowListPage', () => {
     http
       .expectOne((r) => r.params.get('cursor') === 'next')
       .flush(problem(500, 'internal_error'), { status: 500, statusText: 'Error' });
-    expect(await screen.findByText('No se puede contactar con el servidor.')).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'No podemos continuar ahora mismo. Revisa tu conexión e inténtalo de nuevo.',
+      ),
+    ).toBeTruthy();
   });
 
   it('si el perfil no existe, lo dice sin reintentar', async () => {

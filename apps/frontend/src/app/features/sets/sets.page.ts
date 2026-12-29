@@ -6,7 +6,7 @@ import { MessageModule } from 'primeng/message';
 import { ProgressBarModule } from 'primeng/progressbar';
 import { SkeletonModule } from 'primeng/skeleton';
 import { firstValueFrom } from 'rxjs';
-import { ApiError } from '../../core/http/api-error';
+import { featureErrorKey } from '../../core/http/feature-error-key';
 import { CollectionsApi } from '../../data-access/collections/collections-api.service';
 import {
   MAX_SET_ENTRIES,
@@ -382,6 +382,5 @@ export class SetsPage implements OnInit {
 
 /** Un error de campo da su motivo concreto; si no, el código del problema. */
 function errorKeyOf(error: unknown): string {
-  if (!(error instanceof ApiError)) return 'errors.unexpected_error';
-  return `sets.errors.${error.problem?.errors?.[0]?.code ?? error.code}`;
+  return featureErrorKey('sets', error);
 }

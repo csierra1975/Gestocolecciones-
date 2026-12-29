@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { firstValueFrom } from 'rxjs';
 import { ApiError } from '../../core/http/api-error';
+import { featureErrorKey } from '../../core/http/feature-error-key';
 import {
   type Agreement,
   type AgreementAction,
@@ -36,9 +37,7 @@ const initialState: AgreementsState = {
 
 /** Un error de campo da su motivo concreto; si no, el código del problema. */
 export function agreementErrorKeyOf(error: unknown): string {
-  if (!(error instanceof ApiError)) return 'errors.unexpected_error';
-  const reason = error.problem?.errors?.[0]?.code ?? error.code;
-  return `agreements.errors.${reason}`;
+  return featureErrorKey('agreements', error);
 }
 
 /** Acuerdos de la sesión: la lista y las transiciones. */

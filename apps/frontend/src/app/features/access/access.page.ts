@@ -6,7 +6,7 @@ import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
 import { SkeletonModule } from 'primeng/skeleton';
 import { firstValueFrom } from 'rxjs';
-import { ApiError } from '../../core/http/api-error';
+import { featureErrorKey } from '../../core/http/feature-error-key';
 import {
   AccessApi,
   type AccessOverview,
@@ -270,6 +270,5 @@ export class AccessPage {
 }
 
 function errorKeyOf(error: unknown): string {
-  if (!(error instanceof ApiError)) return 'errors.unexpected_error';
-  return `access.errors.${error.problem?.errors?.[0]?.code ?? error.code}`;
+  return featureErrorKey('access', error);
 }

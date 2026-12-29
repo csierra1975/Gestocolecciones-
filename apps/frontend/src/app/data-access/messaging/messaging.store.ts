@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { firstValueFrom } from 'rxjs';
-import { ApiError } from '../../core/http/api-error';
+import { featureErrorKey } from '../../core/http/feature-error-key';
 import { type Conversation, type Message, MessagingApi } from './messaging-api.service';
 
 interface MessagingState {
@@ -33,9 +33,7 @@ const initialState: MessagingState = {
 
 /** Las normas de envío dan su motivo en el primer error de campo: se traduce ese. */
 export function errorKeyOf(error: unknown): string {
-  if (!(error instanceof ApiError)) return 'errors.unexpected_error';
-  const reason = error.problem?.errors?.[0]?.code ?? error.code;
-  return `messages.errors.${reason}`;
+  return featureErrorKey('messages', error);
 }
 
 /** Conversaciones y mensajes privados de la sesión. */

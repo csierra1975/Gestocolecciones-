@@ -186,7 +186,12 @@ describe('SocialPanelComponent', () => {
     ],
     [409, 'profile_required', undefined, 'Crea tu perfil público para poder comentar.'],
     [403, 'interaction_not_allowed', undefined, 'No puedes interactuar con esta persona.'],
-    [500, 'internal_error', undefined, 'Error inesperado.'],
+    [
+      500,
+      'internal_error',
+      undefined,
+      'Lo sentimos, ha habido un problema y ahora mismo no podemos continuar. Inténtalo de nuevo en unos minutos.',
+    ],
   ])('si comentar falla con %i %s, lo explica', async (status, code, errors, message) => {
     const user = userEvent.setup();
     const http = await setup();
@@ -243,7 +248,11 @@ describe('SocialPanelComponent', () => {
     http
       .expectOne((r) => r.params.get('cursor') === 'm')
       .flush(problem(500, 'internal_error'), { status: 500, statusText: 'Error' });
-    expect(await screen.findByText('No se puede contactar con el servidor.')).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'No podemos continuar ahora mismo. Revisa tu conexión e inténtalo de nuevo.',
+      ),
+    ).toBeTruthy();
   });
 
   it('si no se pueden cargar los comentarios, avisa', async () => {
@@ -255,6 +264,10 @@ describe('SocialPanelComponent', () => {
     http
       .expectOne((r) => r.url === `${base}/comments`)
       .flush(problem(500, 'internal_error'), { status: 500, statusText: 'Error' });
-    expect(await screen.findByText('No se puede contactar con el servidor.')).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'No podemos continuar ahora mismo. Revisa tu conexión e inténtalo de nuevo.',
+      ),
+    ).toBeTruthy();
   });
 });

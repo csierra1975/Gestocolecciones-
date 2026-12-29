@@ -18,6 +18,7 @@ import { TagModule } from 'primeng/tag';
 import { firstValueFrom } from 'rxjs';
 import { SessionStore } from '../../core/auth/session.store';
 import { ApiError } from '../../core/http/api-error';
+import { featureErrorKey } from '../../core/http/feature-error-key';
 import {
   ChallengesApi,
   type ChallengeDetail,
@@ -347,9 +348,7 @@ export class ChallengePage {
     try {
       await work();
     } catch (error) {
-      this.errorKey.set(
-        error instanceof ApiError ? `challenges.errors.${error.code}` : 'errors.unexpected_error',
-      );
+      this.errorKey.set(featureErrorKey('challenges', error));
     } finally {
       this.busy.set(false);
     }
