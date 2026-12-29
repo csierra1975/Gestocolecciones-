@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import type {
   EmailMessage,
   EmailSender,
@@ -58,5 +59,19 @@ describe('TemplatedAccountMailer', () => {
     );
     expect(sender.messages[1]?.subject).toBe('Tu contraseña de Gestocolecciones ha cambiado');
     expect(sender.messages[1]?.text).not.toContain('token=');
+  });
+
+  it('un fallo del envío no se propaga y el log no lleva el destinatario', async () => {
+    const logged = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+    const failure = Object.assign(new Error('550 ada@example.com'), { code: 'EENVELOPE' });
+    const mailer = new TemplatedAccountMailer(
+      { send: () => Promise.reject(failure) },
+      'https://app.example.com',
+    );
+
+    await expect(mailer.sendPasswordReset(to('es'), 'secreto')).resolves.toBeUndefined();
+
+    expect(logged).toHaveBeenCalledWith('No se pudo enviar un correo de cuenta (EENVELOPE)');
+    logged.mockRestore();
   });
 });

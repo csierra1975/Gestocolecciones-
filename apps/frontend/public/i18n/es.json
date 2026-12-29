@@ -42,13 +42,13 @@
     "loadFailed": "No se ha podido cargar parte de la portada."
   },
   "errors": {
-    "network_error": "No se puede contactar con el servidor.",
+    "network_error": "No podemos continuar ahora mismo. Revisa tu conexión e inténtalo de nuevo.",
     "not_found": "No encontrado.",
     "forbidden": "No tienes permiso para hacer esto.",
     "conflict": "Otra persona ha cambiado estos datos. Recarga e inténtalo de nuevo.",
     "validation_failed": "Revisa los campos marcados.",
-    "internal_error": "Algo ha fallado. Inténtalo más tarde.",
-    "unexpected_error": "Error inesperado.",
+    "internal_error": "Lo sentimos, ha habido un problema y ahora mismo no podemos continuar. Inténtalo de nuevo en unos minutos.",
+    "unexpected_error": "Lo sentimos, ha habido un problema y ahora mismo no podemos continuar. Inténtalo de nuevo en unos minutos.",
     "invalid_credentials": "El email o la contraseña no son correctos.",
     "email_not_verified": "Tienes que verificar tu email antes de entrar.",
     "login_locked": "Demasiados intentos fallidos. Espera unos minutos y vuelve a probar.",
@@ -85,7 +85,7 @@
     "invalid_passkey": "La passkey no es válida o ha tardado demasiado. Vuelve a probar.",
     "oauth_failed": "No se ha podido completar el acceso. Vuelve a intentarlo.",
     "oauth_cancelled": "Has cancelado el acceso: no se ha cambiado nada.",
-    "oauth_unavailable": "El servicio externo no responde ahora mismo. Inténtalo en unos minutos.",
+    "oauth_unavailable": "No hemos podido completar el acceso. Inténtalo en unos minutos.",
     "oauth_email_unverified": "Esa cuenta no tiene un email verificado, así que no podemos crear la tuya con ella.",
     "oauth_account_exists": "Ya hay una cuenta con ese email. Entra con tu contraseña y vincula Google desde Seguridad.",
     "oauth_identity_in_use": "Esa cuenta de Google ya está vinculada a otra cuenta de Gestocolecciones.",
@@ -568,8 +568,8 @@
         "empty": "Ninguna película coincide. Prueba con otro título o rellena el formulario a mano.",
         "fromCatalog": "Estas películas ya están en nuestro catálogo.",
         "searchProvider": "¿No está la tuya? Buscar en {{provider}}",
-        "unavailable": "El buscador de películas no responde ahora mismo. Puedes rellenar el formulario a mano.",
-        "notConfigured": "El buscador de películas no está disponible en este servidor. Rellena el formulario a mano."
+        "unavailable": "Ahora mismo no podemos buscar películas. Puedes rellenar el formulario a mano.",
+        "notConfigured": "Ahora mismo no podemos buscar películas. Puedes rellenar el formulario a mano."
       },
       "facts": {
         "originalTitle": "Título original",
@@ -670,8 +670,8 @@
         "empty": "Ninguna carta coincide. Prueba con otro nombre, quita la expansión o rellena el formulario a mano.",
         "fromCatalog": "Estas cartas ya están en nuestro catálogo.",
         "searchProvider": "¿No está la tuya? Buscar en {{provider}}",
-        "unavailable": "El buscador de cartas Pokémon no responde ahora mismo. Puedes rellenar el formulario a mano.",
-        "notConfigured": "El buscador de cartas Pokémon no está disponible en este servidor. Rellena el formulario a mano."
+        "unavailable": "Ahora mismo no podemos buscar cartas Pokémon. Puedes rellenar el formulario a mano.",
+        "notConfigured": "Ahora mismo no podemos buscar cartas Pokémon. Puedes rellenar el formulario a mano."
       },
       "facts": {
         "rarity": "Rareza",
@@ -692,8 +692,8 @@
         "empty": "Ninguna carta coincide. Prueba con otro nombre, quita la expansión o rellena el formulario a mano.",
         "fromCatalog": "Estas cartas ya están en nuestro catálogo.",
         "searchProvider": "¿No está la tuya? Buscar en {{provider}}",
-        "unavailable": "El buscador de cartas Magic no responde ahora mismo. Puedes rellenar el formulario a mano.",
-        "notConfigured": "El buscador de cartas Magic no está disponible en este servidor. Rellena el formulario a mano."
+        "unavailable": "Ahora mismo no podemos buscar cartas Magic. Puedes rellenar el formulario a mano.",
+        "notConfigured": "Ahora mismo no podemos buscar cartas Magic. Puedes rellenar el formulario a mano."
       },
       "facts": {
         "rarity": "Rareza",
@@ -810,8 +810,8 @@
         "empty": "Ningún libro coincide. Prueba con el título, quita algún filtro o rellena el formulario a mano.",
         "fromCatalog": "Estos libros ya están en nuestro catálogo.",
         "searchProvider": "¿No está el tuyo? Buscar en {{provider}}",
-        "unavailable": "El buscador de libros no responde ahora mismo. Puedes rellenar el formulario a mano.",
-        "notConfigured": "El buscador de libros no está disponible en este servidor. Rellena el formulario a mano."
+        "unavailable": "Ahora mismo no podemos buscar libros. Puedes rellenar el formulario a mano.",
+        "notConfigured": "Ahora mismo no podemos buscar libros. Puedes rellenar el formulario a mano."
       },
       "templates": {
         "favorite": {
@@ -1116,8 +1116,8 @@
       },
       "searchOutside": "¿No es ninguno de estos? Buscar fuera de nuestro catálogo",
       "unlink": "Quitar",
-      "unavailable": "El buscador de juegos no responde ahora mismo. Puedes rellenar el formulario a mano.",
-      "notConfigured": "El buscador de juegos no está disponible en este servidor. Rellena el formulario a mano.",
+      "unavailable": "Ahora mismo no podemos buscar juegos. Puedes rellenar el formulario a mano.",
+      "notConfigured": "Ahora mismo no podemos buscar juegos. Puedes rellenar el formulario a mano.",
       "busy": "Hay muchas búsquedas ahora mismo. Espera unos segundos y vuelve a probar.",
       "scan": {
         "open": "Escanear código de barras",
@@ -1150,8 +1150,8 @@
         "noTitle": "No hemos entendido el título. Vuelve a probar diciendo primero el nombre del juego, o búscalo por título.",
         "dailyLimit": "Has llegado al máximo de búsquedas por voz por hoy. Busca el juego por título o vuelve a probar mañana.",
         "busy": "Has enviado muchas grabaciones seguidas. Espera un minuto y vuelve a probar.",
-        "unavailable": "El servicio de voz no responde ahora mismo. Vuelve a probar en unos minutos o busca el juego por título.",
-        "notConfigured": "La búsqueda por voz no está disponible en este servidor. Busca el juego por título.",
+        "unavailable": "Ahora mismo no podemos usar la voz. Busca el juego por título.",
+        "notConfigured": "Ahora mismo no podemos usar la voz. Busca el juego por título.",
         "invalid": "No hemos podido escuchar esa grabación. Vuelve a probar."
       }
     },
@@ -1343,7 +1343,7 @@
     },
     "unmatched": {
       "not_found": "No lo hemos encontrado en los catálogos.",
-      "unavailable": "Los catálogos no respondían; puedes darlo de alta a mano.",
+      "unavailable": "Ahora mismo no podemos buscar; puedes darlo de alta a mano.",
       "not_searchable": "Las consolas y accesorios se dan de alta a mano."
     },
     "manual": "Alta manual (sin ficha)",
@@ -1367,7 +1367,7 @@
       "invalid_value": "valor no válido",
       "unknown_platform": "plataforma desconocida",
       "barcode_not_found": "código sin identificar y sin título",
-      "external_service_unavailable": "el catálogo no respondía",
+      "external_service_unavailable": "ahora mismo no se puede comprobar",
       "not_found": "no encontrado",
       "other": "no válido"
     },

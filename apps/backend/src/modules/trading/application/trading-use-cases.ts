@@ -310,14 +310,21 @@ export class ConfirmTrade extends TradeUseCase {
     if (next.value.status === 'completed') {
       const swapped = await this.swap(trade);
       if (!swapped.ok) return swapped;
-      const saved = await this.persist(trade, next.value, this.events, undefined);
-      if (!saved.ok) {
+      let stored: boolean;
+      try {
+        stored = await this.trades.update(next.value);
+      } catch (error) {
+        return this.abort(trade, swapped.value, error);
+      }
+      if (!stored) {
         // Alguien se adelantó (p. ej. canceló a la vez): se borran las copias y los originales
         // vuelven a estar en propiedad.
-        await this.undo(swapped.value);
-        return saved;
+        await this.revert(trade, swapped.value);
+        return err(new ConflictError('trade_version_conflict'));
       }
-      return this.view(command.userId, saved.value);
+      // El intercambio ya consta como completado: un fallo al publicar no debe deshacerlo.
+      await this.events.publish(next.value.pullEvents());
+      return this.view(command.userId, next.value);
     }
     const saved = await this.persist(trade, next.value, this.events, undefined);
     return saved.ok ? this.view(command.userId, saved.value) : saved;
@@ -338,43 +345,73 @@ export class ConfirmTrade extends TradeUseCase {
     if (!p.receiverCollectionId) return err(new ConflictError('trade_item_unavailable'));
 
     const done: { copies: CopiedItem[]; released: ReleasedItem[] } = { copies: [], released: [] };
-    const toReceiver = await this.inventory.copy(
-      p.offeredItemId,
-      p.receiverId,
-      p.receiverCollectionId,
-    );
-    if (!toReceiver.ok) return toReceiver;
-    done.copies.push(toReceiver.value);
-    const toProposer = await this.inventory.copy(
-      p.requestedItemId,
-      p.proposerId,
-      p.proposerCollectionId,
-    );
-    if (!toProposer.ok) {
-      await this.undo(done);
-      return toProposer;
-    }
-    done.copies.push(toProposer.value);
-
-    // Cada entrega usa el bloqueo optimista del ítem: un mismo ítem no se entrega dos veces.
-    for (const [itemId, ownerId] of [
-      [p.offeredItemId, p.proposerId],
-      [p.requestedItemId, p.receiverId],
-    ] as const) {
-      const released = await this.inventory.release(itemId, ownerId);
-      if (!released.ok) {
-        // Lo ya entregado vuelve a estar en propiedad: no queda nada a medias.
-        await this.undo(done);
-        return err(new ConflictError('trade_item_unavailable'));
+    try {
+      const toReceiver = await this.inventory.copy(
+        p.offeredItemId,
+        p.receiverId,
+        p.receiverCollectionId,
+      );
+      if (!toReceiver.ok) return toReceiver;
+      done.copies.push(toReceiver.value);
+      const toProposer = await this.inventory.copy(
+        p.requestedItemId,
+        p.proposerId,
+        p.proposerCollectionId,
+      );
+      if (!toProposer.ok) {
+        await this.revert(trade, done);
+        return toProposer;
       }
-      done.released.push({ itemId, ownerId });
+      done.copies.push(toProposer.value);
+
+      // Cada entrega usa el bloqueo optimista del ítem: un mismo ítem no se entrega dos veces.
+      for (const [itemId, ownerId] of [
+        [p.offeredItemId, p.proposerId],
+        [p.requestedItemId, p.receiverId],
+      ] as const) {
+        const released = await this.inventory.release(itemId, ownerId);
+        if (!released.ok) {
+          // Lo ya entregado vuelve a estar en propiedad: no queda nada a medias.
+          await this.revert(trade, done);
+          return err(new ConflictError('trade_item_unavailable'));
+        }
+        done.released.push({ itemId, ownerId });
+      }
+    } catch (error) {
+      return this.abort(trade, done, error);
     }
     return ok(done);
   }
 
-  private async undo(done: SwapDone): Promise<void> {
-    for (const item of done.released) await this.inventory.restore(item.itemId, item.ownerId);
-    for (const copy of done.copies) await this.inventory.discard(copy);
+  /** Deshace lo hecho tras un fallo inesperado y relanza el error original. */
+  private async abort(trade: Trade, done: SwapDone, error: unknown): Promise<never> {
+    await this.revert(trade, done, error);
+    throw error;
+  }
+
+  /**
+   * Intenta deshacer todos los pasos, aunque alguno falle. Si queda algo sin deshacer lanza
+   * un error con el id del intercambio, la causa original y los fallos al deshacer.
+   */
+  private async revert(trade: Trade, done: SwapDone, cause?: unknown): Promise<void> {
+    const steps = [
+      ...done.released.map((item) => () => this.inventory.restore(item.itemId, item.ownerId)),
+      ...done.copies.map((copy) => () => this.inventory.discard(copy)),
+    ];
+    const failures: unknown[] = [];
+    for (const step of steps) {
+      try {
+        await step();
+      } catch (failure) {
+        failures.push(failure);
+      }
+    }
+    if (failures.length > 0) {
+      throw new AggregateError(
+        cause === undefined ? failures : [cause, ...failures],
+        `El intercambio ${trade.toProps().id} no se ha podido deshacer del todo`,
+      );
+    }
   }
 }
 

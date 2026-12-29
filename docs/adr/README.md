@@ -87,3 +87,4 @@ Las ADR 009 a 024 del documento de diseño se añadirán cuando se aborden sus f
 | [089](089-feeds-comprimidos-autor-y-extracto-breve.md)                   | Feeds comprimidos y en otras codificaciones, autor y extracto breve                     | Aceptada  |
 | [090](090-super-administrador.md)                                        | Súper administrador, permisos delegados y diario de administración                      | Aceptada  |
 | [091](091-migraciones-automaticas-en-desarrollo.md)                      | Migraciones automáticas al arrancar en desarrollo                                       | Aceptada  |
+| [092](092-fallos-de-envio-de-correos-de-cuenta.md)                       | Un fallo al enviar un correo de cuenta no cambia la respuesta                           | Aceptada  |

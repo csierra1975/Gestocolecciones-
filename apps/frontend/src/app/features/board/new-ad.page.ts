@@ -13,7 +13,7 @@ import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
 import { TextareaModule } from 'primeng/textarea';
 import { firstValueFrom } from 'rxjs';
-import { ApiError } from '../../core/http/api-error';
+import { featureErrorKey } from '../../core/http/feature-error-key';
 import {
   AD_DESCRIPTION_MAX_LENGTH,
   AD_TITLE_MAX_LENGTH,
@@ -191,6 +191,5 @@ export class NewAdPage implements OnInit {
 
 /** Un error de campo da su motivo concreto; si no, el código del problema. */
 function errorKeyOf(error: unknown): string {
-  if (!(error instanceof ApiError)) return 'errors.unexpected_error';
-  return `board.errors.${error.problem?.errors?.[0]?.code ?? error.code}`;
+  return featureErrorKey('board', error);
 }

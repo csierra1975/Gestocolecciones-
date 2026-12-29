@@ -14,7 +14,7 @@ import { MessageModule } from 'primeng/message';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TagModule } from 'primeng/tag';
 import { firstValueFrom } from 'rxjs';
-import { ApiError } from '../../core/http/api-error';
+import { featureErrorKey } from '../../core/http/feature-error-key';
 import {
   LOAN_BORROWER_MAX_LENGTH,
   LOAN_NOTE_MAX_LENGTH,
@@ -303,6 +303,5 @@ export class LoansPage implements OnInit {
 
 /** Un error de campo da su motivo concreto; si no, el código del problema. */
 function errorKeyOf(error: unknown): string {
-  if (!(error instanceof ApiError)) return 'errors.unexpected_error';
-  return `loans.errors.${error.problem?.errors?.[0]?.code ?? error.code}`;
+  return featureErrorKey('loans', error);
 }

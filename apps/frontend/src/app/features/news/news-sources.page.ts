@@ -5,7 +5,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
 import { firstValueFrom } from 'rxjs';
-import { ApiError } from '../../core/http/api-error';
+import { featureErrorKey } from '../../core/http/feature-error-key';
 import { NewsApi, type NewsSource } from '../../data-access/news/news-api.service';
 import { relativeTime } from '../../shared/format/relative-time';
 import { SUGGESTED_SOURCES } from './suggested-sources';
@@ -258,6 +258,5 @@ export class NewsSourcesPage {
 
 /** Un error de campo da su motivo concreto; si no, el código del problema. */
 function errorKeyOf(error: unknown): string {
-  if (!(error instanceof ApiError)) return 'errors.unexpected_error';
-  return `news.errors.${error.problem?.errors?.[0]?.code ?? error.code}`;
+  return featureErrorKey('news', error);
 }

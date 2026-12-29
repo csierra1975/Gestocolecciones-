@@ -122,7 +122,11 @@ describe('ActivityPage', () => {
     http
       .expectOne((r) => r.params.get('cursor') === 'n')
       .flush({ status: 500, code: 'internal_error' }, { status: 500, statusText: 'Error' });
-    expect(await screen.findByText('No se puede contactar con el servidor.')).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'No podemos continuar ahora mismo. Revisa tu conexión e inténtalo de nuevo.',
+      ),
+    ).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Ico' })).toBeTruthy();
   });
 
@@ -151,6 +155,10 @@ describe('ActivityPage', () => {
         { type: 'about:blank', title: 'x', status: 418, code: 'teapot' },
         { status: 418, statusText: 'Teapot' },
       );
-    expect(await screen.findByText('Error inesperado.')).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'Lo sentimos, ha habido un problema y ahora mismo no podemos continuar. Inténtalo de nuevo en unos minutos.',
+      ),
+    ).toBeTruthy();
   });
 });

@@ -1,6 +1,6 @@
 # 010. Registro sin enumeración de cuentas y envío de emails por puerto
 
-- Estado: Aceptada
+- Estado: Aceptada; el fallo de envío cambia con el [ADR 092](092-fallos-de-envio-de-correos-de-cuenta.md)
 - Fecha: 2026-12-13
 
 ## Contexto

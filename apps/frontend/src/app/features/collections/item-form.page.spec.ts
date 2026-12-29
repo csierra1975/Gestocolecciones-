@@ -497,7 +497,7 @@ describe('ItemFormPage', () => {
           statusText: 'Service Unavailable',
         });
 
-        expect(await screen.findByText(/La búsqueda por voz no está disponible/)).toBeTruthy();
+        expect(await screen.findByText(/Ahora mismo no podemos usar la voz/)).toBeTruthy();
       });
     });
 
@@ -583,7 +583,7 @@ describe('ItemFormPage', () => {
 
       expect(
         await screen.findByText(
-          'El buscador de juegos no está disponible en este servidor. Rellena el formulario a mano.',
+          'Ahora mismo no podemos buscar juegos. Puedes rellenar el formulario a mano.',
         ),
       ).toBeTruthy();
       expect(screen.getByRole('combobox', { name: /Clase/ })).toBeTruthy();

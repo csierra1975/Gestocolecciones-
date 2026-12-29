@@ -17,7 +17,7 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { TagModule } from 'primeng/tag';
 import { firstValueFrom } from 'rxjs';
 import { AgentDrafts } from '../../core/agent/agent-drafts';
-import { ApiError } from '../../core/http/api-error';
+import { featureErrorKey } from '../../core/http/feature-error-key';
 import {
   WISH_NOTE_MAX_LENGTH,
   WISH_TITLE_MAX_LENGTH,
@@ -314,6 +314,5 @@ export class WishlistPage implements OnInit {
 
 /** Un error de campo da su motivo concreto; si no, el código del problema. */
 function errorKeyOf(error: unknown): string {
-  if (!(error instanceof ApiError)) return 'errors.unexpected_error';
-  return `wishlist.errors.${error.problem?.errors?.[0]?.code ?? error.code}`;
+  return featureErrorKey('wishlist', error);
 }

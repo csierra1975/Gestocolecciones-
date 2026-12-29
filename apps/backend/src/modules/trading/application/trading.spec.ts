@@ -366,6 +366,43 @@ describe('confirmar y completar', () => {
     expect((await f.trades.findById(tradeId))?.status).toBe('cancelled');
   });
 
+  it.each([
+    ['la primera copia', 'throwOnCopyOf', 'ada-1'],
+    ['la segunda copia', 'throwOnCopyOf', 'bob-1'],
+    ['la segunda entrega', 'throwOnReleaseOf', 'bob-1'],
+  ] as const)('una excepción en %s deshace lo hecho y se relanza', async (_, fail, itemId) => {
+    const f = fixture();
+    const tradeId = await accepted(f);
+    await f.confirm.execute({ userId: ADA, tradeId });
+    f.inventory[fail] = itemId;
+    await expect(f.confirm.execute({ userId: BOB, tradeId })).rejects.toThrow('boom');
+    expect(f.inventory.discarded).toEqual(f.inventory.copies);
+    expect(f.inventory.items.get('ada-1')?.status).toBe('owned');
+    expect(f.inventory.items.get('bob-1')?.status).toBe('owned');
+    expect((await f.trades.findById(tradeId))?.status).toBe('accepted');
+  });
+
+  it('si no se puede guardar el intercambio completado, se deshace todo', async () => {
+    const f = fixture();
+    const tradeId = await accepted(f);
+    await f.confirm.execute({ userId: ADA, tradeId });
+    f.trades.update = () => Promise.reject(new Error('db boom'));
+    await expect(f.confirm.execute({ userId: BOB, tradeId })).rejects.toThrow('db boom');
+    expect(f.inventory.discarded).toEqual(f.inventory.copies);
+    expect(f.inventory.items.get('ada-1')?.status).toBe('owned');
+    expect(f.inventory.items.get('bob-1')?.status).toBe('owned');
+  });
+
+  it('si además falla un paso al deshacer, intenta el resto y el error nombra el intercambio', async () => {
+    const f = fixture();
+    const tradeId = await accepted(f);
+    await f.confirm.execute({ userId: ADA, tradeId });
+    f.inventory.throwOnReleaseOf = 'bob-1';
+    f.inventory.restore = () => Promise.reject(new Error('restore boom'));
+    await expect(f.confirm.execute({ userId: BOB, tradeId })).rejects.toThrow(tradeId);
+    expect(f.inventory.discarded).toEqual(f.inventory.copies);
+  });
+
   it('desde propuesta no se confirma', async () => {
     const f = fixture();
     const tradeId = await proposed(f);

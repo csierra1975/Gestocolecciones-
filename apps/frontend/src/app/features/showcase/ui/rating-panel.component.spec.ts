@@ -99,7 +99,11 @@ describe('RatingPanelComponent', () => {
   it.each([
     [403, 'cannot_rate_own', 'No puedes valorar lo tuyo.'],
     [429, 'too_many_requests', 'Demasiadas peticiones. Espera un poco y vuelve a probar.'],
-    [500, 'internal_error', 'Error inesperado.'],
+    [
+      500,
+      'internal_error',
+      'Lo sentimos, ha habido un problema y ahora mismo no podemos continuar. Inténtalo de nuevo en unos minutos.',
+    ],
   ])('si votar falla con %i %s, lo explica', async (status, code, message) => {
     const user = userEvent.setup();
     const http = await setup();
@@ -117,6 +121,10 @@ describe('RatingPanelComponent', () => {
     http
       .expectOne(`${base}/ratings`)
       .flush(problem(500, 'internal_error'), { status: 500, statusText: 'Error' });
-    expect(await screen.findByText('Error inesperado.')).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'Lo sentimos, ha habido un problema y ahora mismo no podemos continuar. Inténtalo de nuevo en unos minutos.',
+      ),
+    ).toBeTruthy();
   });
 });

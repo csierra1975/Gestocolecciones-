@@ -68,6 +68,7 @@ HEADERS=$(curl --silent --head "$WEB/")
 grep -qi '^content-security-policy:' <<<"$HEADERS" || fail "CSP"
 grep -qi "^content-security-policy:.*img-src 'self' data: blob: https://images.igdb.com https://media.rawg.io https://image.tmdb.org" <<<"$HEADERS" ||
   fail "img-src de la CSP"
+grep -qi '^permissions-policy:.*microphone=(self)' <<<"$HEADERS" || fail "micrófono bloqueado"
 if grep -qi '^strict-transport-security:' <<<"$HEADERS"; then fail "HSTS por HTTP"; fi
 HTTPS_HEADERS=$(curl --silent --head --header 'x-forwarded-proto: https' "$WEB/")
 grep -qi '^strict-transport-security: max-age=' <<<"$HTTPS_HEADERS" || fail "HSTS por HTTPS"

@@ -42,13 +42,13 @@
     "loadFailed": "Part of the home page could not be loaded."
   },
   "errors": {
-    "network_error": "The server cannot be reached.",
+    "network_error": "We can't continue right now. Check your connection and try again.",
     "not_found": "Not found.",
     "forbidden": "You are not allowed to do this.",
     "conflict": "Someone else changed this data. Reload and try again.",
     "validation_failed": "Check the highlighted fields.",
-    "internal_error": "Something went wrong. Try again later.",
-    "unexpected_error": "Unexpected error.",
+    "internal_error": "Sorry, something went wrong and we can't continue right now. Please try again in a few minutes.",
+    "unexpected_error": "Sorry, something went wrong and we can't continue right now. Please try again in a few minutes.",
     "invalid_credentials": "The email or password is incorrect.",
     "email_not_verified": "You need to verify your email before logging in.",
     "login_locked": "Too many failed attempts. Wait a few minutes and try again.",
@@ -85,7 +85,7 @@
     "invalid_passkey": "The passkey isn't valid or took too long. Try again.",
     "oauth_failed": "We couldn't complete the sign-in. Please try again.",
     "oauth_cancelled": "You cancelled the sign-in: nothing was changed.",
-    "oauth_unavailable": "The external service isn't responding right now. Try again in a few minutes.",
+    "oauth_unavailable": "We couldn't complete the sign-in. Try again in a few minutes.",
     "oauth_email_unverified": "That account doesn't have a verified email, so we can't create yours with it.",
     "oauth_account_exists": "There is already an account with that email. Sign in with your password and link Google from Security.",
     "oauth_identity_in_use": "That Google account is already linked to another Gestocolecciones account.",
@@ -568,8 +568,8 @@
         "empty": "No movie matches. Try another title or fill in the form by hand.",
         "fromCatalog": "These movies are already in our catalog.",
         "searchProvider": "Not yours? Search {{provider}}",
-        "unavailable": "The movie search isn't responding right now. You can fill in the form by hand.",
-        "notConfigured": "Movie search isn't available on this server. Fill in the form by hand."
+        "unavailable": "We can't search for movies right now. You can fill in the form by hand.",
+        "notConfigured": "We can't search for movies right now. You can fill in the form by hand."
       },
       "facts": {
         "originalTitle": "Original title",
@@ -670,8 +670,8 @@
         "empty": "No card matches. Try another name, clear the set or fill in the form by hand.",
         "fromCatalog": "These cards are already in our catalog.",
         "searchProvider": "Not yours? Search {{provider}}",
-        "unavailable": "The Pokémon card search isn't responding right now. You can fill in the form by hand.",
-        "notConfigured": "Pokémon card search isn't available on this server. Fill in the form by hand."
+        "unavailable": "We can't search for Pokémon cards right now. You can fill in the form by hand.",
+        "notConfigured": "We can't search for Pokémon cards right now. You can fill in the form by hand."
       },
       "facts": {
         "rarity": "Rarity",
@@ -692,8 +692,8 @@
         "empty": "No card matches. Try another name, clear the set or fill in the form by hand.",
         "fromCatalog": "These cards are already in our catalog.",
         "searchProvider": "Not yours? Search {{provider}}",
-        "unavailable": "The Magic card search isn't responding right now. You can fill in the form by hand.",
-        "notConfigured": "Magic card search isn't available on this server. Fill in the form by hand."
+        "unavailable": "We can't search for Magic cards right now. You can fill in the form by hand.",
+        "notConfigured": "We can't search for Magic cards right now. You can fill in the form by hand."
       },
       "facts": {
         "rarity": "Rarity",
@@ -810,8 +810,8 @@
         "empty": "No books match. Try the title, remove a filter or fill in the form by hand.",
         "fromCatalog": "These books are already in our catalog.",
         "searchProvider": "Not yours? Search {{provider}}",
-        "unavailable": "The book search is not responding right now. You can fill in the form by hand.",
-        "notConfigured": "The book search is not available on this server. Fill in the form by hand."
+        "unavailable": "We can't search for books right now. You can fill in the form by hand.",
+        "notConfigured": "We can't search for books right now. You can fill in the form by hand."
       },
       "templates": {
         "favorite": {
@@ -1116,8 +1116,8 @@
       },
       "searchOutside": "Not one of these? Search beyond our catalog",
       "unlink": "Remove",
-      "unavailable": "The game search isn't responding right now. You can fill in the form by hand.",
-      "notConfigured": "Game search isn't available on this server. Fill in the form by hand.",
+      "unavailable": "We can't search for games right now. You can fill in the form by hand.",
+      "notConfigured": "We can't search for games right now. You can fill in the form by hand.",
       "busy": "There are a lot of searches right now. Wait a few seconds and try again.",
       "scan": {
         "open": "Scan a barcode",
@@ -1150,8 +1150,8 @@
         "noTitle": "We couldn't make out the title. Try again saying the game's name first, or search by title.",
         "dailyLimit": "You've reached today's limit for voice searches. Search by title or try again tomorrow.",
         "busy": "You've sent many recordings in a row. Wait a minute and try again.",
-        "unavailable": "The voice service isn't responding right now. Try again in a few minutes or search for the game by title.",
-        "notConfigured": "Voice search isn't available on this server. Search for the game by title.",
+        "unavailable": "We can't use voice right now. Search for the game by title.",
+        "notConfigured": "We can't use voice right now. Search for the game by title.",
         "invalid": "We couldn't play that recording. Please try again."
       }
     },
@@ -1343,7 +1343,7 @@
     },
     "unmatched": {
       "not_found": "We couldn't find it in the catalogs.",
-      "unavailable": "The catalogs weren't responding; you can add it manually.",
+      "unavailable": "We can't search right now; you can add it manually.",
       "not_searchable": "Consoles and accessories are added manually."
     },
     "manual": "Add manually (no catalog entry)",
@@ -1367,7 +1367,7 @@
       "invalid_value": "invalid value",
       "unknown_platform": "unknown platform",
       "barcode_not_found": "barcode not identified and no title",
-      "external_service_unavailable": "the catalog wasn't responding",
+      "external_service_unavailable": "it can't be checked right now",
       "not_found": "not found",
       "other": "invalid"
     },

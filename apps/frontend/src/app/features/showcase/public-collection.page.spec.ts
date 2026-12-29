@@ -102,7 +102,11 @@ describe('PublicCollectionPage', () => {
     http
       .expectOne((r) => r.url === ITEMS_URL && r.params.get('cursor') === 'next')
       .flush(problem(500, 'internal_error'), { status: 500, statusText: 'Error' });
-    expect(await screen.findByText('No se puede contactar con el servidor.')).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'No podemos continuar ahora mismo. Revisa tu conexión e inténtalo de nuevo.',
+      ),
+    ).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Shadow of the Colossus' })).toBeTruthy();
   });
 });
