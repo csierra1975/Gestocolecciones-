@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { randomInt } from 'node:crypto';
 import { waitForEmailLink } from './mailpit';
 
 export const CORRECT_HORSE = 'caballo correcto pila grapa';
@@ -10,7 +11,7 @@ export const uniqueEmail = (prefix: string) => `${prefix}-${Date.now()}@example.
  * IP de cliente distinta en cada llamada. El registro admite 5 altas cada 15 minutos por IP: con
  * una sola, el reintento de una prueba agota el cupo y hace fallar a las siguientes.
  */
-const uniqueClientIp = () => `10.${[0, 0, 0].map(() => Math.floor(Math.random() * 256)).join('.')}`;
+const uniqueClientIp = () => `10.${[0, 0, 0].map(() => randomInt(256)).join('.')}`;
 
 /** Registra una cuenta nueva, la verifica con el enlace del email e inicia sesión. */
 export async function registerAndLogIn(page: Page, prefix: string): Promise<string> {
