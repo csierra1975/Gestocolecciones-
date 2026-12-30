@@ -32,6 +32,7 @@
             "styles": [
               "@fontsource-variable/nunito/index.css",
               "@fontsource-variable/bricolage-grotesque/index.css",
+              "primeicons/primeicons.css",
               "src/styles.scss"
             ]
           },

@@ -29,6 +29,8 @@ export const appConfig: ApplicationConfig = {
     providePrimeNG({
       theme: { preset: GestoPreset, options: { darkModeSelector: '.app-dark' } },
       ripple: false,
+      // El icono de un botón es decorativo: sin esto, el lector de pantalla lee también su glifo.
+      pt: { button: { icon: { 'aria-hidden': 'true' } } },
     }),
     provideI18n(),
     { provide: TitleStrategy, useClass: TranslatedTitleStrategy },
