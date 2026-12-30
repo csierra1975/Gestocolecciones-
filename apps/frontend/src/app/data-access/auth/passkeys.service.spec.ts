@@ -7,6 +7,7 @@ import { provideApiConfiguration } from '../api/generated/api-configuration';
 import { PasskeysService } from './passkeys.service';
 
 const API = '/api/v1';
+const CORRECT_HORSE = 'caballo correcto pila grapa';
 const buffer = (text: string): ArrayBuffer => new TextEncoder().encode(text).buffer;
 const b64 = (text: string): string => btoa(text).replace(/=+$/, '');
 
@@ -104,7 +105,7 @@ describe('PasskeysService', () => {
         getTransports: () => ['internal'],
       }),
     );
-    const result = service.add('secreto', 'Portátil', '123456');
+    const result = service.add(CORRECT_HORSE, 'Portátil', '123456');
     const options = await respond('/me/passkeys/registration/options', {
       challengeId: 'reto',
       options: creationOptions,
@@ -112,7 +113,7 @@ describe('PasskeysService', () => {
     const verify = await respond('/me/passkeys/registration/verify', { id: 'p1' });
 
     await expect(result).resolves.toEqual({ id: 'p1' });
-    expect(options.body).toEqual({ password: 'secreto', code: '123456' });
+    expect(options.body).toEqual({ password: CORRECT_HORSE, code: '123456' });
     expect(verify.body).toEqual({
       challengeId: 'reto',
       name: 'Portátil',
@@ -126,7 +127,7 @@ describe('PasskeysService', () => {
 
   it('si la persona cancela en el navegador, falla con un código estable', async () => {
     authenticator.create.mockRejectedValue(new Error('NotAllowedError'));
-    const result = service.add('secreto', 'Portátil');
+    const result = service.add(CORRECT_HORSE, 'Portátil');
     const failure = expect(result).rejects.toMatchObject({ code: 'passkey_cancelled' });
     await respond('/me/passkeys/registration/options', {
       challengeId: 'reto',
