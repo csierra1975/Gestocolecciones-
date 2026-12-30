@@ -78,7 +78,7 @@ describe('ItemPhotosComponent', () => {
     const http = await setup([]);
     expect(await screen.findByText('Aún no hay fotos de este ítem.')).toBeTruthy();
 
-    const input = document.querySelector<HTMLInputElement>('input[type=file]');
+    const input = document.querySelector<HTMLInputElement>('input[type=file]:not([capture])');
     const jpeg = file('ico.jpg', 'image/jpeg');
     await user.upload(input as HTMLInputElement, jpeg);
 
@@ -93,7 +93,7 @@ describe('ItemPhotosComponent', () => {
   it('no sube lo que no es imagen ni pesa más de 5 MB, y explica por qué', async () => {
     const user = userEvent.setup({ applyAccept: false });
     const http = await setup([]);
-    const input = document.querySelector<HTMLInputElement>('input[type=file]');
+    const input = document.querySelector<HTMLInputElement>('input[type=file]:not([capture])');
 
     await user.upload(input as HTMLInputElement, file('notas.txt', 'text/plain'));
     expect(await screen.findByText('Ese fichero no es una imagen JPEG, PNG o WebP.')).toBeTruthy();
@@ -105,10 +105,77 @@ describe('ItemPhotosComponent', () => {
     http.expectNone((req) => req.method === 'POST');
   });
 
+  it('deja elegir entre hacer la foto con la cámara trasera o tomarla de la galería', async () => {
+    const user = userEvent.setup();
+    const http = await setup([]);
+    const camera = document.querySelector<HTMLInputElement>('input[capture=environment]');
+    const gallery = document.querySelector<HTMLInputElement>('input[type=file]:not([capture])');
+    if (!camera || !gallery) throw new Error('faltan los selectores');
+    const openCamera = vi.spyOn(camera, 'click');
+    const openGallery = vi.spyOn(gallery, 'click');
+
+    await user.click(screen.getByText('Elegir de la galería'));
+    expect(openGallery).toHaveBeenCalledOnce();
+    expect(openCamera).not.toHaveBeenCalled();
+    expect(gallery.multiple).toBe(true);
+
+    await user.click(screen.getByText('Hacer foto'));
+    expect(openCamera).toHaveBeenCalledOnce();
+
+    const shot = file('foto.jpg', 'image/jpeg');
+    await user.upload(camera, shot);
+    const request = await vi.waitFor(() => http.expectOne((req) => req.method === 'POST'));
+    expect(request.request.body).toBe(shot);
+    request.flush(aPhoto(3));
+    expect(await screen.findByRole('img', { name: 'Foto 1 de Ico' })).toBeTruthy();
+  });
+
+  it('reduce en el dispositivo una foto de más de 5 MB antes de subirla', async () => {
+    const reduced = new Blob([new Uint8Array(100)], { type: 'image/jpeg' });
+    const drawImage = vi.fn();
+    vi.stubGlobal(
+      'createImageBitmap',
+      vi.fn().mockResolvedValue({ width: 4096, height: 3072, close: vi.fn() }),
+    );
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+      drawImage,
+    } as unknown as RenderingContext);
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((done) => {
+      done(reduced);
+    });
+    try {
+      const http = await setup([]);
+      const camera = document.querySelector<HTMLInputElement>('input[capture]');
+      await userEvent.upload(
+        camera as HTMLInputElement,
+        file('grande.jpg', 'image/jpeg', 5 * 1024 * 1024 + 1),
+      );
+      const request = await vi.waitFor(() => http.expectOne((req) => req.method === 'POST'));
+      expect(request.request.body).toBe(reduced);
+      expect(drawImage).toHaveBeenCalledWith(expect.anything(), 0, 0, 2048, 1536);
+      request.flush(aPhoto(3));
+    } finally {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    }
+  });
+
+  it('avisa si se eligen más fotos de las que caben y sube las que sí', async () => {
+    const http = await setup(Array.from({ length: 11 }, (_, i) => aPhoto(i)));
+    const gallery = document.querySelector<HTMLInputElement>('input[type=file]:not([capture])');
+    await userEvent.upload(gallery as HTMLInputElement, [
+      file('a.jpg', 'image/jpeg'),
+      file('b.jpg', 'image/jpeg'),
+    ]);
+    (await vi.waitFor(() => http.expectOne((req) => req.method === 'POST'))).flush(aPhoto(12));
+    expect(await screen.findByText('Un ítem puede tener como mucho 12 fotos.')).toBeTruthy();
+    http.expectNone((req) => req.method === 'POST');
+  });
+
   it('muestra el error del servidor al subir', async () => {
     const user = userEvent.setup({ applyAccept: false });
     const http = await setup([]);
-    const input = document.querySelector<HTMLInputElement>('input[type=file]');
+    const input = document.querySelector<HTMLInputElement>('input[type=file]:not([capture])');
     await user.upload(input as HTMLInputElement, file('falsa.jpg', 'image/jpeg'));
 
     (await vi.waitFor(() => http.expectOne((req) => req.method === 'POST'))).flush(

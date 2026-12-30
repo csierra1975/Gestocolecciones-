@@ -7,6 +7,7 @@ import {
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { firstValueFrom } from 'rxjs';
 import { PhotosApi, type Photo } from '../../data-access/media/photos-api.service';
+import { reducePhoto } from '../../shared/ui/reduce-photo';
 import { toApiError } from './feedback';
 
 interface ItemPhotosState {
@@ -31,11 +32,24 @@ const initialState: ItemPhotosState = {
 
 const ACCEPTED: readonly string[] = PHOTO_ACCEPTED_TYPES;
 
+/** Lado mayor al que se reduce una foto que no cabe: el mismo que guarda el servidor (ADR 031). */
+const UPLOAD_MAX_SIDE = 2048;
+
 /** Problema de un fichero antes de subirlo (el servidor lo vuelve a comprobar todo). */
-export function photoFileProblem(file: File): string | null {
+export function photoFileProblem(file: Blob): string | null {
   if (!ACCEPTED.includes(file.type)) return 'photos.errors.unsupported_type';
   if (file.size > PHOTO_MAX_BYTES) return 'photos.errors.too_large';
   return null;
+}
+
+/**
+ * Las fotos de un móvil pueden pasar del límite o venir en otro formato: en ese caso se
+ * reducen en el dispositivo. Si no hace falta, o no se puede, se queda el fichero original.
+ */
+async function fitForUpload(file: File): Promise<Blob> {
+  if (!file.type.startsWith('image/') || photoFileProblem(file) === null) return file;
+  const reduced = await reducePhoto(file, { maxSide: UPLOAD_MAX_SIDE, maxBytes: PHOTO_MAX_BYTES });
+  return reduced ?? file;
 }
 
 /** Clave de traducción de un error de la API al subir o borrar una foto. */
@@ -62,11 +76,18 @@ export const ItemPhotosStore = signalStore(
       return collectionId && itemId ? { collectionId, itemId } : null;
     };
 
-    async function uploadOne(file: File): Promise<void> {
+    /** Devuelve false si el fichero no vale y no se ha llegado a mandar. */
+    async function uploadOne(original: File): Promise<boolean> {
       const target = ids();
-      if (!target) return;
+      if (!target) return false;
       patchState(store, { uploading: store.uploading() + 1 });
       try {
+        const file = await fitForUpload(original);
+        const problem = photoFileProblem(file);
+        if (problem) {
+          patchState(store, { errorKey: problem });
+          return false;
+        }
         const photo = await firstValueFrom(api.upload(target.collectionId, target.itemId, file));
         patchState(store, { photos: [...store.photos(), photo] });
       } catch (error) {
@@ -74,6 +95,7 @@ export const ItemPhotosStore = signalStore(
       } finally {
         patchState(store, { uploading: store.uploading() - 1 });
       }
+      return true;
     }
 
     return {
@@ -99,16 +121,15 @@ export const ItemPhotosStore = signalStore(
       },
       async upload(files: readonly File[]): Promise<void> {
         patchState(store, { errorKey: null });
-        const room = MAX_PHOTOS_PER_ITEM - store.photos().length - store.uploading();
-        const valid: File[] = [];
-        for (const file of files) {
-          const problem = photoFileProblem(file);
-          if (problem) patchState(store, { errorKey: problem });
-          else valid.push(file);
-        }
-        if (valid.length > room) patchState(store, { errorKey: 'photos.errors.too_many_photos' });
+        let room = MAX_PHOTOS_PER_ITEM - store.photos().length - store.uploading();
         // En orden, para que la galería quede como se eligieron.
-        for (const file of valid.slice(0, Math.max(room, 0))) await uploadOne(file);
+        for (const file of files) {
+          if (room <= 0) {
+            patchState(store, { errorKey: 'photos.errors.too_many_photos' });
+            return;
+          }
+          if (await uploadOne(file)) room -= 1;
+        }
       },
       /** Marca qué componente enseña la foto y qué defectos se ven en ella. */
       async tag(photoId: string, component: string | null, defects: string[]): Promise<boolean> {

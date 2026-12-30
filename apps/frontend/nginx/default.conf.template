@@ -69,6 +69,8 @@ server {
   }
 
   location /api/ {
+    # Fotos e importaciones de hasta 5 MB (el límite de cada ruta lo pone la API).
+    client_max_body_size 5m;
     proxy_pass ${API_UPSTREAM};
     proxy_http_version 1.1;
     # Sin reenviar Host ni X-Forwarded-Host del cliente: la API construye sus enlaces con APP_URL.

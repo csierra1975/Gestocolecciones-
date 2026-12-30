@@ -7,23 +7,38 @@ import {
 const ACCEPTED: readonly string[] = PHOTO_ACCEPTED_TYPES;
 const JPEG_QUALITY = 0.85;
 
+/** Hasta dónde se reduce una foto. */
+export interface PhotoLimits {
+  readonly maxSide: number;
+  readonly maxBytes: number;
+}
+
+/** Límites de la foto con la que se identifica un juego (ADR 065). */
+const COVER_LIMITS: PhotoLimits = {
+  maxSide: COVER_PHOTO_MAX_SIDE,
+  maxBytes: COVER_PHOTO_MAX_BYTES,
+};
+
 /**
- * Reduce una foto en el dispositivo antes de enviarla: lado mayor de 1600 px, JPEG y
- * orientación de la cámara aplicada (ADR 065). Una foto de móvil de varios MB queda en unos
+ * Reduce una foto en el dispositivo antes de enviarla: lado mayor limitado (1600 px si no se
+ * indica otra cosa), JPEG y orientación de la cámara aplicada (ADR 065). Una foto de móvil de varios MB queda en unos
  * cientos de KB, que se suben rápido. Si el navegador no sabe reducirla, se envía tal cual
  * cuando ya cumple los límites; si no, devuelve null.
  */
-export async function reducePhoto(file: Blob): Promise<Blob | null> {
-  const reduced = await reduceWithCanvas(file).catch(() => null);
-  if (reduced && reduced.size <= COVER_PHOTO_MAX_BYTES) return reduced;
-  return ACCEPTED.includes(file.type) && file.size <= COVER_PHOTO_MAX_BYTES ? file : null;
+export async function reducePhoto(
+  file: Blob,
+  { maxSide, maxBytes }: PhotoLimits = COVER_LIMITS,
+): Promise<Blob | null> {
+  const reduced = await reduceWithCanvas(file, maxSide).catch(() => null);
+  if (reduced && reduced.size <= maxBytes) return reduced;
+  return ACCEPTED.includes(file.type) && file.size <= maxBytes ? file : null;
 }
 
-async function reduceWithCanvas(file: Blob): Promise<Blob | null> {
+async function reduceWithCanvas(file: Blob, maxSide: number): Promise<Blob | null> {
   if (typeof createImageBitmap !== 'function') return null;
   const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
   try {
-    const scale = Math.min(1, COVER_PHOTO_MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
     const width = Math.max(1, Math.round(bitmap.width * scale));
     const height = Math.max(1, Math.round(bitmap.height * scale));
     const canvas = document.createElement('canvas');

@@ -73,6 +73,13 @@ if grep -qi '^strict-transport-security:' <<<"$HEADERS"; then fail "HSTS por HTT
 HTTPS_HEADERS=$(curl --silent --head --header 'x-forwarded-proto: https' "$WEB/")
 grep -qi '^strict-transport-security: max-age=' <<<"$HTTPS_HEADERS" || fail "HSTS por HTTPS"
 
+echo "Las fotos de hasta 5 MB pasan por nginx"
+# Sin sesión, la API contesta 401; un 413 sería el límite de nginx.
+UPLOAD_STATUS=$(head -c 4000000 /dev/zero | curl --silent --output /dev/null --write-out '%{http_code}' \
+  --request POST --header 'content-type: image/jpeg' --data-binary @- \
+  "$WEB/api/v1/collections/00000000-0000-7000-8000-000000000000/items/00000000-0000-7000-8000-000000000000/photos")
+[[ "$UPLOAD_STATUS" == "401" ]] || fail "subida de 4 MB: $UPLOAD_STATUS"
+
 echo "La API entra en PostgreSQL con un rol sin privilegios"
 API_DB_ROLE=$("${COMPOSE[@]}" exec -T postgres psql -U gesto -d gestocolecciones -tAc \
   "SELECT rolsuper OR rolcreatedb OR rolcreaterole FROM pg_roles WHERE rolname = 'gesto_app'")
