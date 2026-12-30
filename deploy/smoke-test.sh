@@ -80,6 +80,12 @@ UPLOAD_STATUS=$(head -c 4000000 /dev/zero | curl --silent --output /dev/null --w
   "$WEB/api/v1/collections/00000000-0000-7000-8000-000000000000/items/00000000-0000-7000-8000-000000000000/photos")
 [[ "$UPLOAD_STATUS" == "401" ]] || fail "subida de 4 MB: $UPLOAD_STATUS"
 
+echo "Las fotos las sirve la API, no la regla de estáticos de nginx"
+# Sin firma, la API contesta con un Problem Details; un 404 en HTML sería el de nginx.
+PHOTO_TYPE=$(curl --silent --output /dev/null --write-out '%{content_type}' \
+  "$WEB/api/v1/media/00000000000000000000000000000000.webp")
+[[ "$PHOTO_TYPE" == application/problem+json* ]] || fail "foto servida como '$PHOTO_TYPE'"
+
 echo "La API entra en PostgreSQL con un rol sin privilegios"
 API_DB_ROLE=$("${COMPOSE[@]}" exec -T postgres psql -U gesto -d gestocolecciones -tAc \
   "SELECT rolsuper OR rolcreatedb OR rolcreaterole FROM pg_roles WHERE rolname = 'gesto_app'")
