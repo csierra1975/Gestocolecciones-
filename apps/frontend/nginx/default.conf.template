@@ -68,7 +68,8 @@ server {
     proxy_read_timeout 30s;
   }
 
-  location /api/ {
+  # Con ^~ para que la regla de ficheros .webp de abajo no se quede con las fotos (/api/v1/media/…).
+  location ^~ /api/ {
     # Fotos e importaciones de hasta 5 MB (el límite de cada ruta lo pone la API).
     client_max_body_size 5m;
     proxy_pass ${API_UPSTREAM};
