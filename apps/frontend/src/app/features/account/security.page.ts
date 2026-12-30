@@ -7,6 +7,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { PasswordModule } from 'primeng/password';
 import { SkeletonModule } from 'primeng/skeleton';
+import { injectFocusFirstError } from '../../shared/forms/focus-first-error';
 import { required } from '../../shared/forms/validators';
 import { FieldErrorComponent } from '../../shared/ui/field-error.component';
 import { LinkedAccountsPanelComponent } from './linked-accounts-panel.component';
@@ -336,6 +337,7 @@ const errorKey = (code: string): string =>
 })
 export class SecurityPage {
   protected readonly store = inject(TwoFactorStore);
+  private readonly focusFirstError = injectFocusFirstError();
   protected readonly errorKey = errorKey;
   private readonly formBuilder = inject(NonNullableFormBuilder);
   protected readonly passwordForm = this.formBuilder.group({ password: ['', required] });
@@ -406,6 +408,7 @@ export class SecurityPage {
     this.submitted.set(true);
     if (form.invalid) {
       form.markAllAsTouched();
+      this.focusFirstError();
       return false;
     }
     return true;

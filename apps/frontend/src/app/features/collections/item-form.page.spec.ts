@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { render, screen, within } from '@testing-library/angular';
+import { render, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { AgentDrafts } from '../../core/agent/agent-drafts';
 import { provideTestingI18n } from '../../shared/testing/i18n.testing';
@@ -137,6 +137,24 @@ describe('ItemFormPage', () => {
 
     expect((await screen.findAllByText('Este campo es obligatorio.')).length).toBe(2);
     http.expectNone(`${API}/collections/${COLLECTION_ID}/items`);
+  });
+
+  it('al guardar con errores lleva al primero y los nombra junto al botón', async () => {
+    const user = userEvent.setup();
+    await setup();
+    await choose(/Clase/, 'Juego');
+    await screen.findByRole('textbox', { name: /Título/ });
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    const title = screen.getByRole('textbox', { name: /Título/ });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(title);
+    });
+    expect(screen.getByText('Revisa estos campos: Título, Plataforma, Formato.')).toBeTruthy();
+
+    // El resumen se acorta según se corrigen.
+    await user.type(title, 'Ico');
+    expect(await screen.findByText('Revisa estos campos: Plataforma, Formato.')).toBeTruthy();
   });
 
   it('edición: parte de los valores guardados y envía un parche con la versión', async () => {

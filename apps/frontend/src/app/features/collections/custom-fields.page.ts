@@ -18,6 +18,7 @@ import { MessageModule } from 'primeng/message';
 import { SelectModule } from 'primeng/select';
 import { SkeletonModule } from 'primeng/skeleton';
 import { injectActiveLang } from '../../core/i18n/active-lang';
+import { injectFocusFirstError } from '../../shared/forms/focus-first-error';
 import { FieldErrorComponent } from '../../shared/ui/field-error.component';
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
 import {
@@ -465,6 +466,7 @@ export class CustomFieldsPage implements OnInit {
   readonly collectionId = input.required<string>();
 
   protected readonly store = inject(CustomFieldsStore);
+  private readonly focusFirstError = injectFocusFirstError();
   private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
   private readonly lang = injectActiveLang();
@@ -617,6 +619,7 @@ export class CustomFieldsPage implements OnInit {
     );
     if (form.invalid || missingOptions) {
       form.markAllAsTouched();
+      this.focusFirstError();
       return;
     }
     const saved = await this.store.save(customFieldsRequest(form));

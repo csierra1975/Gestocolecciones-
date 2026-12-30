@@ -13,12 +13,14 @@ import {
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import type { FieldDefinition, ItemKindDefinition } from '@gestocolecciones/contracts';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { injectActiveLang } from '../../core/i18n/active-lang';
 import { AgentDrafts, type AgentDraft, type DraftResult } from '../../core/agent/agent-drafts';
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
 import { MessageModule } from 'primeng/message';
 import { SkeletonModule } from 'primeng/skeleton';
+import { merge } from 'rxjs';
 import type { CreateItemRequest } from '../../data-access/api/generated/models/create-item-request';
 import type { Item } from '../../data-access/api/generated/models/item';
 import {
@@ -28,6 +30,7 @@ import {
 } from '../../shared/dynamic-form/dynamic-form-builder';
 import { DynamicFormComponent } from '../../shared/dynamic-form/dynamic-form.component';
 import type { DynamicFormLookups } from '../../shared/dynamic-form/field-type';
+import { injectFocusFirstError } from '../../shared/forms/focus-first-error';
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
 import { errorKey, fieldErrorsAt, isNotFound } from './feedback';
 import type { WorkDetails } from '../../data-access/metadata/work-metadata-api.service';
@@ -157,12 +160,6 @@ interface KindSections {
           }
           @if (general(); as general) {
             <form class="item-form" [formGroup]="general.form" (ngSubmit)="submit()" novalidate>
-              <div aria-live="polite">
-                @if (store.saveError(); as error) {
-                  <p-message severity="error">{{ errorKey(error.code) | transloco }}</p-message>
-                }
-              </div>
-
               <fieldset class="form-section gc-rise">
                 <legend class="form-section__title">{{ 'items.form.general' | transloco }}</legend>
                 @if (kindPicker(); as picker) {
@@ -253,6 +250,15 @@ interface KindSections {
                 />
               </fieldset>
 
+              <div class="form-feedback" aria-live="polite">
+                @if (invalidFields(); as labels) {
+                  <p-message severity="error">{{
+                    'items.form.invalidFields' | transloco: { fields: labels }
+                  }}</p-message>
+                } @else if (store.saveError(); as error) {
+                  <p-message severity="error">{{ errorKey(error.code) | transloco }}</p-message>
+                }
+              </div>
               <div class="form-actions">
                 <p-button
                   type="submit"
@@ -351,6 +357,9 @@ export class ItemFormPage implements OnInit {
   protected readonly store = inject(ItemEditorStore);
   private readonly builder = inject(DynamicFormBuilder);
   private readonly router = inject(Router);
+  private readonly transloco = inject(TranslocoService);
+  private readonly lang = injectActiveLang();
+  private readonly focusFirstError = injectFocusFirstError();
   protected readonly errorKey = errorKey;
   protected readonly isNotFound = isNotFound;
   protected readonly submitted = signal(false);
@@ -466,6 +475,37 @@ export class ItemFormPage implements OnInit {
     fieldErrorsAt(this.store.saveError(), 'condition.'),
   );
 
+  /** Todos los bloques del formulario, en el orden en que se pintan. */
+  private readonly sections = computed<Section[]>(() =>
+    [
+      this.kindPicker(),
+      this.general(),
+      this.kindSections()?.attributes,
+      this.kindSections()?.condition,
+      this.custom(),
+      this.purchase(),
+      this.notes(),
+    ].filter((s): s is Section => s !== null && s !== undefined),
+  );
+
+  /** Cambia con cada validación: la validez de los controles no es una signal. */
+  private readonly validated = signal(0);
+
+  /** Tras enviar, los nombres de los campos que faltan por corregir; null si no hay ninguno. */
+  protected readonly invalidFields = computed<string | null>(() => {
+    this.validated();
+    const lang = this.lang();
+    if (!this.submitted()) return null;
+    const labels = this.sections().flatMap((section) =>
+      section.fields
+        .filter(({ key }) => section.form.get(key)?.invalid)
+        .map(({ labelKey }) =>
+          section === this.custom() ? labelKey : this.transloco.translate(labelKey, {}, lang),
+        ),
+    );
+    return labels.length > 0 ? labels.join(', ') : null;
+  });
+
   protected readonly cancelLink = computed(() => {
     const itemId = this.itemId();
     return itemId
@@ -481,6 +521,16 @@ export class ItemFormPage implements OnInit {
       const subscription = picker.form.valueChanges.subscribe((value: Record<string, unknown>) => {
         this.selectedKind.set(typeof value['kind'] === 'string' ? value['kind'] : null);
       });
+      onCleanup(() => {
+        subscription.unsubscribe();
+      });
+    });
+    effect((onCleanup) => {
+      const subscription = merge(...this.sections().map((s) => s.form.statusChanges)).subscribe(
+        () => {
+          this.validated.update((n) => n + 1);
+        },
+      );
       onCleanup(() => {
         subscription.unsubscribe();
       });
@@ -617,17 +667,11 @@ export class ItemFormPage implements OnInit {
     this.submitted.set(true);
     const kindSections = this.kindSections();
     if (kindSections) recheckGrading(kindSections.condition.form);
-    const sections = [
-      this.kindPicker(),
-      general,
-      kindSections?.attributes,
-      kindSections?.condition,
-      this.custom(),
-      this.purchase(),
-      this.notes(),
-    ].filter((s): s is Section => s !== null && s !== undefined);
+    const sections = this.sections();
     if (!kindSections || sections.some((s) => s.form.invalid)) {
       for (const s of sections) s.form.markAllAsTouched();
+      this.validated.update((n) => n + 1);
+      this.focusFirstError();
       return;
     }
 
@@ -661,6 +705,8 @@ export class ItemFormPage implements OnInit {
     }
     if (saved) {
       await this.router.navigate(['/collections', saved.collectionId, 'items', saved.id]);
+    } else {
+      this.focusFirstError();
     }
   }
 

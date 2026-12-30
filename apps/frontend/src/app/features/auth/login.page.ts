@@ -6,6 +6,7 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { PasswordModule } from 'primeng/password';
+import { injectFocusFirstError } from '../../shared/forms/focus-first-error';
 import { required, email } from '../../shared/forms/validators';
 import { FieldErrorComponent } from '../../shared/ui/field-error.component';
 import type { OAuthProvider } from '../../data-access/auth/oauth.service';
@@ -206,6 +207,7 @@ export class LoginPage {
   readonly returnUrl = input<string>();
 
   protected readonly flow = inject(AuthFlowStore);
+  private readonly focusFirstError = injectFocusFirstError();
   private readonly router = inject(Router);
   protected readonly errorKey = errorKey;
   private readonly submitted = signal(false);
@@ -246,6 +248,7 @@ export class LoginPage {
     this.submitted.set(true);
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.focusFirstError();
       return;
     }
     const outcome = await this.flow.logIn(this.form.getRawValue());
@@ -261,6 +264,7 @@ export class LoginPage {
     this.codeSubmitted.set(true);
     if (this.mfaForm.invalid) {
       this.mfaForm.markAllAsTouched();
+      this.focusFirstError();
       return;
     }
     if (await this.flow.completeMfa(this.mfaForm.controls.code.value)) {

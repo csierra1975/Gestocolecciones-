@@ -5,6 +5,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
+import { injectFocusFirstError } from '../../shared/forms/focus-first-error';
 import { required, email } from '../../shared/forms/validators';
 import { FieldErrorComponent } from '../../shared/ui/field-error.component';
 import { AuthFlowStore } from './auth-flow.store';
@@ -74,6 +75,7 @@ import { AuthCardComponent } from './ui/auth-card.component';
 })
 export class ForgotPasswordPage {
   protected readonly flow = inject(AuthFlowStore);
+  private readonly focusFirstError = injectFocusFirstError();
   protected readonly errorKey = errorKey;
   private readonly submitted = signal(false);
 
@@ -93,6 +95,7 @@ export class ForgotPasswordPage {
     this.submitted.set(true);
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.focusFirstError();
       return;
     }
     await this.flow.requestPasswordReset(this.form.getRawValue());

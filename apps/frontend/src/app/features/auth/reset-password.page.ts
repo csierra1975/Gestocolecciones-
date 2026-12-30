@@ -11,6 +11,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
 import { PasswordModule } from 'primeng/password';
+import { injectFocusFirstError } from '../../shared/forms/focus-first-error';
 import { required, minLength, maxLength } from '../../shared/forms/validators';
 import { FieldErrorComponent } from '../../shared/ui/field-error.component';
 import { AuthFlowStore } from './auth-flow.store';
@@ -109,6 +110,7 @@ export class ResetPasswordPage {
   readonly token = input<string>();
 
   protected readonly flow = inject(AuthFlowStore);
+  private readonly focusFirstError = injectFocusFirstError();
   protected readonly minLength = PASSWORD_MIN_LENGTH;
   private readonly submitted = signal(false);
 
@@ -154,6 +156,7 @@ export class ResetPasswordPage {
     this.submitted.set(true);
     if (!token || this.form.invalid) {
       this.form.markAllAsTouched();
+      this.focusFirstError();
       return;
     }
     await this.flow.resetPassword({ token, password: this.form.controls.password.value });

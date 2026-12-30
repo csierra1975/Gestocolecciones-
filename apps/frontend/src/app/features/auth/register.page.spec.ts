@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { AUTH_PAGE_TESTING, apiBackend, problem } from './auth-page.testing';
 import { RegisterPage } from './register.page';
@@ -25,6 +25,17 @@ describe('RegisterPage', () => {
 
     expect(screen.getByText('La contraseña es demasiado corta.')).toBeTruthy();
     backend.expectNone('/api/v1/auth/register');
+  });
+
+  it('lleva el foco al primer campo con error', async () => {
+    const { user } = await setup();
+
+    await user.type(screen.getByLabelText('Email'), 'ada@example.com');
+    await user.click(screen.getByRole('button', { name: 'Crear cuenta' }));
+
+    await waitFor(() => {
+      expect(document.activeElement).toBe(screen.getByLabelText('Contraseña nueva'));
+    });
   });
 
   it('registra con el idioma activo y pide revisar el correo', async () => {
