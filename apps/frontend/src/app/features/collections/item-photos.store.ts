@@ -3,6 +3,7 @@ import {
   MAX_PHOTOS_PER_ITEM,
   PHOTO_ACCEPTED_TYPES,
   PHOTO_MAX_BYTES,
+  PHOTO_MAX_SIDE,
 } from '@gestocolecciones/contracts';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { firstValueFrom } from 'rxjs';
@@ -32,9 +33,6 @@ const initialState: ItemPhotosState = {
 
 const ACCEPTED: readonly string[] = PHOTO_ACCEPTED_TYPES;
 
-/** Lado mayor al que se reduce una foto que no cabe: el mismo que guarda el servidor (ADR 031). */
-const UPLOAD_MAX_SIDE = 2048;
-
 /** Problema de un fichero antes de subirlo (el servidor lo vuelve a comprobar todo). */
 export function photoFileProblem(file: Blob): string | null {
   if (!ACCEPTED.includes(file.type)) return 'photos.errors.unsupported_type';
@@ -43,13 +41,14 @@ export function photoFileProblem(file: Blob): string | null {
 }
 
 /**
- * Las fotos de un móvil pueden pasar del límite o venir en otro formato: en ese caso se
- * reducen en el dispositivo. Si no hace falta, o no se puede, se queda el fichero original.
+ * Reduce la foto en el dispositivo y la pasa a JPEG, para no gastar datos ni almacenamiento
+ * (ADR 093). Se queda el original si no se puede reducir o si ya ocupaba menos.
  */
 async function fitForUpload(file: File): Promise<Blob> {
-  if (!file.type.startsWith('image/') || photoFileProblem(file) === null) return file;
-  const reduced = await reducePhoto(file, { maxSide: UPLOAD_MAX_SIDE, maxBytes: PHOTO_MAX_BYTES });
-  return reduced ?? file;
+  if (!file.type.startsWith('image/')) return file;
+  const reduced = await reducePhoto(file, { maxSide: PHOTO_MAX_SIDE, maxBytes: PHOTO_MAX_BYTES });
+  if (!reduced) return file;
+  return photoFileProblem(file) === null && file.size <= reduced.size ? file : reduced;
 }
 
 /** Clave de traducción de un error de la API al subir o borrar una foto. */

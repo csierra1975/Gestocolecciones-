@@ -1,8 +1,9 @@
+import { PHOTO_MAX_SIDE } from '@gestocolecciones/contracts';
 import sharp from 'sharp';
 import type { ImageProcessor, ProcessedImage } from '../application/ports/image-processor.js';
 
-/** Lado mayor de la foto guardada: suficiente para verla a pantalla completa. */
-const MAX_SIDE = 2048;
+/** Calidad WebP: prima que ocupe poco (ADR 093). */
+const WEBP_QUALITY = 75;
 /** Tope de píxeles al decodificar (protege de «bombas» de descompresión). */
 const MAX_INPUT_PIXELS = 50_000_000;
 
@@ -20,8 +21,13 @@ export class SharpImageProcessor implements ImageProcessor {
         animated: false,
       })
         .rotate()
-        .resize({ width: MAX_SIDE, height: MAX_SIDE, fit: 'inside', withoutEnlargement: true })
-        .webp({ quality: 82 })
+        .resize({
+          width: PHOTO_MAX_SIDE,
+          height: PHOTO_MAX_SIDE,
+          fit: 'inside',
+          withoutEnlargement: true,
+        })
+        .webp({ quality: WEBP_QUALITY })
         .toBuffer({ resolveWithObject: true });
       return {
         bytes: new Uint8Array(data),
