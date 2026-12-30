@@ -1058,6 +1058,7 @@
       "gradingGrade": "Nota de la gradación"
     },
     "form": {
+      "invalidFields": "Revisa estos campos: {{fields}}.",
       "createTitle": "Añadir ítem",
       "editTitle": "Editar ítem",
       "general": "Datos generales",

@@ -6,6 +6,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { PasswordModule } from 'primeng/password';
 import { SkeletonModule } from 'primeng/skeleton';
+import { injectFocusFirstError } from '../../shared/forms/focus-first-error';
 import { required } from '../../shared/forms/validators';
 import { FieldErrorComponent } from '../../shared/ui/field-error.component';
 import { LinkedAccountsStore } from './linked-accounts.store';
@@ -228,6 +229,7 @@ export class LinkedAccountsPanelComponent {
   });
   private readonly submitted = signal(false);
   protected readonly store = inject(LinkedAccountsStore);
+  private readonly focusFirstError = injectFocusFirstError();
   private readonly transloco = inject(TranslocoService);
   protected readonly hidden = computed(
     () => this.store.status() === 'ready' && this.store.providers().length === 0,
@@ -261,6 +263,7 @@ export class LinkedAccountsPanelComponent {
     this.submitted.set(true);
     if (this.form.invalid || this.codeError()) {
       this.form.markAllAsTouched();
+      this.focusFirstError();
       return;
     }
     const { password, code } = this.form.getRawValue();

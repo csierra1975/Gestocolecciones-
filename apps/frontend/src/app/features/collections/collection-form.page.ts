@@ -21,6 +21,7 @@ import { AgentDrafts, type AgentDraft, type DraftResult } from '../../core/agent
 import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
 import { SkeletonModule } from 'primeng/skeleton';
+import { injectFocusFirstError } from '../../shared/forms/focus-first-error';
 import { DynamicFormBuilder } from '../../shared/dynamic-form/dynamic-form-builder';
 import { DynamicFormComponent } from '../../shared/dynamic-form/dynamic-form.component';
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
@@ -218,6 +219,7 @@ export class CollectionFormPage implements OnInit {
   readonly collectionId = input<string>();
 
   protected readonly store = inject(CollectionFormStore);
+  private readonly focusFirstError = injectFocusFirstError();
   private readonly builder = inject(DynamicFormBuilder);
   private readonly router = inject(Router);
   protected readonly errorKey = errorKey;
@@ -301,6 +303,7 @@ export class CollectionFormPage implements OnInit {
     this.submitted.set(true);
     if (editor.form.invalid) {
       editor.form.markAllAsTouched();
+      this.focusFirstError();
       return;
     }
     const isEdit = this.store.isEdit();
@@ -313,5 +316,6 @@ export class CollectionFormPage implements OnInit {
       ...(isVisibility(value['visibility']) ? { visibility: value['visibility'] } : {}),
     });
     if (saved) await this.router.navigate(['/collections', saved.id]);
+    else this.focusFirstError();
   }
 }

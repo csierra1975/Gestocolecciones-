@@ -1058,6 +1058,7 @@
       "gradingGrade": "Grade given"
     },
     "form": {
+      "invalidFields": "Check these fields: {{fields}}.",
       "createTitle": "Add item",
       "editTitle": "Edit item",
       "general": "General",

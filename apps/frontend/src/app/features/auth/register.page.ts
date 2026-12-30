@@ -6,6 +6,7 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { PasswordModule } from 'primeng/password';
+import { injectFocusFirstError } from '../../shared/forms/focus-first-error';
 import { required, email, minLength, maxLength } from '../../shared/forms/validators';
 import { FieldErrorComponent } from '../../shared/ui/field-error.component';
 import { AuthFlowStore } from './auth-flow.store';
@@ -94,6 +95,7 @@ import { AuthCardComponent } from './ui/auth-card.component';
 })
 export class RegisterPage {
   protected readonly flow = inject(AuthFlowStore);
+  private readonly focusFirstError = injectFocusFirstError();
   private readonly transloco = inject(TranslocoService);
   protected readonly errorKey = errorKey;
   protected readonly minLength = PASSWORD_MIN_LENGTH;
@@ -124,6 +126,7 @@ export class RegisterPage {
     this.submitted.set(true);
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.focusFirstError();
       return;
     }
     const locale = this.transloco.getActiveLang() === 'en' ? 'en' : 'es';

@@ -13,6 +13,7 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
+import { injectFocusFirstError } from '../../shared/forms/focus-first-error';
 import { required, email } from '../../shared/forms/validators';
 import { FieldErrorComponent } from '../../shared/ui/field-error.component';
 import { AuthFlowStore } from './auth-flow.store';
@@ -97,6 +98,7 @@ export class VerifyEmailPage implements OnInit {
   readonly token = input<string>();
 
   protected readonly flow = inject(AuthFlowStore);
+  private readonly focusFirstError = injectFocusFirstError();
   protected readonly spinnerSize = { width: '2rem', height: '2rem' };
   private readonly submitted = signal(false);
   protected readonly verified = signal(false);
@@ -132,6 +134,7 @@ export class VerifyEmailPage implements OnInit {
     this.submitted.set(true);
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.focusFirstError();
       return;
     }
     this.resent.set(await this.flow.requestVerificationEmail(this.form.getRawValue()));

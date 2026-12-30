@@ -6,6 +6,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { PasswordModule } from 'primeng/password';
 import { SkeletonModule } from 'primeng/skeleton';
+import { injectFocusFirstError } from '../../shared/forms/focus-first-error';
 import { required } from '../../shared/forms/validators';
 import { FieldErrorComponent } from '../../shared/ui/field-error.component';
 import { PasskeysStore } from './passkeys.store';
@@ -242,6 +243,7 @@ export class PasskeysPanelComponent {
   /** Con la verificación en dos pasos activa, añadir una passkey pide también un código. */
   readonly twoFactorEnabled = input(false);
   protected readonly store = inject(PasskeysStore);
+  private readonly focusFirstError = injectFocusFirstError();
   private readonly transloco = inject(TranslocoService);
   protected readonly supported = this.store.supported();
   protected readonly form = inject(NonNullableFormBuilder).group({
@@ -283,6 +285,7 @@ export class PasskeysPanelComponent {
     this.submitted.set(true);
     if (this.form.invalid || this.codeError()) {
       this.form.markAllAsTouched();
+      this.focusFirstError();
       return;
     }
     const { password, name, code } = this.form.getRawValue();

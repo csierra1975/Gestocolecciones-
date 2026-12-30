@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { injectFocusFirstError } from '../../shared/forms/focus-first-error';
 import { maxLength, minLength, required } from '../../shared/forms/validators';
 import { RouterLink } from '@angular/router';
 import {
@@ -287,6 +288,7 @@ type FieldName = 'handle' | 'displayName' | 'bio' | 'country';
 })
 export class ProfileEditPage {
   protected readonly store = inject(ProfileEditStore);
+  private readonly focusFirstError = injectFocusFirstError();
   private readonly lang = injectActiveLang();
   protected readonly profileErrorKey = profileErrorKey;
   protected readonly handleMax = HANDLE_MAX_LENGTH;
@@ -355,6 +357,7 @@ export class ProfileEditPage {
     this.submitted.set(true);
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.focusFirstError();
       return;
     }
     const value = this.form.getRawValue();
