@@ -361,6 +361,7 @@ import { ShareButtonComponent } from '../../shared/ui/share-button.component';
       padding: 0.125rem 0.625rem;
       border-radius: 999px;
       background: var(--tone-tint);
+      color: var(--gc-ink);
       font-size: 0.8125rem;
       font-weight: 600;
     }

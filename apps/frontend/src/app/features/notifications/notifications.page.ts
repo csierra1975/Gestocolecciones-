@@ -52,7 +52,12 @@ import { AvatarComponent } from '../../shared/ui/avatar.component';
         } @else {
           <ol class="entries">
             @for (n of items; track n.id; let i = $index) {
-              <li class="entry gc-rise" [class.entry--unread]="!n.read" [style.--i]="i % 20">
+              <li
+                class="entry gc-rise"
+                [class.entry--unread]="!n.read"
+                [class.gc-vivid]="!n.read"
+                [style.--i]="i % 20"
+              >
                 <app-avatar [handle]="n.actor.handle" [name]="n.actor.displayName" size="2.75rem" />
                 <div class="entry__body">
                   <p class="entry__headline">

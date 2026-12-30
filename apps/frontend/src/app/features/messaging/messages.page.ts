@@ -45,6 +45,7 @@ import { MessageTextComponent } from './message-text.component';
                   <a
                     class="conversation"
                     [class.conversation--active]="c.id === id()"
+                    [class.gc-vivid]="c.id === id()"
                     [class.conversation--unread]="c.unread"
                     [routerLink]="['/messages', c.id]"
                     [attr.aria-current]="c.id === id() ? 'page' : null"
@@ -116,7 +117,7 @@ import { MessageTextComponent } from './message-text.component';
               }
               <ol class="messages">
                 @for (m of messages; track m.id) {
-                  <li class="message" [class.message--mine]="m.mine">
+                  <li class="message" [class.message--mine]="m.mine" [class.gc-vivid]="m.mine">
                     <app-message-text [text]="m.body" />
                     <time [attr.datetime]="m.createdAt">{{ when(m.createdAt) }}</time>
                   </li>
@@ -224,6 +225,7 @@ import { MessageTextComponent } from './message-text.component';
       text-decoration: none;
     }
     .conversation--active {
+      color: var(--gc-on-color);
       background: var(--gc-sky);
     }
     .conversation__text {

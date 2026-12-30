@@ -231,6 +231,10 @@ const ADS_SHOWN = 3;
     .card.tone {
       background: var(--tone-tint, var(--gc-sun-tint));
     }
+    /* El bermellón de los enlaces no llega a 4,5:1 sobre los tintes. */
+    .card.tone a {
+      color: inherit;
+    }
     .card p,
     .card h3 {
       margin: 0;

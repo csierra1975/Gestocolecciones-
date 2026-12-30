@@ -9,7 +9,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
   template: `<small class="field-error" [id]="id()">{{ messageKey() | transloco }}</small>`,
   styles: `
     .field-error {
-      color: var(--p-form-field-invalid-border-color);
+      color: var(--gc-danger-text);
     }
   `,
 })

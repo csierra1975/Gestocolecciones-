@@ -228,6 +228,7 @@ const SEVERITY = {
       cursor: pointer;
     }
     .tab--active {
+      color: var(--gc-on-color);
       background: var(--gc-sun);
       box-shadow: var(--gc-shadow-pop);
     }
