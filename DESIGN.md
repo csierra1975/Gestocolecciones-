@@ -69,4 +69,4 @@ Sutil y con un pequeño rebote, nunca decorativo en bucle. Solo se animan `trans
 
 ## Iconos
 
-PrimeIcons (`pi pi-*`), un solo set. Nunca emojis como iconos.
+PrimeIcons 7 (`pi pi-*`, la última con licencia MIT), un solo set. Nunca emojis como iconos.
