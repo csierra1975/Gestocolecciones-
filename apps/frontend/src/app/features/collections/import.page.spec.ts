@@ -221,4 +221,55 @@ describe('ImportPage', () => {
     expect(await screen.findByText('Esa importación no existe.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Reintentar' })).toBeNull();
   });
+
+  it('descarga la plantilla y, si falla, dice por qué', async () => {
+    const user = userEvent.setup();
+    const { http } = await setup();
+    const createUrl = vi.fn(() => 'blob:plantilla');
+    Object.assign(URL, { createObjectURL: createUrl, revokeObjectURL: vi.fn() });
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
+
+    await user.click(screen.getByRole('button', { name: /plantilla/i }));
+    http.expectOne(`${IMPORTS_URL}/template`).flush(new Blob(['title']));
+    await vi.waitFor(() => expect(click).toHaveBeenCalled());
+    expect(createUrl).toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: /plantilla/i }));
+    http
+      .expectOne(`${IMPORTS_URL}/template`)
+      .flush(new Blob(), { status: 500, statusText: 'Error' });
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    click.mockRestore();
+  });
+
+  it('una importación terminada se puede deshacer, y luego empezar otra', async () => {
+    const user = userEvent.setup();
+    const { http, navigate } = await setup(IMPORT_ID);
+    http.expectOne(IMPORT_URL).flush(
+      aJob({
+        status: 'completed',
+        processedRows: 3,
+        importedRows: 3,
+        undoableUntil: '2026-03-02T10:00:00.000Z',
+        rows: [],
+      }),
+    );
+
+    await user.click(await screen.findByRole('button', { name: /Deshacer/ }));
+    expect(
+      await screen.findByText('Se borrarán los 3 ítems que se crearon con ella.'),
+    ).toBeTruthy();
+    const buttons = screen.getAllByRole('button', { name: /^Deshacer importación$/ });
+    await user.click(buttons.at(-1) as HTMLElement);
+    http.expectOne(`${IMPORT_URL}/undo`).flush(aJob({ status: 'undone', rows: [] }));
+
+    await user.click(await screen.findByRole('button', { name: 'Importar otro fichero' }));
+    expect(navigate).toHaveBeenLastCalledWith([], {
+      queryParams: { import: null },
+      replaceUrl: true,
+    });
+    expect(await screen.findByLabelText('Elegir fichero CSV')).toBeTruthy();
+  });
 });

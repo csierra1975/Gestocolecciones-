@@ -245,4 +245,112 @@ describe('herramientas para agentes (WebMCP)', () => {
     }
     http.verify();
   });
+
+  it('abre pantallas de la lista, con su id cuando la pantalla lo pide', async () => {
+    const { call } = setup();
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    const expected: Record<string, string[]> = {
+      home: ['/'],
+      collections: ['/collections'],
+      new_collection: ['/collections', 'new'],
+      wishlist: ['/wishlist'],
+      portal: ['/portal'],
+      feed: ['/feed'],
+      board: ['/board'],
+      sets: ['/sets'],
+      achievements: ['/achievements'],
+      rules: ['/rules'],
+      news: ['/news'],
+      challenges: ['/challenges'],
+      collection: ['/collections', COLLECTION],
+      public_collection: ['/c', COLLECTION],
+    };
+    for (const [screenName, commands] of Object.entries(expected)) {
+      const result = await call('open_screen', { screen: screenName, collectionId: COLLECTION });
+      expect(JSON.parse(result)).toEqual({ opened: screenName });
+      expect(navigate).toHaveBeenLastCalledWith(commands);
+    }
+  });
+
+  it('lista los tipos de colección con sus clases y las plataformas', async () => {
+    const { call, respond } = setup();
+    const result = call('list_collection_types');
+    await respond('/collection-types', {
+      items: [
+        {
+          id: 'videogames',
+          labelKey: 'tipo.videojuegos',
+          kinds: [{ kind: 'game', labelKey: 'clase.juego' }],
+        },
+      ],
+    });
+    await respond('/platforms', platforms);
+    expect(JSON.parse(await result)).toEqual({
+      types: [
+        {
+          typeId: 'videogames',
+          name: 'tipo.videojuegos',
+          kinds: [{ kind: 'game', name: 'clase.juego' }],
+        },
+      ],
+      platforms: [{ platformId: PS2, name: 'PlayStation 2' }],
+    });
+  });
+
+  it('busca videojuegos en el catálogo con los nombres de sus plataformas', async () => {
+    const { call, respond } = setup();
+    const result = call('search_catalog', { typeId: 'videogames', text: 'ico' });
+    await respond('/metadata/search', {
+      items: [
+        {
+          provider: 'igdb',
+          externalId: '1',
+          title: 'Ico',
+          releaseYear: 2001,
+          platformIds: [PS2],
+          coverUrl: 'https://img.example/ico.jpg',
+        },
+      ],
+    });
+    await respond('/platforms', platforms);
+    expect(JSON.parse(await result)).toEqual({
+      results: [
+        {
+          provider: 'igdb',
+          externalId: '1',
+          title: 'Ico',
+          releaseYear: 2001,
+          platforms: [{ platformId: PS2, name: 'PlayStation 2' }],
+        },
+      ],
+    });
+  });
+
+  it('busca en los demás tipos con el buscador de obras', async () => {
+    const { call, respond } = setup();
+    const result = call('search_catalog', { typeId: 'books', text: 'dune' });
+    await respond('/metadata/types/books/search', {
+      items: [
+        {
+          provider: 'openlibrary',
+          externalId: 'OL1',
+          title: 'Dune',
+          releaseYear: 1965,
+          subtitle: 'Frank Herbert',
+        },
+      ],
+    });
+    expect(JSON.parse(await result)).toEqual({
+      results: [
+        {
+          provider: 'openlibrary',
+          externalId: 'OL1',
+          title: 'Dune',
+          releaseYear: 1965,
+          subtitle: 'Frank Herbert',
+        },
+      ],
+    });
+  });
 });
