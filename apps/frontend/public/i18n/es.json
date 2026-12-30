@@ -1257,7 +1257,8 @@
   },
   "photos": {
     "title": "Fotos",
-    "add": "Añadir fotos",
+    "take": "Hacer foto",
+    "gallery": "Elegir de la galería",
     "uploading": "Subiendo fotos…",
     "empty": "Aún no hay fotos de este ítem.",
     "loadError": "No se han podido cargar las fotos.",
@@ -1265,7 +1266,7 @@
     "remove": "Borrar la foto {{n}}",
     "deleteTitle": "Borrar foto",
     "deleteMessage": "La foto se borrará para siempre.",
-    "hint": "JPEG, PNG o WebP de hasta 5 MB, como mucho {{max}} por ítem. Se guardan sin datos de cámara ni ubicación.",
+    "hint": "JPEG, PNG o WebP, como mucho {{max}} por ítem. Las que pasan de 5 MB se reducen al subirlas. Se guardan sin datos de cámara ni ubicación.",
     "errors": {
       "unsupported_type": "Ese fichero no es una imagen JPEG, PNG o WebP.",
       "too_large": "La foto pesa más de 5 MB.",

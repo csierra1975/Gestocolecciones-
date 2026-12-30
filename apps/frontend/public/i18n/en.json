@@ -1257,7 +1257,8 @@
   },
   "photos": {
     "title": "Photos",
-    "add": "Add photos",
+    "take": "Take a photo",
+    "gallery": "Choose from gallery",
     "uploading": "Uploading photos…",
     "empty": "There are no photos of this item yet.",
     "loadError": "The photos couldn't be loaded.",
@@ -1265,7 +1266,7 @@
     "remove": "Delete photo {{n}}",
     "deleteTitle": "Delete photo",
     "deleteMessage": "The photo will be deleted for good.",
-    "hint": "JPEG, PNG or WebP up to 5 MB, at most {{max}} per item. They're stored without camera or location data.",
+    "hint": "JPEG, PNG or WebP, at most {{max}} per item. Photos over 5 MB are reduced when uploaded. They're stored without camera or location data.",
     "errors": {
       "unsupported_type": "That file isn't a JPEG, PNG or WebP image.",
       "too_large": "The photo is larger than 5 MB.",

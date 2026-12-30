@@ -26,8 +26,8 @@ export interface TagOption {
 }
 
 /**
- * Galería de fotos de un ítem: miniaturas que se amplían, subida de varias a la vez y borrado
- * con confirmación. Las URLs son firmadas y caducan: si una imagen deja de cargar, se renuevan.
+ * Galería de fotos de un ítem: miniaturas que se amplían, fotos nuevas con la cámara o de la
+ * galería del dispositivo (varias a la vez) y borrado con confirmación. Las URLs son firmadas y caducan: si una imagen deja de cargar, se renuevan.
  */
 @Component({
   selector: 'app-item-photos',
@@ -49,8 +49,19 @@ export interface TagOption {
           {{ 'photos.title' | transloco }}
           <span class="photos__count">{{ store.photos().length }} / {{ max }}</span>
         </h2>
+        <!-- Dos selectores: sin capture, Android puede no ofrecer la cámara. -->
         <input
-          #picker
+          #camera
+          class="visually-hidden"
+          type="file"
+          accept="image/*"
+          capture="environment"
+          tabindex="-1"
+          aria-hidden="true"
+          (change)="pick($event)"
+        />
+        <input
+          #gallery
           class="visually-hidden"
           type="file"
           multiple
@@ -59,14 +70,23 @@ export interface TagOption {
           aria-hidden="true"
           (change)="pick($event)"
         />
-        <p-button
-          icon="pi pi-camera"
-          [label]="'photos.add' | transloco"
-          [outlined]="true"
-          [disabled]="store.full()"
-          [loading]="store.uploading() > 0"
-          (onClick)="picker.click()"
-        />
+        <div class="photos__actions">
+          <p-button
+            class="photos__camera"
+            icon="pi pi-camera"
+            [label]="'photos.take' | transloco"
+            [outlined]="true"
+            [disabled]="store.full() || store.uploading() > 0"
+            (onClick)="camera.click()"
+          />
+          <p-button
+            icon="pi pi-images"
+            [label]="'photos.gallery' | transloco"
+            [outlined]="true"
+            [disabled]="store.full() || store.uploading() > 0"
+            (onClick)="gallery.click()"
+          />
+        </div>
       </header>
 
       <div aria-live="polite">
@@ -99,6 +119,7 @@ export interface TagOption {
                     [src]="photo.url"
                     [alt]="'photos.alt' | transloco: { n: i + 1, title: itemTitle() }"
                     [preview]="true"
+                    appendTo="body"
                     imageClass="photo__img"
                     (onImageError)="store.refreshUrls()"
                   />
@@ -199,6 +220,17 @@ export interface TagOption {
       justify-content: space-between;
       gap: 0.75rem;
     }
+    .photos__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    /* Sin pantalla táctil no hay cámara que abrir: el botón solo repetiría el selector. */
+    @media not (any-pointer: coarse) {
+      .photos__camera {
+        display: none;
+      }
+    }
     .photos__title {
       display: flex;
       align-items: baseline;
@@ -237,12 +269,12 @@ export interface TagOption {
       display: grid;
       place-items: center;
     }
-    .photo :deep(.photo__img) {
+    .photo ::ng-deep .photo__img {
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
-    .photo :deep(.p-image) {
+    .photo ::ng-deep .p-image {
       display: block;
       width: 100%;
       height: 100%;
