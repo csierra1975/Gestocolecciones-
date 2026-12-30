@@ -9,6 +9,7 @@ const row = (overrides: Partial<ImportRow>): ImportRow => ({
   platformText: null,
   platformId: null,
   kind: 'game',
+  purchasePrice: null,
   match: 'matched',
   unmatchedReason: null,
   candidates: [],

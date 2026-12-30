@@ -25,6 +25,7 @@ const aRow = (overrides: Partial<ImportRow>): ImportRow => ({
   platformText: 'PS2',
   platformId: null,
   kind: 'game',
+  purchasePrice: null,
   match: 'matched',
   unmatchedReason: null,
   candidates: [],
@@ -48,6 +49,7 @@ const candidate = (externalId: string, title: string) => ({
 const REVIEW_ROWS: ImportRow[] = [
   aRow({
     line: 2,
+    purchasePrice: { amountMinor: 120_000, currency: 'EUR' },
     candidates: [candidate('1', 'Ico')],
     selection: { kind: 'candidate', provider: 'igdb', externalId: '1' },
   }),
@@ -196,6 +198,14 @@ describe('ImportPage', () => {
     );
     expect(await screen.findByText('¡Listo! 1 ítems importados')).toBeTruthy();
     expect(screen.getByText(/platform \(falta\)/)).toBeTruthy();
+  });
+
+  it('enseña el precio leído de cada fila para revisarlo antes de importar', async () => {
+    const { http } = await setup(IMPORT_ID);
+    http.expectOne(IMPORT_URL).flush(aJob());
+
+    expect(await screen.findByText(/Precio: 1200,00\s€/)).toBeTruthy();
+    expect(screen.getAllByText(/^Precio:/)).toHaveLength(1);
   });
 
   it('si la API rechaza una elección, la deshace y lo dice', async () => {

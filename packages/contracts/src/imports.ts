@@ -1,4 +1,5 @@
 import * as z from 'zod';
+import { moneySchema } from './items.js';
 import { fieldIssueSchema } from './problem-details.js';
 
 /**
@@ -65,6 +66,8 @@ export const importRowSchema = z.object({
   platformText: z.string().nullable(),
   platformId: z.string().nullable(),
   kind: z.string(),
+  /** Precio de compra tal como se ha leído, para revisarlo antes de importar. */
+  purchasePrice: moneySchema.nullable(),
   match: importMatchSchema,
   unmatchedReason: importUnmatchedReasonSchema.nullable(),
   candidates: z.array(importCandidateSchema),

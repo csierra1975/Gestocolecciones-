@@ -14447,6 +14447,30 @@
           "kind": {
             "type": "string"
           },
+          "purchasePrice": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "amountMinor": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "currency": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 3
+                  }
+                },
+                "required": ["amountMinor", "currency"],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "match": {
             "type": "string",
             "enum": ["pending", "matched", "ambiguous", "unmatched", "invalid"]
@@ -14608,6 +14632,7 @@
           "platformText",
           "platformId",
           "kind",
+          "purchasePrice",
           "match",
           "unmatchedReason",
           "candidates",

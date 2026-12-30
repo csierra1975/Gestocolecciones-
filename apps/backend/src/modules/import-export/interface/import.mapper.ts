@@ -13,6 +13,7 @@ export function toImportRowDto(row: ImportRowState): ImportRowDto {
     platformText: row.values.platformText,
     platformId: row.values.platformId,
     kind: row.values.kind,
+    purchasePrice: row.values.purchasePrice ?? null,
     match: row.match,
     unmatchedReason: row.unmatchedReason,
     candidates: row.candidates.map((c) => ({ ...c, platformIds: [...c.platformIds] })),

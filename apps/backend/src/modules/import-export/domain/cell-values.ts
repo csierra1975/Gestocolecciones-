@@ -80,6 +80,19 @@ export function fractionDigits(currency: string): number {
 }
 
 /**
+ * «1.200», «12,500» o «1.234.567»: grupos de tres cifras con un solo tipo de separador. Un
+ * importe no lleva tres decimales, así que ahí el separador es de miles.
+ */
+const GROUPED_THOUSANDS = /^[1-9]\d{0,2}([.,])\d{3}(?:\1\d{3})*$/u;
+
+/** Quita el separador de miles de un importe, salvo en monedas con tres decimales (KWD). */
+function withoutThousands(text: string, currency: string): string {
+  const digits = text.replace(/[\s€$£¥]/gu, '');
+  if (!GROUPED_THOUSANDS.test(digits) || fractionDigits(currency) >= 3) return text;
+  return digits.replace(/[.,]/gu, '');
+}
+
+/**
  * Importe en la moneda indicada, o en otra si la celda la lleva al final («12,50 USD»).
  * Devuelve unidades mínimas (céntimos).
  */
@@ -91,8 +104,9 @@ export function parseMoney(
   const tail = trimmed.slice(-3);
   const hasCode = trimmed.length > 3 && everyChar(tail, (c) => c >= 'A' && c <= 'Z');
   const currency = hasCode ? tail : defaultCurrency;
-  const amount = parseDecimal(hasCode ? trimmed.slice(0, -3) : trimmed);
-  if (amount === undefined || amount < 0 || !parseCurrency(currency)) return undefined;
+  if (!parseCurrency(currency)) return undefined;
+  const amount = parseDecimal(withoutThousands(hasCode ? trimmed.slice(0, -3) : trimmed, currency));
+  if (amount === undefined || amount < 0) return undefined;
   return { amountMinor: Math.round(amount * 10 ** fractionDigits(currency)), currency };
 }
 

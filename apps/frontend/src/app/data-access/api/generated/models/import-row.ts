@@ -24,6 +24,10 @@ export interface ImportRow {
   outcome: 'imported' | 'failed' | 'skipped' | null;
   platformId: string | null;
   platformText: string | null;
+  purchasePrice: {
+    amountMinor: number;
+    currency: string;
+  } | null;
   selection:
     | (
         | {

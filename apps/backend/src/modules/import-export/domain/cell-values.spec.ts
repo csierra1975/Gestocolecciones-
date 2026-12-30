@@ -37,6 +37,23 @@ describe('celdas de un CSV', () => {
     expect(parseMoney('10 ABC', 'EUR')).toBeUndefined();
   });
 
+  it('un importe con grupos de tres cifras lleva separador de miles, no decimales', () => {
+    const cents = (text: string) => parseMoney(text, 'EUR')?.amountMinor;
+    expect(cents('1.200 €')).toBe(120_000);
+    expect(cents('12.500')).toBe(1_250_000);
+    expect(cents('1,200')).toBe(120_000);
+    expect(cents('1.234.567')).toBe(123_456_700);
+    expect(cents('1 200')).toBe(120_000);
+    expect(cents('1.200,50')).toBe(120_050);
+    expect(cents('1.20')).toBe(120);
+    expect(cents('0,500')).toBe(50);
+    expect(cents('1234.5')).toBe(123_450);
+    expect(cents('1.200.50')).toBeUndefined();
+    expect(parseMoney('1.200 USD', 'EUR')).toEqual({ amountMinor: 120_000, currency: 'USD' });
+    // El dinar kuwaití sí tiene tres decimales.
+    expect(parseMoney('1.200', 'KWD')).toEqual({ amountMinor: 1200, currency: 'KWD' });
+  });
+
   it('lee booleanos en español o inglés y listas con barras', () => {
     expect(['sí', 'Si', 'yes', '1', 'x'].map(parseBoolean)).toEqual([true, true, true, true, true]);
     expect(['no', 'false', '0'].map(parseBoolean)).toEqual([false, false, false]);
