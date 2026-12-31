@@ -1,0 +1,104 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.steps {
+  display: flex;
+  align-items: stretch;
+  margin: 0;
+  padding: 0 6px 6px 0;
+  list-style: none;
+}
+.steps--options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.75rem;
+}
+.step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.75rem;
+  border: var(--gc-outline);
+  border-radius: var(--gc-radius-panel);
+  background: var(--gc-card);
+  box-shadow: var(--gc-shadow-pop);
+  text-align: center;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: var(--gc-outline);
+  border-radius: 50%;
+  color: var(--gc-on-color);
+}
+.icon i {
+  font-size: 1.5rem;
+}
+strong {
+  font-family: var(--gc-font-display);
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
+.text {
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+.who {
+  padding: 0 0.625rem;
+  border: 2px solid var(--gc-ink);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--gc-on-color);
+  background: var(--gc-sun-tint);
+}
+.who--you,
+.who--them,
+.who--both {
+  color: var(--p-text-color);
+}
+.who--them {
+  background: var(--gc-sky-tint);
+}
+.who--both {
+  background: var(--gc-mint-tint);
+}
+.choose {
+  margin: 0 0 0.625rem;
+  font-family: var(--gc-font-display);
+  font-weight: 800;
+  text-align: center;
+}
+/* Flecha de trazo, dibujada con una máscara para que siga el color de la tinta. */
+.arrow {
+  flex: none;
+  align-self: center;
+  width: 2.5rem;
+  height: 1.25rem;
+  background: var(--gc-ink);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 20' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11Q14 6 31 10'/%3E%3Cpath d='M26 3l9 7-10 6'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+.arrow--down {
+  margin-block: 0.625rem;
+  rotate: 90deg;
+}
+@media (max-width: 45rem) {
+  .steps:not(.steps--options) {
+    flex-direction: column;
+  }
+  .steps:not(.steps--options) .arrow {
+    margin-block: 0.625rem;
+    rotate: 90deg;
+  }
+  .steps--options {
+    grid-template-columns: 1fr 1fr;
+  }
+}

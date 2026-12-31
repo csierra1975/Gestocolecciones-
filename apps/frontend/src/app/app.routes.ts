@@ -138,6 +138,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/access/access.page').then((m) => m.AccessPage),
   },
   {
+    path: 'guide',
+    title: 'titles.guide',
+    loadComponent: () => import('./features/guide/guide.page').then((m) => m.GuidePage),
+  },
+  {
     path: 'rules',
     title: 'titles.rules',
     loadComponent: () => import('./features/rules/rules.page').then((m) => m.RulesPage),

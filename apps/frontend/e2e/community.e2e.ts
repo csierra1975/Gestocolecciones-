@@ -75,7 +75,8 @@ test('perfil y colección pública: otra persona la ve sin precios, sigue y escr
   await expect(visitor.page.getByRole('heading', { name: 'Vitrina PS2' })).toBeVisible();
   await visitor.page.getByRole('link', { name: 'Okami' }).click();
   await expect(visitor.page.getByRole('heading', { name: 'Okami' })).toBeVisible();
-  await expect(visitor.page.getByText(/987/)).toHaveCount(0);
+  // El precio entero, no solo «987»: el email de la cabecera lleva la hora en milisegundos.
+  await expect(visitor.page.getByText(/987,65/)).toHaveCount(0);
 
   await visitor.page.getByRole('textbox', { name: 'Escribe un comentario' }).fill('¡Qué joya!');
   await visitor.page.getByRole('button', { name: 'Comentar' }).click();

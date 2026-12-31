@@ -2318,7 +2318,8 @@
     "notificationPreferences": "Notification preferences",
     "notifications": "Notifications",
     "rules": "Community rules",
-    "access": "Permissions"
+    "access": "Permissions",
+    "guide": "Guide"
   },
   "agent": {
     "title": "AI agents (experimental)",
@@ -2373,6 +2374,535 @@
       "login_locked": "Too many attempts. Wait a while.",
       "too_many_requests": "Too many attempts. Wait a while.",
       "forbidden": "You do not have permission."
+    }
+  },
+  "guide": {
+    "nav": "Guide",
+    "title": "What do you want to do?",
+    "intro": "Tap a card to see its steps drawn out.",
+    "help": "How does it work?",
+    "go": "Take me there",
+    "who": {
+      "you": "You",
+      "them": "The other person",
+      "both": "Both of you"
+    },
+    "groups": {
+      "organize": "Organise your collection",
+      "trade": "Buy, sell and swap",
+      "community": "Community",
+      "account": "Your account and safety"
+    },
+    "flows": {
+      "create-collection": {
+        "title": "Create a collection",
+        "intro": "The first step to keep your pieces.",
+        "note": "You can have several collections, each of one type.",
+        "card": "Video games, books, cards…",
+        "steps": {
+          "s1": {
+            "title": "Open “My collections”",
+            "text": "Press “New collection”."
+          },
+          "s2": {
+            "title": "Pick the type",
+            "text": "Video games, films, books, board games or cards."
+          },
+          "s3": {
+            "title": "Name it",
+            "text": "And decide who can see it."
+          },
+          "s4": {
+            "title": "Done",
+            "text": "You can now add items."
+          }
+        }
+      },
+      "add-item": {
+        "title": "Add an item",
+        "intro": "Pick whichever way suits you. They all end up in your collection.",
+        "note": "Got lots at once? Use the CSV import.",
+        "card": "Search, scan or dictate",
+        "steps": {
+          "s1": {
+            "title": "Open your collection",
+            "text": "Go where you want to keep it."
+          },
+          "s2": {
+            "title": "Press “Add item”",
+            "text": "It is in the collection header."
+          },
+          "s3": {
+            "title": "Search",
+            "text": "Type the title and pick."
+          },
+          "s4": {
+            "title": "Barcode",
+            "text": "Point your camera."
+          },
+          "s5": {
+            "title": "Cover photo",
+            "text": "We read the title."
+          },
+          "s6": {
+            "title": "Dictate it",
+            "text": "Say the title."
+          },
+          "s7": {
+            "title": "By hand",
+            "text": "Type the details."
+          },
+          "s8": {
+            "title": "Complete your copy",
+            "text": "Status, condition and purchase."
+          },
+          "s9": {
+            "title": "Save",
+            "text": "Then you can add photos from its page."
+          }
+        },
+        "choose": {
+          "o1": "Fill it in your way (which ones you see depends on the collection type)"
+        }
+      },
+      "item-actions": {
+        "title": "What to do with an item",
+        "intro": "Open any item in your collection and choose.",
+        "note": "If it is reserved in an agreement, it cannot be lent or agreed again.",
+        "card": "Photos, loan, ad…",
+        "steps": {
+          "s1": {
+            "title": "Open its page",
+            "text": "From your collection list."
+          },
+          "s2": {
+            "title": "Add photos",
+            "text": "Of your copy."
+          },
+          "s3": {
+            "title": "Lend it",
+            "text": "Note who has it."
+          },
+          "s4": {
+            "title": "Advertise it",
+            "text": "On the board."
+          },
+          "s5": {
+            "title": "Agreement",
+            "text": "Sale or swap."
+          },
+          "s6": {
+            "title": "Edit or delete",
+            "text": "Change its details."
+          }
+        },
+        "choose": {
+          "o1": "Choose what you want to do"
+        }
+      },
+      "import-csv": {
+        "title": "Import from CSV",
+        "intro": "Many items at once from a spreadsheet.",
+        "note": "Nothing is saved until you confirm, and you can undo it.",
+        "card": "Many at once",
+        "steps": {
+          "s1": {
+            "title": "Get the template",
+            "text": "Or use your sheet with title and platform."
+          },
+          "s2": {
+            "title": "Upload the CSV",
+            "text": "From “Import CSV” in your collection."
+          },
+          "s3": {
+            "title": "Review",
+            "text": "We look up each item in the catalogues."
+          },
+          "s4": {
+            "title": "Confirm",
+            "text": "They join your collection."
+          }
+        }
+      },
+      "export": {
+        "title": "Export and report",
+        "intro": "Take your data with you any time.",
+        "note": "The “PDF report” is in the collection header.",
+        "card": "CSV, JSON and PDF",
+        "steps": {
+          "s1": {
+            "title": "Press “Export”",
+            "text": "In your collection header."
+          },
+          "s2": {
+            "title": "Pick a format",
+            "text": "CSV for spreadsheets or full JSON."
+          },
+          "s3": {
+            "title": "Wait",
+            "text": "It is prepared in the background."
+          },
+          "s4": {
+            "title": "Download",
+            "text": "The file stays available for some hours."
+          }
+        }
+      },
+      "custom-fields": {
+        "title": "Custom fields",
+        "intro": "Keep the details that matter to you.",
+        "note": "If you remove a field, its values are no longer shown.",
+        "card": "Your extra details",
+        "steps": {
+          "s1": {
+            "title": "Open “Custom fields”",
+            "text": "In your collection header."
+          },
+          "s2": {
+            "title": "Add a field",
+            "text": "Text, number, date, list…"
+          },
+          "s3": {
+            "title": "Save",
+            "text": "The fields stay in the collection."
+          },
+          "s4": {
+            "title": "Fill them in",
+            "text": "They show up when adding or editing an item."
+          }
+        }
+      },
+      "stats": {
+        "title": "Statistics",
+        "intro": "What you own and what you have spent.",
+        "card": "What you own and spend",
+        "steps": {
+          "s1": {
+            "title": "Open your collection",
+            "text": "The one you want to check."
+          },
+          "s2": {
+            "title": "Press “Statistics”",
+            "text": "In the header."
+          },
+          "s3": {
+            "title": "See the summary",
+            "text": "By status, platform, condition and additions."
+          }
+        }
+      },
+      "sets": {
+        "title": "Complete sets",
+        "intro": "Define what you want to gather and see what is missing.",
+        "note": "An item counts if you own it.",
+        "card": "What you are missing",
+        "steps": {
+          "s1": {
+            "title": "Open “Sets”",
+            "text": "And pick the collection."
+          },
+          "s2": {
+            "title": "Write the list",
+            "text": "One title per line."
+          },
+          "s3": {
+            "title": "Check progress",
+            "text": "What you have and what is missing."
+          }
+        }
+      },
+      "share": {
+        "title": "Share a collection",
+        "intro": "You decide who sees it.",
+        "note": "Prices, purchase places and dates and serial numbers are never shared.",
+        "card": "Private, link or public",
+        "steps": {
+          "s1": {
+            "title": "Edit the collection",
+            "text": "Under “Edit collection”."
+          },
+          "s2": {
+            "title": "Private",
+            "text": "Only you."
+          },
+          "s3": {
+            "title": "With link",
+            "text": "Whoever has the link."
+          },
+          "s4": {
+            "title": "Public",
+            "text": "Shown on your profile."
+          }
+        },
+        "choose": {
+          "o1": "Choose who can see it"
+        }
+      },
+      "board-ad": {
+        "title": "Post an ad",
+        "intro": "Sell, buy or swap on the board.",
+        "note": "You need your public profile. Ads expire after 60 days and deals are discussed by message. Never pay in advance to someone you do not know.",
+        "card": "The notice board",
+        "steps": {
+          "s1": {
+            "title": "Press “Post”",
+            "text": "From the board or an item page."
+          },
+          "s2": {
+            "title": "Describe it",
+            "text": "Sell, buy or swap, with a price if you like."
+          },
+          "s3": {
+            "title": "People write",
+            "text": "You talk by message."
+          },
+          "s4": {
+            "title": "Close the ad",
+            "text": "When you no longer need it."
+          }
+        }
+      },
+      "trade": {
+        "title": "Swap items",
+        "intro": "Items for items, no money. Each step says who does it.",
+        "note": "You need your public profile. Items do not change hands until both of you confirm.",
+        "card": "Item for item",
+        "steps": {
+          "s1": {
+            "title": "Find an item",
+            "text": "On its public page, press “Propose a swap”."
+          },
+          "s2": {
+            "title": "Offer one of yours",
+            "text": "Pick what you give and where theirs will go."
+          },
+          "s3": {
+            "title": "Answer",
+            "text": "Accepts or rejects. You can message each other."
+          },
+          "s4": {
+            "title": "Confirm",
+            "text": "Each side confirms the swap happened."
+          },
+          "s5": {
+            "title": "Done",
+            "text": "You get a copy of theirs and yours becomes “sold”."
+          }
+        }
+      },
+      "agreement": {
+        "title": "Record an agreement",
+        "intro": "Keep a record of a sale or a swap. Each step says who does it.",
+        "note": "You need your public profile. It has no legal value: the app charges and guarantees nothing.",
+        "card": "Sale or swap",
+        "steps": {
+          "s1": {
+            "title": "Write down the terms",
+            "text": "Items, price and shipping. Your items are reserved."
+          },
+          "s2": {
+            "title": "Accept the terms",
+            "text": "Or reject them. Accepting reserves their items."
+          },
+          "s3": {
+            "title": "Confirm",
+            "text": "Once it has been carried out."
+          },
+          "s4": {
+            "title": "Fulfilled",
+            "text": "The items become sold."
+          }
+        }
+      },
+      "wishlist": {
+        "title": "Wishlist",
+        "intro": "Note what you are looking for.",
+        "note": "Alerts only work for entries added from the public page of a catalogued item.",
+        "card": "Alerts for what you want",
+        "steps": {
+          "s1": {
+            "title": "Open a public page",
+            "text": "And press “Add to my wishlist”."
+          },
+          "s2": {
+            "title": "Set a cap",
+            "text": "A maximum price, if you like."
+          },
+          "s3": {
+            "title": "We tell you",
+            "text": "When someone sells or swaps it on the board."
+          }
+        }
+      },
+      "loan": {
+        "title": "Lend an item",
+        "intro": "So you never forget who has what.",
+        "note": "Only you can see your loans.",
+        "card": "To whom and until when",
+        "steps": {
+          "s1": {
+            "title": "Open the item",
+            "text": "And press “Lend this item”."
+          },
+          "s2": {
+            "title": "Note who",
+            "text": "With a return date, if you like."
+          },
+          "s3": {
+            "title": "We remind you",
+            "text": "If the date passes and it is not back."
+          },
+          "s4": {
+            "title": "Mark it returned",
+            "text": "It goes to the history."
+          }
+        }
+      },
+      "profile": {
+        "title": "Your public profile",
+        "intro": "How other collectors see you.",
+        "note": "Your email is never shown.",
+        "card": "How others see you",
+        "steps": {
+          "s1": {
+            "title": "Open your account",
+            "text": "Press your email in the menu."
+          },
+          "s2": {
+            "title": "Create your profile",
+            "text": "Handle, name and a bit about you."
+          },
+          "s3": {
+            "title": "Share",
+            "text": "Set collections to “Public” to show them."
+          }
+        }
+      },
+      "follow": {
+        "title": "Follow and comment",
+        "intro": "See what other collectors are doing.",
+        "note": "You need your public profile.",
+        "card": "Your feed",
+        "steps": {
+          "s1": {
+            "title": "Browse “News feed”",
+            "text": "Or open a profile."
+          },
+          "s2": {
+            "title": "Follow",
+            "text": "Their news shows in “Your feed”."
+          },
+          "s3": {
+            "title": "Like and comment",
+            "text": "On public collections and items."
+          }
+        }
+      },
+      "challenges": {
+        "title": "Challenges and achievements",
+        "intro": "Take part with the community.",
+        "note": "You need your public profile. You get one vote per challenge and it cannot be changed.",
+        "card": "Join and vote",
+        "steps": {
+          "s1": {
+            "title": "Open “Challenges”",
+            "text": "See which are open for entries."
+          },
+          "s2": {
+            "title": "Enter",
+            "text": "With a public collection or item."
+          },
+          "s3": {
+            "title": "Vote",
+            "text": "When voting opens."
+          },
+          "s4": {
+            "title": "Achievements",
+            "text": "In “Achievements” choose which to show."
+          }
+        }
+      },
+      "messages": {
+        "title": "Messages",
+        "intro": "Talk to someone without sharing your email.",
+        "note": "You need your public profile. New accounts cannot send links yet.",
+        "card": "Talk to someone",
+        "steps": {
+          "s1": {
+            "title": "Open their profile",
+            "text": "Or a board ad."
+          },
+          "s2": {
+            "title": "Write",
+            "text": "Text only."
+          },
+          "s3": {
+            "title": "Chat",
+            "text": "It all stays in “Messages”."
+          }
+        }
+      },
+      "security": {
+        "title": "Protect your account",
+        "intro": "Make sure only you get in.",
+        "card": "Two steps and passkeys",
+        "steps": {
+          "s1": {
+            "title": "Open “Security”",
+            "text": "From your account."
+          },
+          "s2": {
+            "title": "Two steps",
+            "text": "A code from an app."
+          },
+          "s3": {
+            "title": "Passkey",
+            "text": "Sign in with fingerprint, face or PIN."
+          }
+        },
+        "choose": {
+          "o1": "Choose how to protect it"
+        }
+      },
+      "notifications": {
+        "title": "Notifications",
+        "intro": "What happens around your collections.",
+        "card": "What reaches you",
+        "steps": {
+          "s1": {
+            "title": "Check the bell",
+            "text": "The number is how many are unread."
+          },
+          "s2": {
+            "title": "Open one",
+            "text": "And mark it as read."
+          },
+          "s3": {
+            "title": "Email, if you want",
+            "text": "Choose it under “Email alerts”."
+          }
+        }
+      },
+      "report": {
+        "title": "Report and block",
+        "intro": "When something is wrong.",
+        "note": "A blocked person cannot write to you, nor you to them.",
+        "card": "When something is wrong",
+        "steps": {
+          "s1": {
+            "title": "Press “Report”",
+            "text": "On a profile, collection, item or comment."
+          },
+          "s2": {
+            "title": "Say what happens",
+            "text": "Pick the reason."
+          },
+          "s3": {
+            "title": "We review it",
+            "text": "Moderators check every report."
+          }
+        }
+      }
     }
   }
 }

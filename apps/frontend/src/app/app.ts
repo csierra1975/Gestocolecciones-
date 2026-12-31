@@ -1,15 +1,18 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   inject,
   Injector,
+  linkedSignal,
   untracked,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { firstValueFrom } from 'rxjs';
+import { filter, firstValueFrom, map } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { AgentToolsSettings } from './core/agent/agent-tools-settings';
@@ -18,6 +21,8 @@ import { AVAILABLE_LANGS } from './core/i18n/i18n';
 import { AuthSessionService } from './data-access/auth/auth-session.service';
 import { MessagingStore } from './data-access/messaging/messaging.store';
 import { NotificationsStore } from './data-access/notifications/notifications.store';
+import { GuideDialogComponent } from './shared/ui/guide/guide-dialog.component';
+import { guideForUrl } from './shared/ui/guide/guide-for-url';
 
 @Component({
   selector: 'app-root',
@@ -29,6 +34,7 @@ import { NotificationsStore } from './data-access/notifications/notifications.st
     ButtonModule,
     SelectButtonModule,
     FormsModule,
+    GuideDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.app-restoring]': "session.status() === 'unknown'" },
@@ -44,6 +50,14 @@ import { NotificationsStore } from './data-access/notifications/notifications.st
         {{ 'app.name' | transloco }}
       </a>
       <nav class="app-nav" [attr.aria-label]="'app.accountNav' | transloco">
+        <a
+          class="app-nav__link"
+          routerLink="/guide"
+          routerLinkActive="app-nav__link--active"
+          ariaCurrentWhenActive="page"
+          ><i class="pi pi-question-circle app-nav__icon" aria-hidden="true"></i
+          >{{ 'guide.nav' | transloco }}</a
+        >
         <a
           class="app-nav__link"
           routerLink="/portal"
@@ -193,7 +207,23 @@ import { NotificationsStore } from './data-access/notifications/notifications.st
       </nav>
     </header>
     <main class="app-main" id="contenido" tabindex="-1" #content>
+      @if (pageGuide(); as id) {
+        <div class="app-help">
+          <button
+            type="button"
+            class="app-help__button"
+            aria-haspopup="dialog"
+            (click)="openGuide.set(id)"
+          >
+            <i class="pi pi-question-circle" aria-hidden="true"></i>
+            {{ 'guide.help' | transloco }}
+          </button>
+        </div>
+      }
       <router-outlet />
+      @defer (when openGuide() !== null) {
+        <app-guide-dialog [(guideId)]="openGuide" [showLink]="false" />
+      }
     </main>
   `,
   styles: `
@@ -317,6 +347,31 @@ import { NotificationsStore } from './data-access/notifications/notifications.st
     .app-nav__link--active:hover {
       background: var(--gc-sun);
     }
+    .app-nav__icon {
+      margin-right: 0.375rem;
+    }
+    .app-help {
+      display: flex;
+      justify-content: flex-end;
+      max-width: 75rem;
+      margin: 0.75rem auto -0.75rem;
+      padding: 0 1rem;
+    }
+    .app-help__button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      min-height: 44px;
+      padding: 0 1rem;
+      border: var(--gc-outline);
+      border-radius: 999px;
+      background: var(--gc-card);
+      box-shadow: var(--gc-shadow-pop);
+      color: var(--p-text-color);
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
     .app-nav__bell {
       position: relative;
     }
@@ -357,6 +412,19 @@ export class App {
   private readonly agentTools = inject(AgentToolsSettings);
   private readonly injector = inject(Injector);
   private agentToolsLoaded = false;
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+  /** Guía de la pantalla en la que se está; `null` si no tiene. */
+  protected readonly pageGuide = computed(() => guideForUrl(this.url()));
+  protected readonly openGuide = linkedSignal<string, string | null>({
+    source: this.url,
+    computation: () => null,
+  });
 
   constructor() {
     // El flujo de avisos vive mientras haya sesión.
