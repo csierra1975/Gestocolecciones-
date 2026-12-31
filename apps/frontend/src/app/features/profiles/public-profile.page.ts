@@ -100,6 +100,7 @@ import { profileErrorKey, toApiError } from './profile-feedback';
                   (onClick)="toggleBlock()"
                 />
                 <p-button
+                  data-icon
                   [icon]="following() ? 'pi pi-user-minus' : 'pi pi-user-plus'"
                   severity="contrast"
                   [outlined]="following()"

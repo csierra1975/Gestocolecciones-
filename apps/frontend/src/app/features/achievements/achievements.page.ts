@@ -68,6 +68,7 @@ import {
               </div>
               @if (a.earnedAt) {
                 <p-button
+                  data-icon
                   [icon]="a.hidden ? 'pi pi-eye' : 'pi pi-eye-slash'"
                   [outlined]="true"
                   [label]="(a.hidden ? 'achievements.show' : 'achievements.hide') | transloco"

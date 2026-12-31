@@ -188,6 +188,7 @@ import { AuthCardComponent } from './ui/auth-card.component';
             }
             @for (provider of flow.oauthProviders(); track provider) {
               <p-button
+                data-icon
                 [icon]="'pi pi-' + provider"
                 [label]="'auth.login.oauth.' + provider | transloco"
                 [outlined]="true"

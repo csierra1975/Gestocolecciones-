@@ -104,6 +104,7 @@ const errorKey = (code: string): string =>
                 </div>
                 <div class="actions">
                   <p-button
+                    data-icon
                     [icon]="step === 'disable' ? 'pi pi-times' : 'pi pi-check'"
                     type="submit"
                     [severity]="step === 'disable' ? 'danger' : undefined"

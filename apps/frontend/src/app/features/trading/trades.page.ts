@@ -130,6 +130,7 @@ const SEVERITY = {
                 @for (a of t.actions; track a) {
                   @if (!(a === 'accept' && accepting() === t.id)) {
                     <p-button
+                      data-icon
                       [icon]="a === 'reject' || a === 'cancel' ? 'pi pi-times' : 'pi pi-check'"
                       [label]="'trading.' + a | transloco"
                       [severity]="a === 'reject' || a === 'cancel' ? 'danger' : 'primary'"

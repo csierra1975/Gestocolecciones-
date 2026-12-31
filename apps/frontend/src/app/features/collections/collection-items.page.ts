@@ -639,6 +639,8 @@ export class CollectionItemsPage implements OnInit {
 }
 
 function openingNameOf(navigation: Navigation | null): string | null {
+  // Al volver por el historial, el nombre guardado puede haber cambiado.
+  if (navigation?.trigger === 'popstate') return null;
   const name: unknown = navigation?.extras.state?.['name'];
   return typeof name === 'string' ? name : null;
 }

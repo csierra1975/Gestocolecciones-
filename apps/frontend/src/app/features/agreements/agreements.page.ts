@@ -149,6 +149,7 @@ const SEVERITY = {
               <div class="actions">
                 @for (action of a.actions; track action) {
                   <p-button
+                    data-icon
                     [icon]="danger(action) ? 'pi pi-times' : 'pi pi-check'"
                     [label]="'agreements.actions.' + action | transloco"
                     [severity]="danger(action) ? 'danger' : 'primary'"

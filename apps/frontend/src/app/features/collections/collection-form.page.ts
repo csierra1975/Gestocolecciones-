@@ -122,6 +122,7 @@ function collectionFields(types: readonly CollectionType[], isEdit: boolean): Fi
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
+      <app-back-link link="/collections" [label]="'collections.backToList' | transloco" />
       <h1 class="page-title">
         {{
           (collectionId() ? 'collections.form.editTitle' : 'collections.form.createTitle')
@@ -143,7 +144,6 @@ function collectionFields(types: readonly CollectionType[], isEdit: boolean): Fi
             [retryable]="!isNotFound(store.loadErrorCode())"
             (retry)="load()"
           />
-          <app-back-link link="/collections" [label]="'collections.backToList' | transloco" />
         }
         @case ('ready') {
           @if (agentFilled()) {

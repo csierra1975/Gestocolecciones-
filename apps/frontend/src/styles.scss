@@ -201,11 +201,11 @@ a:where([href^='/']:not(.p-button):hover) {
     transform 120ms var(--gc-ease-out),
     opacity 120ms 150ms;
 }
-p-button:not([icon]) > .p-button-loading > .p-button-label {
+p-button:not([icon], [data-icon]) > .p-button-loading > .p-button-label {
   color: transparent;
   transition: color 120ms 150ms;
 }
-p-button:not([icon]) > .p-button-loading > .p-button-loading-icon {
+p-button:not([icon], [data-icon]) > .p-button-loading > .p-button-loading-icon {
   position: absolute;
   inset: 0;
   margin: auto;
@@ -475,6 +475,7 @@ p-button:not([icon]) > .p-button-loading > .p-button-loading-icon {
   gap: 0.5rem;
 }
 .gc-tab {
+  text-decoration: none;
   display: inline-flex;
   align-items: center;
   min-height: 44px;

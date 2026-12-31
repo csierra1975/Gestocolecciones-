@@ -80,11 +80,14 @@ function errorKey(error: unknown): string {
                   }
                   @if (mine()[row.dimension]) {
                     <button
+                      pButton
                       type="button"
-                      class="clear"
+                      severity="contrast"
+                      [outlined]="true"
                       [disabled]="busy()"
                       (click)="clear(row.dimension)"
                     >
+                      <i class="pi pi-times" aria-hidden="true"></i>
                       {{ 'social.ratings.clear' | transloco }}
                     </button>
                   }
@@ -168,20 +171,9 @@ function errorKey(error: unknown): string {
     .star--on {
       color: var(--gc-sun-ink, #b45309);
     }
-    .star:focus-visible,
-    .clear:focus-visible {
+    .star:focus-visible {
       outline: 3px solid var(--p-primary-color);
       outline-offset: 2px;
-    }
-    .clear {
-      min-height: 44px;
-      padding-inline: 0.5rem;
-      border: 0;
-      background: none;
-      color: inherit;
-      font: inherit;
-      font-weight: 800;
-      cursor: pointer;
     }
   `,
 })

@@ -84,6 +84,7 @@ interface CollectionOption {
         <p id="set-entries-hint" class="form__hint">{{ 'sets.form.entriesHint' | transloco }}</p>
         <div class="actions">
           <p-button
+            data-icon
             [icon]="editingId() ? 'pi pi-check' : 'pi pi-plus'"
             type="submit"
             [label]="(editingId() ? 'sets.form.saveChanges' : 'sets.form.create') | transloco"
@@ -122,6 +123,7 @@ interface CollectionOption {
               />
               <div class="actions">
                 <p-button
+                  data-icon
                   [icon]="openId() === set.id ? 'pi pi-chevron-up' : 'pi pi-list'"
                   [outlined]="true"
                   [label]="(openId() === set.id ? 'sets.hide' : 'sets.show') | transloco"
