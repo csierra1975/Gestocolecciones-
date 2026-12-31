@@ -46,6 +46,9 @@ async function reduceWithCanvas(file: Blob, maxSide: number): Promise<Blob | nul
     canvas.height = height;
     const context = canvas.getContext('2d');
     if (!context) return null;
+    // JPEG no tiene transparencia: sin fondo, lo transparente de un PNG saldría negro.
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, width, height);
     context.drawImage(bitmap, 0, 0, width, height);
     return await new Promise<Blob | null>((resolve) => {
       canvas.toBlob(resolve, 'image/jpeg', JPEG_QUALITY);

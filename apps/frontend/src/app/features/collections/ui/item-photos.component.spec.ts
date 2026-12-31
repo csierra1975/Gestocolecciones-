@@ -130,34 +130,50 @@ describe('ItemPhotosComponent', () => {
     expect(await screen.findByRole('img', { name: 'Foto 1 de Ico' })).toBeTruthy();
   });
 
-  it('reduce en el dispositivo una foto de más de 5 MB antes de subirla', async () => {
-    const reduced = new Blob([new Uint8Array(100)], { type: 'image/jpeg' });
+  describe('reducción en el dispositivo', () => {
     const drawImage = vi.fn();
-    vi.stubGlobal(
-      'createImageBitmap',
-      vi.fn().mockResolvedValue({ width: 4096, height: 3072, close: vi.fn() }),
-    );
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
-      drawImage,
-    } as unknown as RenderingContext);
-    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((done) => {
-      done(reduced);
-    });
-    try {
-      const http = await setup([]);
-      const camera = document.querySelector<HTMLInputElement>('input[capture]');
-      await userEvent.upload(
-        camera as HTMLInputElement,
-        file('grande.jpg', 'image/jpeg', 5 * 1024 * 1024 + 1),
+    const reduced = new Blob([new Uint8Array(100)], { type: 'image/jpeg' });
+
+    beforeEach(() => {
+      drawImage.mockClear();
+      vi.stubGlobal(
+        'createImageBitmap',
+        vi.fn().mockResolvedValue({ width: 4000, height: 3000, close: vi.fn() }),
       );
-      const request = await vi.waitFor(() => http.expectOne((req) => req.method === 'POST'));
-      expect(request.request.body).toBe(reduced);
-      expect(drawImage).toHaveBeenCalledWith(expect.anything(), 0, 0, 2048, 1536);
-      request.flush(aPhoto(3));
-    } finally {
+      vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+        drawImage,
+        fillRect: vi.fn(),
+      } as unknown as RenderingContext);
+      vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((done) => {
+        done(reduced);
+      });
+    });
+    afterEach(() => {
       vi.unstubAllGlobals();
       vi.restoreAllMocks();
+    });
+
+    async function uploaded(photo: File): Promise<unknown> {
+      const http = await setup([]);
+      const camera = document.querySelector<HTMLInputElement>('input[capture]');
+      await userEvent.upload(camera as HTMLInputElement, photo);
+      const request = await vi.waitFor(() => http.expectOne((req) => req.method === 'POST'));
+      request.flush(aPhoto(3));
+      return request.request.body;
     }
+
+    it.each([
+      ['un PNG', file('captura.png', 'image/png', 1000)],
+      ['una foto de más de 5 MB', file('grande.jpg', 'image/jpeg', 5 * 1024 * 1024 + 1)],
+    ])('sube %s como JPEG reducido', async (_, photo) => {
+      expect(await uploaded(photo)).toBe(reduced);
+      expect(drawImage).toHaveBeenCalledWith(expect.anything(), 0, 0, 1600, 1200);
+    });
+
+    it('sube el original si ya ocupaba menos que el reducido', async () => {
+      const small = file('mini.jpg', 'image/jpeg', 50);
+      expect(await uploaded(small)).toBe(small);
+    });
   });
 
   it('avisa si se eligen más fotos de las que caben y sube las que sí', async () => {

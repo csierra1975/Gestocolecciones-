@@ -38,13 +38,13 @@ describe('SharpImageProcessor', () => {
     expect(output.contentType).toBe('image/webp');
   });
 
-  it('reduce las fotos grandes a 2048 px por el lado mayor, sin ampliar las pequeñas', async () => {
+  it('reduce las fotos grandes a 1600 px por el lado mayor, sin ampliar las pequeñas', async () => {
     const big = new Uint8Array(
       await sharp({ create: { width: 4000, height: 1000, channels: 3, background: '#fff' } })
         .png()
         .toBuffer(),
     );
-    expect(await processor.process(big)).toMatchObject({ width: 2048, height: 512 });
+    expect(await processor.process(big)).toMatchObject({ width: 1600, height: 400 });
   });
 
   it('devuelve null si la imagen está corrupta', async () => {

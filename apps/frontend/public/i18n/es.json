@@ -1267,7 +1267,7 @@
     "remove": "Borrar la foto {{n}}",
     "deleteTitle": "Borrar foto",
     "deleteMessage": "La foto se borrará para siempre.",
-    "hint": "JPEG, PNG o WebP, como mucho {{max}} por ítem. Las que pasan de 5 MB se reducen al subirlas. Se guardan sin datos de cámara ni ubicación.",
+    "hint": "JPEG, PNG o WebP, como mucho {{max}} por ítem. Se reducen al subirlas para que ocupen poco y se guardan sin datos de cámara ni ubicación.",
     "errors": {
       "unsupported_type": "Ese fichero no es una imagen JPEG, PNG o WebP.",
       "too_large": "La foto pesa más de 5 MB.",

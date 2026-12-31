@@ -1267,7 +1267,7 @@
     "remove": "Delete photo {{n}}",
     "deleteTitle": "Delete photo",
     "deleteMessage": "The photo will be deleted for good.",
-    "hint": "JPEG, PNG or WebP, at most {{max}} per item. Photos over 5 MB are reduced when uploaded. They're stored without camera or location data.",
+    "hint": "JPEG, PNG or WebP, at most {{max}} per item. They're reduced when uploaded to take up little space, and stored without camera or location data.",
     "errors": {
       "unsupported_type": "That file isn't a JPEG, PNG or WebP image.",
       "too_large": "The photo is larger than 5 MB.",
