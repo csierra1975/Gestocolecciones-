@@ -176,6 +176,7 @@ const errorKey = (error: unknown): string => {
       text-decoration: none;
     }
     .tab--active {
+      color: var(--gc-on-color);
       background: var(--gc-sun);
       box-shadow: var(--gc-shadow-pop);
     }
@@ -243,6 +244,7 @@ const errorKey = (error: unknown): string => {
     }
     .entry__items a:hover,
     .entry__items a:focus-visible {
+      color: var(--gc-on-color);
       background: var(--gc-sky);
     }
     .load-more {

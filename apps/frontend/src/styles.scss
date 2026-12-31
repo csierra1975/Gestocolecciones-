@@ -18,6 +18,8 @@
   --gc-ink: light-dark(#17121a, #fdf6e6);
   /* Texto sobre los rellenos vivos: tinta oscura en los dos modos (≥ 5:1). */
   --gc-on-color: #17121a;
+  /* Texto de error de un campo, sobre cartulina o papel. */
+  --gc-danger-text: light-dark(var(--p-red-700), var(--p-red-300));
   --gc-ink-soft: light-dark(rgb(23 18 26 / 14%), rgb(253 246 230 / 14%));
   /* Papel washi y cartulina. */
   --gc-paper: light-dark(#fbf1dc, #100c13);
@@ -278,6 +280,33 @@ p-button:not([icon]) > .p-button-loading > .p-button-loading-icon {
   font-weight: 800;
   line-height: 1.25;
   white-space: nowrap;
+}
+
+/*
+ * Todo lo que va sobre un relleno vivo se lee en tinta, en los dos modos: el texto, el texto
+ * secundario, los enlaces y los botones sin relleno. Va en el elemento que pinta el relleno.
+ */
+.gc-vivid,
+.tone-hero {
+  --p-text-color: var(--gc-on-color);
+  --p-text-muted-color: var(--gc-on-color);
+  color: var(--gc-on-color);
+
+  a:not([pButton]) {
+    color: inherit;
+  }
+
+  @each $severity in primary, secondary, contrast, danger {
+    @each $variant in text, outlined {
+      --p-button-#{$variant}-#{$severity}-color: var(--gc-on-color);
+      --p-button-#{$variant}-#{$severity}-hover-background: rgb(
+        from var(--gc-on-color) r g b / 12%
+      );
+      --p-button-#{$variant}-#{$severity}-active-background: rgb(
+        from var(--gc-on-color) r g b / 20%
+      );
+    }
+  }
 }
 
 /*

@@ -103,6 +103,21 @@ const aura = {
   },
 };
 
+/**
+ * Texto de un aviso (`p-message`). Aura usa el tono 600 de cada color sobre su tono 50, y se queda
+ * entre 2,6:1 y 4,3:1; con el 800 (y el 300 en oscuro) pasa de 4,5:1.
+ */
+const messageText = (color: string) => {
+  const text = `light-dark({${color}.800}, {${color}.300})`;
+  return { color: text, outlined: { color: text }, simple: { color: text } };
+};
+
+/** Texto de los botones sin relleno: el 500 de Aura no llega a 4,5:1 sobre el papel. */
+const plainButtonText = {
+  secondary: { color: 'light-dark({surface.600}, {surface.300})' },
+  danger: { color: 'light-dark({red.700}, {red.300})' },
+};
+
 export const GestoPreset = definePreset(aura, {
   primitive: {
     borderRadius: { none: '0', xs: '6px', sm: '10px', md: '12px', lg: '16px', xl: '22px' },
@@ -131,6 +146,7 @@ export const GestoPreset = definePreset(aura, {
       borderColor: 'light-dark({surface.400}, {surface.600})',
       hoverBorderColor: 'light-dark({surface.900}, {surface.300})',
       borderRadius: '{border.radius.md}',
+      invalidBorderColor: 'light-dark({red.600}, {red.300})',
     },
     focusRing: { width: '3px', style: 'solid', color: '{primary.400}', offset: '2px' },
     typography: { fontSize: '1rem' },
@@ -142,7 +158,14 @@ export const GestoPreset = definePreset(aura, {
         paddingX: '1.25rem',
         paddingY: '0.625rem',
         label: { fontWeight: '800' },
+        danger: {
+          background: 'light-dark({red.700}, {red.400})',
+          hoverBackground: 'light-dark({red.800}, {red.300})',
+          activeBackground: 'light-dark({red.900}, {red.200})',
+        },
       },
+      outlined: plainButtonText,
+      text: plainButtonText,
     },
     tag: {
       root: {
@@ -151,6 +174,16 @@ export const GestoPreset = definePreset(aura, {
         fontWeight: '800',
         padding: '0.25rem 0.625rem',
       },
+    },
+    message: {
+      info: messageText('blue'),
+      success: messageText('green'),
+      warn: messageText('yellow'),
+      error: messageText('red'),
+    },
+    togglebutton: {
+      root: { color: 'light-dark({surface.600}, {surface.300})' },
+      icon: { color: 'light-dark({surface.600}, {surface.300})' },
     },
     dialog: { root: { borderRadius: '{border.radius.xl}' } },
   },

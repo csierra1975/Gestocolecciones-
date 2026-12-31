@@ -204,7 +204,7 @@ const SEVERITY = {
       border-radius: 999px;
       background: var(--gc-sun);
       box-shadow: var(--gc-shadow-pop);
-      color: inherit;
+      color: var(--gc-on-color);
       font-weight: 700;
       text-decoration: none;
     }
@@ -225,6 +225,7 @@ const SEVERITY = {
       cursor: pointer;
     }
     .tab--active {
+      color: var(--gc-on-color);
       background: var(--gc-sun);
       box-shadow: var(--gc-shadow-pop);
     }
