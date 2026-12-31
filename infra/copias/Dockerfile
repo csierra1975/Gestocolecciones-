@@ -2,7 +2,7 @@
 # Copias de seguridad cifradas y su restauración (ADR 083). Lo construye el compose de deploy/:
 #   docker compose --profile copias build copias
 # La versión mayor de PostgreSQL tiene que ser la del servidor: pg_dump no copia uno más nuevo.
-FROM postgres:17-alpine
+FROM postgres:19-alpine
 
 # age cifra, tar (GNU) empaqueta las fotos y rclone sube las copias a S3 o compatible.
 # El usuario 1000 es el mismo que escribe las fotos en la imagen de la API (`node`).
