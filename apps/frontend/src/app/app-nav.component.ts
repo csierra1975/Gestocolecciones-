@@ -37,7 +37,7 @@ const WIDE = '(min-width: 64rem)';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    '(keydown.escape)': 'closeAndRefocus()',
+    '(document:keydown.escape)': 'closeAndRefocus()',
     '(document:click)': 'closeIfOutside($event)',
     '(focusout)': 'closeIfFocusLeaves($event)',
   },
@@ -100,7 +100,8 @@ const WIDE = '(min-width: 64rem)';
         type="button"
         class="group"
         [id]="'menu-button-' + group.id"
-        [class.group--active]="(open() ?? current()) === group.id"
+        [class.group--active]="current() === group.id"
+        [attr.aria-current]="current() === group.id ? 'true' : null"
         [attr.aria-expanded]="open() === group.id"
         [attr.aria-controls]="open() === group.id ? 'menu-' + group.id : null"
         (click)="toggle(group.id)"
@@ -123,7 +124,7 @@ const WIDE = '(min-width: 64rem)';
                   ariaCurrentWhenActive="page"
                   [attr.aria-labelledby]="'menu-title-' + option.icon"
                   [attr.aria-describedby]="'menu-hint-' + option.icon"
-                  (click)="close()"
+                  (click)="closeAndRefocus()"
                 >
                   <span [class]="'bubble bubble--' + ($index % 4)" aria-hidden="true"
                     ><i [class]="'pi pi-' + option.icon"></i
@@ -215,6 +216,9 @@ const WIDE = '(min-width: 64rem)';
       border-color: var(--gc-ink);
       background: var(--gc-sun);
       color: var(--gc-on-color);
+    }
+    .group[aria-expanded='true'] {
+      border-color: var(--gc-ink);
     }
     .chevron {
       font-size: 0.7rem;
@@ -454,7 +458,7 @@ export class AppNavComponent {
   }
 
   protected async logOut(): Promise<void> {
-    this.close();
+    this.closeAndRefocus();
     await firstValueFrom(this.auth.logOut());
     await this.router.navigateByUrl('/');
   }

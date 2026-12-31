@@ -14,7 +14,7 @@ async function setup() {
   await render(App, {
     imports: [provideTestingI18n()],
     providers: [
-      provideRouter([]),
+      provideRouter([{ path: '**', children: [] }]),
       provideHttpClient(),
       provideHttpClientTesting(),
       provideApiConfiguration('/api/v1'),
@@ -60,6 +60,12 @@ describe('App (cabecera)', () => {
     expect(deals.getAttribute('aria-expanded')).toBe('true');
     expect(screen.getByRole('link', { name: 'Préstamos' }).getAttribute('href')).toBe('/loans');
 
+    await user.click(screen.getByRole('link', { name: 'Préstamos' }));
+    expect(document.activeElement).toBe(deals);
+
+    await user.click(deals);
+    // Safari no da el foco al botón pulsado: Escape tiene que valer igual.
+    deals.blur();
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('link', { name: 'Préstamos' })).toBeNull();
     expect(document.activeElement).toBe(deals);
