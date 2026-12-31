@@ -42,7 +42,8 @@ test('un agente rellena formularios sin guardar y no lee datos privados', async 
   await registerAndLogIn(page, 'agente');
   expect(await toolNames(page)).toEqual([]);
 
-  await page.getByRole('link', { name: /@example\.com/ }).click();
+  await page.getByRole('button', { name: 'Cuenta', exact: true }).click();
+  await page.getByRole('link', { name: 'Mi cuenta' }).click();
   await page.getByLabel('Ofrecer herramientas a agentes en este navegador').check();
   await expect.poll(async () => (await toolNames(page)).length).toBeGreaterThan(0);
 
@@ -97,7 +98,8 @@ test('un agente rellena formularios sin guardar y no lee datos privados', async 
   await expect(page.getByLabel('Qué buscas')).toHaveValue('Okami');
 
   // Apagar retira las herramientas.
-  await page.getByRole('link', { name: /@example\.com/ }).click();
+  await page.getByRole('button', { name: 'Cuenta', exact: true }).click();
+  await page.getByRole('link', { name: 'Mi cuenta' }).click();
   await page.getByLabel('Ofrecer herramientas a agentes en este navegador').uncheck();
   await expect.poll(async () => await toolNames(page)).toEqual([]);
 });

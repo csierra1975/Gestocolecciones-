@@ -45,7 +45,7 @@ Una app de coleccionista para disfrutar, no una herramienta de oficina ni una pl
 
 - Escala de 4 px: 4, 8, 12, 16, 24, 32, 48, 64.
 - Contenedor máximo 1280 px centrado; medida de texto 60–75 caracteres.
-- Navegación: barra inferior (< 600 px), rail (600–1199 px), drawer fijo (≥ 1200 px).
+- Navegación: cuatro grupos con icono (Mis colecciones, Comunidad, Tratos y Cuenta) que se despliegan. Desde 1024 px van en una fila de la cabecera; por debajo, en una barra inferior. Mensajes y Avisos quedan siempre a la vista. El grupo de la pantalla actual va en amarillo sol (`app-nav.component.ts`).
 
 ## Controles y contenedores
 

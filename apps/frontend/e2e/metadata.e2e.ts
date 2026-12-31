@@ -25,6 +25,7 @@ async function choose(page: Page, label: string | RegExp, option: string): Promi
 
 async function openNewItemForm(page: Page, prefix: string): Promise<void> {
   await registerAndLogIn(page, prefix);
+  await page.getByRole('button', { name: 'Mis colecciones' }).click();
   await page.getByRole('link', { name: 'Mis colecciones' }).click();
   await page.getByRole('link', { name: 'Crear mi primera colección' }).click();
   await choose(page, /Tipo/, 'Videojuegos');

@@ -22,7 +22,32 @@
     "achievements": "Logros",
     "challenges": "Retos",
     "skipToContent": "Saltar al contenido",
-    "access": "Permisos"
+    "access": "Permisos",
+    "menu": {
+      "label": "Menú principal",
+      "collections": "Colecciones",
+      "community": "Comunidad",
+      "deals": "Tratos",
+      "myAccount": "Mi cuenta",
+      "hints": {
+        "collections": "Tus estanterías",
+        "sets": "Qué te falta por completar",
+        "wishlist": "Lo que buscas",
+        "achievements": "Insignias conseguidas",
+        "portal": "Lo último de todos",
+        "feed": "Solo a quien sigues",
+        "challenges": "Participa y vota",
+        "news": "Prensa de videojuegos",
+        "board": "Vende, compra o cambia",
+        "trades": "Ítem por ítem",
+        "agreements": "Constancia de lo pactado",
+        "loans": "A quién y hasta cuándo",
+        "account": "Perfil, seguridad y bloqueos",
+        "guide": "Cómo se hace cada cosa",
+        "moderation": "Revisar denuncias",
+        "access": "Administración"
+      }
+    }
   },
   "home": {
     "title": "La comunidad de quienes coleccionan",
@@ -2768,7 +2793,7 @@
         "steps": {
           "s1": {
             "title": "Entra en tu cuenta",
-            "text": "Pulsa tu email en el menú."
+            "text": "Abre «Cuenta» en el menú y pulsa «Mi cuenta»."
           },
           "s2": {
             "title": "Crea tu perfil",
