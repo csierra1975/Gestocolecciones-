@@ -46,7 +46,7 @@ interface CollectionOption {
         <p-message severity="error" role="alert">{{ key | transloco }}</p-message>
       }
 
-      <form class="form" (ngSubmit)="save()">
+      <form class="form panel" (ngSubmit)="save()">
         <h2>
           {{ (editingId() ? 'sets.form.editTitle' : 'sets.form.newTitle') | transloco }}
         </h2>
@@ -84,6 +84,8 @@ interface CollectionOption {
         <p id="set-entries-hint" class="form__hint">{{ 'sets.form.entriesHint' | transloco }}</p>
         <div class="actions">
           <p-button
+            data-icon
+            [icon]="editingId() ? 'pi pi-check' : 'pi pi-plus'"
             type="submit"
             [label]="(editingId() ? 'sets.form.saveChanges' : 'sets.form.create') | transloco"
             [disabled]="!canSave()"
@@ -91,8 +93,9 @@ interface CollectionOption {
           />
           @if (editingId()) {
             <p-button
+              icon="pi pi-times"
               type="button"
-              [text]="true"
+              [outlined]="true"
               [label]="'common.cancel' | transloco"
               (onClick)="reset()"
             />
@@ -106,7 +109,7 @@ interface CollectionOption {
         }
         <ul class="entries">
           @for (set of list; track set.id) {
-            <li class="entry">
+            <li class="entry gc-card">
               <p class="entry__head">
                 <strong>{{ set.name }}</strong>
                 <span>{{
@@ -120,12 +123,20 @@ interface CollectionOption {
               />
               <div class="actions">
                 <p-button
+                  data-icon
+                  [icon]="openId() === set.id ? 'pi pi-chevron-up' : 'pi pi-list'"
                   [outlined]="true"
                   [label]="(openId() === set.id ? 'sets.hide' : 'sets.show') | transloco"
                   (onClick)="toggle(set)"
                 />
-                <p-button [text]="true" [label]="'sets.edit' | transloco" (onClick)="edit(set)" />
                 <p-button
+                  icon="pi pi-pencil"
+                  [outlined]="true"
+                  [label]="'sets.edit' | transloco"
+                  (onClick)="edit(set)"
+                />
+                <p-button
+                  icon="pi pi-trash"
                   severity="danger"
                   [outlined]="true"
                   [label]="'sets.remove' | transloco"
@@ -159,7 +170,7 @@ interface CollectionOption {
       display: flex;
       flex-direction: column;
       gap: 1rem;
-      max-width: 40rem;
+      max-width: var(--gc-page-narrow);
       margin-inline: auto;
     }
     .page-title {

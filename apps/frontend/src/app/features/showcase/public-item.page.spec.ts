@@ -38,7 +38,7 @@ describe('PublicItemPage', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Shadow of the Colossus' }),
     ).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Retro PAL' }).getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: 'Volver a Retro PAL' }).getAttribute('href')).toBe(
       `/c/${COLLECTION_ID}`,
     );
     expect(screen.getByText('PlayStation 2')).toBeTruthy();

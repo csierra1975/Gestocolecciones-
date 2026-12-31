@@ -11,6 +11,7 @@ import { MessagingStore } from '../../data-access/messaging/messaging.store';
 import { relativeTime } from '../../shared/format/relative-time';
 import { AvatarComponent } from '../../shared/ui/avatar.component';
 import { MessageTextComponent } from './message-text.component';
+import { BackLinkComponent } from '../../shared/ui/back-link.component';
 
 /**
  * Mensajes privados (`/messages`, `/messages/:id` y `/messages?to=alias` para escribir a alguien
@@ -28,10 +29,14 @@ import { MessageTextComponent } from './message-text.component';
     TextareaModule,
     AvatarComponent,
     MessageTextComponent,
+    BackLinkComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page" [class.page--thread]="id() || to()">
+      @if (id() || to()) {
+        <app-back-link class="back" link="/messages" [label]="'messages.back' | transloco" />
+      }
       <h1 class="page-title">{{ 'messages.title' | transloco }}</h1>
       <div class="layout">
         <nav class="list" [attr.aria-label]="'messages.list' | transloco">
@@ -78,6 +83,7 @@ import { MessageTextComponent } from './message-text.component';
             </ul>
             @if (store.conversationsCursor()) {
               <p-button
+                icon="pi pi-chevron-down"
                 [label]="'collections.items.loadMore' | transloco"
                 [outlined]="true"
                 [loading]="store.loadingMore()"
@@ -89,12 +95,11 @@ import { MessageTextComponent } from './message-text.component';
           }
         </nav>
 
-        <div class="thread" aria-live="polite">
+        <div class="thread" [class.panel]="id() || to()" aria-live="polite">
           @if (to(); as handle) {
             <h2 class="thread__title">{{ 'messages.newTo' | transloco: { handle } }}</h2>
           } @else if (current(); as c) {
             <header class="thread__header">
-              <a class="back" routerLink="/messages">{{ 'messages.back' | transloco }}</a>
               <app-avatar [handle]="c.with.handle" [name]="c.with.displayName" size="2.5rem" />
               <a [routerLink]="['/u', c.with.handle]">{{
                 c.with.displayName || '@' + c.with.handle
@@ -108,9 +113,10 @@ import { MessageTextComponent } from './message-text.component';
             @if (store.messages(); as messages) {
               @if (store.olderCursor()) {
                 <p-button
+                  icon="pi pi-chevron-up"
                   class="older"
                   [label]="'messages.older' | transloco"
-                  [text]="true"
+                  [outlined]="true"
                   [loading]="store.loadingMore()"
                   (onClick)="store.loadOlder()"
                 />
@@ -150,6 +156,7 @@ import { MessageTextComponent } from './message-text.component';
               <div class="composer__actions">
                 <small>{{ draft.length }} / {{ max }}</small>
                 <p-button
+                  icon="pi pi-send"
                   type="submit"
                   [label]="'messages.send' | transloco"
                   [loading]="store.sending()"
@@ -222,6 +229,10 @@ import { MessageTextComponent } from './message-text.component';
       border-radius: var(--gc-radius-panel);
       background: var(--gc-card);
       color: inherit;
+      box-shadow: var(--gc-shadow-pop);
+    }
+    .conversation,
+    .conversation:hover {
       text-decoration: none;
     }
     .conversation--active {
@@ -263,11 +274,6 @@ import { MessageTextComponent } from './message-text.component';
       align-items: center;
       gap: 0.75rem;
       font-weight: 800;
-    }
-    .back {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
     }
     .message {
       align-self: flex-start;

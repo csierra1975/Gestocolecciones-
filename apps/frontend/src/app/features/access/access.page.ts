@@ -46,7 +46,10 @@ const ROLES: readonly Role[] = ['admin', 'moderator', 'user'];
       @if (twoFactor() === false) {
         <div class="panel">
           <p>{{ 'access.needsTwoFactor' | transloco }}</p>
-          <a routerLink="/account/security">{{ 'access.enableTwoFactor' | transloco }}</a>
+          <a pButton severity="contrast" [outlined]="true" routerLink="/account/security"
+            ><i class="pi pi-shield" aria-hidden="true"></i
+            >{{ 'access.enableTwoFactor' | transloco }}</a
+          >
         </div>
       }
 
@@ -94,6 +97,7 @@ const ROLES: readonly Role[] = ['admin', 'moderator', 'user'];
             (ngModelChange)="code.set($event)"
           />
           <p-button
+            icon="pi pi-check"
             type="submit"
             [label]="'access.apply' | transloco"
             [loading]="sending()"
@@ -107,11 +111,12 @@ const ROLES: readonly Role[] = ['admin', 'moderator', 'user'];
           <h2 id="access-members">{{ 'access.members' | transloco }}</h2>
           <ul class="entries">
             @for (member of data.members; track member.email) {
-              <li class="entry">
+              <li class="entry gc-card">
                 <strong>{{ member.email }}</strong>
                 <span>{{ 'access.roles.' + member.role | transloco }}</span>
                 @if (member.role !== 'superadmin' && twoFactor()) {
                   <p-button
+                    icon="pi pi-pencil"
                     [outlined]="true"
                     [label]="'access.change' | transloco"
                     [ariaLabel]="'access.changeFor' | transloco: { email: member.email }"
@@ -130,7 +135,7 @@ const ROLES: readonly Role[] = ['admin', 'moderator', 'user'];
           }
           <ul class="entries">
             @for (entry of data.history; track entry.id) {
-              <li class="entry">
+              <li class="entry gc-card">
                 <strong>{{ 'access.actions.' + entry.action | transloco }}</strong>
                 @if (entry.targetEmail; as target) {
                   <span>{{ target }}</span>
@@ -156,7 +161,7 @@ const ROLES: readonly Role[] = ['admin', 'moderator', 'user'];
       display: flex;
       flex-direction: column;
       gap: 1rem;
-      max-width: 48rem;
+      max-width: var(--gc-page-medium);
       margin-inline: auto;
     }
     .page-title {

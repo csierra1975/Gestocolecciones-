@@ -42,18 +42,18 @@ const errorKey = (error: unknown): string => {
         <h1 class="page-title">{{ 'activity.' + source() + '.title' | transloco }}</h1>
         <p class="page-intro">{{ 'activity.' + source() + '.intro' | transloco }}</p>
         @if (session.isAuthenticated()) {
-          <nav class="tabs" [attr.aria-label]="'activity.tabs' | transloco">
+          <nav class="gc-tabs" [attr.aria-label]="'activity.tabs' | transloco">
             <a
-              class="tab"
+              class="gc-tab"
               routerLink="/portal"
-              routerLinkActive="tab--active"
+              routerLinkActive="gc-tab--active"
               ariaCurrentWhenActive="page"
               >{{ 'activity.portal.tab' | transloco }}</a
             >
             <a
-              class="tab"
+              class="gc-tab"
               routerLink="/feed"
-              routerLinkActive="tab--active"
+              routerLinkActive="gc-tab--active"
               ariaCurrentWhenActive="page"
               >{{ 'activity.feed.tab' | transloco }}</a
             >
@@ -68,13 +68,16 @@ const errorKey = (error: unknown): string => {
           <div class="panel empty">
             <p>{{ 'activity.' + source() + '.empty' | transloco }}</p>
             @if (source() === 'feed') {
-              <a routerLink="/portal">{{ 'activity.feed.discover' | transloco }}</a>
+              <a pButton severity="contrast" [outlined]="true" routerLink="/portal"
+                ><i class="pi pi-compass" aria-hidden="true"></i
+                >{{ 'activity.feed.discover' | transloco }}</a
+              >
             }
           </div>
         } @else {
           <ol class="entries">
             @for (entry of entries; track entry.id; let i = $index) {
-              <li class="entry gc-rise" [style.--i]="i % 20">
+              <li class="entry gc-card gc-rise" [style.--i]="i % 20">
                 <app-avatar
                   [handle]="entry.actor.handle"
                   [name]="entry.actor.displayName"
@@ -122,6 +125,7 @@ const errorKey = (error: unknown): string => {
         }
         @if (nextCursor()) {
           <p-button
+            icon="pi pi-chevron-down"
             class="load-more"
             [label]="'collections.items.loadMore' | transloco"
             [outlined]="true"
@@ -143,7 +147,7 @@ const errorKey = (error: unknown): string => {
       display: flex;
       flex-direction: column;
       gap: 1.5rem;
-      max-width: 44rem;
+      max-width: var(--gc-page-medium);
       margin-inline: auto;
     }
     .page-header {
@@ -158,27 +162,6 @@ const errorKey = (error: unknown): string => {
     .page-intro {
       margin: 0;
       color: var(--p-text-muted-color);
-    }
-    .tabs {
-      display: flex;
-      gap: 0.5rem;
-    }
-    .tab {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-      padding-inline: 1rem;
-      border: var(--gc-outline);
-      border-radius: 999px;
-      background: var(--gc-card);
-      color: inherit;
-      font-weight: 700;
-      text-decoration: none;
-    }
-    .tab--active {
-      color: var(--gc-on-color);
-      background: var(--gc-sun);
-      box-shadow: var(--gc-shadow-pop);
     }
     .empty {
       display: flex;

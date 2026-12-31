@@ -52,13 +52,17 @@ function matchesPassword(control: AbstractControl): ValidationErrors | null {
 
       @if (flow.done()) {
         <nav class="form-links" [attr.aria-label]="'auth.links' | transloco">
-          <a routerLink="/auth/login">{{ 'auth.resetPassword.login' | transloco }}</a>
+          <a pButton severity="contrast" [outlined]="true" routerLink="/auth/login"
+            ><i class="pi pi-sign-in" aria-hidden="true"></i
+            >{{ 'auth.resetPassword.login' | transloco }}</a
+          >
         </nav>
       } @else if (linkInvalid()) {
         <nav class="form-links" [attr.aria-label]="'auth.links' | transloco">
-          <a routerLink="/auth/forgot-password">{{
-            'auth.resetPassword.requestNew' | transloco
-          }}</a>
+          <a pButton severity="contrast" [outlined]="true" routerLink="/auth/forgot-password"
+            ><i class="pi pi-refresh" aria-hidden="true"></i
+            >{{ 'auth.resetPassword.requestNew' | transloco }}</a
+          >
         </nav>
       } @else {
         <form class="form-stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
@@ -96,6 +100,7 @@ function matchesPassword(control: AbstractControl): ValidationErrors | null {
           </div>
 
           <p-button
+            icon="pi pi-check"
             type="submit"
             [label]="'auth.resetPassword.submit' | transloco"
             [loading]="flow.pending()"

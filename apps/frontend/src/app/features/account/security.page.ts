@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, type AbstractControl } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
@@ -15,6 +14,7 @@ import { PasskeysPanelComponent } from './passkeys-panel.component';
 import { TwoFactorStore } from './two-factor.store';
 import { QrCodeComponent } from './ui/qr-code.component';
 import { RecoveryCodesComponent } from './ui/recovery-codes.component';
+import { BackLinkComponent } from '../../shared/ui/back-link.component';
 
 /** Errores de esta pantalla con traducción propia en `errors.*`; el resto, genérico. */
 const SECURITY_ERRORS = new Set([
@@ -36,7 +36,6 @@ const errorKey = (code: string): string =>
   selector: 'app-security-page',
   imports: [
     ReactiveFormsModule,
-    RouterLink,
     TranslocoPipe,
     ButtonModule,
     InputTextModule,
@@ -48,12 +47,13 @@ const errorKey = (code: string): string =>
     RecoveryCodesComponent,
     PasskeysPanelComponent,
     LinkedAccountsPanelComponent,
+    BackLinkComponent,
   ],
   providers: [TwoFactorStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
-      <a class="back" routerLink="/account">{{ 'account.security.back' | transloco }}</a>
+      <app-back-link link="/account" [label]="'account.security.back' | transloco" />
       <h1 class="page-title">{{ 'account.security.title' | transloco }}</h1>
 
       <div class="panel">
@@ -104,14 +104,17 @@ const errorKey = (code: string): string =>
                 </div>
                 <div class="actions">
                   <p-button
+                    data-icon
+                    [icon]="step === 'disable' ? 'pi pi-times' : 'pi pi-check'"
                     type="submit"
                     [severity]="step === 'disable' ? 'danger' : undefined"
                     [label]="'account.security.' + step + '.confirm' | transloco"
                     [loading]="store.pending()"
                   />
                   <p-button
+                    icon="pi pi-times"
                     [label]="'account.security.cancel' | transloco"
-                    [text]="true"
+                    [outlined]="true"
                     (onClick)="cancel()"
                   />
                 </div>
@@ -139,13 +142,15 @@ const errorKey = (code: string): string =>
                     </div>
                     <div class="actions">
                       <p-button
+                        icon="pi pi-arrow-right"
                         type="submit"
                         [label]="'account.security.setup.continue' | transloco"
                         [loading]="store.pending()"
                       />
                       <p-button
+                        icon="pi pi-times"
                         [label]="'account.security.cancel' | transloco"
-                        [text]="true"
+                        [outlined]="true"
                         (onClick)="cancel()"
                       />
                     </div>
@@ -187,13 +192,15 @@ const errorKey = (code: string): string =>
                           </div>
                           <div class="actions">
                             <p-button
+                              icon="pi pi-check"
                               type="submit"
                               [label]="'account.security.setup.activate' | transloco"
                               [loading]="store.pending()"
                             />
                             <p-button
+                              icon="pi pi-times"
                               [label]="'account.security.cancel' | transloco"
-                              [text]="true"
+                              [outlined]="true"
                               (onClick)="cancel()"
                             />
                           </div>
@@ -209,6 +216,7 @@ const errorKey = (code: string): string =>
                     }}</p-message>
                     <app-recovery-codes [codes]="codes" />
                     <p-button
+                      icon="pi pi-check"
                       [label]="'account.security.codes.done' | transloco"
                       (onClick)="store.finishCodes()"
                     />
@@ -233,11 +241,13 @@ const errorKey = (code: string): string =>
                     }
                     <div class="actions">
                       <p-button
+                        icon="pi pi-refresh"
                         [label]="'account.security.codes.regenerate' | transloco"
                         [outlined]="true"
                         (onClick)="open('regenerate')"
                       />
                       <p-button
+                        icon="pi pi-shield"
                         severity="danger"
                         [label]="'account.security.disable.action' | transloco"
                         [outlined]="true"
@@ -275,13 +285,8 @@ const errorKey = (code: string): string =>
       display: flex;
       flex-direction: column;
       gap: 1rem;
-      max-width: 40rem;
+      max-width: var(--gc-page-narrow);
       margin-inline: auto;
-    }
-    .back {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
     }
     .page-title {
       margin: 0;

@@ -23,7 +23,7 @@ Una app de coleccionista para disfrutar, no una herramienta de oficina ni una pl
 | Error   | paleta **red** del preset                                                                                                                  | Errores                                                       |
 
 - La paleta se inspira en Ōkami. La navegación activa va en amarillo sol.
-- **Trazo de pincel** (`public/brush/`): brochazo bajo los títulos, lomo pintado en las filas de la lista y, en cabeceras, tarjetas de colección y portadas sin imagen, la figura de su tono (`--brush-figure`: espiral en glicina, hojas en verde, sol en bermellón, ola en azul, ensō en amarillo y flor en cerezo) con una pasada ancha de otro color (`--brush-sweep`). Los títulos de panel llevan un subrayado corto de color. Es decorativo y no ocupa sitio en la maquetación. Las fotos y portadas reales no se tocan.
+- **Trazo de pincel** (`public/brush/`): brochazo bajo los títulos, lomo pintado en las filas de la lista y, en cabeceras, tarjetas de colección y portadas sin imagen, la figura de su tono (`--brush-figure`: espiral en glicina, hojas en verde, sol en bermellón, ola en azul, ensō en amarillo y flor en cerezo) con una pasada ancha de otro color (`--brush-sweep`). Los títulos de panel llevan un subrayado corto de color. Es decorativo: el del título de la página reserva su hueco debajo para no pisar el texto; los demás no ocupan sitio. Las fotos y portadas reales no se tocan.
 - Cada colección tiene un tono estable calculado a partir de su id (`shared/ui/tone.ts`). Su tarjeta y la cabecera de sus páginas (`.tone-hero`) usan ese tono.
 - Estados de un ítem: en la colección = mint, lo quiero = bubblegum, pedido = grape, prestado = sky, vendido = sun (`statusTone()`). En la lista, el estado colorea también el lomo de la fila. El color siempre acompaña al texto, nunca lo sustituye.
 - Sobre un relleno vivo el texto es siempre tinta (`--gc-on-color`, ≥ 5:1). El elemento que pinta el relleno lleva la clase `gc-vivid` (o `tone-hero`), que pasa a tinta también los enlaces, el texto secundario y los botones sin relleno. Texto normal ≥ 4,5:1; controles y contornos ≥ 3:1.
@@ -38,7 +38,7 @@ Una app de coleccionista para disfrutar, no una herramienta de oficina ni una pl
 ## Forma
 
 - Radios: 6 (chips pequeños), 10–12 (inputs y controles), 18 (paneles), 22 (tarjetas y cabeceras), píldora (botones, etiquetas y enlaces de navegación).
-- Contorno `--gc-outline` (2 px de tinta) y sombra sólida desplazada `--gc-shadow-pop` (4 px) o `--gc-shadow-pop-lg` (6 px) en tarjetas, cabeceras, paneles y botones con relleno. Nada de sombras difusas.
+- Contorno `--gc-outline` (2 px de tinta) y sombra `--gc-shadow-pop` (3 px) o `--gc-shadow-pop-lg` (4 px) en tarjetas, cabeceras, paneles y botones. La sombra son dos capas: la sólida de tinta, desplazada, y otra difusa muy leve debajo (`--gc-shadow-soft`) que da relieve. No se usan sombras difusas sueltas ni otras medidas.
 - Una sola rotación ligera por elemento (−1° a 2°) para el efecto de pegatina; nunca en texto largo ni en formularios.
 
 ## Espaciado y layout
@@ -47,14 +47,27 @@ Una app de coleccionista para disfrutar, no una herramienta de oficina ni una pl
 - Contenedor máximo 1280 px centrado; medida de texto 60–75 caracteres.
 - Navegación: barra inferior (< 600 px), rail (600–1199 px), drawer fijo (≥ 1200 px).
 
+## Controles y contenedores
+
+- **Una acción es un botón con icono**, también si navega (`a[pButton]`). Relleno bermellón para la principal, una por zona; `severity="contrast" [outlined]="true"` (cartulina con texto de tinta) para el resto. No hay botones de solo texto con etiqueta ni enlaces que hagan de botón.
+- **Volver** es siempre `<app-back-link>`: arriba a la izquierda, en la misma fila que «¿Cómo funciona?».
+- **Un nombre que se abre** (colección, ítem, persona) va en negrita y sin subrayar. El subrayado queda para las webs de fuera y los enlaces dentro de una frase.
+- **Nada suelto sobre el papel**: filtros, formularios y controles van dentro de una tarjeta (`.panel`, o `.gc-card` en las listas). Dos grupos de controles seguidos comparten tarjeta, separados por una línea discontinua. Quedan fuera los títulos, su introducción, los botones de la cabecera y las pestañas.
+- **Campos**: los nativos (`select`, `input`, `textarea`) se ven como los de PrimeNG desde `styles.scss`; no se les da estilo en cada pantalla.
+- **Pestañas y filtros rápidos**: `.gc-tabs` y `.gc-tab`; la activa, en amarillo sol.
+- **Anchos de página**: `--gc-page-narrow` (formularios), `--gc-page-medium` (listas y fichas) y `--gc-page-wide` (colecciones y rejillas).
+- En el móvil, la cabecera de una colección deja a la vista las tres acciones más usadas y guarda el resto en «Más».
+
 ## Movimiento
 
 Sutil y con un pequeño rebote, nunca decorativo en bucle. Solo se animan `transform`, `translate`, `rotate` y `opacity`.
 
 - **Entrada**: tarjetas, filas y paneles suben y aparecen con `.gc-rise` (360 ms, `--gc-ease-out`), escalonados 45 ms con la variable `--i` (máximo 24 pasos).
 - **Hover**: la tarjeta se levanta (`translate` −3 px, rotación leve) y la carta de detrás se abre en abanico; filas y botones se desplazan hacia su sombra al pulsar. 150–250 ms con `--gc-ease-pop`.
+- **Página**: al cambiar de pantalla, la nueva entra con un desplazamiento de 14 px (220 ms), en sentido contrario al volver. Al abrir una colección, su tarjeta crece hasta ser la cabecera (280 ms). Usa View Transitions (`core/layout/page-transition.ts`); un navegador sin soporte cambia de página sin animación.
+- **Iconos**: el del botón se mueve un poco al pasar el ratón, y la flecha de «Volver» va hacia la izquierda. El corazón y el contador de avisos dan un saltito al cambiar (`.gc-hop`), una sola vez.
 - **Marca**: las tres cartas del logo se abren al pasar el ratón.
-- `prefers-reduced-motion: reduce` desactiva entradas, abanicos y desplazamientos.
+- `prefers-reduced-motion: reduce` desactiva entradas, abanicos, desplazamientos y transiciones de página.
 
 ## Sin parpadeos ni saltos
 

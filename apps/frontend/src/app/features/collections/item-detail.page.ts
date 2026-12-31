@@ -38,6 +38,7 @@ import {
   type DisplayContext,
 } from '../../shared/format/display-value';
 import { DetailSectionsComponent } from '../../shared/ui/detail-sections.component';
+import { BackLinkComponent } from '../../shared/ui/back-link.component';
 
 /** Ficha de un ítem (`/collections/:collectionId/items/:itemId`). */
 @Component({
@@ -54,15 +55,21 @@ import { DetailSectionsComponent } from '../../shared/ui/detail-sections.compone
     ItemPhotosComponent,
     DetailSectionsComponent,
     MarketValuePanelComponent,
+    BackLinkComponent,
   ],
   providers: [ItemDetailStore, ConfirmationService],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article class="page">
       <nav [attr.aria-label]="'common.breadcrumb' | transloco">
-        <a class="back-link" [routerLink]="['/collections', collectionId()]">{{
-          store.collection()?.name ?? ('collections.items.back' | transloco)
-        }}</a>
+        <app-back-link
+          [link]="['/collections', collectionId()]"
+          [label]="
+            store.collection()?.name
+              ? ('common.backTo' | transloco: { name: store.collection()?.name })
+              : ('collections.items.back' | transloco)
+          "
+        />
       </nav>
       @switch (store.status()) {
         @case ('loading') {
@@ -104,43 +111,48 @@ import { DetailSectionsComponent } from '../../shared/ui/detail-sections.compone
                 @if (item.catalogEntryId) {
                   <a
                     pButton
-                    [text]="true"
+                    [outlined]="true"
                     severity="contrast"
                     routerLink="/board/new"
                     [queryParams]="{ entry: item.catalogEntryId, title: item.title }"
+                    ><i class="pi pi-megaphone" aria-hidden="true"></i
                     >{{ 'board.publishItem' | transloco }}</a
                   >
                 }
                 @if (item.lockedByAgreementId) {
-                  <a pButton [text]="true" severity="contrast" routerLink="/agreements">{{
-                    'agreements.lockedItem' | transloco
-                  }}</a>
+                  <a pButton [outlined]="true" severity="contrast" routerLink="/agreements"
+                    ><i class="pi pi-lock" aria-hidden="true"></i
+                    >{{ 'agreements.lockedItem' | transloco }}</a
+                  >
                 } @else if (item.status === 'owned') {
                   <a
                     pButton
-                    [text]="true"
+                    [outlined]="true"
                     severity="contrast"
                     routerLink="/loans"
                     [queryParams]="{ item: item.id, title: item.title }"
+                    ><i class="pi pi-users" aria-hidden="true"></i
                     >{{ 'loans.lendFromItem' | transloco }}</a
                   >
                   <a
                     pButton
-                    [text]="true"
+                    [outlined]="true"
                     severity="contrast"
                     routerLink="/agreements/new"
                     [queryParams]="{ collection: item.collectionId, item: item.id }"
+                    ><i class="pi pi-file-edit" aria-hidden="true"></i
                     >{{ 'agreements.fromItem' | transloco }}</a
                   >
                 }
                 <a
                   pButton
-                  [text]="true"
+                  [outlined]="true"
                   severity="contrast"
                   [routerLink]="['/collections', item.collectionId, 'items', item.id, 'edit']"
-                  >{{ 'common.edit' | transloco }}</a
+                  ><i class="pi pi-pencil" aria-hidden="true"></i>{{ 'common.edit' | transloco }}</a
                 >
                 <p-button
+                  icon="pi pi-trash"
                   [label]="'common.delete' | transloco"
                   severity="contrast"
                   [outlined]="true"
@@ -190,14 +202,8 @@ import { DetailSectionsComponent } from '../../shared/ui/detail-sections.compone
       display: flex;
       flex-direction: column;
       gap: 1.5rem;
-      max-width: 56rem;
+      max-width: var(--gc-page-medium);
       margin-inline: auto;
-    }
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-      overflow-wrap: anywhere;
     }
     .page-header__text {
       display: flex;
@@ -315,7 +321,7 @@ export class ItemDetailPage implements OnInit {
       acceptLabel: this.transloco.translate('common.delete'),
       rejectLabel: this.transloco.translate('common.cancel'),
       acceptButtonProps: { severity: 'danger' },
-      rejectButtonProps: { text: true },
+      rejectButtonProps: { outlined: true },
       accept: () => {
         void this.remove(item);
       },

@@ -41,6 +41,7 @@ import {
   type RowFilter,
 } from './import-model';
 import { importFileProblem, ImportStore } from './import.store';
+import { BackLinkComponent } from '../../shared/ui/back-link.component';
 
 /** Filas que se pintan de cada vez: un CSV puede tener miles. */
 const PAGE = 50;
@@ -61,15 +62,17 @@ const PAGE = 50;
     ProgressBarModule,
     SkeletonModule,
     LoadErrorComponent,
+    BackLinkComponent,
   ],
   providers: [ImportStore, ConfirmationService],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
       <nav [attr.aria-label]="'common.breadcrumb' | transloco">
-        <a class="back-link" [routerLink]="['/collections', collectionId()]">{{
-          'collections.items.back' | transloco
-        }}</a>
+        <app-back-link
+          [link]="['/collections', collectionId()]"
+          [label]="'collections.items.back' | transloco"
+        />
       </nav>
       <header class="page-intro">
         <h1 class="page-title">{{ 'import.title' | transloco }}</h1>
@@ -138,7 +141,7 @@ const PAGE = 50;
 
                 <ol class="rows">
                   @for (row of visibleRows(); track row.line) {
-                    <li class="row panel" [class]="'row row--' + row.match">
+                    <li class="row gc-card panel" [class]="'row row--' + row.match">
                       <fieldset class="row__fieldset">
                         <legend class="row__legend">
                           <span class="row__line">{{
@@ -235,6 +238,7 @@ const PAGE = 50;
                 </ol>
                 @if (hiddenRows() > 0) {
                   <p-button
+                    icon="pi pi-chevron-down"
                     [label]="'import.showMore' | transloco: { count: hiddenRows() }"
                     [outlined]="true"
                     (onClick)="showMore()"
@@ -271,6 +275,7 @@ const PAGE = 50;
                     </fieldset>
                   }
                   <p-button
+                    icon="pi pi-check"
                     [label]="'import.confirm' | transloco: { count: toImport() }"
                     [loading]="store.busy()"
                     [disabled]="toImport() === 0"
@@ -314,11 +319,13 @@ const PAGE = 50;
                     </ul>
                   }
                   <div class="result__actions">
-                    <a pButton [routerLink]="['/collections', collectionId()]">{{
-                      'import.seeCollection' | transloco
-                    }}</a>
+                    <a pButton [routerLink]="['/collections', collectionId()]"
+                      ><i class="pi pi-arrow-right" aria-hidden="true"></i
+                      >{{ 'import.seeCollection' | transloco }}</a
+                    >
                     @if (job.undoableUntil) {
                       <p-button
+                        icon="pi pi-undo"
                         [label]="'import.undo' | transloco"
                         severity="secondary"
                         [outlined]="true"
@@ -336,7 +343,11 @@ const PAGE = 50;
                 <div class="panel result gc-rise" role="status">
                   <h2 class="panel-title">{{ 'import.undone' | transloco }}</h2>
                   <div class="result__actions">
-                    <p-button [label]="'import.again' | transloco" (onClick)="restart()" />
+                    <p-button
+                      icon="pi pi-refresh"
+                      [label]="'import.again' | transloco"
+                      (onClick)="restart()"
+                    />
                   </div>
                 </div>
               }
@@ -351,7 +362,7 @@ const PAGE = 50;
                 <p-button
                   [label]="'import.template' | transloco"
                   icon="pi pi-download"
-                  [text]="true"
+                  [outlined]="true"
                   (onClick)="downloadTemplate()"
                 />
               </li>
@@ -386,13 +397,8 @@ const PAGE = 50;
       display: flex;
       flex-direction: column;
       gap: 1.5rem;
-      max-width: 56rem;
+      max-width: var(--gc-page-medium);
       margin-inline: auto;
-    }
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
     }
     .page-intro {
       display: flex;

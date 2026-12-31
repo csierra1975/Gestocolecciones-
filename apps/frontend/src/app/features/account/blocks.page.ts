@@ -9,6 +9,7 @@ import {
   type BlockedPage,
   ModerationApi,
 } from '../../data-access/moderation/moderation-api.service';
+import { BackLinkComponent } from '../../shared/ui/back-link.component';
 import { AvatarComponent } from '../../shared/ui/avatar.component';
 
 type Blocked = BlockedPage['items'][number];
@@ -23,10 +24,12 @@ type Blocked = BlockedPage['items'][number];
     MessageModule,
     SkeletonModule,
     AvatarComponent,
+    BackLinkComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
+      <app-back-link link="/account" [label]="'profile.backToAccount' | transloco" />
       <h1 class="page-title">{{ 'moderation.blocks.title' | transloco }}</h1>
       <p class="page-intro">{{ 'moderation.blocks.intro' | transloco }}</p>
       @if (failed()) {
@@ -38,12 +41,13 @@ type Blocked = BlockedPage['items'][number];
         }
         <ul class="people">
           @for (person of list; track person.handle) {
-            <li class="person">
+            <li class="person gc-card">
               <app-avatar [handle]="person.handle" [name]="person.displayName" size="2.5rem" />
               <a [routerLink]="['/u', person.handle]">{{
                 person.displayName || '@' + person.handle
               }}</a>
               <p-button
+                icon="pi pi-check"
                 [label]="'moderation.unblock' | transloco"
                 [outlined]="true"
                 [loading]="busy() === person.handle"
@@ -54,6 +58,7 @@ type Blocked = BlockedPage['items'][number];
         </ul>
         @if (nextCursor(); as cursor) {
           <p-button
+            icon="pi pi-chevron-down"
             [label]="'collections.items.loadMore' | transloco"
             [outlined]="true"
             (onClick)="more(cursor)"
@@ -69,7 +74,7 @@ type Blocked = BlockedPage['items'][number];
       display: flex;
       flex-direction: column;
       gap: 1rem;
-      max-width: 40rem;
+      max-width: var(--gc-page-narrow);
       margin-inline: auto;
     }
     .page-title {

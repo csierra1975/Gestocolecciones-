@@ -16,7 +16,9 @@ Los valores concretos (paleta, fuentes, radios) están en [`DESIGN.md`](../../..
 
 **Color por roles, no por tono.** Piensa en `primary`, `on-primary`, `primary-container`, `secondary`, `tertiary`, `error`, `surface` y sus niveles de contenedor, `outline`. En PrimeNG eso se traduce a los tokens `primary.*`, `surface.*`, `highlight.*`, `content.*`, `formField.*`. Un solo color de acento domina; el resto son superficies neutras.
 
-**Elevación.** En este proyecto la elevación es de pegatina: contorno de tinta y sombra sólida desplazada (`--gc-shadow-pop`, `--gc-shadow-pop-lg`) para tarjetas, cabeceras, paneles y botones con relleno. Nunca sombras difusas ni una tarjeta dentro de otra.
+**Elevación.** En este proyecto la elevación es de pegatina: contorno de tinta y sombra sólida desplazada (`--gc-shadow-pop`, `--gc-shadow-pop-lg`) para tarjetas, cabeceras, paneles y botones; esos tokens ya llevan una segunda capa difusa muy leve. Nunca otras sombras ni una tarjeta dentro de otra.
+
+**Acciones.** Una acción es un botón con icono (`pButton`), aunque navegue; volver es `<app-back-link>`; los controles van dentro de una tarjeta. Las reglas completas, en «Controles y contenedores» de `DESIGN.md`.
 
 **Tipografía en escala M3**: display, headline, title, body, label, cada uno en tamaños L/M/S. Body a 16 px como mínimo. Dos familias: `--gc-font-display` (Bricolage Grotesque) para títulos y `--gc-font-body` (Nunito) para el resto. Los títulos en un peso y un color.
 

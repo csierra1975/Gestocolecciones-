@@ -27,6 +27,7 @@ import {
 } from '../../data-access/challenges/challenges-api.service';
 import { CollectionsApi } from '../../data-access/collections/collections-api.service';
 import { PHASE_SEVERITY, phaseDate } from './challenge-dates';
+import { BackLinkComponent } from '../../shared/ui/back-link.component';
 
 interface Option {
   readonly id: string;
@@ -47,11 +48,12 @@ interface Option {
     MessageModule,
     SkeletonModule,
     TagModule,
+    BackLinkComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
-      <a routerLink="/challenges">{{ 'challenges.back' | transloco }}</a>
+      <app-back-link link="/challenges" [label]="'challenges.back' | transloco" />
       @if (errorKey(); as key) {
         <p-message severity="error" role="alert">{{ key | transloco }}</p-message>
       }
@@ -75,7 +77,10 @@ interface Option {
         @if (!session.isAuthenticated()) {
           @if (c.phase === 'entries' || c.phase === 'voting') {
             <p class="panel">
-              <a routerLink="/auth/login">{{ 'challenges.signIn' | transloco }}</a>
+              <a pButton severity="contrast" [outlined]="true" routerLink="/auth/login"
+                ><i class="pi pi-sign-in" aria-hidden="true"></i
+                >{{ 'challenges.signIn' | transloco }}</a
+              >
             </p>
           }
         } @else if (c.phase === 'entries' && me() && !me()?.entryId) {
@@ -114,6 +119,7 @@ interface Option {
                   </select>
                 }
                 <p-button
+                  icon="pi pi-check"
                   type="submit"
                   [label]="'challenges.enter.submit' | transloco"
                   [disabled]="!targetId()"
@@ -134,7 +140,7 @@ interface Option {
         }
         <ul class="entries">
           @for (e of c.entries; track e.id) {
-            <li class="entry" [class.entry--winner]="e.winner">
+            <li class="entry gc-card" [class.entry--winner]="e.winner">
               <div class="entry__text">
                 <p class="entry__head">
                   <a [routerLink]="link(e)">{{ e.title }}</a>
@@ -159,6 +165,7 @@ interface Option {
               </div>
               @if (canVote(e)) {
                 <p-button
+                  icon="pi pi-thumbs-up"
                   [outlined]="true"
                   [label]="'challenges.vote.submit' | transloco"
                   [ariaLabel]="'challenges.vote.named' | transloco: { title: e.title }"
@@ -179,7 +186,7 @@ interface Option {
       display: flex;
       flex-direction: column;
       gap: 1rem;
-      max-width: 48rem;
+      max-width: var(--gc-page-medium);
       margin-inline: auto;
     }
     .head {

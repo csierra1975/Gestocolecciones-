@@ -119,7 +119,7 @@ export interface PickedGame {
         <p-button
           type="button"
           icon="pi pi-barcode"
-          [text]="true"
+          [outlined]="true"
           [label]="(scanOpen() ? 'items.search.scan.close' : 'items.search.scan.open') | transloco"
           [attr.aria-expanded]="scanOpen()"
           (onClick)="scanOpen.set(!scanOpen())"
@@ -168,6 +168,7 @@ export interface PickedGame {
             <span>{{ 'items.search.cover.tryOther' | transloco }}</span>
             @for (title of otherCoverTitles(); track title) {
               <p-button
+                icon="pi pi-search"
                 type="button"
                 size="small"
                 [outlined]="true"
@@ -267,7 +268,7 @@ export interface PickedGame {
                       type="button"
                       size="small"
                       icon="pi pi-times"
-                      [text]="true"
+                      [outlined]="true"
                       [label]="'items.search.tags.clear' | transloco"
                       (onClick)="clearTags()"
                     />
@@ -303,7 +304,7 @@ export interface PickedGame {
                 <p-button
                   type="button"
                   icon="pi pi-search"
-                  [text]="true"
+                  [outlined]="true"
                   [label]="'items.search.searchOutside' | transloco"
                   (onClick)="searchOutside()"
                 />

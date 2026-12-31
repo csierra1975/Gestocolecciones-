@@ -24,14 +24,21 @@ import { PHASE_SEVERITY, phaseDate } from './challenge-dates';
         <h1 class="page-title">{{ 'challenges.title' | transloco }}</h1>
         <p class="page-intro">{{ 'challenges.intro' | transloco }}</p>
         @if (session.isAdmin()) {
-          <a routerLink="/challenges/new">{{ 'challenges.create' | transloco }}</a>
+          <a pButton routerLink="/challenges/new"
+            ><i class="pi pi-plus" aria-hidden="true"></i>{{ 'challenges.create' | transloco }}</a
+          >
         }
       </header>
 
       @if (errorKey(); as key) {
         <p-message severity="error" role="alert">
           {{ key | transloco }}
-          <p-button [text]="true" [label]="'challenges.retry' | transloco" (onClick)="load()" />
+          <p-button
+            icon="pi pi-refresh"
+            [outlined]="true"
+            [label]="'challenges.retry' | transloco"
+            (onClick)="load()"
+          />
         </p-message>
       }
 
@@ -41,7 +48,7 @@ import { PHASE_SEVERITY, phaseDate } from './challenge-dates';
         }
         <ul class="entries">
           @for (c of list; track c.id) {
-            <li class="entry">
+            <li class="entry gc-card">
               <p class="entry__head">
                 <a class="entry__title" [routerLink]="['/challenges', c.id]">{{ c.title }}</a>
                 <p-tag
@@ -66,7 +73,7 @@ import { PHASE_SEVERITY, phaseDate } from './challenge-dates';
       display: flex;
       flex-direction: column;
       gap: 1rem;
-      max-width: 48rem;
+      max-width: var(--gc-page-medium);
       margin-inline: auto;
     }
     .page-title {

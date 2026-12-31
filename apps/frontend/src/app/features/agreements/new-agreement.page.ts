@@ -67,7 +67,7 @@ const CURRENCIES = ['EUR', 'USD', 'GBP', 'JPY'] as const;
       }
 
       <form class="form" (ngSubmit)="submit()">
-        <fieldset class="group">
+        <fieldset class="group panel">
           <legend>{{ 'agreements.new.kind' | transloco }}</legend>
           @for (k of kinds; track k) {
             <label class="choice">
@@ -83,26 +83,29 @@ const CURRENCIES = ['EUR', 'USD', 'GBP', 'JPY'] as const;
           }
         </fieldset>
 
-        <label for="agreement-with">{{ 'agreements.new.with' | transloco }}</label>
-        <div class="row">
-          <input
-            pInputText
-            id="agreement-with"
-            name="with"
-            autocomplete="off"
-            [ngModel]="handle()"
-            (ngModelChange)="setHandle($event)"
-          />
-          <p-button
-            type="button"
-            [label]="'agreements.new.loadTheirs' | transloco"
-            [outlined]="true"
-            [disabled]="!handle().trim()"
-            (onClick)="loadTheirCollections()"
-          />
+        <div class="group panel">
+          <label for="agreement-with">{{ 'agreements.new.with' | transloco }}</label>
+          <div class="row">
+            <input
+              pInputText
+              id="agreement-with"
+              name="with"
+              autocomplete="off"
+              [ngModel]="handle()"
+              (ngModelChange)="setHandle($event)"
+            />
+            <p-button
+              icon="pi pi-search"
+              type="button"
+              [label]="'agreements.new.loadTheirs' | transloco"
+              [outlined]="true"
+              [disabled]="!handle().trim()"
+              (onClick)="loadTheirCollections()"
+            />
+          </div>
         </div>
 
-        <fieldset class="group">
+        <fieldset class="group panel">
           <legend>{{ 'agreements.new.give' | transloco }}</legend>
           <label for="my-collection">{{ 'agreements.new.collection' | transloco }}</label>
           <select
@@ -125,7 +128,7 @@ const CURRENCIES = ['EUR', 'USD', 'GBP', 'JPY'] as const;
           <p class="picked">{{ summary(given()) }}</p>
         </fieldset>
 
-        <fieldset class="group">
+        <fieldset class="group panel">
           <legend>{{ 'agreements.new.receive' | transloco }}</legend>
           @if (theirCollections().length > 0) {
             <label for="their-collection">{{ 'agreements.new.collection' | transloco }}</label>
@@ -156,7 +159,7 @@ const CURRENCIES = ['EUR', 'USD', 'GBP', 'JPY'] as const;
           <p class="picked">{{ summary(received()) }}</p>
         </fieldset>
 
-        <fieldset class="group">
+        <fieldset class="group panel">
           <legend>{{ 'agreements.price' | transloco }}</legend>
           <div class="row">
             <input
@@ -197,7 +200,7 @@ const CURRENCIES = ['EUR', 'USD', 'GBP', 'JPY'] as const;
           }
         </fieldset>
 
-        <fieldset class="group">
+        <fieldset class="group panel">
           <legend>{{ 'agreements.delivery' | transloco }}</legend>
           @for (d of deliveries; track d) {
             <label class="choice">
@@ -247,27 +250,33 @@ const CURRENCIES = ['EUR', 'USD', 'GBP', 'JPY'] as const;
           <small>{{ 'agreements.new.shippingHint' | transloco }}</small>
         </fieldset>
 
-        <label for="agreement-terms">{{ 'agreements.terms' | transloco }}</label>
-        <textarea
-          pTextarea
-          id="agreement-terms"
-          name="terms"
-          rows="3"
-          [maxlength]="termsMax"
-          [ngModel]="terms()"
-          (ngModelChange)="terms.set($event)"
-        ></textarea>
-        <small>{{ 'agreements.new.termsHint' | transloco }}</small>
+        <div class="group panel">
+          <label for="agreement-terms">{{ 'agreements.terms' | transloco }}</label>
+          <textarea
+            pTextarea
+            id="agreement-terms"
+            name="terms"
+            rows="3"
+            [maxlength]="termsMax"
+            [ngModel]="terms()"
+            (ngModelChange)="terms.set($event)"
+          ></textarea>
+          <small>{{ 'agreements.new.termsHint' | transloco }}</small>
+        </div>
 
         <p class="disclaimer">{{ 'agreements.disclaimer' | transloco }}</p>
         <div class="actions">
           <p-button
+            icon="pi pi-check"
             type="submit"
             [label]="'agreements.new.submit' | transloco"
             [disabled]="!ready()"
             [loading]="sending()"
           />
-          <a routerLink="/agreements">{{ 'agreements.new.cancel' | transloco }}</a>
+          <a pButton severity="contrast" [outlined]="true" routerLink="/agreements"
+            ><i class="pi pi-times" aria-hidden="true"></i
+            >{{ 'agreements.new.cancel' | transloco }}</a
+          >
         </div>
       </form>
     </section>
@@ -277,7 +286,7 @@ const CURRENCIES = ['EUR', 'USD', 'GBP', 'JPY'] as const;
       display: flex;
       flex-direction: column;
       gap: 1rem;
-      max-width: 40rem;
+      max-width: var(--gc-page-narrow);
       margin-inline: auto;
     }
     .page-title {
@@ -294,12 +303,11 @@ const CURRENCIES = ['EUR', 'USD', 'GBP', 'JPY'] as const;
       flex-direction: column;
       gap: 0.5rem;
     }
+    .form {
+      gap: 1rem;
+    }
     .group {
       margin: 0;
-      padding: 1rem;
-      border: var(--gc-outline);
-      border-radius: var(--gc-radius-panel);
-      background: var(--gc-card);
     }
     .group legend,
     .form > label,

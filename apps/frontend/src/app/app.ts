@@ -181,9 +181,12 @@ import { guideForUrl } from './shared/ui/guide/guide-for-url';
           >
             <i class="pi pi-bell" aria-hidden="true"></i>
             @if (notifications.unread() > 0) {
-              <span class="app-nav__badge" aria-hidden="true">{{
-                notifications.unread() > 99 ? '99+' : notifications.unread()
-              }}</span>
+              <!-- Se vuelve a crear al cambiar el número, y así repite su salto. -->
+              @for (count of [notifications.unread()]; track count) {
+                <span class="app-nav__badge gc-hop" aria-hidden="true">{{
+                  count > 99 ? '99+' : count
+                }}</span>
+              }
             }
           </a>
           <a class="app-nav__link" routerLink="/account">{{ session.email() }}</a>
@@ -216,7 +219,7 @@ import { guideForUrl } from './shared/ui/guide/guide-for-url';
             (click)="openGuide.set(id)"
           >
             <i class="pi pi-question-circle" aria-hidden="true"></i>
-            {{ 'guide.help' | transloco }}
+            <span class="app-help__label">{{ 'guide.help' | transloco }}</span>
           </button>
         </div>
       }
@@ -353,9 +356,8 @@ import { guideForUrl } from './shared/ui/guide/guide-for-url';
     .app-help {
       display: flex;
       justify-content: flex-end;
-      max-width: 75rem;
-      margin: 0.75rem auto -0.75rem;
-      padding: 0 1rem;
+      max-width: var(--gc-page-wide);
+      margin: 0 auto var(--gc-help-gap);
     }
     .app-help__button {
       display: inline-flex;
@@ -366,11 +368,31 @@ import { guideForUrl } from './shared/ui/guide/guide-for-url';
       border: var(--gc-outline);
       border-radius: 999px;
       background: var(--gc-card);
-      box-shadow: var(--gc-shadow-pop);
+      box-shadow: var(--gc-shadow-button);
       color: var(--p-text-color);
       font: inherit;
       font-weight: 800;
       cursor: pointer;
+      transition: translate 120ms var(--gc-ease-out);
+    }
+    .app-help__button:active {
+      translate: 2px 2px;
+    }
+    /* En el móvil solo se ve el icono, para que quepa junto a «Volver». */
+    @media (max-width: 599px) {
+      .app-help__button {
+        justify-content: center;
+        min-width: 44px;
+        padding: 0;
+      }
+      .app-help__label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
     }
     .app-nav__bell {
       position: relative;
@@ -390,6 +412,7 @@ import { guideForUrl } from './shared/ui/guide/guide-for-url';
       text-align: center;
     }
     .app-main {
+      --gc-help-gap: 1rem;
       max-width: 75rem;
       margin-inline: auto;
       padding: 1.25rem 0.75rem 3rem;

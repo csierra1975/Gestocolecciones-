@@ -27,6 +27,7 @@ import { DynamicFormComponent } from '../../shared/dynamic-form/dynamic-form.com
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
 import { CollectionFormStore } from './collection-form.store';
 import { errorKey, fieldErrorsAt, isNotFound } from './feedback';
+import { BackLinkComponent } from '../../shared/ui/back-link.component';
 
 /** Monedas que se ofrecen; la API acepta cualquier ISO 4217. */
 export const CURRENCIES = [
@@ -115,11 +116,13 @@ function collectionFields(types: readonly CollectionType[], isEdit: boolean): Fi
     SkeletonModule,
     DynamicFormComponent,
     LoadErrorComponent,
+    BackLinkComponent,
   ],
   providers: [CollectionFormStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
+      <app-back-link link="/collections" [label]="'collections.backToList' | transloco" />
       <h1 class="page-title">
         {{
           (collectionId() ? 'collections.form.editTitle' : 'collections.form.createTitle')
@@ -141,7 +144,6 @@ function collectionFields(types: readonly CollectionType[], isEdit: boolean): Fi
             [retryable]="!isNotFound(store.loadErrorCode())"
             (retry)="load()"
           />
-          <a routerLink="/collections">{{ 'collections.backToList' | transloco }}</a>
         }
         @case ('ready') {
           @if (agentFilled()) {
@@ -171,13 +173,15 @@ function collectionFields(types: readonly CollectionType[], isEdit: boolean): Fi
               }
               <div class="form-actions">
                 <p-button
+                  icon="pi pi-check"
                   type="submit"
                   [label]="'common.save' | transloco"
                   [loading]="store.saving()"
                 />
-                <a pButton [text]="true" [routerLink]="cancelLink()">{{
-                  'common.cancel' | transloco
-                }}</a>
+                <a pButton [outlined]="true" [routerLink]="cancelLink()"
+                  ><i class="pi pi-times" aria-hidden="true"></i
+                  >{{ 'common.cancel' | transloco }}</a
+                >
               </div>
             </form>
           }
@@ -190,7 +194,7 @@ function collectionFields(types: readonly CollectionType[], isEdit: boolean): Fi
       display: flex;
       flex-direction: column;
       gap: 1.5rem;
-      max-width: 40rem;
+      max-width: var(--gc-page-narrow);
       margin-inline: auto;
     }
     .page-title {

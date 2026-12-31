@@ -61,6 +61,19 @@ describe('CollectionItemsPage', () => {
     vi.unstubAllGlobals();
   });
 
+  it('guarda las acciones menos usadas detrás de «Más» y siempre deja volver', async () => {
+    const { nextItems } = await setup();
+    (await nextItems()).flush(page([]));
+    // «Más» solo se ve en pantallas estrechas; aquí se prueba que despliega, no el tamaño.
+    const more = (await screen.findByText('Más')).closest('button')!;
+    expect(more.getAttribute('aria-expanded')).toBe('false');
+    await userEvent.click(more);
+    expect(more.getAttribute('aria-expanded')).toBe('true');
+    expect(
+      screen.getByRole('link', { name: 'Volver a mis colecciones' }).getAttribute('href'),
+    ).toBe('/collections');
+  });
+
   it('muestra la colección y sus ítems con plataforma, estado y conservación', async () => {
     const { nextItems } = await setup();
     const request = await nextItems();

@@ -12,6 +12,7 @@ import {
   type RatingSummary,
   type SocialTargetKind,
 } from '../../../data-access/social/social-api.service';
+import { ButtonModule } from 'primeng/button';
 
 type Row = RatingSummary['dimensions'][number];
 
@@ -31,7 +32,7 @@ function errorKey(error: unknown): string {
 /** Valoraciones por dimensión: mediana pública con 3 votos o más, y el voto de cada cual. */
 @Component({
   selector: 'app-rating-panel',
-  imports: [RouterLink, TranslocoPipe, MessageModule],
+  imports: [RouterLink, TranslocoPipe, MessageModule, ButtonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="ratings" [attr.aria-label]="'social.ratings.title' | transloco">
@@ -42,7 +43,7 @@ function errorKey(error: unknown): string {
       @if (rows(); as rows) {
         <ul class="rows">
           @for (row of rows; track row.dimension) {
-            <li class="row">
+            <li class="row gc-card">
               <div class="row__head">
                 <span class="row__name" [id]="'rating-' + row.dimension">{{
                   'social.ratings.dimensions.' + row.dimension | transloco
@@ -79,11 +80,14 @@ function errorKey(error: unknown): string {
                   }
                   @if (mine()[row.dimension]) {
                     <button
+                      pButton
                       type="button"
-                      class="clear"
+                      severity="contrast"
+                      [outlined]="true"
                       [disabled]="busy()"
                       (click)="clear(row.dimension)"
                     >
+                      <i class="pi pi-times" aria-hidden="true"></i>
                       {{ 'social.ratings.clear' | transloco }}
                     </button>
                   }
@@ -93,9 +97,16 @@ function errorKey(error: unknown): string {
           }
         </ul>
         @if (!session.isAuthenticated()) {
-          <a routerLink="/auth/login" [queryParams]="{ returnUrl: router.url }">{{
-            'social.ratings.login' | transloco
-          }}</a>
+          <a
+            class="login"
+            pButton
+            severity="contrast"
+            [outlined]="true"
+            routerLink="/auth/login"
+            [queryParams]="{ returnUrl: router.url }"
+            ><i class="pi pi-sign-in" aria-hidden="true"></i
+            >{{ 'social.ratings.login' | transloco }}</a
+          >
         }
       }
     </section>
@@ -109,6 +120,9 @@ function errorKey(error: unknown): string {
     .section-title {
       margin: 0.5rem 0 0;
       font-size: 1.5rem;
+    }
+    .login {
+      align-self: flex-start;
     }
     .rows {
       display: flex;
@@ -157,19 +171,9 @@ function errorKey(error: unknown): string {
     .star--on {
       color: var(--gc-sun-ink, #b45309);
     }
-    .star:focus-visible,
-    .clear:focus-visible {
+    .star:focus-visible {
       outline: 3px solid var(--p-primary-color);
       outline-offset: 2px;
-    }
-    .clear {
-      min-height: 44px;
-      padding-inline: 0.5rem;
-      border: 0;
-      background: none;
-      color: inherit;
-      text-decoration: underline;
-      cursor: pointer;
     }
   `,
 })

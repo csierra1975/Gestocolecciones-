@@ -13,7 +13,7 @@ export interface BadgeData {
   template: `
     <ul class="badges">
       @for (badge of badges(); track badge.code) {
-        <li class="badge">
+        <li class="badge gc-card gc-hop">
           <span class="badge__name">{{
             'achievements.codes.' + badge.code + '.name' | transloco
           }}</span>

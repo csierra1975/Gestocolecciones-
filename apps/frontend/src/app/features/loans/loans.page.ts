@@ -42,7 +42,7 @@ type Tab = 'active' | 'returned';
       }
 
       @if (item()) {
-        <form class="form" (ngSubmit)="lend()">
+        <form class="form panel" (ngSubmit)="lend()">
           <p>
             <strong>{{ 'loans.lending' | transloco: { title: title() } }}</strong>
           </p>
@@ -74,6 +74,7 @@ type Tab = 'active' | 'returned';
             (ngModelChange)="due.set($event)"
           />
           <p-button
+            icon="pi pi-users"
             type="submit"
             [label]="'loans.form.lend' | transloco"
             [disabled]="!borrower().trim()"
@@ -84,19 +85,18 @@ type Tab = 'active' | 'returned';
         <p class="panel">{{ 'loans.lendHint' | transloco }}</p>
       }
 
-      <div class="tabs" role="group">
-        <p-button
-          [label]="'loans.tabs.active' | transloco"
-          [outlined]="tab() !== 'active'"
-          [attr.aria-pressed]="tab() === 'active'"
-          (onClick)="show('active')"
-        />
-        <p-button
-          [label]="'loans.tabs.returned' | transloco"
-          [outlined]="tab() !== 'returned'"
-          [attr.aria-pressed]="tab() === 'returned'"
-          (onClick)="show('returned')"
-        />
+      <div class="gc-tabs" role="group">
+        @for (t of tabs; track t) {
+          <button
+            type="button"
+            class="gc-tab"
+            [class.gc-tab--active]="tab() === t"
+            [attr.aria-pressed]="tab() === t"
+            (click)="show(t)"
+          >
+            {{ 'loans.tabs.' + t | transloco }}
+          </button>
+        }
       </div>
 
       @if (loans(); as list) {
@@ -107,7 +107,7 @@ type Tab = 'active' | 'returned';
         }
         <ul class="entries gc-refreshable" [attr.aria-busy]="refreshing()">
           @for (loan of list; track loan.id) {
-            <li class="entry">
+            <li class="entry gc-card">
               <p class="entry__head">
                 <strong>{{ loan.itemTitle }}</strong>
                 <span>→ {{ loan.borrower }}</span>
@@ -130,6 +130,7 @@ type Tab = 'active' | 'returned';
               @if (!loan.returnedAt) {
                 <div class="actions">
                   <p-button
+                    icon="pi pi-undo"
                     [outlined]="true"
                     [label]="'loans.giveBack' | transloco"
                     [loading]="busy() === loan.id"
@@ -150,7 +151,7 @@ type Tab = 'active' | 'returned';
       display: flex;
       flex-direction: column;
       gap: 1rem;
-      max-width: 40rem;
+      max-width: var(--gc-page-narrow);
       margin-inline: auto;
     }
     .page-title {
@@ -172,10 +173,6 @@ type Tab = 'active' | 'returned';
     }
     .form input {
       min-height: 44px;
-    }
-    .tabs {
-      display: flex;
-      gap: 0.5rem;
     }
     .entries {
       display: flex;
@@ -220,6 +217,7 @@ export class LoansPage implements OnInit {
   protected readonly borrowerMax = LOAN_BORROWER_MAX_LENGTH;
   protected readonly noteMax = LOAN_NOTE_MAX_LENGTH;
   protected readonly today = new Date().toISOString().slice(0, 10);
+  protected readonly tabs: readonly Tab[] = ['active', 'returned'];
   protected readonly tab = signal<Tab>('active');
   protected readonly loans = signal<Loan[] | null>(null);
   /** Pestaña a la que pertenece la lista a la vista: la anterior mientras llega la nueva. */

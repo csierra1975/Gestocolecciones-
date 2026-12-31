@@ -48,14 +48,24 @@ import { relativeTime } from '../../shared/format/relative-time';
         <p class="page-intro">{{ 'board.intro' | transloco }}</p>
         <div class="header-actions">
           @if (session.isAuthenticated()) {
-            <a routerLink="/board/new">{{ 'board.publish' | transloco }}</a>
+            <a pButton routerLink="/board/new"
+              ><i class="pi pi-plus" aria-hidden="true"></i>{{ 'board.publish' | transloco }}</a
+            >
             @if (mine()) {
-              <a routerLink="/board">{{ 'board.viewBoard' | transloco }}</a>
+              <a pButton severity="contrast" [outlined]="true" routerLink="/board"
+                ><i class="pi pi-megaphone" aria-hidden="true"></i
+                >{{ 'board.viewBoard' | transloco }}</a
+              >
             } @else {
-              <a routerLink="/board/mine">{{ 'board.viewMine' | transloco }}</a>
+              <a pButton severity="contrast" [outlined]="true" routerLink="/board/mine"
+                ><i class="pi pi-user" aria-hidden="true"></i>{{ 'board.viewMine' | transloco }}</a
+              >
             }
           } @else {
-            <a routerLink="/auth/login">{{ 'board.loginToPublish' | transloco }}</a>
+            <a pButton severity="contrast" [outlined]="true" routerLink="/auth/login"
+              ><i class="pi pi-sign-in" aria-hidden="true"></i
+              >{{ 'board.loginToPublish' | transloco }}</a
+            >
           }
         </div>
       </header>
@@ -63,23 +73,27 @@ import { relativeTime } from '../../shared/format/relative-time';
       <p-message severity="warn" class="scam">{{ 'board.scamWarning' | transloco }}</p-message>
 
       @if (!mine()) {
-        <form class="filters" (ngSubmit)="search()">
-          <label for="ad-type">{{ 'board.filterType' | transloco }}</label>
-          <select id="ad-type" name="type" [ngModel]="type()" (ngModelChange)="type.set($event)">
-            <option value="">{{ 'board.type.all' | transloco }}</option>
-            @for (t of types; track t) {
-              <option [value]="t">{{ 'board.type.' + t | transloco }}</option>
-            }
-          </select>
-          <label for="ad-q">{{ 'board.filterText' | transloco }}</label>
-          <input
-            id="ad-q"
-            name="q"
-            type="search"
-            [ngModel]="text()"
-            (ngModelChange)="text.set($event)"
-          />
-          <p-button type="submit" [label]="'board.search' | transloco" />
+        <form class="filters panel" (ngSubmit)="search()">
+          <div class="field">
+            <label for="ad-type">{{ 'board.filterType' | transloco }}</label>
+            <select id="ad-type" name="type" [ngModel]="type()" (ngModelChange)="type.set($event)">
+              <option value="">{{ 'board.type.all' | transloco }}</option>
+              @for (t of types; track t) {
+                <option [value]="t">{{ 'board.type.' + t | transloco }}</option>
+              }
+            </select>
+          </div>
+          <div class="field field--text">
+            <label for="ad-q">{{ 'board.filterText' | transloco }}</label>
+            <input
+              id="ad-q"
+              name="q"
+              type="search"
+              [ngModel]="text()"
+              (ngModelChange)="text.set($event)"
+            />
+          </div>
+          <p-button icon="pi pi-search" type="submit" [label]="'board.search' | transloco" />
         </form>
       }
 
@@ -93,7 +107,7 @@ import { relativeTime } from '../../shared/format/relative-time';
         }
         <ol class="entries gc-refreshable" [attr.aria-busy]="refreshing()">
           @for (ad of list; track ad.id) {
-            <li class="entry">
+            <li class="entry gc-card">
               <p class="entry__head">
                 <p-tag
                   [value]="'board.type.' + ad.type | transloco"
@@ -120,6 +134,7 @@ import { relativeTime } from '../../shared/format/relative-time';
                 @if (mine()) {
                   @if (ad.status === 'open') {
                     <p-button
+                      icon="pi pi-lock"
                       [label]="'board.close' | transloco"
                       [outlined]="true"
                       [loading]="busy() === ad.id"
@@ -127,6 +142,7 @@ import { relativeTime } from '../../shared/format/relative-time';
                     />
                   }
                   <p-button
+                    icon="pi pi-trash"
                     severity="danger"
                     [outlined]="true"
                     [label]="'board.delete' | transloco"
@@ -134,9 +150,15 @@ import { relativeTime } from '../../shared/format/relative-time';
                     (onClick)="remove(ad)"
                   />
                 } @else if (session.isAuthenticated()) {
-                  <a [routerLink]="['/messages']" [queryParams]="{ to: ad.owner.handle }">{{
-                    'board.contact' | transloco
-                  }}</a>
+                  <a
+                    pButton
+                    severity="contrast"
+                    [outlined]="true"
+                    [routerLink]="['/messages']"
+                    [queryParams]="{ to: ad.owner.handle }"
+                    ><i class="pi pi-envelope" aria-hidden="true"></i
+                    >{{ 'board.contact' | transloco }}</a
+                  >
                 }
               </div>
             </li>
@@ -144,6 +166,7 @@ import { relativeTime } from '../../shared/format/relative-time';
         </ol>
         @if (cursor(); as next) {
           <p-button
+            icon="pi pi-chevron-down"
             [label]="'collections.items.loadMore' | transloco"
             [outlined]="true"
             (onClick)="more(next)"
@@ -159,7 +182,7 @@ import { relativeTime } from '../../shared/format/relative-time';
       display: flex;
       flex-direction: column;
       gap: 1rem;
-      max-width: 48rem;
+      max-width: var(--gc-page-medium);
       margin-inline: auto;
     }
     .page-title {
@@ -178,9 +201,18 @@ import { relativeTime } from '../../shared/format/relative-time';
       align-items: center;
       gap: 0.75rem;
     }
-    .filters select,
-    .filters input {
-      min-height: 44px;
+    .filters {
+      align-items: flex-end;
+    }
+    .field {
+      display: flex;
+      flex: 0 1 11rem;
+      flex-direction: column;
+      gap: 0.375rem;
+      font-weight: 700;
+    }
+    .field--text {
+      flex: 1 1 14rem;
     }
     .entries {
       display: flex;

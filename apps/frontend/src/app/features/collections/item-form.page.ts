@@ -113,7 +113,9 @@ interface KindSections {
             [retryable]="!isNotFound(store.loadErrorCode())"
             (retry)="load()"
           />
-          <a [routerLink]="cancelLink()">{{ 'common.back' | transloco }}</a>
+          <a pButton severity="contrast" [outlined]="true" [routerLink]="cancelLink()"
+            ><i class="pi pi-arrow-left" aria-hidden="true"></i>{{ 'common.back' | transloco }}</a
+          >
         }
         @case ('ready') {
           @if (agentFilled()) {
@@ -129,7 +131,8 @@ interface KindSections {
                   }}</a>
                 </p>
                 <p-button
-                  [text]="true"
+                  icon="pi pi-times"
+                  [outlined]="true"
                   severity="contrast"
                   [label]="'items.search.unlink' | transloco"
                   (onClick)="unlink()"
@@ -261,13 +264,15 @@ interface KindSections {
               </div>
               <div class="form-actions">
                 <p-button
+                  icon="pi pi-check"
                   type="submit"
                   [label]="'common.save' | transloco"
                   [loading]="store.saving()"
                 />
-                <a pButton [text]="true" [routerLink]="cancelLink()">{{
-                  'common.cancel' | transloco
-                }}</a>
+                <a pButton [outlined]="true" [routerLink]="cancelLink()"
+                  ><i class="pi pi-times" aria-hidden="true"></i
+                  >{{ 'common.cancel' | transloco }}</a
+                >
               </div>
             </form>
           }
@@ -280,7 +285,7 @@ interface KindSections {
       display: flex;
       flex-direction: column;
       gap: 1.5rem;
-      max-width: 56rem;
+      max-width: var(--gc-page-medium);
       margin-inline: auto;
     }
     .page-title {

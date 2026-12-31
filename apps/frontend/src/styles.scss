@@ -25,10 +25,17 @@
   --gc-paper: light-dark(#fbf1dc, #100c13);
   --gc-card: light-dark(#fffcf4, #1c1620);
   --gc-outline: 2px solid var(--gc-ink);
-  --gc-shadow-pop: 4px 4px 0 var(--gc-ink);
-  --gc-shadow-pop-lg: 6px 6px 0 var(--gc-ink);
+  /* Sombra de tinta y, debajo, otra difusa muy leve que separa la pieza del papel. */
+  --gc-shadow-soft: light-dark(rgb(23 18 26 / 32%), rgb(0 0 0 / 70%));
+  --gc-shadow-button: 3px 3px 0 var(--gc-ink);
+  --gc-shadow-pop: 3px 3px 0 var(--gc-ink), 5px 12px 20px -10px var(--gc-shadow-soft);
+  --gc-shadow-pop-lg: 4px 4px 0 var(--gc-ink), 7px 16px 26px -12px var(--gc-shadow-soft);
   --gc-radius-card: 22px;
   --gc-radius-panel: 18px;
+  /* Los tres anchos de página: formularios, listas y fichas, y rejillas. */
+  --gc-page-narrow: 40rem;
+  --gc-page-medium: 56rem;
+  --gc-page-wide: 72rem;
 
   /* Movimiento: curvas con un pequeño rebote para lo que entra o se levanta. */
   --gc-ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -81,15 +88,16 @@ h3 {
   line-height: 1.1;
 }
 
-/* Brochazo bajo los títulos de página; no ocupa sitio. */
+/* Brochazo bajo los títulos de página, en su propio hueco para no pisar lo que venga debajo. */
 h1 {
   position: relative;
+  padding-bottom: 0.3em;
 }
 h1::after {
   content: '';
   position: absolute;
   left: 0;
-  bottom: -0.24em;
+  bottom: 0;
   width: min(100%, 7em);
   height: 0.42em;
   background: var(--gc-brush, var(--gc-coral));
@@ -105,9 +113,20 @@ a {
   text-underline-offset: 0.2em;
 }
 
-/* Enlaces con aspecto de botón (pButton): sin subrayado, como el resto de botones. */
-a[pButton] {
+/*
+ * Dentro de la aplicación, las acciones son botones (`pButton`) y los nombres que se pueden abrir
+ * van en negrita. El subrayado queda para las webs de fuera.
+ */
+a:where([href^='/']:not(.p-button)) {
+  color: inherit;
+  font-weight: 800;
   text-decoration: none;
+}
+a.p-button {
+  text-decoration: none;
+}
+a:where([href^='/']:not(.p-button):hover) {
+  text-decoration: underline;
 }
 
 :focus-visible {
@@ -120,7 +139,7 @@ a[pButton] {
  * hacer clic (se mueve el botón, la sombra no se anima).
  */
 .p-button:not(.p-button-text):not(.p-button-link) {
-  box-shadow: 3px 3px 0 var(--gc-ink);
+  box-shadow: var(--gc-shadow-button);
   transition: transform 120ms var(--gc-ease-out);
 }
 /*
@@ -150,6 +169,28 @@ a[pButton] {
   border-radius: inherit;
 }
 
+/* Los botones secundarios son cartulina: no dejan ver el fondo que tengan detrás. */
+.p-button.p-button-outlined:not(:hover, :active) {
+  background: var(--gc-card);
+}
+/* El icono responde al ratón; la flecha de «Volver» y las de avanzar, hacia su lado. */
+.p-button .p-button-icon:not(.p-button-loading-icon),
+.p-button .pi:not(.p-button-loading-icon) {
+  transition:
+    translate 200ms var(--gc-ease-pop),
+    scale 200ms var(--gc-ease-pop);
+}
+.p-button:hover .p-button-icon:not(.p-button-loading-icon),
+.p-button:hover .pi:not(.p-button-loading-icon, .pi-arrow-left, .pi-arrow-right) {
+  scale: 1.15;
+}
+.p-button:hover .pi-arrow-left {
+  translate: -3px 0;
+}
+.p-button:hover .pi-arrow-right {
+  translate: 3px 0;
+}
+
 /*
  * Botón cargando: no cambia de tamaño. Con icono, el spinner ocupa su sitio; sin icono, va
  * centrado sobre el texto, que se oculta solo a la vista. Todo espera 150 ms: si la respuesta
@@ -160,11 +201,11 @@ a[pButton] {
     transform 120ms var(--gc-ease-out),
     opacity 120ms 150ms;
 }
-p-button:not([icon]) > .p-button-loading > .p-button-label {
+p-button:not([icon], [data-icon]) > .p-button-loading > .p-button-label {
   color: transparent;
   transition: color 120ms 150ms;
 }
-p-button:not([icon]) > .p-button-loading > .p-button-loading-icon {
+p-button:not([icon], [data-icon]) > .p-button-loading > .p-button-loading-icon {
   position: absolute;
   inset: 0;
   margin: auto;
@@ -206,12 +247,63 @@ p-button:not([icon]) > .p-button-loading > .p-button-loading-icon {
   animation: gc-rise 420ms var(--gc-ease-pop) backwards;
   animation-delay: calc(min(var(--i, 0), 12) * 45ms);
 }
+/* Salto único al confirmar algo: el corazón, el número de avisos, una insignia. */
+@keyframes gc-hop {
+  40% {
+    scale: 1.3;
+  }
+}
+.gc-hop,
+.p-button .pi-heart-fill {
+  animation: gc-hop 320ms var(--gc-ease-pop);
+}
 /* Lo que sustituye a contenido que ya estaba a la vista no vuelve a hacer la entrada. */
 .gc-still .gc-rise {
   animation: none;
 }
 
+/*
+ * Cambio de página (`core/layout/page-transition.ts`): solo se mueve el contenido, 14 px hacia
+ * donde se navega; la cabecera se queda quieta. `--gc-page-dir` es -1 al volver.
+ */
+.app-main {
+  view-transition-name: gc-page;
+}
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-group(gc-page) {
+  animation: none;
+}
+@keyframes gc-page-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--gc-page-dir, 1) * -14px));
+  }
+}
+@keyframes gc-page-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--gc-page-dir, 1) * 14px));
+  }
+}
+::view-transition-old(gc-page) {
+  animation: gc-page-out 110ms ease-in both;
+}
+::view-transition-new(gc-page) {
+  animation: gc-page-in 220ms 60ms var(--gc-ease-out) both;
+}
+/* La tarjeta de una colección crece hasta ser su cabecera. */
+::view-transition-group(gc-collection) {
+  animation-duration: 280ms;
+  animation-timing-function: var(--gc-ease-out);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
   *,
   *::before,
   *::after {
@@ -296,8 +388,15 @@ p-button:not([icon]) > .p-button-loading > .p-button-loading-icon {
     color: inherit;
   }
 
+  /* Los secundarios son cartulina también aquí: tinta sobre papel en los dos modos. */
+  @each $severity in primary, secondary, contrast {
+    --p-button-outlined-#{$severity}-color: var(--gc-ink);
+    --p-button-outlined-#{$severity}-hover-background: var(--p-content-hover-background);
+    --p-button-outlined-#{$severity}-active-background: var(--p-content-hover-background);
+  }
+
   @each $severity in primary, secondary, contrast, danger {
-    @each $variant in text, outlined {
+    @each $variant in text {
       --p-button-#{$variant}-#{$severity}-color: var(--gc-on-color);
       --p-button-#{$variant}-#{$severity}-hover-background: rgb(
         from var(--gc-on-color) r g b / 12%
@@ -348,6 +447,120 @@ p-button:not([icon]) > .p-button-loading > .p-button-loading-icon {
   box-shadow: var(--gc-shadow-pop);
 }
 
+/* Pieza de una lista: como un panel, y se levanta un poco al pasar por encima. */
+.gc-card {
+  border: var(--gc-outline);
+  border-radius: var(--gc-radius-panel);
+  background: var(--gc-card);
+  box-shadow: var(--gc-shadow-pop);
+  transition: translate 180ms var(--gc-ease-pop);
+}
+@media (hover: hover) {
+  .gc-card:hover {
+    translate: -1px -3px;
+  }
+}
+
+/* Las tarjetas de PrimeNG (cuenta y acceso) son paneles. */
+.p-card.p-card {
+  border: var(--gc-outline);
+  border-radius: var(--gc-radius-panel);
+  box-shadow: var(--gc-shadow-pop);
+}
+
+/* Pestañas y filtros rápidos: píldoras, la elegida en amarillo sol. */
+.gc-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.gc-tab {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 1rem;
+  border: var(--gc-outline);
+  border-radius: 999px;
+  background: var(--gc-card);
+  color: var(--p-text-color);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: translate 120ms var(--gc-ease-out);
+}
+.gc-tab:active {
+  translate: 2px 2px;
+}
+.gc-tab--active {
+  background: var(--gc-sun);
+  color: var(--gc-on-color);
+  box-shadow: var(--gc-shadow-button);
+}
+
+/* «Volver» sube a la fila de «¿Cómo funciona?» cuando la pantalla tiene ayuda (app.ts). */
+.app-help ~ * .gc-back {
+  max-width: calc(100% - 3.75rem);
+  margin-top: calc(-44px - var(--gc-help-gap));
+}
+@media (min-width: 600px) {
+  .app-help ~ * .gc-back {
+    max-width: calc(100% - 12rem);
+  }
+}
+
+/* Campos nativos con el aspecto de los de PrimeNG: tokens de `formField` del preset. */
+select,
+input:not(
+  [type='checkbox'],
+  [type='radio'],
+  [type='file'],
+  [type='range'],
+  .p-inputtext,
+  .p-checkbox-input
+),
+textarea:not(.p-textarea) {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--p-form-field-border-color);
+  border-radius: var(--p-form-field-border-radius);
+  background-color: var(--p-form-field-background);
+  color: var(--p-form-field-color);
+  font: inherit;
+}
+select:hover:enabled,
+input:not([type='checkbox'], [type='radio'], .p-inputtext, .p-checkbox-input):hover:enabled,
+textarea:not(.p-textarea):hover:enabled {
+  border-color: var(--p-form-field-hover-border-color);
+}
+select {
+  padding-right: 2.25rem;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentcolor 50%),
+    linear-gradient(-45deg, transparent 50%, currentcolor 50%);
+  background-position:
+    right 1.125rem center,
+    right 0.8125rem center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+select:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+input[type='checkbox']:not(.p-checkbox-input),
+input[type='radio'] {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--p-primary-color);
+}
+
 /* Formulario en columna: campos apilados con la escala de espaciado (DESIGN.md). */
 .form-stack {
   display: flex;
@@ -389,6 +602,18 @@ p-button:not([icon]) > .p-button-loading > .p-button-loading-icon {
   height: 0.4rem;
   margin: 0.15rem 0 -0.55rem;
   background: var(--panel-swash, url('/brush/swash-red.svg')) left center / 4.5rem 100% no-repeat;
+}
+.page-intro + .p-button,
+.page-intro + .header-actions,
+.page-tags + app-share-button,
+.count + app-share-button {
+  margin-top: 0.875rem;
+}
+app-share-button {
+  display: block;
+}
+.panel h2 + label {
+  margin-top: 0.75rem;
 }
 .panel h2 {
   flex-wrap: wrap;

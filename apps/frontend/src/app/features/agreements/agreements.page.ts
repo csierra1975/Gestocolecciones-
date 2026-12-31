@@ -47,14 +47,16 @@ const SEVERITY = {
           <h1 class="page-title">{{ 'agreements.title' | transloco }}</h1>
           <p class="page-intro">{{ 'agreements.intro' | transloco }}</p>
         </div>
-        <a class="new-link" routerLink="/agreements/new">{{ 'agreements.new.link' | transloco }}</a>
+        <a pButton routerLink="/agreements/new"
+          ><i class="pi pi-plus" aria-hidden="true"></i>{{ 'agreements.new.link' | transloco }}</a
+        >
       </header>
-      <nav class="tabs" [attr.aria-label]="'agreements.filters' | transloco">
+      <nav class="gc-tabs" [attr.aria-label]="'agreements.filters' | transloco">
         @for (f of filters; track f) {
           <button
             type="button"
-            class="tab"
-            [class.tab--active]="(store.status() ?? 'all') === f"
+            class="gc-tab"
+            [class.gc-tab--active]="(store.status() ?? 'all') === f"
             [attr.aria-pressed]="(store.status() ?? 'all') === f"
             (click)="filter(f)"
           >
@@ -71,12 +73,15 @@ const SEVERITY = {
         @if (list.length === 0) {
           <div class="panel">
             <p>{{ 'agreements.empty' | transloco }}</p>
-            <a routerLink="/agreements/new">{{ 'agreements.new.link' | transloco }}</a>
+            <a pButton routerLink="/agreements/new"
+              ><i class="pi pi-plus" aria-hidden="true"></i
+              >{{ 'agreements.new.link' | transloco }}</a
+            >
           </div>
         }
         <ol class="entries gc-refreshable" [attr.aria-busy]="store.refreshing()">
           @for (a of list; track a.id) {
-            <li class="entry">
+            <li class="entry gc-card">
               <p class="entry__head">
                 <strong>{{
                   'agreements.kind.' + a.kind | transloco: { handle: other(a).handle }
@@ -144,6 +149,8 @@ const SEVERITY = {
               <div class="actions">
                 @for (action of a.actions; track action) {
                   <p-button
+                    data-icon
+                    [icon]="danger(action) ? 'pi pi-times' : 'pi pi-check'"
                     [label]="'agreements.actions.' + action | transloco"
                     [severity]="danger(action) ? 'danger' : 'primary'"
                     [outlined]="danger(action)"
@@ -151,15 +158,22 @@ const SEVERITY = {
                     (onClick)="store.act(a, action)"
                   />
                 }
-                <a [routerLink]="['/messages']" [queryParams]="{ to: other(a).handle }">{{
-                  'agreements.talk' | transloco
-                }}</a>
+                <a
+                  pButton
+                  severity="contrast"
+                  [outlined]="true"
+                  [routerLink]="['/messages']"
+                  [queryParams]="{ to: other(a).handle }"
+                  ><i class="pi pi-envelope" aria-hidden="true"></i
+                  >{{ 'agreements.talk' | transloco }}</a
+                >
               </div>
             </li>
           }
         </ol>
         @if (store.cursor()) {
           <p-button
+            icon="pi pi-chevron-down"
             [label]="'collections.items.loadMore' | transloco"
             [outlined]="true"
             [loading]="store.loadingMore()"
@@ -177,7 +191,7 @@ const SEVERITY = {
       display: flex;
       flex-direction: column;
       gap: 1rem;
-      max-width: 48rem;
+      max-width: var(--gc-page-medium);
       margin-inline: auto;
     }
     .page-head {
@@ -194,40 +208,6 @@ const SEVERITY = {
     .page-intro {
       margin: 0;
       color: var(--p-text-muted-color);
-    }
-    .new-link {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-      padding-inline: 1rem;
-      border: var(--gc-outline);
-      border-radius: 999px;
-      background: var(--gc-sun);
-      box-shadow: var(--gc-shadow-pop);
-      color: var(--gc-on-color);
-      font-weight: 700;
-      text-decoration: none;
-    }
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-    .tab {
-      min-height: 44px;
-      padding-inline: 1rem;
-      border: var(--gc-outline);
-      border-radius: 999px;
-      background: var(--gc-card);
-      color: inherit;
-      font: inherit;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .tab--active {
-      color: var(--gc-on-color);
-      background: var(--gc-sun);
-      box-shadow: var(--gc-shadow-pop);
     }
     .panel {
       display: flex;

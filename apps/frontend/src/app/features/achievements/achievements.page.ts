@@ -31,7 +31,12 @@ import {
         <p-message severity="error" role="alert">
           {{ key | transloco }}
           @if (!list()) {
-            <p-button [text]="true" [label]="'achievements.retry' | transloco" (onClick)="load()" />
+            <p-button
+              icon="pi pi-refresh"
+              [outlined]="true"
+              [label]="'achievements.retry' | transloco"
+              (onClick)="load()"
+            />
           }
         </p-message>
       }
@@ -42,7 +47,7 @@ import {
         </p>
         <ul class="entries">
           @for (a of items; track a.code) {
-            <li class="entry" [class.entry--locked]="!a.earnedAt">
+            <li class="entry gc-card" [class.entry--locked]="!a.earnedAt">
               <div class="entry__text">
                 <p class="entry__name">
                   {{ 'achievements.codes.' + a.code + '.name' | transloco }}
@@ -63,6 +68,8 @@ import {
               </div>
               @if (a.earnedAt) {
                 <p-button
+                  data-icon
+                  [icon]="a.hidden ? 'pi pi-eye' : 'pi pi-eye-slash'"
                   [outlined]="true"
                   [label]="(a.hidden ? 'achievements.show' : 'achievements.hide') | transloco"
                   [ariaLabel]="
@@ -86,7 +93,7 @@ import {
       display: flex;
       flex-direction: column;
       gap: 1rem;
-      max-width: 40rem;
+      max-width: var(--gc-page-narrow);
       margin-inline: auto;
     }
     .page-title {

@@ -14,6 +14,7 @@ import {
 import { AvatarComponent } from '../../shared/ui/avatar.component';
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
 import { profileErrorKey, toApiError } from './profile-feedback';
+import { BackLinkComponent } from '../../shared/ui/back-link.component';
 
 type Person = ProfileSummaryPage['items'][number];
 
@@ -28,12 +29,16 @@ type Person = ProfileSummaryPage['items'][number];
     SkeletonModule,
     AvatarComponent,
     LoadErrorComponent,
+    BackLinkComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
       <nav [attr.aria-label]="'common.breadcrumb' | transloco">
-        <a class="back-link" [routerLink]="['/u', handle()]">&#64;{{ handle() }}</a>
+        <app-back-link
+          [link]="['/u', handle()]"
+          [label]="'common.backTo' | transloco: { name: '@' + handle() }"
+        />
       </nav>
       <h1 class="page-title">{{ 'profile.lists.' + direction() | transloco }}</h1>
       @if (error(); as error) {
@@ -48,7 +53,7 @@ type Person = ProfileSummaryPage['items'][number];
         } @else {
           <ul class="people">
             @for (person of people; track person.handle; let i = $index) {
-              <li class="person gc-rise" [style.--i]="i % 30">
+              <li class="person gc-card gc-rise" [style.--i]="i % 30">
                 <app-avatar [handle]="person.handle" [name]="person.displayName" size="2.75rem" />
                 <a class="person__link" [routerLink]="['/u', person.handle]">
                   <span class="person__name">{{ person.displayName || '@' + person.handle }}</span>
@@ -65,6 +70,7 @@ type Person = ProfileSummaryPage['items'][number];
         }
         @if (nextCursor()) {
           <p-button
+            icon="pi pi-chevron-down"
             class="load-more"
             [label]="'collections.items.loadMore' | transloco"
             [outlined]="true"
@@ -85,13 +91,8 @@ type Person = ProfileSummaryPage['items'][number];
       display: flex;
       flex-direction: column;
       gap: 1.5rem;
-      max-width: 40rem;
+      max-width: var(--gc-page-narrow);
       margin-inline: auto;
-    }
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
     }
     .page-title {
       margin: 0;

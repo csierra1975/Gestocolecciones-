@@ -24,6 +24,7 @@ import { errorKey, isNotFound } from './feedback';
  * sus valores escritos al lado (o en una tabla), así que nada depende solo del color.
  */
 import { ValueHistoryPanelComponent } from './ui/value-history-panel.component';
+import { BackLinkComponent } from '../../shared/ui/back-link.component';
 @Component({
   selector: 'app-collection-stats-page',
   imports: [
@@ -33,15 +34,17 @@ import { ValueHistoryPanelComponent } from './ui/value-history-panel.component';
     SkeletonModule,
     LoadErrorComponent,
     ValueHistoryPanelComponent,
+    BackLinkComponent,
   ],
   providers: [CollectionStatsStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
       <nav [attr.aria-label]="'common.breadcrumb' | transloco">
-        <a class="back-link" [routerLink]="['/collections', collectionId()]">{{
-          'collections.items.back' | transloco
-        }}</a>
+        <app-back-link
+          [link]="['/collections', collectionId()]"
+          [label]="'collections.items.back' | transloco"
+        />
       </nav>
       <header class="page-intro">
         <h1 class="page-title">{{ 'stats.title' | transloco }}</h1>
@@ -69,9 +72,10 @@ import { ValueHistoryPanelComponent } from './ui/value-history-panel.component';
             @if (view.itemCount === 0) {
               <div class="panel empty gc-rise">
                 <p>{{ 'stats.empty' | transloco }}</p>
-                <a pButton [routerLink]="['/collections', collectionId(), 'items', 'new']">{{
-                  'collections.items.addFirst' | transloco
-                }}</a>
+                <a pButton [routerLink]="['/collections', collectionId(), 'items', 'new']"
+                  ><i class="pi pi-plus" aria-hidden="true"></i
+                  >{{ 'collections.items.addFirst' | transloco }}</a
+                >
               </div>
             } @else {
               <ul class="tiles" [attr.aria-label]="'stats.summary' | transloco">
@@ -205,13 +209,8 @@ import { ValueHistoryPanelComponent } from './ui/value-history-panel.component';
       display: flex;
       flex-direction: column;
       gap: 1.5rem;
-      max-width: 64rem;
+      max-width: var(--gc-page-wide);
       margin-inline: auto;
-    }
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
     }
     .page-intro {
       display: flex;

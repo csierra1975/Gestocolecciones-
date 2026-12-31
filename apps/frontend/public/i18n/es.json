@@ -926,6 +926,7 @@
     "ratingValue": "{{value}} de 5"
   },
   "common": {
+    "backTo": "Volver a {{name}}",
     "retry": "Reintentar",
     "loading": "Cargando",
     "edit": "Editar",
@@ -978,6 +979,7 @@
       "visibility": "Quién la ve"
     },
     "items": {
+      "more": "Más",
       "editCollection": "Editar colección",
       "addItem": "Añadir ítem",
       "addFirst": "Añadir el primer ítem",
@@ -2119,7 +2121,7 @@
     "create": "Crear un reto",
     "retry": "Reintentar",
     "empty": "Todavía no hay retos.",
-    "back": "← Todos los retos",
+    "back": "Volver a los retos",
     "phase": {
       "upcoming": "Próximamente",
       "entries": "Inscripción abierta",

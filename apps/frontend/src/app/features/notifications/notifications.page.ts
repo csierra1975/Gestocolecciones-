@@ -27,9 +27,10 @@ import { AvatarComponent } from '../../shared/ui/avatar.component';
         <div>
           <h1 class="page-title">{{ 'notifications.title' | transloco }}</h1>
           <p class="page-intro">{{ 'notifications.intro' | transloco }}</p>
-          <a routerLink="/notifications/preferences">{{
-            'notifications.preferences.link' | transloco
-          }}</a>
+          <a pButton severity="contrast" [outlined]="true" routerLink="/notifications/preferences"
+            ><i class="pi pi-envelope" aria-hidden="true"></i
+            >{{ 'notifications.preferences.link' | transloco }}</a
+          >
         </div>
         @if (store.unread() > 0) {
           <p-button
@@ -53,7 +54,7 @@ import { AvatarComponent } from '../../shared/ui/avatar.component';
           <ol class="entries">
             @for (n of items; track n.id; let i = $index) {
               <li
-                class="entry gc-rise"
+                class="entry gc-card gc-rise"
                 [class.entry--unread]="!n.read"
                 [class.gc-vivid]="!n.read"
                 [style.--i]="i % 20"
@@ -82,14 +83,20 @@ import { AvatarComponent } from '../../shared/ui/avatar.component';
                     when(n.createdAt)
                   }}</time>
                   <div class="entry__actions">
-                    <a class="entry__open" [routerLink]="link(n)" (click)="store.markRead(n.id)">{{
-                      'notifications.open' | transloco
-                    }}</a>
+                    <a
+                      pButton
+                      severity="contrast"
+                      [outlined]="true"
+                      [routerLink]="link(n)"
+                      (click)="store.markRead(n.id)"
+                      ><i class="pi pi-eye" aria-hidden="true"></i
+                      >{{ 'notifications.open' | transloco }}</a
+                    >
                     @if (!n.read) {
                       <p-button
+                        icon="pi pi-check"
                         [label]="'notifications.markRead' | transloco"
-                        [text]="true"
-                        size="small"
+                        [outlined]="true"
                         (onClick)="store.markRead(n.id)"
                       />
                     }
@@ -107,6 +114,7 @@ import { AvatarComponent } from '../../shared/ui/avatar.component';
           </ol>
           @if (store.nextCursor()) {
             <p-button
+              icon="pi pi-chevron-down"
               class="load-more"
               [label]="'collections.items.loadMore' | transloco"
               [outlined]="true"
@@ -128,7 +136,7 @@ import { AvatarComponent } from '../../shared/ui/avatar.component';
       display: flex;
       flex-direction: column;
       gap: 1.5rem;
-      max-width: 44rem;
+      max-width: var(--gc-page-medium);
       margin-inline: auto;
     }
     .page-header {
@@ -190,17 +198,6 @@ import { AvatarComponent } from '../../shared/ui/avatar.component';
       flex-wrap: wrap;
       align-items: center;
       gap: 0.5rem;
-    }
-    .entry__open {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-      padding-inline: 0.75rem;
-      border: var(--gc-outline);
-      border-radius: 999px;
-      color: inherit;
-      font-weight: 700;
-      text-decoration: none;
     }
     .entry__dot {
       flex: none;

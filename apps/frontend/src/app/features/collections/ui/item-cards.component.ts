@@ -13,7 +13,7 @@ import { ItemFactsComponent } from './item-facts.component';
   template: `
     <ul class="cards">
       @for (card of cards(); track card.item.id; let i = $index) {
-        <li class="card gc-rise" [style.--i]="i % 24">
+        <li class="card gc-card gc-rise" [style.--i]="i % 24">
           <app-item-cover
             class="card__cover"
             [itemId]="card.item.id"

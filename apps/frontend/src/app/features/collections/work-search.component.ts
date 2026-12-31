@@ -98,7 +98,7 @@ export function workSearchErrorKey(typeId: string, code: string | null): string 
           <p-button
             type="button"
             icon="pi pi-barcode"
-            [text]="true"
+            [outlined]="true"
             [label]="
               (scanOpen() ? 'items.search.scan.close' : 'items.search.scan.open') | transloco
             "
@@ -152,7 +152,7 @@ export function workSearchErrorKey(typeId: string, code: string | null): string 
             @if (store.source() === 'catalog') {
               <p-button
                 type="button"
-                [text]="true"
+                [outlined]="true"
                 icon="pi pi-search"
                 [label]="key('searchProvider') | transloco: { provider: provider() }"
                 (onClick)="searchProvider()"

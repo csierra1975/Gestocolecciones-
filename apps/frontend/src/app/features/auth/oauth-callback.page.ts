@@ -7,11 +7,19 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { AuthFlowStore } from './auth-flow.store';
 import { errorKey } from './form-feedback';
 import { AuthCardComponent } from './ui/auth-card.component';
+import { ButtonModule } from 'primeng/button';
 
 /** Página de vuelta del login social (ADR 078): el resultado llega en el fragmento. */
 @Component({
   selector: 'app-oauth-callback-page',
-  imports: [RouterLink, TranslocoPipe, MessageModule, ProgressSpinnerModule, AuthCardComponent],
+  imports: [
+    RouterLink,
+    TranslocoPipe,
+    MessageModule,
+    ProgressSpinnerModule,
+    AuthCardComponent,
+    ButtonModule,
+  ],
   providers: [AuthFlowStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -30,9 +38,15 @@ import { AuthCardComponent } from './ui/auth-card.component';
           }}</p-message>
           <nav class="form-links" [attr.aria-label]="'auth.links' | transloco">
             @if (intent() === 'link') {
-              <a routerLink="/account/security">{{ 'auth.oauth.backToSecurity' | transloco }}</a>
+              <a pButton severity="contrast" [outlined]="true" routerLink="/account/security"
+                ><i class="pi pi-arrow-left" aria-hidden="true"></i
+                >{{ 'auth.oauth.backToSecurity' | transloco }}</a
+              >
             } @else {
-              <a routerLink="/auth/login">{{ 'auth.oauth.backToLogin' | transloco }}</a>
+              <a pButton severity="contrast" [outlined]="true" routerLink="/auth/login"
+                ><i class="pi pi-arrow-left" aria-hidden="true"></i
+                >{{ 'auth.oauth.backToLogin' | transloco }}</a
+              >
             }
           </nav>
         } @else {

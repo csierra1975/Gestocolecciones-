@@ -55,12 +55,12 @@ const SEVERITY = {
         <h1 class="page-title">{{ 'trading.title' | transloco }}</h1>
         <p class="page-intro">{{ 'trading.intro' | transloco }}</p>
       </header>
-      <nav class="tabs" [attr.aria-label]="'trading.filters' | transloco">
+      <nav class="gc-tabs" [attr.aria-label]="'trading.filters' | transloco">
         @for (f of filters; track f) {
           <button
             type="button"
-            class="tab"
-            [class.tab--active]="(store.status() ?? 'all') === f"
+            class="gc-tab"
+            [class.gc-tab--active]="(store.status() ?? 'all') === f"
             [attr.aria-pressed]="(store.status() ?? 'all') === f"
             (click)="filter(f)"
           >
@@ -79,7 +79,7 @@ const SEVERITY = {
         }
         <ol class="entries gc-refreshable" [attr.aria-busy]="store.refreshing()">
           @for (t of list; track t.id) {
-            <li class="entry">
+            <li class="entry gc-card">
               <p class="entry__head">
                 <strong>{{
                   'trading.role.' + t.role | transloco: { handle: t.with.handle }
@@ -118,6 +118,7 @@ const SEVERITY = {
                     }
                   </select>
                   <p-button
+                    icon="pi pi-check"
                     [label]="'trading.accept' | transloco"
                     [disabled]="!targetId()"
                     [loading]="store.busyId() === t.id"
@@ -129,6 +130,8 @@ const SEVERITY = {
                 @for (a of t.actions; track a) {
                   @if (!(a === 'accept' && accepting() === t.id)) {
                     <p-button
+                      data-icon
+                      [icon]="a === 'reject' || a === 'cancel' ? 'pi pi-times' : 'pi pi-check'"
                       [label]="'trading.' + a | transloco"
                       [severity]="a === 'reject' || a === 'cancel' ? 'danger' : 'primary'"
                       [outlined]="a === 'reject' || a === 'cancel'"
@@ -137,10 +140,23 @@ const SEVERITY = {
                     />
                   }
                 }
-                <a [routerLink]="['/messages']" [queryParams]="{ to: t.with.handle }">{{
-                  'trading.talk' | transloco
-                }}</a>
-                <a [routerLink]="['/u', t.with.handle]">{{ 'trading.viewProfile' | transloco }}</a>
+                <a
+                  pButton
+                  severity="contrast"
+                  [outlined]="true"
+                  [routerLink]="['/messages']"
+                  [queryParams]="{ to: t.with.handle }"
+                  ><i class="pi pi-envelope" aria-hidden="true"></i
+                  >{{ 'trading.talk' | transloco }}</a
+                >
+                <a
+                  pButton
+                  severity="contrast"
+                  [outlined]="true"
+                  [routerLink]="['/u', t.with.handle]"
+                  ><i class="pi pi-user" aria-hidden="true"></i
+                  >{{ 'trading.viewProfile' | transloco }}</a
+                >
               </div>
               @if (t.review; as review) {
                 <p class="entry__review">
@@ -173,6 +189,7 @@ const SEVERITY = {
                     (ngModelChange)="setComment(t.id, $event)"
                   ></textarea>
                   <p-button
+                    icon="pi pi-send"
                     type="submit"
                     [label]="'trading.sendReview' | transloco"
                     [loading]="store.busyId() === t.id"
@@ -184,6 +201,7 @@ const SEVERITY = {
         </ol>
         @if (store.cursor()) {
           <p-button
+            icon="pi pi-chevron-down"
             [label]="'collections.items.loadMore' | transloco"
             [outlined]="true"
             [loading]="store.loadingMore()"
@@ -200,7 +218,7 @@ const SEVERITY = {
       display: flex;
       flex-direction: column;
       gap: 1rem;
-      max-width: 48rem;
+      max-width: var(--gc-page-medium);
       margin-inline: auto;
     }
     .page-title {
@@ -210,27 +228,6 @@ const SEVERITY = {
     .page-intro {
       margin: 0;
       color: var(--p-text-muted-color);
-    }
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-    .tab {
-      min-height: 44px;
-      padding-inline: 1rem;
-      border: var(--gc-outline);
-      border-radius: 999px;
-      background: var(--gc-card);
-      color: inherit;
-      font: inherit;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .tab--active {
-      color: var(--gc-on-color);
-      background: var(--gc-sun);
-      box-shadow: var(--gc-shadow-pop);
     }
     .entries {
       display: flex;

@@ -35,11 +35,17 @@ const ADS_SHOWN = 3;
         <p class="hero__intro">{{ 'home.intro' | transloco }}</p>
         <div class="hero__actions">
           @if (session.isAuthenticated()) {
-            <a pButton routerLink="/collections">{{ 'home.mine' | transloco }}</a>
+            <a pButton routerLink="/collections"
+              ><i class="pi pi-th-large" aria-hidden="true"></i>{{ 'home.mine' | transloco }}</a
+            >
           } @else {
-            <a pButton routerLink="/auth/register">{{ 'home.start' | transloco }}</a>
+            <a pButton routerLink="/auth/register"
+              ><i class="pi pi-user-plus" aria-hidden="true"></i>{{ 'home.start' | transloco }}</a
+            >
           }
-          <a pButton severity="secondary" routerLink="/portal">{{ 'home.explore' | transloco }}</a>
+          <a pButton severity="contrast" [outlined]="true" routerLink="/portal"
+            ><i class="pi pi-compass" aria-hidden="true"></i>{{ 'home.explore' | transloco }}</a
+          >
         </div>
       </header>
 
@@ -61,11 +67,14 @@ const ADS_SHOWN = 3;
               <section aria-labelledby="home-news">
                 <div class="block__head">
                   <h2 id="home-news">{{ 'home.news' | transloco }}</h2>
-                  <a routerLink="/news">{{ 'home.allNews' | transloco }}</a>
+                  <a pButton severity="contrast" [outlined]="true" routerLink="/news"
+                    ><i class="pi pi-arrow-right" aria-hidden="true"></i
+                    >{{ 'home.allNews' | transloco }}</a
+                  >
                 </div>
                 <ul class="news">
                   @for (item of news(); track item.id; let i = $index) {
-                    <li class="card gc-rise" [style.--i]="i">
+                    <li class="card gc-card gc-rise" [style.--i]="i">
                       <h3 class="card__title">
                         <a [href]="item.url" target="_blank" rel="noopener noreferrer">{{
                           item.title
@@ -90,7 +99,10 @@ const ADS_SHOWN = 3;
               <section aria-labelledby="home-recent">
                 <div class="block__head">
                   <h2 id="home-recent">{{ 'home.recent' | transloco }}</h2>
-                  <a routerLink="/portal">{{ 'home.allRecent' | transloco }}</a>
+                  <a pButton severity="contrast" [outlined]="true" routerLink="/portal"
+                    ><i class="pi pi-arrow-right" aria-hidden="true"></i
+                    >{{ 'home.allRecent' | transloco }}</a
+                  >
                 </div>
                 <ul class="recent">
                   @for (entry of activity(); track entry.id) {
@@ -118,7 +130,15 @@ const ADS_SHOWN = 3;
                     {{ 'challenges.until.' + c.phase | transloco: { date: deadline(c) } }} ·
                     {{ 'challenges.entryCount' | transloco: { count: c.entryCount } }}
                   </p>
-                  <a routerLink="/challenges">{{ 'home.allChallenges' | transloco }}</a>
+                  <a
+                    class="block__more"
+                    pButton
+                    severity="contrast"
+                    [outlined]="true"
+                    routerLink="/challenges"
+                    ><i class="pi pi-arrow-right" aria-hidden="true"></i
+                    >{{ 'home.allChallenges' | transloco }}</a
+                  >
                 </section>
               }
               @if (ads().length > 0) {
@@ -134,7 +154,15 @@ const ADS_SHOWN = 3;
                       </li>
                     }
                   </ul>
-                  <a routerLink="/board">{{ 'home.allAds' | transloco }}</a>
+                  <a
+                    class="block__more"
+                    pButton
+                    severity="contrast"
+                    [outlined]="true"
+                    routerLink="/board"
+                    ><i class="pi pi-arrow-right" aria-hidden="true"></i
+                    >{{ 'home.allAds' | transloco }}</a
+                  >
                 </section>
               }
             </aside>
@@ -182,6 +210,9 @@ const ADS_SHOWN = 3;
       .columns:not(.columns--single) {
         grid-template-columns: minmax(0, 1fr) 21rem;
       }
+    }
+    .block__more {
+      align-self: flex-start;
     }
     .block__head {
       display: flex;

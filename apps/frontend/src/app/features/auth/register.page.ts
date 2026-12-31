@@ -79,6 +79,7 @@ import { AuthCardComponent } from './ui/auth-card.component';
           </div>
 
           <p-button
+            icon="pi pi-user-plus"
             type="submit"
             [label]="'auth.register.submit' | transloco"
             [loading]="flow.pending()"
@@ -88,7 +89,10 @@ import { AuthCardComponent } from './ui/auth-card.component';
       }
 
       <nav class="form-links" [attr.aria-label]="'auth.links' | transloco">
-        <a routerLink="/auth/login">{{ 'auth.register.login' | transloco }}</a>
+        <a pButton severity="contrast" [outlined]="true" routerLink="/auth/login"
+          ><i class="pi pi-sign-in" aria-hidden="true"></i
+          >{{ 'auth.register.login' | transloco }}</a
+        >
       </nav>
     </app-auth-card>
   `,

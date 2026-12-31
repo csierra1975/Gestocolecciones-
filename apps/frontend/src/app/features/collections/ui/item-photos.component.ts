@@ -183,13 +183,15 @@ export interface TagOption {
                   </fieldset>
                   <div class="tagger__actions">
                     <p-button
+                      icon="pi pi-check"
                       [label]="'photos.tag.save' | transloco"
                       [loading]="savingTag()"
                       (onClick)="saveTagging()"
                     />
                     <p-button
+                      icon="pi pi-times"
                       [label]="'common.cancel' | transloco"
-                      [text]="true"
+                      [outlined]="true"
                       (onClick)="tagging.set(null)"
                     />
                   </div>
@@ -442,7 +444,7 @@ export class ItemPhotosComponent {
       acceptLabel: this.transloco.translate('common.delete'),
       rejectLabel: this.transloco.translate('common.cancel'),
       acceptButtonProps: { severity: 'danger' },
-      rejectButtonProps: { text: true },
+      rejectButtonProps: { outlined: true },
       accept: () => {
         void this.store.remove(photoId);
       },

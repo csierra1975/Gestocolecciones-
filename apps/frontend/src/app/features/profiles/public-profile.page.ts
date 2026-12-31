@@ -69,9 +69,10 @@ import { profileErrorKey, toApiError } from './profile-feedback';
           <div class="follow">
             @switch (viewer()) {
               @case ('self') {
-                <a pButton severity="contrast" [outlined]="true" routerLink="/account/profile">{{
-                  'profile.editOwn' | transloco
-                }}</a>
+                <a pButton severity="contrast" [outlined]="true" routerLink="/account/profile"
+                  ><i class="pi pi-pencil" aria-hidden="true"></i
+                  >{{ 'profile.editOwn' | transloco }}</a
+                >
               }
               @case ('other') {
                 <a
@@ -80,6 +81,7 @@ import { profileErrorKey, toApiError } from './profile-feedback';
                   [outlined]="true"
                   routerLink="/messages"
                   [queryParams]="{ to: profile.handle }"
+                  ><i class="pi pi-envelope" aria-hidden="true"></i
                   >{{ 'profile.message' | transloco }}</a
                 >
                 <app-report-button
@@ -89,14 +91,17 @@ import { profileErrorKey, toApiError } from './profile-feedback';
                   label="moderation.report.user"
                 />
                 <p-button
+                  icon="pi pi-ban"
                   severity="contrast"
-                  [text]="true"
+                  [outlined]="true"
                   [label]="(blocked() ? 'moderation.unblock' : 'moderation.block') | transloco"
                   [attr.aria-pressed]="blocked()"
                   [loading]="blockBusy()"
                   (onClick)="toggleBlock()"
                 />
                 <p-button
+                  data-icon
+                  [icon]="following() ? 'pi pi-user-minus' : 'pi pi-user-plus'"
                   severity="contrast"
                   [outlined]="following()"
                   [label]="(following() ? 'profile.unfollow' : 'profile.follow') | transloco"
@@ -111,6 +116,7 @@ import { profileErrorKey, toApiError } from './profile-feedback';
                   severity="contrast"
                   routerLink="/auth/login"
                   [queryParams]="{ returnUrl: '/u/' + profile.handle }"
+                  ><i class="pi pi-sign-in" aria-hidden="true"></i
                   >{{ 'profile.signInToFollow' | transloco }}</a
                 >
               }
@@ -122,7 +128,10 @@ import { profileErrorKey, toApiError } from './profile-feedback';
             <p-message severity="warn">
               {{ followErrorKey(code) | transloco }}
               @if (code === 'profile_required') {
-                <a routerLink="/account/profile">{{ 'profile.createOwn' | transloco }}</a>
+                <a pButton severity="contrast" [outlined]="true" routerLink="/account/profile"
+                  ><i class="pi pi-user-plus" aria-hidden="true"></i
+                  >{{ 'profile.createOwn' | transloco }}</a
+                >
               }
             </p-message>
           }
@@ -225,7 +234,7 @@ import { profileErrorKey, toApiError } from './profile-feedback';
       display: flex;
       flex-direction: column;
       gap: 1.5rem;
-      max-width: 56rem;
+      max-width: var(--gc-page-medium);
       margin-inline: auto;
     }
     .profile-hero {
