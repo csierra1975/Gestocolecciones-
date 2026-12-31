@@ -13,6 +13,7 @@ test('crear una colección, dar de alta un juego a mano, encontrarlo y editarlo'
   await registerAndLogIn(page, 'coleccion');
 
   // Sin colecciones, la lista invita a crear la primera.
+  await page.getByRole('button', { name: 'Mis colecciones' }).click();
   await page.getByRole('link', { name: 'Mis colecciones' }).click();
   await expect(page.getByText('Aún no tienes colecciones.')).toBeVisible();
   await page.getByRole('link', { name: 'Crear mi primera colección' }).click();

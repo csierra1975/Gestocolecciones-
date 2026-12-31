@@ -14,7 +14,7 @@ async function setup() {
   await render(App, {
     imports: [provideTestingI18n()],
     providers: [
-      provideRouter([]),
+      provideRouter([{ path: '**', children: [] }]),
       provideHttpClient(),
       provideHttpClientTesting(),
       provideApiConfiguration('/api/v1'),
@@ -38,7 +38,9 @@ describe('App (cabecera)', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     session.start(aSession());
 
-    expect(await screen.findByRole('link', { name: 'ada@example.com' })).toBeTruthy();
+    await user.click(await screen.findByRole('button', { name: 'Cuenta' }));
+    expect(screen.getByRole('link', { name: 'Mi cuenta' })).toBeTruthy();
+    expect(screen.getByText('ada@example.com')).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
     backend
       .expectOne({ method: 'POST', url: '/api/v1/auth/logout' })
@@ -46,5 +48,26 @@ describe('App (cabecera)', () => {
 
     expect(await screen.findByRole('link', { name: 'Iniciar sesión' })).toBeTruthy();
     expect(navigate).toHaveBeenCalledWith('/');
+  });
+
+  it('despliega un grupo y lo cierra con Escape, devolviendo el foco', async () => {
+    const user = userEvent.setup();
+    const { session } = await setup();
+    session.start(aSession());
+
+    const deals = await screen.findByRole('button', { name: 'Tratos' });
+    await user.click(deals);
+    expect(deals.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('link', { name: 'Préstamos' }).getAttribute('href')).toBe('/loans');
+
+    await user.click(screen.getByRole('link', { name: 'Préstamos' }));
+    expect(document.activeElement).toBe(deals);
+
+    await user.click(deals);
+    // Safari no da el foco al botón pulsado: Escape tiene que valer igual.
+    deals.blur();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('link', { name: 'Préstamos' })).toBeNull();
+    expect(document.activeElement).toBe(deals);
   });
 });

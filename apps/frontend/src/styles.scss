@@ -108,6 +108,13 @@ h1::after {
   --gc-brush: var(--gc-card);
 }
 
+/* La barra inferior del menú no tapa lo que recibe el foco al desplazarse hasta ello. */
+@media (max-width: 63.99rem) {
+  html {
+    scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+}
+
 a {
   color: var(--p-primary-color);
   text-underline-offset: 0.2em;

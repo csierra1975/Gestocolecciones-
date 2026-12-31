@@ -22,7 +22,32 @@
     "achievements": "Achievements",
     "challenges": "Challenges",
     "skipToContent": "Skip to content",
-    "access": "Permissions"
+    "access": "Permissions",
+    "menu": {
+      "label": "Main menu",
+      "collections": "Collections",
+      "community": "Community",
+      "deals": "Deals",
+      "myAccount": "My account",
+      "hints": {
+        "collections": "Your shelves",
+        "sets": "What you still need",
+        "wishlist": "What you are looking for",
+        "achievements": "Badges you have earned",
+        "portal": "The latest from everyone",
+        "feed": "Only people you follow",
+        "challenges": "Take part and vote",
+        "news": "Video game press",
+        "board": "Sell, buy or swap",
+        "trades": "Item for item",
+        "agreements": "A record of what was agreed",
+        "loans": "Who has it and until when",
+        "account": "Profile, security and blocks",
+        "guide": "How to do each thing",
+        "moderation": "Review reports",
+        "access": "Administration"
+      }
+    }
   },
   "home": {
     "title": "The community for collectors",
@@ -2768,7 +2793,7 @@
         "steps": {
           "s1": {
             "title": "Open your account",
-            "text": "Press your email in the menu."
+            "text": "Open “Account” in the menu and press “My account”."
           },
           "s2": {
             "title": "Create your profile",

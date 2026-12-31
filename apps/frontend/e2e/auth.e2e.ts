@@ -33,13 +33,14 @@ test('registro, verificación por email, login y sesión que sobrevive a la reca
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Contraseña', { exact: true }).fill(CORRECT_HORSE);
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
-  await expect(page.getByRole('link', { name: email })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Mensajes' })).toBeVisible();
 
   // El token de acceso vive en memoria: tras recargar, la sesión se restaura con la cookie.
   await page.goto('/account');
   await expect(page.getByRole('heading', { name: 'Mi cuenta' })).toBeVisible();
   await expect(page.getByRole('main').getByText(email)).toBeVisible();
 
+  await page.getByRole('button', { name: 'Cuenta', exact: true }).click();
   await page.getByRole('button', { name: 'Cerrar sesión' }).click();
   await expect(page.getByRole('link', { name: 'Iniciar sesión' })).toBeVisible();
   await page.goto('/account');
