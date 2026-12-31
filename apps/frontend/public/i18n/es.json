@@ -2318,7 +2318,8 @@
     "notificationPreferences": "Preferencias de avisos",
     "notifications": "Avisos",
     "rules": "Normas de la comunidad",
-    "access": "Permisos"
+    "access": "Permisos",
+    "guide": "Guía"
   },
   "agent": {
     "title": "Agentes de IA (experimental)",
@@ -2373,6 +2374,535 @@
       "login_locked": "Demasiados intentos. Espera un rato.",
       "too_many_requests": "Demasiados intentos. Espera un rato.",
       "forbidden": "No tienes permiso."
+    }
+  },
+  "guide": {
+    "nav": "Guía",
+    "title": "¿Qué quieres hacer?",
+    "intro": "Toca una tarjeta para ver sus pasos dibujados.",
+    "help": "¿Cómo funciona?",
+    "go": "Ir allí",
+    "who": {
+      "you": "Tú",
+      "them": "La otra persona",
+      "both": "Las dos partes"
+    },
+    "groups": {
+      "organize": "Organiza tu colección",
+      "trade": "Compra, vende y cambia",
+      "community": "Comunidad",
+      "account": "Tu cuenta y tu seguridad"
+    },
+    "flows": {
+      "create-collection": {
+        "title": "Crear una colección",
+        "intro": "El primer paso para guardar tus piezas.",
+        "note": "Puedes tener varias colecciones, cada una de un tipo.",
+        "card": "Videojuegos, libros, cartas…",
+        "steps": {
+          "s1": {
+            "title": "Abre «Mis colecciones»",
+            "text": "Pulsa «Nueva colección»."
+          },
+          "s2": {
+            "title": "Elige el tipo",
+            "text": "Videojuegos, películas, libros, juegos de mesa o cartas."
+          },
+          "s3": {
+            "title": "Ponle nombre",
+            "text": "Y decide quién puede verla."
+          },
+          "s4": {
+            "title": "Lista",
+            "text": "Ya puedes añadir ítems."
+          }
+        }
+      },
+      "add-item": {
+        "title": "Añadir un ítem",
+        "intro": "Elige el camino que te resulte más cómodo. Todos acaban en tu colección.",
+        "note": "¿Tienes muchos de golpe? Usa la importación desde CSV.",
+        "card": "Buscar, escanear o dictar",
+        "steps": {
+          "s1": {
+            "title": "Abre tu colección",
+            "text": "Entra donde lo quieras guardar."
+          },
+          "s2": {
+            "title": "Pulsa «Añadir ítem»",
+            "text": "Está en la cabecera de la colección."
+          },
+          "s3": {
+            "title": "Buscar",
+            "text": "Escribe el título y elige."
+          },
+          "s4": {
+            "title": "Código de barras",
+            "text": "Apunta con la cámara."
+          },
+          "s5": {
+            "title": "Foto de la portada",
+            "text": "Leemos el título."
+          },
+          "s6": {
+            "title": "Dictarlo",
+            "text": "Di el título."
+          },
+          "s7": {
+            "title": "A mano",
+            "text": "Escribe tú los datos."
+          },
+          "s8": {
+            "title": "Completa tu copia",
+            "text": "Estado, conservación y compra."
+          },
+          "s9": {
+            "title": "Guarda",
+            "text": "Después puedes añadirle fotos desde su ficha."
+          }
+        },
+        "choose": {
+          "o1": "Rellénalo como prefieras (según el tipo de colección verás unos u otros)"
+        }
+      },
+      "item-actions": {
+        "title": "Qué hacer con un ítem",
+        "intro": "Abre cualquier ítem de tu colección y elige.",
+        "note": "Si está reservado en un acuerdo, no se puede prestar ni apalabrar otra vez.",
+        "card": "Fotos, préstamo, anuncio…",
+        "steps": {
+          "s1": {
+            "title": "Abre su ficha",
+            "text": "Desde la lista de tu colección."
+          },
+          "s2": {
+            "title": "Añadir fotos",
+            "text": "De tu copia."
+          },
+          "s3": {
+            "title": "Prestarlo",
+            "text": "Apunta a quién."
+          },
+          "s4": {
+            "title": "Anunciarlo",
+            "text": "En el tablón."
+          },
+          "s5": {
+            "title": "Acuerdo",
+            "text": "Venta o cambio."
+          },
+          "s6": {
+            "title": "Editar o borrar",
+            "text": "Cambia sus datos."
+          }
+        },
+        "choose": {
+          "o1": "Elige lo que quieras hacer"
+        }
+      },
+      "import-csv": {
+        "title": "Importar desde CSV",
+        "intro": "Muchos ítems de golpe desde una hoja de cálculo.",
+        "note": "No se guarda nada hasta que lo confirmas, y puedes deshacerlo.",
+        "card": "Muchos de golpe",
+        "steps": {
+          "s1": {
+            "title": "Descarga la plantilla",
+            "text": "O usa tu propia hoja con título y plataforma."
+          },
+          "s2": {
+            "title": "Sube el CSV",
+            "text": "Desde «Importar CSV» en tu colección."
+          },
+          "s3": {
+            "title": "Revisa",
+            "text": "Buscamos cada ítem en los catálogos."
+          },
+          "s4": {
+            "title": "Confirma",
+            "text": "Se añaden a tu colección."
+          }
+        }
+      },
+      "export": {
+        "title": "Exportar e informe",
+        "intro": "Llévate tus datos cuando quieras.",
+        "note": "El «Informe PDF» está en la cabecera de la colección.",
+        "card": "CSV, JSON y PDF",
+        "steps": {
+          "s1": {
+            "title": "Pulsa «Exportar»",
+            "text": "En la cabecera de tu colección."
+          },
+          "s2": {
+            "title": "Elige formato",
+            "text": "CSV para hojas de cálculo o JSON completo."
+          },
+          "s3": {
+            "title": "Espera",
+            "text": "Se prepara en segundo plano."
+          },
+          "s4": {
+            "title": "Descarga",
+            "text": "El fichero estará disponible unas horas."
+          }
+        }
+      },
+      "custom-fields": {
+        "title": "Campos propios",
+        "intro": "Guarda los datos que a ti te importan.",
+        "note": "Si quitas un campo, sus valores dejan de verse.",
+        "card": "Tus datos extra",
+        "steps": {
+          "s1": {
+            "title": "Abre «Campos propios»",
+            "text": "En la cabecera de tu colección."
+          },
+          "s2": {
+            "title": "Añade un campo",
+            "text": "Texto, número, fecha, lista…"
+          },
+          "s3": {
+            "title": "Guarda",
+            "text": "Los campos quedan en la colección."
+          },
+          "s4": {
+            "title": "Rellénalos",
+            "text": "Aparecen al añadir o editar un ítem."
+          }
+        }
+      },
+      "stats": {
+        "title": "Estadísticas",
+        "intro": "Cuánto tienes y cuánto has gastado.",
+        "card": "Cuánto tienes y gastas",
+        "steps": {
+          "s1": {
+            "title": "Abre tu colección",
+            "text": "La que quieras revisar."
+          },
+          "s2": {
+            "title": "Pulsa «Estadísticas»",
+            "text": "En la cabecera."
+          },
+          "s3": {
+            "title": "Mira el resumen",
+            "text": "Por estado, plataforma, conservación y altas."
+          }
+        }
+      },
+      "sets": {
+        "title": "Completar sets",
+        "intro": "Define lo que quieres reunir y mira qué te falta.",
+        "note": "Un ítem cuenta si está en propiedad.",
+        "card": "Qué te falta",
+        "steps": {
+          "s1": {
+            "title": "Abre «Sets»",
+            "text": "Y elige la colección."
+          },
+          "s2": {
+            "title": "Escribe la lista",
+            "text": "Un título por línea."
+          },
+          "s3": {
+            "title": "Mira el progreso",
+            "text": "Lo que tienes y lo que falta."
+          }
+        }
+      },
+      "share": {
+        "title": "Compartir una colección",
+        "intro": "Tú decides quién la ve.",
+        "note": "Nunca se comparten precios, lugares ni fechas de compra, ni números de serie.",
+        "card": "Privada, enlace o pública",
+        "steps": {
+          "s1": {
+            "title": "Edita la colección",
+            "text": "En «Editar colección»."
+          },
+          "s2": {
+            "title": "Privada",
+            "text": "Solo tú."
+          },
+          "s3": {
+            "title": "Con enlace",
+            "text": "Quien tenga el enlace."
+          },
+          "s4": {
+            "title": "Pública",
+            "text": "Sale en tu perfil."
+          }
+        },
+        "choose": {
+          "o1": "Elige quién puede verla"
+        }
+      },
+      "board-ad": {
+        "title": "Poner un anuncio",
+        "intro": "Vende, compra o cambia en el tablón.",
+        "note": "Necesitas tu perfil público. El anuncio caduca a los 60 días y el trato se habla por mensajes. No pagues por adelantado a quien no conozcas.",
+        "card": "Tablón de anuncios",
+        "steps": {
+          "s1": {
+            "title": "Pulsa «Publicar»",
+            "text": "Desde el tablón o desde la ficha de un ítem."
+          },
+          "s2": {
+            "title": "Describe",
+            "text": "Vendo, compro o cambio, con precio si quieres."
+          },
+          "s3": {
+            "title": "Te escriben",
+            "text": "Habláis por mensaje."
+          },
+          "s4": {
+            "title": "Cierra el anuncio",
+            "text": "Cuando ya no lo necesites."
+          }
+        }
+      },
+      "trade": {
+        "title": "Intercambiar",
+        "intro": "Ítems por ítems, sin dinero. Cada paso dice quién lo hace.",
+        "note": "Necesitas tu perfil público. Mientras no confirméis las dos partes, los ítems no cambian de manos.",
+        "card": "Ítem por ítem",
+        "steps": {
+          "s1": {
+            "title": "Encuentra un ítem",
+            "text": "En su ficha pública, pulsa «Proponer un intercambio»."
+          },
+          "s2": {
+            "title": "Ofrece uno tuyo",
+            "text": "Elige cuál das y dónde guardarás el suyo."
+          },
+          "s3": {
+            "title": "Responde",
+            "text": "Acepta o rechaza. Podéis hablar por mensaje."
+          },
+          "s4": {
+            "title": "Confirmáis",
+            "text": "Cada parte confirma que se hizo el cambio."
+          },
+          "s5": {
+            "title": "Hecho",
+            "text": "Recibes una copia del suyo y el tuyo pasa a «vendido»."
+          }
+        }
+      },
+      "agreement": {
+        "title": "Registrar un acuerdo",
+        "intro": "Deja constancia de una compraventa o un intercambio. Cada paso dice quién lo hace.",
+        "note": "Necesitas tu perfil público. No tiene valor legal: la app no cobra ni garantiza nada.",
+        "card": "Compraventa o cambio",
+        "steps": {
+          "s1": {
+            "title": "Apunta lo pactado",
+            "text": "Ítems, precio y envío. Tus ítems quedan reservados."
+          },
+          "s2": {
+            "title": "Acepta los términos",
+            "text": "O los rechaza. Al aceptar, se reservan sus ítems."
+          },
+          "s3": {
+            "title": "Confirmáis",
+            "text": "Cuando se haya cumplido."
+          },
+          "s4": {
+            "title": "Cumplido",
+            "text": "Los ítems pasan a vendidos."
+          }
+        }
+      },
+      "wishlist": {
+        "title": "Lista de deseos",
+        "intro": "Apunta lo que buscas.",
+        "note": "Solo avisa de lo apuntado desde la ficha pública de un ítem del catálogo.",
+        "card": "Avisos de lo que buscas",
+        "steps": {
+          "s1": {
+            "title": "Mira una ficha pública",
+            "text": "Y pulsa «Añadir a mis deseos»."
+          },
+          "s2": {
+            "title": "Pon un tope",
+            "text": "Precio máximo, si quieres."
+          },
+          "s3": {
+            "title": "Te avisamos",
+            "text": "Cuando alguien lo venda o cambie en el tablón."
+          }
+        }
+      },
+      "loan": {
+        "title": "Prestar un ítem",
+        "intro": "Para no olvidar quién tiene qué.",
+        "note": "Solo tú ves tus préstamos.",
+        "card": "A quién y hasta cuándo",
+        "steps": {
+          "s1": {
+            "title": "Abre el ítem",
+            "text": "Y pulsa «Prestar este ítem»."
+          },
+          "s2": {
+            "title": "Apunta a quién",
+            "text": "Con fecha de devolución, si quieres."
+          },
+          "s3": {
+            "title": "Te avisamos",
+            "text": "Si pasa la fecha sin devolverse."
+          },
+          "s4": {
+            "title": "Marca «devuelto»",
+            "text": "Queda en el historial."
+          }
+        }
+      },
+      "profile": {
+        "title": "Tu perfil público",
+        "intro": "Cómo te ven otros coleccionistas.",
+        "note": "Tu email nunca aparece.",
+        "card": "Cómo te ven",
+        "steps": {
+          "s1": {
+            "title": "Entra en tu cuenta",
+            "text": "Pulsa tu email en el menú."
+          },
+          "s2": {
+            "title": "Crea tu perfil",
+            "text": "Alias, nombre y algo sobre ti."
+          },
+          "s3": {
+            "title": "Comparte",
+            "text": "Pon colecciones en «Pública» para que salgan."
+          }
+        }
+      },
+      "follow": {
+        "title": "Seguir y comentar",
+        "intro": "Mira lo que hacen otros coleccionistas.",
+        "note": "Necesitas tu perfil público.",
+        "card": "Tu feed",
+        "steps": {
+          "s1": {
+            "title": "Explora «Novedades»",
+            "text": "O abre un perfil."
+          },
+          "s2": {
+            "title": "Sigue",
+            "text": "Sus novedades salen en «Tu feed»."
+          },
+          "s3": {
+            "title": "Me gusta y comenta",
+            "text": "En colecciones e ítems públicos."
+          }
+        }
+      },
+      "challenges": {
+        "title": "Retos y logros",
+        "intro": "Participa con la comunidad.",
+        "note": "Necesitas tu perfil público. Tienes un voto por reto y no se puede cambiar.",
+        "card": "Participa y vota",
+        "steps": {
+          "s1": {
+            "title": "Abre «Retos»",
+            "text": "Mira los que tienen la inscripción abierta."
+          },
+          "s2": {
+            "title": "Inscríbete",
+            "text": "Con una colección o un ítem públicos."
+          },
+          "s3": {
+            "title": "Vota",
+            "text": "Cuando empiece la votación."
+          },
+          "s4": {
+            "title": "Logros",
+            "text": "En «Logros» eliges cuáles enseñas."
+          }
+        }
+      },
+      "messages": {
+        "title": "Mensajes",
+        "intro": "Habla con otra persona sin dar tu correo.",
+        "note": "Necesitas tu perfil público. Las cuentas nuevas aún no pueden enviar enlaces.",
+        "card": "Habla con otra persona",
+        "steps": {
+          "s1": {
+            "title": "Abre su perfil",
+            "text": "O un anuncio del tablón."
+          },
+          "s2": {
+            "title": "Escribe",
+            "text": "Solo texto."
+          },
+          "s3": {
+            "title": "Conversa",
+            "text": "Todo queda en «Mensajes»."
+          }
+        }
+      },
+      "security": {
+        "title": "Proteger la cuenta",
+        "intro": "Que solo entres tú.",
+        "card": "Dos pasos y passkeys",
+        "steps": {
+          "s1": {
+            "title": "Entra en «Seguridad»",
+            "text": "Desde tu cuenta."
+          },
+          "s2": {
+            "title": "Dos pasos",
+            "text": "Un código de una app."
+          },
+          "s3": {
+            "title": "Passkey",
+            "text": "Entra con huella, cara o PIN."
+          }
+        },
+        "choose": {
+          "o1": "Elige cómo protegerla"
+        }
+      },
+      "notifications": {
+        "title": "Avisos",
+        "intro": "Lo que pasa alrededor de tus colecciones.",
+        "card": "Qué te llega",
+        "steps": {
+          "s1": {
+            "title": "Mira la campana",
+            "text": "El número dice cuántos hay sin leer."
+          },
+          "s2": {
+            "title": "Abre el aviso",
+            "text": "Y márcalo como leído."
+          },
+          "s3": {
+            "title": "Correo, si quieres",
+            "text": "Elígelo en «Avisos por correo»."
+          }
+        }
+      },
+      "report": {
+        "title": "Denunciar y bloquear",
+        "intro": "Si algo no va bien.",
+        "note": "Una persona bloqueada no puede escribirte ni tú a ella.",
+        "card": "Si algo no va bien",
+        "steps": {
+          "s1": {
+            "title": "Pulsa «Denunciar»",
+            "text": "En el perfil, colección, ítem o comentario."
+          },
+          "s2": {
+            "title": "Di qué pasa",
+            "text": "Elige el motivo."
+          },
+          "s3": {
+            "title": "Lo revisamos",
+            "text": "Moderación mira cada denuncia."
+          }
+        }
+      }
     }
   }
 }
