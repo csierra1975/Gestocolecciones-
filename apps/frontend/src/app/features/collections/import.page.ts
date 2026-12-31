@@ -25,6 +25,7 @@ import {
   type ImportRow,
   type ImportSelection,
 } from '../../data-access/imports/imports-api.service';
+import { formatMoney, type MinorMoney } from '../../shared/format/money';
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
 import { errorKey, isNotFound } from './feedback';
 import {
@@ -148,6 +149,11 @@ const PAGE = 50;
                           }}</span>
                           @if (row.platformText) {
                             <span class="row__platform">{{ row.platformText }}</span>
+                          }
+                          @if (row.purchasePrice; as price) {
+                            <span class="row__price">{{
+                              'import.price' | transloco: { price: money(price) }
+                            }}</span>
                           }
                           <span class="row__badge">{{
                             'import.match.' + row.match | transloco
@@ -488,6 +494,10 @@ const PAGE = 50;
       gap: 0.5rem;
       padding: 0;
     }
+    .row__price {
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+    }
     .row__line,
     .row__platform {
       color: var(--p-text-muted-color);
@@ -594,6 +604,7 @@ export class ImportPage implements OnInit {
   protected readonly localFileProblem = signal<string | null>(null);
   protected readonly unresolved = signal<'manual' | 'skip'>('manual');
   protected readonly errorKey = errorKey;
+  protected readonly money = (price: MinorMoney): string => formatMoney(price, this.lang());
   protected readonly isNotFound = isNotFound;
   protected readonly issueKey = issueKey;
   protected readonly issueField = issueField;

@@ -1335,6 +1335,7 @@
       "invalid": "Con errores"
     },
     "line": "Fila {{line}}",
+    "price": "Precio: {{price}}",
     "noTitle": "Sin título",
     "match": {
       "pending": "Pendiente",
