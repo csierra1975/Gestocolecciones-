@@ -57,7 +57,10 @@ import { AuthCardComponent } from './ui/auth-card.component';
 
       @if (verified()) {
         <nav class="form-links" [attr.aria-label]="'auth.links' | transloco">
-          <a routerLink="/auth/login">{{ 'auth.verifyEmail.login' | transloco }}</a>
+          <a pButton severity="contrast" [outlined]="true" routerLink="/auth/login"
+            ><i class="pi pi-sign-in" aria-hidden="true"></i
+            >{{ 'auth.verifyEmail.login' | transloco }}</a
+          >
         </nav>
       } @else if (!flow.pending() && !resent()) {
         <form class="form-stack resend-form" [formGroup]="form" (ngSubmit)="resend()" novalidate>
@@ -78,7 +81,12 @@ import { AuthCardComponent } from './ui/auth-card.component';
               <app-field-error id="verify-email-error" [messageKey]="key" />
             }
           </div>
-          <p-button type="submit" [label]="'auth.verifyEmail.resend' | transloco" [fluid]="true" />
+          <p-button
+            icon="pi pi-envelope"
+            type="submit"
+            [label]="'auth.verifyEmail.resend' | transloco"
+            [fluid]="true"
+          />
         </form>
       }
     </app-auth-card>

@@ -31,7 +31,10 @@ import { errorKey } from './feedback';
       <header class="page-header">
         <h1 class="page-title">{{ 'collections.list.title' | transloco }}</h1>
         @if (store.status() === 'ready' && !store.isEmpty()) {
-          <a pButton routerLink="/collections/new">{{ 'collections.list.create' | transloco }}</a>
+          <a pButton routerLink="/collections/new"
+            ><i class="pi pi-plus" aria-hidden="true"></i
+            >{{ 'collections.list.create' | transloco }}</a
+          >
         }
       </header>
 
@@ -63,14 +66,19 @@ import { errorKey } from './feedback';
           @if (store.isEmpty()) {
             <div class="empty-state panel gc-rise">
               <p>{{ 'collections.list.empty' | transloco }}</p>
-              <a pButton routerLink="/collections/new">{{
-                'collections.list.createFirst' | transloco
-              }}</a>
+              <a pButton routerLink="/collections/new"
+                ><i class="pi pi-plus" aria-hidden="true"></i
+                >{{ 'collections.list.createFirst' | transloco }}</a
+              >
             </div>
           } @else {
             <ul class="collection-grid">
               @for (collection of store.collections(); track collection.id; let i = $index) {
-                <li [class]="'collection-card gc-rise ' + toneOf(collection.id)" [style.--i]="i">
+                <li
+                  [id]="'collection-' + collection.id"
+                  [class]="'collection-card gc-rise ' + toneOf(collection.id)"
+                  [style.--i]="i"
+                >
                   <div class="collection-card__head">
                     <span class="collection-card__monogram" aria-hidden="true">{{
                       collection.name.charAt(0)
@@ -80,7 +88,11 @@ import { errorKey } from './feedback';
                     </span>
                   </div>
                   <h2 class="collection-card__title">
-                    <a [routerLink]="['/collections', collection.id]">{{ collection.name }}</a>
+                    <a
+                      [routerLink]="['/collections', collection.id]"
+                      [state]="{ name: collection.name }"
+                      >{{ collection.name }}</a
+                    >
                   </h2>
                   @if (collection.description) {
                     <p class="collection-card__description">{{ collection.description }}</p>
@@ -88,18 +100,20 @@ import { errorKey } from './feedback';
                   <div class="collection-card__actions">
                     <a
                       pButton
-                      [text]="true"
+                      [outlined]="true"
                       severity="contrast"
                       [routerLink]="['/collections', collection.id, 'edit']"
                       [attr.aria-label]="
                         'collections.list.editNamed' | transloco: { name: collection.name }
                       "
+                      ><i class="pi pi-pencil" aria-hidden="true"></i
                       >{{ 'common.edit' | transloco }}</a
                     >
                     <p-button
+                      icon="pi pi-trash"
                       [label]="'common.delete' | transloco"
                       severity="contrast"
-                      [text]="true"
+                      [outlined]="true"
                       [ariaLabel]="
                         'collections.list.deleteNamed' | transloco: { name: collection.name }
                       "
@@ -120,7 +134,7 @@ import { errorKey } from './feedback';
       display: flex;
       flex-direction: column;
       gap: 1.5rem;
-      max-width: 72rem;
+      max-width: var(--gc-page-wide);
       margin-inline: auto;
     }
     .page-header {
@@ -311,7 +325,7 @@ export class CollectionsListPage implements OnInit {
       acceptLabel: this.transloco.translate('common.delete'),
       rejectLabel: this.transloco.translate('common.cancel'),
       acceptButtonProps: { severity: 'danger' },
-      rejectButtonProps: { text: true },
+      rejectButtonProps: { outlined: true },
       accept: () => void this.store.remove(collection.id),
     });
   }

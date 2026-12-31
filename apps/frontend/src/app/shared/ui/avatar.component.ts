@@ -21,7 +21,7 @@ import { toneClass, toneFor } from './tone';
       border: var(--gc-outline);
       border-radius: 50%;
       background: var(--tone-tint);
-      color: var(--gc-on-color);
+      color: var(--gc-ink);
       font-family: var(--gc-font-display);
       font-size: calc(var(--avatar-size) * 0.45);
       font-weight: 800;

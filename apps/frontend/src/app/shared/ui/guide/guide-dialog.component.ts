@@ -30,9 +30,9 @@ import { GUIDES } from './guides';
         }
         @if (showLink()) {
           <div class="actions">
-            <a pButton [routerLink]="guide.link" (click)="guideId.set(null)">{{
-              'guide.go' | transloco
-            }}</a>
+            <a pButton [routerLink]="guide.link" (click)="guideId.set(null)"
+              ><i class="pi pi-arrow-right" aria-hidden="true"></i>{{ 'guide.go' | transloco }}</a
+            >
           </div>
         }
       </p-dialog>

@@ -926,6 +926,7 @@
     "ratingValue": "{{value}} out of 5"
   },
   "common": {
+    "backTo": "Back to {{name}}",
     "retry": "Try again",
     "loading": "Loading",
     "edit": "Edit",
@@ -978,6 +979,7 @@
       "visibility": "Who can see it"
     },
     "items": {
+      "more": "More",
       "editCollection": "Edit collection",
       "addItem": "Add item",
       "addFirst": "Add the first item",
@@ -2119,7 +2121,7 @@
     "create": "Create a challenge",
     "retry": "Retry",
     "empty": "There are no challenges yet.",
-    "back": "← All challenges",
+    "back": "Back to challenges",
     "phase": {
       "upcoming": "Coming soon",
       "entries": "Entries open",

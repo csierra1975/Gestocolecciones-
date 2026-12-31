@@ -38,12 +38,12 @@ const TABS: readonly Tab[] = ['open', 'dismissed', 'actioned'];
         <h1 class="page-title">{{ 'moderation.title' | transloco }}</h1>
         <p class="page-intro">{{ 'moderation.intro' | transloco }}</p>
       </header>
-      <nav class="tabs" [attr.aria-label]="'moderation.tabs' | transloco">
+      <nav class="gc-tabs" [attr.aria-label]="'moderation.tabs' | transloco">
         @for (t of tabs(); track t) {
           <button
             type="button"
-            class="tab"
-            [class.tab--active]="t === tab()"
+            class="gc-tab"
+            [class.gc-tab--active]="t === tab()"
             [attr.aria-pressed]="t === tab()"
             (click)="select(t)"
           >
@@ -60,7 +60,7 @@ const TABS: readonly Tab[] = ['open', 'dismissed', 'actioned'];
         @if (audit(); as page) {
           <ol class="entries">
             @for (e of page.items; track e.id) {
-              <li class="entry">
+              <li class="entry gc-card">
                 <strong>{{ 'moderation.audit.' + e.action | transloco }}</strong>
                 {{ e.actor ? '@' + e.actor.handle : '—' }}
                 <time [attr.datetime]="e.createdAt">{{ when(e.createdAt) }}</time>
@@ -69,6 +69,7 @@ const TABS: readonly Tab[] = ['open', 'dismissed', 'actioned'];
           </ol>
           @if (page.nextCursor) {
             <p-button
+              icon="pi pi-chevron-down"
               [label]="'collections.items.loadMore' | transloco"
               [outlined]="true"
               (onClick)="moreAudit(page.nextCursor)"
@@ -84,7 +85,7 @@ const TABS: readonly Tab[] = ['open', 'dismissed', 'actioned'];
           }
           <ol class="entries gc-refreshable" [attr.aria-busy]="refreshing()">
             @for (r of list; track r.id) {
-              <li class="entry report">
+              <li class="entry gc-card report">
                 <p class="report__head">
                   <strong>{{ 'moderation.kinds.' + r.kind | transloco }}</strong>
                   · {{ 'moderation.reasons.' + r.reason | transloco }}
@@ -101,17 +102,32 @@ const TABS: readonly Tab[] = ['open', 'dismissed', 'actioned'];
                 </p>
                 <p class="report__links">
                   @if (r.context.itemId && r.context.collectionId) {
-                    <a [routerLink]="['/c', r.context.collectionId, 'items', r.context.itemId]">{{
-                      'moderation.view' | transloco
-                    }}</a>
+                    <a
+                      pButton
+                      severity="contrast"
+                      [outlined]="true"
+                      [routerLink]="['/c', r.context.collectionId, 'items', r.context.itemId]"
+                      ><i class="pi pi-eye" aria-hidden="true"></i
+                      >{{ 'moderation.view' | transloco }}</a
+                    >
                   } @else if (r.context.collectionId) {
-                    <a [routerLink]="['/c', r.context.collectionId]">{{
-                      'moderation.view' | transloco
-                    }}</a>
+                    <a
+                      pButton
+                      severity="contrast"
+                      [outlined]="true"
+                      [routerLink]="['/c', r.context.collectionId]"
+                      ><i class="pi pi-eye" aria-hidden="true"></i
+                      >{{ 'moderation.view' | transloco }}</a
+                    >
                   } @else if (r.context.handle) {
-                    <a [routerLink]="['/u', r.context.handle]">{{
-                      'moderation.view' | transloco
-                    }}</a>
+                    <a
+                      pButton
+                      severity="contrast"
+                      [outlined]="true"
+                      [routerLink]="['/u', r.context.handle]"
+                      ><i class="pi pi-eye" aria-hidden="true"></i
+                      >{{ 'moderation.view' | transloco }}</a
+                    >
                   }
                 </p>
                 @if (r.status === 'open') {
@@ -128,12 +144,14 @@ const TABS: readonly Tab[] = ['open', 'dismissed', 'actioned'];
                   ></textarea>
                   <div class="actions">
                     <p-button
+                      icon="pi pi-times"
                       [label]="'moderation.dismiss' | transloco"
                       [outlined]="true"
                       [loading]="busy() === r.id"
                       (onClick)="resolve(r, 'dismissed')"
                     />
                     <p-button
+                      icon="pi pi-trash"
                       severity="danger"
                       [label]="
                         (r.kind === 'comment' ? 'moderation.actionComment' : 'moderation.action')
@@ -158,6 +176,7 @@ const TABS: readonly Tab[] = ['open', 'dismissed', 'actioned'];
           </ol>
           @if (nextCursor(); as cursor) {
             <p-button
+              icon="pi pi-chevron-down"
               [label]="'collections.items.loadMore' | transloco"
               [outlined]="true"
               (onClick)="more(cursor)"
@@ -174,7 +193,7 @@ const TABS: readonly Tab[] = ['open', 'dismissed', 'actioned'];
       display: flex;
       flex-direction: column;
       gap: 1rem;
-      max-width: 48rem;
+      max-width: var(--gc-page-medium);
       margin-inline: auto;
     }
     .page-title {
@@ -184,27 +203,6 @@ const TABS: readonly Tab[] = ['open', 'dismissed', 'actioned'];
     .page-intro {
       margin: 0;
       color: var(--p-text-muted-color);
-    }
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-    .tab {
-      min-height: 44px;
-      padding-inline: 1rem;
-      border: var(--gc-outline);
-      border-radius: 999px;
-      background: var(--gc-card);
-      color: inherit;
-      font: inherit;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .tab--active {
-      color: var(--gc-on-color);
-      background: var(--gc-sun);
-      box-shadow: var(--gc-shadow-pop);
     }
     .entries {
       display: flex;

@@ -78,9 +78,12 @@ function errorKey(error: unknown): string {
           </button>
         } @else {
           <a
-            class="login-link"
+            pButton
+            severity="contrast"
+            [outlined]="true"
             routerLink="/auth/login"
             [queryParams]="{ returnUrl: router.url }"
+            ><i class="pi pi-sign-in" aria-hidden="true"></i
             >{{ 'social.like.login' | transloco }}</a
           >
         }
@@ -99,10 +102,13 @@ function errorKey(error: unknown): string {
       @if (session.isAuthenticated()) {
         @if (myHandle() === null && profileChecked()) {
           <p class="panel">
-            <a routerLink="/account/profile">{{ 'social.comments.needProfile' | transloco }}</a>
+            <a pButton severity="contrast" [outlined]="true" routerLink="/account/profile"
+              ><i class="pi pi-user-plus" aria-hidden="true"></i
+              >{{ 'social.comments.needProfile' | transloco }}</a
+            >
           </p>
         } @else {
-          <form class="form" (ngSubmit)="send()">
+          <form class="form panel" (ngSubmit)="send()">
             <label class="form__label" for="comment-body">{{
               'social.comments.label' | transloco
             }}</label>
@@ -122,6 +128,7 @@ function errorKey(error: unknown): string {
             <div class="form__actions">
               <small>{{ draft.length }} / {{ max }}</small>
               <p-button
+                icon="pi pi-send"
                 type="submit"
                 [label]="'social.comments.send' | transloco"
                 [loading]="sending()"
@@ -132,9 +139,15 @@ function errorKey(error: unknown): string {
         }
       } @else {
         <p class="panel">
-          <a routerLink="/auth/login" [queryParams]="{ returnUrl: router.url }">{{
-            'social.comments.login' | transloco
-          }}</a>
+          <a
+            pButton
+            severity="contrast"
+            [outlined]="true"
+            routerLink="/auth/login"
+            [queryParams]="{ returnUrl: router.url }"
+            ><i class="pi pi-sign-in" aria-hidden="true"></i
+            >{{ 'social.comments.login' | transloco }}</a
+          >
         </p>
       }
 
@@ -147,7 +160,7 @@ function errorKey(error: unknown): string {
         } @else {
           <ol class="comments">
             @for (comment of list; track comment.id) {
-              <li class="comment">
+              <li class="comment gc-card">
                 <app-avatar
                   [handle]="comment.author.handle"
                   [name]="comment.author.displayName"
@@ -173,7 +186,7 @@ function errorKey(error: unknown): string {
                       class="comment__remove"
                       [label]="'social.comments.remove' | transloco"
                       icon="pi pi-trash"
-                      [text]="true"
+                      [outlined]="true"
                       severity="secondary"
                       (onClick)="remove(comment)"
                     />
@@ -185,6 +198,7 @@ function errorKey(error: unknown): string {
         }
         @if (nextCursor()) {
           <p-button
+            icon="pi pi-chevron-down"
             class="load-more"
             [label]="'collections.items.loadMore' | transloco"
             [outlined]="true"
@@ -216,12 +230,6 @@ function errorKey(error: unknown): string {
       align-items: center;
       flex-wrap: wrap;
       gap: 0.75rem;
-    }
-    .login-link {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-      font-weight: 700;
     }
     .like__count {
       font-weight: 700;

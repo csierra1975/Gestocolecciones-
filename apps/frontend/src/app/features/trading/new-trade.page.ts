@@ -52,7 +52,7 @@ interface Option {
         @if (errorKey(); as key) {
           <p-message severity="error" role="alert">{{ key | transloco }}</p-message>
         }
-        <form class="form" (ngSubmit)="submit()">
+        <form class="form panel" (ngSubmit)="submit()">
           <label for="offered-collection">{{ 'trading.new.offeredCollection' | transloco }}</label>
           <select
             id="offered-collection"
@@ -107,12 +107,16 @@ interface Option {
 
           <div class="actions">
             <p-button
+              icon="pi pi-send"
               type="submit"
               [label]="'trading.new.submit' | transloco"
               [disabled]="!offeredItem() || !targetCollection()"
               [loading]="sending()"
             />
-            <a routerLink="/trades">{{ 'trading.new.cancel' | transloco }}</a>
+            <a pButton severity="contrast" [outlined]="true" routerLink="/trades"
+              ><i class="pi pi-times" aria-hidden="true"></i
+              >{{ 'trading.new.cancel' | transloco }}</a
+            >
           </div>
         </form>
       }
@@ -123,7 +127,7 @@ interface Option {
       display: flex;
       flex-direction: column;
       gap: 1rem;
-      max-width: 40rem;
+      max-width: var(--gc-page-narrow);
       margin-inline: auto;
     }
     .page-title {

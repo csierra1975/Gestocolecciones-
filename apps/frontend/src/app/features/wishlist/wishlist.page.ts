@@ -57,7 +57,7 @@ const CURRENCIES = ['EUR', 'USD', 'GBP', 'JPY'] as const;
       @if (agentFilled()) {
         <p-message severity="info">{{ 'agent.filled' | transloco }}</p-message>
       }
-      <form class="form" (ngSubmit)="add()">
+      <form class="form panel" (ngSubmit)="add()">
         <label for="wish-title">{{ 'wishlist.form.title' | transloco }}</label>
         <input
           id="wish-title"
@@ -104,6 +104,7 @@ const CURRENCIES = ['EUR', 'USD', 'GBP', 'JPY'] as const;
           <small>{{ 'wishlist.form.notLinked' | transloco }}</small>
         }
         <p-button
+          icon="pi pi-plus"
           type="submit"
           [label]="'wishlist.form.add' | transloco"
           [disabled]="!text().trim()"
@@ -117,7 +118,7 @@ const CURRENCIES = ['EUR', 'USD', 'GBP', 'JPY'] as const;
         }
         <ul class="entries">
           @for (wish of list; track wish.id) {
-            <li class="entry">
+            <li class="entry gc-card">
               <p class="entry__head">
                 <strong>{{ wish.title }}</strong>
                 @if (wish.catalogEntryId) {
@@ -134,6 +135,7 @@ const CURRENCIES = ['EUR', 'USD', 'GBP', 'JPY'] as const;
               }
               <div class="actions">
                 <p-button
+                  icon="pi pi-trash"
                   severity="danger"
                   [outlined]="true"
                   [label]="'wishlist.remove' | transloco"
@@ -144,7 +146,10 @@ const CURRENCIES = ['EUR', 'USD', 'GBP', 'JPY'] as const;
             </li>
           }
         </ul>
-        <a routerLink="/board">{{ 'wishlist.viewBoard' | transloco }}</a>
+        <a class="board-link" pButton severity="contrast" [outlined]="true" routerLink="/board"
+          ><i class="pi pi-megaphone" aria-hidden="true"></i
+          >{{ 'wishlist.viewBoard' | transloco }}</a
+        >
       } @else if (!errorKey()) {
         <p-skeleton height="6rem" />
       }
@@ -155,7 +160,7 @@ const CURRENCIES = ['EUR', 'USD', 'GBP', 'JPY'] as const;
       display: flex;
       flex-direction: column;
       gap: 1rem;
-      max-width: 40rem;
+      max-width: var(--gc-page-narrow);
       margin-inline: auto;
     }
     .page-title {
@@ -172,6 +177,15 @@ const CURRENCIES = ['EUR', 'USD', 'GBP', 'JPY'] as const;
       gap: 0.5rem;
       align-items: flex-start;
     }
+    .form > input {
+      width: 100%;
+    }
+    .price input {
+      flex: 0 1 12rem;
+    }
+    .board-link {
+      align-self: flex-start;
+    }
     .form label {
       font-weight: 700;
     }
@@ -181,6 +195,7 @@ const CURRENCIES = ['EUR', 'USD', 'GBP', 'JPY'] as const;
     }
     .price {
       display: flex;
+      width: 100%;
       gap: 0.75rem;
     }
     .entries {

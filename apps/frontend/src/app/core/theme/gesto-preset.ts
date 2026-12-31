@@ -118,6 +118,9 @@ const plainButtonText = {
   danger: { color: 'light-dark({red.700}, {red.300})' },
 };
 
+/** Los botones secundarios son cartulina con texto de tinta: el rojo es solo de la acción principal. */
+const inkText = 'light-dark({surface.900}, {surface.0})';
+
 export const GestoPreset = definePreset(aura, {
   primitive: {
     borderRadius: { none: '0', xs: '6px', sm: '10px', md: '12px', lg: '16px', xl: '22px' },
@@ -164,7 +167,12 @@ export const GestoPreset = definePreset(aura, {
           activeBackground: 'light-dark({red.900}, {red.200})',
         },
       },
-      outlined: plainButtonText,
+      outlined: {
+        ...plainButtonText,
+        primary: { color: inkText },
+        secondary: { color: inkText },
+        contrast: { color: inkText },
+      },
       text: plainButtonText,
     },
     tag: {
@@ -182,8 +190,13 @@ export const GestoPreset = definePreset(aura, {
       error: messageText('red'),
     },
     togglebutton: {
-      root: { color: 'light-dark({surface.600}, {surface.300})' },
+      root: {
+        color: 'light-dark({surface.600}, {surface.300})',
+        checkedColor: 'var(--gc-on-color)',
+      },
       icon: { color: 'light-dark({surface.600}, {surface.300})' },
+      // La opción elegida, en amarillo sol como las pestañas y la navegación.
+      content: { checkedBackground: 'var(--gc-sun)' },
     },
     dialog: { root: { borderRadius: '{border.radius.xl}' } },
   },

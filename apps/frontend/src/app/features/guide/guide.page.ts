@@ -42,7 +42,7 @@ import { GUIDE_GROUPS, GUIDES } from '../../shared/ui/guide/guides';
   `,
   styles: `
     .page {
-      max-width: 75rem;
+      max-width: var(--gc-page-wide);
       margin: 0 auto;
       padding: 0 1rem 2rem;
     }

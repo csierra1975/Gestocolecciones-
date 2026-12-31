@@ -20,7 +20,9 @@ import { relativeTime } from '../../shared/format/relative-time';
         <h1 class="page-title">{{ 'news.title' | transloco }}</h1>
         <p class="page-intro">{{ 'news.intro' | transloco }}</p>
         @if (session.isAdmin()) {
-          <a routerLink="/news/sources">{{ 'news.manageSources' | transloco }}</a>
+          <a pButton severity="contrast" [outlined]="true" routerLink="/news/sources"
+            ><i class="pi pi-cog" aria-hidden="true"></i>{{ 'news.manageSources' | transloco }}</a
+          >
         }
       </header>
 
@@ -34,7 +36,7 @@ import { relativeTime } from '../../shared/format/relative-time';
         }
         <ol class="entries">
           @for (item of list; track item.id) {
-            <li class="entry">
+            <li class="entry gc-card">
               <h2 class="entry__title">
                 <a [href]="item.url" target="_blank" rel="noopener noreferrer">{{ item.title }}</a>
               </h2>
@@ -53,6 +55,7 @@ import { relativeTime } from '../../shared/format/relative-time';
         </ol>
         @if (cursor(); as next) {
           <p-button
+            icon="pi pi-chevron-down"
             [label]="'collections.items.loadMore' | transloco"
             [outlined]="true"
             (onClick)="load(next)"
@@ -68,7 +71,7 @@ import { relativeTime } from '../../shared/format/relative-time';
       display: flex;
       flex-direction: column;
       gap: 1rem;
-      max-width: 48rem;
+      max-width: var(--gc-page-medium);
       margin-inline: auto;
     }
     .page-title {

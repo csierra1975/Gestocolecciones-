@@ -57,8 +57,9 @@ export function cameraScanSupported(): boolean {
           ></video>
           <p class="scanner__hint" role="status">{{ 'scanner.pointing' | transloco }}</p>
           <p-button
+            icon="pi pi-stop"
             type="button"
-            [text]="true"
+            [outlined]="true"
             [label]="'scanner.stop' | transloco"
             (onClick)="stop()"
           />
@@ -91,6 +92,7 @@ export function cameraScanSupported(): boolean {
             (ngModelChange)="manual.set($event)"
           />
           <p-button
+            icon="pi pi-check"
             type="submit"
             [label]="'scanner.use' | transloco"
             [disabled]="manual().trim() === ''"

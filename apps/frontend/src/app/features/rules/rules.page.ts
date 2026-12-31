@@ -28,7 +28,7 @@ const RULES = ['respect', 'spam', 'legal', 'impersonation', 'privacy'] as const;
   `,
   styles: `
     .page {
-      max-width: 44rem;
+      max-width: var(--gc-page-medium);
       margin-inline: auto;
       line-height: 1.6;
     }

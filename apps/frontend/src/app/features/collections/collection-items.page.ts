@@ -7,7 +7,7 @@ import {
   signal,
   type OnInit,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink, type Navigation } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ConfirmationService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -42,6 +42,7 @@ import { ItemCoversComponent } from './ui/item-covers.component';
 import { ItemFiltersComponent } from './ui/item-filters.component';
 import { ItemListComponent } from '../../shared/ui/item-list.component';
 import { ShareButtonComponent } from '../../shared/ui/share-button.component';
+import { BackLinkComponent } from '../../shared/ui/back-link.component';
 
 /** Una colección y sus ítems, con filtros y paginación por cursor («Cargar más»). */
 @Component({
@@ -60,15 +61,26 @@ import { ShareButtonComponent } from '../../shared/ui/share-button.component';
     ItemCoversComponent,
     ItemListComponent,
     ShareButtonComponent,
+    BackLinkComponent,
   ],
   providers: [CollectionItemsStore, ConfirmationService],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
+      <nav [attr.aria-label]="'common.breadcrumb' | transloco">
+        <app-back-link link="/collections" [label]="'collections.backToList' | transloco" />
+      </nav>
       @switch (store.status()) {
         @case ('loading') {
           <div class="list-skeleton" role="status" [attr.aria-label]="'common.loading' | transloco">
-            <p-skeleton width="50%" height="2rem" />
+            @if (openingName) {
+              <!-- Se llega desde su tarjeta: la cabecera ya tiene nombre y color. -->
+              <div [class]="'page-header page-header--opening tone-hero ' + toneOf(collectionId())">
+                <p class="opening-title">{{ openingName }}</p>
+              </div>
+            } @else {
+              <p-skeleton width="50%" height="2rem" />
+            }
             <p-skeleton height="3rem" />
             <p-skeleton height="3rem" />
           </div>
@@ -79,16 +91,13 @@ import { ShareButtonComponent } from '../../shared/ui/share-button.component';
             [retryable]="!isNotFound(store.errorCode())"
             (retry)="load()"
           />
-          <a routerLink="/collections">{{ 'collections.backToList' | transloco }}</a>
         }
         @case ('ready') {
           @if (store.collection(); as collection) {
-            <nav [attr.aria-label]="'common.breadcrumb' | transloco">
-              <a class="back-link" routerLink="/collections">{{
-                'collections.backToList' | transloco
-              }}</a>
-            </nav>
-            <header [class]="'page-header tone-hero gc-rise ' + toneOf(collection.id)">
+            <header
+              [class]="'page-header tone-hero ' + toneOf(collection.id)"
+              [class.gc-rise]="!openingName"
+            >
               <div class="page-header__text">
                 <h1 class="page-title">{{ collection.name }}</h1>
                 @if (collection.description) {
@@ -99,9 +108,14 @@ import { ShareButtonComponent } from '../../shared/ui/share-button.component';
                     <span class="share__badge">{{
                       'collections.visibility.' + collection.visibility | transloco
                     }}</span>
-                    <a [routerLink]="['/c', collection.shareId]">{{
-                      'collections.visibility.viewPublic' | transloco
-                    }}</a>
+                    <a
+                      pButton
+                      severity="contrast"
+                      [outlined]="true"
+                      [routerLink]="['/c', collection.shareId]"
+                      ><i class="pi pi-eye" aria-hidden="true"></i
+                      >{{ 'collections.visibility.viewPublic' | transloco }}</a
+                    >
                   </p>
                   @if (collection.visibility === 'unlisted') {
                     <div class="share">
@@ -111,7 +125,7 @@ import { ShareButtonComponent } from '../../shared/ui/share-button.component';
                       />
                       <p-button
                         icon="pi pi-refresh"
-                        [text]="true"
+                        [outlined]="true"
                         severity="contrast"
                         [label]="'collections.shareLink.renew' | transloco"
                         [loading]="store.renewingLink()"
@@ -131,51 +145,72 @@ import { ShareButtonComponent } from '../../shared/ui/share-button.component';
                 }
               </div>
               <div class="page-actions">
+                <a pButton [routerLink]="['/collections', collection.id, 'items', 'new']"
+                  ><i class="pi pi-plus" aria-hidden="true"></i
+                  >{{ 'collections.items.addItem' | transloco }}</a
+                >
                 <a
                   pButton
-                  [text]="true"
+                  [outlined]="true"
                   severity="contrast"
                   [routerLink]="['/collections', collection.id, 'edit']"
+                  ><i class="pi pi-pencil" aria-hidden="true"></i
                   >{{ 'collections.items.editCollection' | transloco }}</a
                 >
                 <a
                   pButton
-                  [text]="true"
-                  severity="contrast"
-                  [routerLink]="['/collections', collection.id, 'import']"
-                  >{{ 'collections.items.import' | transloco }}</a
-                >
-                <a
-                  pButton
-                  [text]="true"
-                  severity="contrast"
-                  [routerLink]="['/collections', collection.id, 'export']"
-                  >{{ 'collections.items.export' | transloco }}</a
-                >
-                <p-button
-                  [text]="true"
-                  severity="contrast"
-                  [label]="'collections.items.report' | transloco"
-                  [loading]="reporting()"
-                  (onClick)="downloadReport()"
-                />
-                <a
-                  pButton
-                  [text]="true"
+                  [outlined]="true"
                   severity="contrast"
                   [routerLink]="['/collections', collection.id, 'stats']"
+                  ><i class="pi pi-chart-bar" aria-hidden="true"></i
                   >{{ 'collections.items.stats' | transloco }}</a
                 >
-                <a
+                <button
                   pButton
-                  [text]="true"
+                  type="button"
+                  class="page-actions__toggle"
                   severity="contrast"
-                  [routerLink]="['/collections', collection.id, 'fields']"
-                  >{{ 'collections.items.customFields' | transloco }}</a
+                  [outlined]="true"
+                  [attr.aria-expanded]="moreActions()"
+                  (click)="moreActions.set(!moreActions())"
                 >
-                <a pButton [routerLink]="['/collections', collection.id, 'items', 'new']">{{
-                  'collections.items.addItem' | transloco
-                }}</a>
+                  <i class="pi pi-ellipsis-h" aria-hidden="true"></i>
+                  {{ 'collections.items.more' | transloco }}
+                </button>
+                <div class="page-actions__more" [class.page-actions__more--open]="moreActions()">
+                  <a
+                    pButton
+                    [outlined]="true"
+                    severity="contrast"
+                    [routerLink]="['/collections', collection.id, 'import']"
+                    ><i class="pi pi-upload" aria-hidden="true"></i
+                    >{{ 'collections.items.import' | transloco }}</a
+                  >
+                  <a
+                    pButton
+                    [outlined]="true"
+                    severity="contrast"
+                    [routerLink]="['/collections', collection.id, 'export']"
+                    ><i class="pi pi-download" aria-hidden="true"></i
+                    >{{ 'collections.items.export' | transloco }}</a
+                  >
+                  <p-button
+                    icon="pi pi-file-pdf"
+                    [outlined]="true"
+                    severity="contrast"
+                    [label]="'collections.items.report' | transloco"
+                    [loading]="reporting()"
+                    (onClick)="downloadReport()"
+                  />
+                  <a
+                    pButton
+                    [outlined]="true"
+                    severity="contrast"
+                    [routerLink]="['/collections', collection.id, 'fields']"
+                    ><i class="pi pi-sliders-h" aria-hidden="true"></i
+                    >{{ 'collections.items.customFields' | transloco }}</a
+                  >
+                </div>
                 @if (reportFailed()) {
                   <p-message severity="error" role="alert">{{
                     'collections.items.reportFailed' | transloco
@@ -184,24 +219,25 @@ import { ShareButtonComponent } from '../../shared/ui/share-button.component';
               </div>
             </header>
 
-            <app-item-filters
-              class="panel"
-              [kinds]="store.type()?.kinds ?? []"
-              [customFields]="customFields()"
-              [platforms]="store.traits().platforms ? store.platforms() : []"
-              [query]="store.query()"
-              (queryChange)="search($event)"
-            />
+            <div class="panel controls">
+              <app-item-filters
+                [kinds]="store.type()?.kinds ?? []"
+                [customFields]="customFields()"
+                [platforms]="store.traits().platforms ? store.platforms() : []"
+                [query]="store.query()"
+                (queryChange)="search($event)"
+              />
 
-            <app-collection-view-bar
-              [view]="view()"
-              [fields]="fields()"
-              [arrangement]="store.query()"
-              [traits]="store.traits()"
-              (viewChange)="changeView($event)"
-              (fieldsChange)="changeFields($event)"
-              (arrangementChange)="arrange($event)"
-            />
+              <app-collection-view-bar
+                [view]="view()"
+                [fields]="fields()"
+                [arrangement]="store.query()"
+                [traits]="store.traits()"
+                (viewChange)="changeView($event)"
+                (fieldsChange)="changeFields($event)"
+                (arrangementChange)="arrange($event)"
+              />
+            </div>
 
             <div class="visually-hidden" aria-live="polite">
               @if (store.itemsStatus() === 'ready' && !store.refreshing()) {
@@ -236,15 +272,17 @@ import { ShareButtonComponent } from '../../shared/ui/share-button.component';
                     @if (store.filtered()) {
                       <p>{{ 'collections.items.noResults' | transloco }}</p>
                       <p-button
+                        icon="pi pi-filter-slash"
                         [label]="'items.filters.clear' | transloco"
                         [outlined]="true"
                         (onClick)="clearFilters()"
                       />
                     } @else {
                       <p>{{ 'collections.items.empty' | transloco }}</p>
-                      <a pButton [routerLink]="['/collections', collection.id, 'items', 'new']">{{
-                        'collections.items.addFirst' | transloco
-                      }}</a>
+                      <a pButton [routerLink]="['/collections', collection.id, 'items', 'new']"
+                        ><i class="pi pi-plus" aria-hidden="true"></i
+                        >{{ 'collections.items.addFirst' | transloco }}</a
+                      >
                     }
                   </div>
                 } @else {
@@ -302,6 +340,7 @@ import { ShareButtonComponent } from '../../shared/ui/share-button.component';
                   }
                   @if (store.hasMore()) {
                     <p-button
+                      icon="pi pi-chevron-down"
                       class="load-more"
                       [label]="'collections.items.loadMore' | transloco"
                       [outlined]="true"
@@ -340,7 +379,7 @@ import { ShareButtonComponent } from '../../shared/ui/share-button.component';
       display: flex;
       flex-direction: column;
       gap: 1.5rem;
-      max-width: 72rem;
+      max-width: var(--gc-page-wide);
       margin-inline: auto;
     }
     .page-header__text {
@@ -349,6 +388,44 @@ import { ShareButtonComponent } from '../../shared/ui/share-button.component';
     .page-description {
       margin: 0.5rem 0 0;
       overflow-wrap: break-word;
+    }
+    .page-header {
+      view-transition-name: gc-collection;
+    }
+    /* Reserva el sitio de la cabecera completa mientras llega la colección. */
+    .page-header--opening {
+      min-height: 11rem;
+      align-items: flex-start;
+    }
+    .opening-title {
+      margin: 0;
+      font-family: var(--gc-font-display);
+      font-size: clamp(2rem, 5vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .controls app-collection-view-bar {
+      margin-top: 1.25rem;
+      padding-top: 1.25rem;
+      border-top: 2px dashed var(--gc-ink-soft);
+    }
+    .page-actions__more {
+      display: contents;
+    }
+    .page-actions__toggle {
+      display: none;
+    }
+    @media (max-width: 599px) {
+      .page-actions__toggle {
+        display: inline-flex;
+      }
+      .page-actions__more {
+        display: none;
+      }
+      .page-actions__more--open {
+        display: contents;
+      }
     }
     .share {
       display: flex;
@@ -377,11 +454,6 @@ import { ShareButtonComponent } from '../../shared/ui/share-button.component';
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
-    }
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
     }
     .list-skeleton {
       display: flex;
@@ -451,6 +523,10 @@ export class CollectionItemsPage implements OnInit {
   private readonly confirmation = inject(ConfirmationService);
   protected readonly reporting = signal(false);
   protected readonly reportFailed = signal(false);
+  /** En el móvil, las acciones menos usadas van detrás de «Más». */
+  protected readonly moreActions = signal(false);
+  /** Nombre que trae la navegación desde la tarjeta, para la cabecera mientras se carga. */
+  protected readonly openingName = openingNameOf(inject(Router).currentNavigation());
 
   private readonly preferences = inject(CollectionViewPreferencesService);
   private readonly remembered = this.preferences.read();
@@ -512,7 +588,7 @@ export class CollectionItemsPage implements OnInit {
       message: this.transloco.translate('collections.shareLink.message'),
       acceptLabel: this.transloco.translate('collections.shareLink.renew'),
       rejectLabel: this.transloco.translate('common.cancel'),
-      rejectButtonProps: { text: true },
+      rejectButtonProps: { outlined: true },
       accept: () => void this.store.renewShareLink(),
     });
   }
@@ -560,4 +636,9 @@ export class CollectionItemsPage implements OnInit {
   protected search(query: ItemQuery): void {
     void this.store.search(query);
   }
+}
+
+function openingNameOf(navigation: Navigation | null): string | null {
+  const name: unknown = navigation?.extras.state?.['name'];
+  return typeof name === 'string' ? name : null;
 }

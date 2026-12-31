@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
@@ -9,17 +8,18 @@ import { featureErrorKey } from '../../core/http/feature-error-key';
 import { NewsApi, type NewsSource } from '../../data-access/news/news-api.service';
 import { relativeTime } from '../../shared/format/relative-time';
 import { SUGGESTED_SOURCES } from './suggested-sources';
+import { BackLinkComponent } from '../../shared/ui/back-link.component';
 
 /** Fuentes de noticias (`/news/sources`): alta, descarga manual y baja. Solo administración. */
 @Component({
   selector: 'app-news-sources-page',
-  imports: [FormsModule, RouterLink, TranslocoPipe, ButtonModule, MessageModule],
+  imports: [FormsModule, TranslocoPipe, ButtonModule, MessageModule, BackLinkComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
+      <app-back-link link="/news" [label]="'news.sources.back' | transloco" />
       <h1 class="page-title">{{ 'news.sources.title' | transloco }}</h1>
       <p class="page-intro">{{ 'news.sources.intro' | transloco }}</p>
-      <a routerLink="/news">{{ 'news.sources.back' | transloco }}</a>
 
       @if (errorKey(); as key) {
         <p-message severity="error" role="alert">{{ key | transloco }}</p-message>
@@ -45,7 +45,7 @@ import { SUGGESTED_SOURCES } from './suggested-sources';
         </section>
       }
 
-      <form class="form" (ngSubmit)="add()">
+      <form class="form panel" (ngSubmit)="add()">
         <label for="source-name">{{ 'news.sources.name' | transloco }}</label>
         <input
           id="source-name"
@@ -66,7 +66,12 @@ import { SUGGESTED_SOURCES } from './suggested-sources';
           (ngModelChange)="url.set($event)"
         />
         <p class="hint">{{ 'news.sources.hint' | transloco }}</p>
-        <p-button type="submit" [label]="'news.sources.add' | transloco" [loading]="sending()" />
+        <p-button
+          icon="pi pi-plus"
+          type="submit"
+          [label]="'news.sources.add' | transloco"
+          [loading]="sending()"
+        />
       </form>
 
       @if (sources(); as list) {
@@ -75,7 +80,7 @@ import { SUGGESTED_SOURCES } from './suggested-sources';
         }
         <ul class="entries">
           @for (source of list; track source.id) {
-            <li class="entry">
+            <li class="entry gc-card">
               <strong>{{ source.name }}</strong>
               <span class="entry__url">{{ source.url }}</span>
               <span class="entry__meta">
@@ -91,12 +96,14 @@ import { SUGGESTED_SOURCES } from './suggested-sources';
               </span>
               <div class="actions">
                 <p-button
+                  icon="pi pi-refresh"
                   [label]="'news.sources.refresh' | transloco"
                   [outlined]="true"
                   [loading]="busy() === source.id"
                   (onClick)="refresh(source)"
                 />
                 <p-button
+                  icon="pi pi-trash"
                   severity="danger"
                   [outlined]="true"
                   [label]="'news.sources.delete' | transloco"
@@ -115,7 +122,7 @@ import { SUGGESTED_SOURCES } from './suggested-sources';
       display: flex;
       flex-direction: column;
       gap: 1rem;
-      max-width: 48rem;
+      max-width: var(--gc-page-medium);
       margin-inline: auto;
     }
     .page-title {

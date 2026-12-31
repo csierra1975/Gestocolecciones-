@@ -37,6 +37,7 @@ import {
 } from './custom-fields-model';
 import { CustomFieldsStore } from './custom-fields.store';
 import { errorKey, isNotFound } from './feedback';
+import { BackLinkComponent } from '../../shared/ui/back-link.component';
 
 /** Códigos de error de campos propios con traducción en `customFields.errors.*`. */
 const CUSTOM_FIELD_ERRORS = new Set([
@@ -74,15 +75,14 @@ const customErrorKey = (code: string): string =>
     SkeletonModule,
     FieldErrorComponent,
     LoadErrorComponent,
+    BackLinkComponent,
   ],
   providers: [CustomFieldsStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
       <nav [attr.aria-label]="'common.breadcrumb' | transloco">
-        <a class="back-link" [routerLink]="backLink()">{{
-          'collections.items.back' | transloco
-        }}</a>
+        <app-back-link [link]="backLink()" [label]="'collections.items.back' | transloco" />
       </nav>
       <header class="page-intro">
         <h1 class="page-title">{{ 'customFields.title' | transloco }}</h1>
@@ -128,6 +128,7 @@ const customErrorKey = (code: string): string =>
                     <ng-template #item let-t>{{ t.labelKey | transloco }}</ng-template>
                   </p-select>
                   <p-button
+                    icon="pi pi-plus"
                     [label]="'customFields.addTemplate' | transloco"
                     [outlined]="true"
                     [disabled]="!templatePick.value || full()"
@@ -247,7 +248,7 @@ const customErrorKey = (code: string): string =>
                       }
                       <p-button
                         icon="pi pi-plus"
-                        [text]="true"
+                        [outlined]="true"
                         [label]="'customFields.addOption' | transloco"
                         [disabled]="group.controls.options.length >= maxOptions"
                         (onClick)="addOption(group)"
@@ -274,7 +275,7 @@ const customErrorKey = (code: string): string =>
                     />
                     <p-button
                       icon="pi pi-trash"
-                      [text]="true"
+                      [outlined]="true"
                       severity="danger"
                       [label]="'customFields.remove' | transloco"
                       (onClick)="remove(i)"
@@ -300,10 +301,12 @@ const customErrorKey = (code: string): string =>
                   (onClick)="add()"
                 />
                 <span class="form-actions__spacer"></span>
-                <a pButton [text]="true" [routerLink]="backLink()">{{
-                  'common.cancel' | transloco
-                }}</a>
+                <a pButton [outlined]="true" [routerLink]="backLink()"
+                  ><i class="pi pi-times" aria-hidden="true"></i
+                  >{{ 'common.cancel' | transloco }}</a
+                >
                 <p-button
+                  icon="pi pi-check"
                   type="submit"
                   [label]="'common.save' | transloco"
                   [loading]="store.saving()"
@@ -320,13 +323,8 @@ const customErrorKey = (code: string): string =>
       display: flex;
       flex-direction: column;
       gap: 1.5rem;
-      max-width: 48rem;
+      max-width: var(--gc-page-medium);
       margin-inline: auto;
-    }
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
     }
     .page-intro {
       display: flex;

@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
@@ -9,17 +8,18 @@ import {
   NotificationPreferencesApi,
   type NotificationPreferences,
 } from '../../data-access/notifications/notification-preferences-api.service';
+import { BackLinkComponent } from '../../shared/ui/back-link.component';
 
 /** Preferencias de correo de los avisos (`/notifications/preferences`). Todo empieza apagado. */
 @Component({
   selector: 'app-notification-preferences-page',
-  imports: [FormsModule, RouterLink, TranslocoPipe, ButtonModule, MessageModule],
+  imports: [FormsModule, TranslocoPipe, ButtonModule, MessageModule, BackLinkComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
+      <app-back-link link="/notifications" [label]="'notifications.preferences.back' | transloco" />
       <h1 class="page-title">{{ 'notifications.preferences.title' | transloco }}</h1>
       <p class="page-intro">{{ 'notifications.preferences.intro' | transloco }}</p>
-      <a routerLink="/notifications">{{ 'notifications.preferences.back' | transloco }}</a>
 
       @if (errorKey(); as key) {
         <p-message severity="error" role="alert">{{ key | transloco }}</p-message>
@@ -31,7 +31,7 @@ import {
       }
 
       @if (preferences(); as current) {
-        <form class="form" (ngSubmit)="save()">
+        <form class="form panel" (ngSubmit)="save()">
           <label class="check">
             <input
               type="checkbox"
@@ -51,6 +51,7 @@ import {
             {{ 'notifications.preferences.newComment' | transloco }}
           </label>
           <p-button
+            icon="pi pi-check"
             type="submit"
             [label]="'notifications.preferences.save' | transloco"
             [loading]="sending()"
@@ -64,7 +65,7 @@ import {
       display: flex;
       flex-direction: column;
       gap: 1rem;
-      max-width: 40rem;
+      max-width: var(--gc-page-narrow);
       margin-inline: auto;
     }
     .page-title {

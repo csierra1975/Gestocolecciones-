@@ -66,6 +66,7 @@ export interface CandidateView {
             </a>
           </div>
           <p-button
+            icon="pi pi-check"
             [label]="useKey() | transloco"
             [ariaLabel]="(useKey() | transloco) + ': ' + work.title"
             [loading]="picking() === work.externalId"

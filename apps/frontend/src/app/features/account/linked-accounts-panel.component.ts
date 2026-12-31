@@ -96,8 +96,9 @@ const LINKED_ACCOUNT_ERRORS = new Set([
                 </div>
                 @if (store.identityOf(provider)) {
                   <p-button
+                    icon="pi pi-times"
                     severity="danger"
-                    [text]="true"
+                    [outlined]="true"
                     [label]="'account.security.linked.unlink' | transloco"
                     [ariaLabel]="'account.security.linked.unlinkNamed' | transloco: { name }"
                     [loading]="store.busy() === provider"
@@ -105,6 +106,7 @@ const LINKED_ACCOUNT_ERRORS = new Set([
                   />
                 } @else {
                   <p-button
+                    icon="pi pi-link"
                     [outlined]="true"
                     [label]="'account.security.linked.link' | transloco"
                     [ariaLabel]="'account.security.linked.linkNamed' | transloco: { name }"
@@ -149,13 +151,15 @@ const LINKED_ACCOUNT_ERRORS = new Set([
                     }
                     <div class="actions">
                       <p-button
+                        icon="pi pi-arrow-right"
                         type="submit"
                         [label]="'account.security.linked.continue' | transloco: { name }"
                         [loading]="store.busy() === provider"
                       />
                       <p-button
+                        icon="pi pi-times"
                         [label]="'account.security.cancel' | transloco"
-                        [text]="true"
+                        [outlined]="true"
                         (onClick)="store.cancelLink()"
                       />
                     </div>

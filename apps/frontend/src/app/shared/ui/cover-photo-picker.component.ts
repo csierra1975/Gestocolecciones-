@@ -28,7 +28,7 @@ import { reducePhoto } from './reduce-photo';
         <p-button
           type="button"
           icon="pi pi-image"
-          [text]="true"
+          [outlined]="true"
           [label]="'coverPhoto.gallery' | transloco"
           [disabled]="busy() || reducing()"
           (onClick)="gallery.click()"

@@ -37,7 +37,7 @@ const CURRENCIES = ['EUR', 'USD', 'GBP', 'JPY'] as const;
       @if (errorKey(); as key) {
         <p-message severity="error" role="alert">{{ key | transloco }}</p-message>
       }
-      <form class="form" (ngSubmit)="submit()">
+      <form class="form panel" (ngSubmit)="submit()">
         <label for="ad-kind">{{ 'board.new.type' | transloco }}</label>
         <select id="ad-kind" name="type" [ngModel]="type()" (ngModelChange)="type.set($event)">
           @for (t of types; track t) {
@@ -94,12 +94,16 @@ const CURRENCIES = ['EUR', 'USD', 'GBP', 'JPY'] as const;
 
         <div class="actions">
           <p-button
+            icon="pi pi-send"
             type="submit"
             [label]="'board.new.submit' | transloco"
             [disabled]="!adTitle().trim()"
             [loading]="sending()"
           />
-          <a routerLink="/board">{{ 'board.new.cancel' | transloco }}</a>
+          <a pButton severity="contrast" [outlined]="true" routerLink="/board"
+            ><i class="pi pi-arrow-left" aria-hidden="true"></i
+            >{{ 'board.new.cancel' | transloco }}</a
+          >
         </div>
       </form>
     </section>
@@ -109,7 +113,7 @@ const CURRENCIES = ['EUR', 'USD', 'GBP', 'JPY'] as const;
       display: flex;
       flex-direction: column;
       gap: 1rem;
-      max-width: 40rem;
+      max-width: var(--gc-page-narrow);
       margin-inline: auto;
     }
     .page-title {

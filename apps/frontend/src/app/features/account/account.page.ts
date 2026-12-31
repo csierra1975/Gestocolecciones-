@@ -58,15 +58,20 @@ import { AccountStore } from './account.store';
               <dt>{{ 'account.locale' | transloco }}</dt>
               <dd>{{ 'account.locales.' + user.locale | transloco }}</dd>
             </dl>
-            <a pButton class="account-profile" routerLink="/account/profile">{{
-              'account.publicProfile' | transloco
-            }}</a>
-            <a pButton [outlined]="true" routerLink="/account/security">{{
-              'account.security.link' | transloco
-            }}</a>
-            <a pButton [outlined]="true" routerLink="/account/blocks">{{
-              'moderation.blocks.link' | transloco
-            }}</a>
+            <nav class="account-links" [attr.aria-label]="'account.title' | transloco">
+              <a pButton routerLink="/account/profile"
+                ><i class="pi pi-user" aria-hidden="true"></i
+                >{{ 'account.publicProfile' | transloco }}</a
+              >
+              <a pButton [outlined]="true" routerLink="/account/security"
+                ><i class="pi pi-shield" aria-hidden="true"></i
+                >{{ 'account.security.link' | transloco }}</a
+              >
+              <a pButton [outlined]="true" routerLink="/account/blocks"
+                ><i class="pi pi-ban" aria-hidden="true"></i
+                >{{ 'moderation.blocks.link' | transloco }}</a
+              >
+            </nav>
 
             <section class="account-agents" aria-labelledby="account-agents-title">
               <h2 id="account-agents-title">{{ 'agent.title' | transloco }}</h2>
@@ -91,6 +96,12 @@ import { AccountStore } from './account.store';
     </p-card>
   `,
   styles: `
+    .account-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-block: 1.25rem;
+    }
     .account-title {
       margin: 0 0 1.5rem;
       font-size: 1.5rem;
@@ -112,9 +123,6 @@ import { AccountStore } from './account.store';
     .account-details dd {
       margin: 0;
       overflow-wrap: anywhere;
-    }
-    .account-profile {
-      margin-top: 1.5rem;
     }
     .account-agents {
       margin-top: 2rem;

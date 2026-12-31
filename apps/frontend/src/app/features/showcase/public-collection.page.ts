@@ -85,6 +85,7 @@ import { SocialPanelComponent } from './ui/social-panel.component';
             }
             @if (store.hasMore()) {
               <p-button
+                icon="pi pi-chevron-down"
                 class="load-more"
                 [label]="'collections.items.loadMore' | transloco"
                 [outlined]="true"
@@ -103,7 +104,7 @@ import { SocialPanelComponent } from './ui/social-panel.component';
       display: flex;
       flex-direction: column;
       gap: 1.5rem;
-      max-width: 72rem;
+      max-width: var(--gc-page-wide);
       margin-inline: auto;
     }
     .page-header__text {

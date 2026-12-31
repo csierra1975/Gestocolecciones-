@@ -65,8 +65,9 @@ import { AuthCardComponent } from './ui/auth-card.component';
                 <span> {{ 'auth.login.verificationResent' | transloco }}</span>
               } @else {
                 <p-button
+                  icon="pi pi-envelope"
                   [label]="'auth.login.resendVerification' | transloco"
-                  [link]="true"
+                  [outlined]="true"
                   (onClick)="resendVerification()"
                 />
               }
@@ -103,6 +104,7 @@ import { AuthCardComponent } from './ui/auth-card.component';
             }
           </div>
           <p-button
+            icon="pi pi-sign-in"
             type="submit"
             [label]="'auth.login.mfa.submit' | transloco"
             [loading]="flow.pending()"
@@ -111,16 +113,18 @@ import { AuthCardComponent } from './ui/auth-card.component';
         </form>
         <div class="form-links">
           <p-button
+            icon="pi pi-key"
             [label]="
               (useRecoveryCode() ? 'auth.login.mfa.useApp' : 'auth.login.mfa.useRecovery')
                 | transloco
             "
-            [link]="true"
+            [outlined]="true"
             (onClick)="toggleRecoveryCode()"
           />
           <p-button
+            icon="pi pi-arrow-left"
             [label]="'auth.login.mfa.back' | transloco"
-            [link]="true"
+            [outlined]="true"
             (onClick)="backToPassword()"
           />
         </div>
@@ -159,6 +163,7 @@ import { AuthCardComponent } from './ui/auth-card.component';
           </div>
 
           <p-button
+            icon="pi pi-sign-in"
             type="submit"
             [label]="'auth.login.submit' | transloco"
             [loading]="flow.pending()"
@@ -195,8 +200,13 @@ import { AuthCardComponent } from './ui/auth-card.component';
         }
 
         <nav class="form-links" [attr.aria-label]="'auth.links' | transloco">
-          <a routerLink="/auth/forgot-password">{{ 'auth.login.forgot' | transloco }}</a>
-          <a routerLink="/auth/register">{{ 'auth.login.register' | transloco }}</a>
+          <a pButton severity="contrast" [outlined]="true" routerLink="/auth/forgot-password"
+            ><i class="pi pi-key" aria-hidden="true"></i>{{ 'auth.login.forgot' | transloco }}</a
+          >
+          <a pButton severity="contrast" [outlined]="true" routerLink="/auth/register"
+            ><i class="pi pi-user-plus" aria-hidden="true"></i
+            >{{ 'auth.login.register' | transloco }}</a
+          >
         </nav>
       }
     </app-auth-card>

@@ -37,9 +37,8 @@ export type ReportKindValue = 'comment' | 'collection' | 'item' | 'user';
     <p-button
       [label]="label() | transloco"
       icon="pi pi-flag"
-      [text]="true"
+      [outlined]="true"
       severity="secondary"
-      size="small"
       (onClick)="show()"
     />
     <p-dialog
@@ -53,6 +52,7 @@ export type ReportKindValue = 'comment' | 'collection' | 'item' | 'user';
         <p-message severity="success">{{ 'moderation.report.thanks' | transloco }}</p-message>
         <div class="actions">
           <p-button
+            icon="pi pi-times"
             [label]="'moderation.report.close' | transloco"
             (onClick)="visible.set(false)"
           />
@@ -87,6 +87,7 @@ export type ReportKindValue = 'comment' | 'collection' | 'item' | 'user';
           }
           <div class="actions">
             <p-button
+              icon="pi pi-flag"
               type="submit"
               [label]="'moderation.report.send' | transloco"
               [loading]="busy()"

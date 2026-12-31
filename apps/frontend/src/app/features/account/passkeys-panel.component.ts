@@ -166,13 +166,15 @@ const PASSKEY_ERRORS = new Set([
             }
             <div class="actions">
               <p-button
+                icon="pi pi-plus"
                 type="submit"
                 [label]="'account.security.passkeys.create' | transloco"
                 [loading]="store.pending()"
               />
               <p-button
+                icon="pi pi-times"
                 [label]="'account.security.cancel' | transloco"
-                [text]="true"
+                [outlined]="true"
                 (onClick)="cancel()"
               />
             </div>

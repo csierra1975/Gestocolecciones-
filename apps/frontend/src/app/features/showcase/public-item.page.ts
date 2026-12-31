@@ -38,6 +38,8 @@ import { statusToneClass } from '../../shared/ui/status-tone';
 import { toneClass, toneFor } from '../../shared/ui/tone';
 import { SocialPanelComponent } from './ui/social-panel.component';
 import { isNotFound, showcaseErrorKey, toApiError } from './showcase-feedback';
+import { BackLinkComponent } from '../../shared/ui/back-link.component';
+import { ButtonModule } from 'primeng/button';
 
 interface Loaded {
   readonly collection: PublicCollection;
@@ -57,15 +59,18 @@ interface Loaded {
     LoadErrorComponent,
     ShareButtonComponent,
     SocialPanelComponent,
+    BackLinkComponent,
+    ButtonModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article class="page">
       @if (loaded(); as data) {
         <nav [attr.aria-label]="'common.breadcrumb' | transloco">
-          <a class="back-link" [routerLink]="['/c', data.collection.id]">{{
-            data.collection.name
-          }}</a>
+          <app-back-link
+            [link]="['/c', data.collection.id]"
+            [label]="'common.backTo' | transloco: { name: data.collection.name }"
+          />
         </nav>
         <header [class]="'page-header tone-hero gc-rise ' + toneOf(data.collection.id)">
           <div class="page-header__text">
@@ -84,33 +89,44 @@ interface Loaded {
             />
           </div>
         </header>
-        @if (session.isAuthenticated() && data.item.status === 'owned') {
-          <a
-            class="trade-link"
-            routerLink="/trades/new"
-            [queryParams]="{ collection: data.collection.id, item: data.item.id }"
-            >{{ 'trading.propose' | transloco }}</a
-          >
-          @if (data.collection.owner; as owner) {
-            <a
-              class="trade-link"
-              routerLink="/agreements/new"
-              [queryParams]="{
-                with: owner.handle,
-                theirCollection: data.collection.id,
-                theirItem: data.item.id,
-              }"
-              >{{ 'agreements.fromPublicItem' | transloco }}</a
-            >
-          }
-        }
-        @if (session.isAuthenticated() && data.item.catalogEntryId) {
-          <a
-            class="trade-link"
-            routerLink="/wishlist"
-            [queryParams]="{ entry: data.item.catalogEntryId, title: data.item.title }"
-            >{{ 'wishlist.addFromItem' | transloco }}</a
-          >
+        @if (session.isAuthenticated()) {
+          <div class="actions">
+            @if (data.item.status === 'owned') {
+              <a
+                pButton
+                routerLink="/trades/new"
+                [queryParams]="{ collection: data.collection.id, item: data.item.id }"
+                ><i class="pi pi-arrow-right-arrow-left" aria-hidden="true"></i
+                >{{ 'trading.propose' | transloco }}</a
+              >
+              @if (data.collection.owner; as owner) {
+                <a
+                  pButton
+                  severity="contrast"
+                  [outlined]="true"
+                  routerLink="/agreements/new"
+                  [queryParams]="{
+                    with: owner.handle,
+                    theirCollection: data.collection.id,
+                    theirItem: data.item.id,
+                  }"
+                  ><i class="pi pi-file-edit" aria-hidden="true"></i
+                  >{{ 'agreements.fromPublicItem' | transloco }}</a
+                >
+              }
+            }
+            @if (data.item.catalogEntryId) {
+              <a
+                pButton
+                severity="contrast"
+                [outlined]="true"
+                routerLink="/wishlist"
+                [queryParams]="{ entry: data.item.catalogEntryId, title: data.item.title }"
+                ><i class="pi pi-heart" aria-hidden="true"></i
+                >{{ 'wishlist.addFromItem' | transloco }}</a
+              >
+            }
+          </div>
         }
         <app-detail-sections [sections]="sections()" />
         <app-social-panel kind="items" [targetId]="data.item.id" />
@@ -134,13 +150,8 @@ interface Loaded {
       display: flex;
       flex-direction: column;
       gap: 1.5rem;
-      max-width: 56rem;
+      max-width: var(--gc-page-medium);
       margin-inline: auto;
-    }
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
     }
     .page-title {
       margin: 0;
@@ -156,12 +167,13 @@ interface Loaded {
     .page-kind {
       font-weight: 700;
     }
-    .trade-link {
-      align-self: flex-start;
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-      font-weight: 700;
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .actions:empty {
+      display: none;
     }
     .skeleton {
       display: flex;

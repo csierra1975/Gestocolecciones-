@@ -31,6 +31,7 @@ import { FieldErrorComponent } from '../../shared/ui/field-error.component';
 import { LoadErrorComponent } from '../../shared/ui/load-error.component';
 import { ProfileEditStore } from './profile-edit.store';
 import { profileErrorKey, profileFieldErrorKey } from './profile-feedback';
+import { BackLinkComponent } from '../../shared/ui/back-link.component';
 
 type FieldName = 'handle' | 'displayName' | 'bio' | 'country';
 
@@ -50,13 +51,14 @@ type FieldName = 'handle' | 'displayName' | 'bio' | 'country';
     AvatarComponent,
     FieldErrorComponent,
     LoadErrorComponent,
+    BackLinkComponent,
   ],
   providers: [ProfileEditStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
       <nav [attr.aria-label]="'common.breadcrumb' | transloco">
-        <a class="back-link" routerLink="/account">{{ 'profile.backToAccount' | transloco }}</a>
+        <app-back-link link="/account" [label]="'profile.backToAccount' | transloco" />
       </nav>
       <header class="page-intro">
         <h1 class="page-title">
@@ -108,9 +110,14 @@ type FieldName = 'handle' | 'displayName' | 'bio' | 'country';
               @if (store.saved()) {
                 <p-message severity="success">
                   {{ 'profile.saved' | transloco }}
-                  <a [routerLink]="['/u', store.profile()?.handle]">{{
-                    'profile.viewPublic' | transloco
-                  }}</a>
+                  <a
+                    pButton
+                    severity="contrast"
+                    [outlined]="true"
+                    [routerLink]="['/u', store.profile()?.handle]"
+                    ><i class="pi pi-eye" aria-hidden="true"></i
+                    >{{ 'profile.viewPublic' | transloco }}</a
+                  >
                 </p-message>
               }
             </div>
@@ -203,6 +210,7 @@ type FieldName = 'handle' | 'displayName' | 'bio' | 'country';
 
             <div class="actions">
               <p-button
+                icon="pi pi-check"
                 type="submit"
                 [label]="'common.save' | transloco"
                 [loading]="store.saving()"
@@ -218,13 +226,8 @@ type FieldName = 'handle' | 'displayName' | 'bio' | 'country';
       display: flex;
       flex-direction: column;
       gap: 1.5rem;
-      max-width: 40rem;
+      max-width: var(--gc-page-narrow);
       margin-inline: auto;
-    }
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
     }
     .page-intro {
       display: flex;

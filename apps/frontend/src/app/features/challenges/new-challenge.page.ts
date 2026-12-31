@@ -27,7 +27,7 @@ import {
       @if (errorKey(); as key) {
         <p-message severity="error" role="alert">{{ key | transloco }}</p-message>
       }
-      <form class="form" (ngSubmit)="submit()">
+      <form class="form panel" (ngSubmit)="submit()">
         <label for="challenge-title">{{ 'challenges.new.name' | transloco }}</label>
         <input
           id="challenge-title"
@@ -89,12 +89,16 @@ import {
 
         <div class="actions">
           <p-button
+            icon="pi pi-check"
             type="submit"
             [label]="'challenges.new.submit' | transloco"
             [disabled]="!ready()"
             [loading]="sending()"
           />
-          <a routerLink="/challenges">{{ 'challenges.new.cancel' | transloco }}</a>
+          <a pButton severity="contrast" [outlined]="true" routerLink="/challenges"
+            ><i class="pi pi-times" aria-hidden="true"></i
+            >{{ 'challenges.new.cancel' | transloco }}</a
+          >
         </div>
       </form>
     </section>
@@ -104,7 +108,7 @@ import {
       display: flex;
       flex-direction: column;
       gap: 1rem;
-      max-width: 40rem;
+      max-width: var(--gc-page-narrow);
       margin-inline: auto;
     }
     .page-title {

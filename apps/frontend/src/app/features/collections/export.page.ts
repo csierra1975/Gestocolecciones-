@@ -7,7 +7,6 @@ import {
   signal,
   type OnInit,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { EXPORT_DOWNLOAD_HOURS } from '@gestocolecciones/contracts';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from 'primeng/button';
@@ -17,6 +16,7 @@ import { injectActiveLang } from '../../core/i18n/active-lang';
 import type { ExportFormat } from '../../data-access/exports/exports-api.service';
 import { errorKey } from './feedback';
 import { ExportStore } from './export.store';
+import { BackLinkComponent } from '../../shared/ui/back-link.component';
 
 const FORMATS: readonly { value: ExportFormat; icon: string }[] = [
   { value: 'csv', icon: 'pi pi-table' },
@@ -29,15 +29,16 @@ const FORMATS: readonly { value: ExportFormat; icon: string }[] = [
  */
 @Component({
   selector: 'app-export-page',
-  imports: [RouterLink, TranslocoPipe, ButtonModule, MessageModule, ProgressBarModule],
+  imports: [TranslocoPipe, ButtonModule, MessageModule, ProgressBarModule, BackLinkComponent],
   providers: [ExportStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="page">
       <nav [attr.aria-label]="'common.breadcrumb' | transloco">
-        <a class="back-link" [routerLink]="['/collections', collectionId()]">{{
-          'collections.items.back' | transloco
-        }}</a>
+        <app-back-link
+          [link]="['/collections', collectionId()]"
+          [label]="'collections.items.back' | transloco"
+        />
       </nav>
       <header class="page-intro">
         <h1 class="page-title">{{ 'export.title' | transloco }}</h1>
@@ -117,13 +118,8 @@ const FORMATS: readonly { value: ExportFormat; icon: string }[] = [
       display: flex;
       flex-direction: column;
       gap: 1.5rem;
-      max-width: 56rem;
+      max-width: var(--gc-page-medium);
       margin-inline: auto;
-    }
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
     }
     .page-intro {
       display: flex;
